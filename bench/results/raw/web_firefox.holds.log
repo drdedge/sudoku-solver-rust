@@ -76,3 +76,11 @@
 2026-12-05 16:51:07Z firefox h2h round 4 puzzles6_forum_hardest_1106 limit1: exit 0; 7 of 7 pending units done; waited 73 s for the lock, held it 48 s
 2026-12-05 16:54:08Z firefox h2h round 4 puzzles6_forum_hardest_1106 limit2: exit 0; 8 of 8 pending units done; waited 129 s for the lock, held it 52 s
 2026-12-05 16:54:12Z firefox start: part h2h, hold budget 85 s, n 2000/200, argv --browser firefox --part h2h --rounds 6 --hold-budget-s 85 --no-sync
+2026-12-05 16:57:42Z firefox h2h round 5 puzzles0_kaggle limit1: exit 0; 7 of 7 pending units done; waited 159 s for the lock, held it 50 s
+2026-12-05 16:59:35Z firefox h2h round 5 puzzles0_kaggle limit2: exit 0; 8 of 8 pending units done; waited 59 s for the lock, held it 54 s
+2026-12-05 17:01:42Z firefox h2h round 5 puzzles2_17_clue limit1: exit 0; 7 of 7 pending units done; waited 78 s for the lock, held it 49 s
+2026-12-05 17:04:00Z firefox h2h round 5 puzzles2_17_clue limit2: exit 0; 8 of 8 pending units done; waited 84 s for the lock, held it 54 s
+2026-12-05 17:05:14Z firefox h2h round 5 puzzles3_magictour_top1465 limit1: exit 0; 7 of 7 pending units done; waited 26 s for the lock, held it 48 s
+2026-12-05 17:08:42Z firefox h2h round 5 puzzles3_magictour_top1465 limit2: exit 0; 8 of 8 pending units done; waited 158 s for the lock, held it 50 s
+2026-12-05 17:11:41Z firefox h2h round 5 puzzles5_forum_hardest_1905_11+ limit1: exit 0; 7 of 7 pending units done; waited 127 s for the lock, held it 51 s
+2026-12-05 17:14:00Z firefox h2h round 5 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 8 of 8 pending units done; waited 68 s for the lock, held it 71 s
