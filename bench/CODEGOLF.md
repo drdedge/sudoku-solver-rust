@@ -54,6 +54,7 @@ several threads the output is assembled from fixed chunks, so it is the same on 
 RUSTFLAGS="-C target-cpu=native" cargo build --release -p sudoku-engine --example codegolf
 target/release/examples/codegolf < all_17_clue_sudokus.txt > out.txt      # one thread
 target/release/examples/codegolf 4 < all_17_clue_sudokus.txt > out.txt    # four threads
+target/release/examples/codegolf 4 all_17_clue_sudokus.txt out.txt        # file names instead of < and >
 sha256sum out.txt
 ```
 
