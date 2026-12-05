@@ -72,3 +72,7 @@ VARIANT fp profile=release flags='-C force-frame-pointers=yes' size=863592
 tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39386065 Bc=1728823 Bcm=138322 Bi=15000 Bim=0 Ir/puzzle=7877.2
 tdoku_port puzzles2_17_clue limit2 n=5000 Ir=95870362 Bc=4358558 Bcm=502048 Bi=17706 Bim=0 Ir/puzzle=19174.1
 tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=171087534 Bc=7527344 Bcm=1017627 Bi=42541 Bim=0 Ir/puzzle=456233.4
+VARIANT novzeroupper flags='-C llvm-args=-x86-use-vzeroupper=0'
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=38824545 Bc=1728829 Bcm=139456 Bi=15000 Bim=0 Ir/puzzle=7764.9
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94141085 Bc=4358558 Bcm=504087 Bi=17706 Bim=0 Ir/puzzle=18828.2
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=168252460 Bc=7527344 Bcm=1027948 Bi=42541 Bim=0 Ir/puzzle=448673.2

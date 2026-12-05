@@ -139,3 +139,7 @@ Vulnerability Vmscape:                   Not affected
 |tdoku                      T/shrc+./m+|   3263184.1 |         0.3 |      97.4% |           0.28 |
 |jczsolve                   B/shr.../m.|   1366059.4 |         0.7 |      97.3% |           0.31 |
 |sk_bforce2                 B/shrc-./m+|   1904099.0 |         0.5 |      97.4% |           0.30 |
+|fsss2                      D/sh..../m.|   2506365.7 |         0.4 |      97.3% |           0.30 |
+|fsss2_locked               D/shrc../m.|   1905465.1 |         0.5 |      97.3% |           0.30 |
+|rust_sudoku                B/shr.../m.|   1815049.4 |         0.6 |      97.3% |           0.29 |
+

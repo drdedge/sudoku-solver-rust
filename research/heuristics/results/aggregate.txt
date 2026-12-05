@@ -1,46 +1,48 @@
 mixed limit 2
-  tdoku_port     runs 1 guesses   24.195  min best_us   15.675  min median_us   16.017  ratio(min best) 1.000  same-run median ratios 1.00-1.00
-  f_pr           runs 1 guesses   12.774  min best_us   11.214  min median_us   11.250  ratio(min best) 0.715  same-run median ratios 0.70-0.70
-  f_pr2_w120f    runs 1 guesses   12.838  min best_us   11.279  min median_us   11.516  ratio(min best) 0.720  same-run median ratios 0.72-0.72
-  f_pr_fail1     runs 1 guesses   15.105  min best_us   12.778  min median_us   13.743  ratio(min best) 0.815  same-run median ratios 0.86-0.86
+  tdoku_port     runs 2 guesses   24.195  min best_us   15.493  min median_us   15.693  ratio(min best) 1.000  same-run median ratios 1.00-1.00
+  f_pr           runs 1 guesses   12.774  min best_us   11.214  min median_us   11.250  ratio(min best) 0.724  same-run median ratios 0.70-0.70
+  f_pr2_w120f    runs 1 guesses   12.838  min best_us   11.279  min median_us   11.516  ratio(min best) 0.728  same-run median ratios 0.72-0.72
+  f_pr_fail1     runs 1 guesses   15.105  min best_us   12.778  min median_us   13.743  ratio(min best) 0.825  same-run median ratios 0.86-0.86
+  f_pz2_fail1    runs 1 guesses   15.105  min best_us   12.798  min median_us   13.324  ratio(min best) 0.826  same-run median ratios 0.85-0.85
+  f_pz2_w120f    runs 1 guesses   12.838  min best_us   11.406  min median_us   11.470  ratio(min best) 0.736  same-run median ratios 0.73-0.73
 props limit 1
-  tdoku_port     runs 1 guesses    2.603  min best_us    1.181  min median_us    1.421  ratio(min best) 1.000  same-run median ratios 1.00-1.00
-  f_pr           runs 1 guesses    2.097  min best_us    1.337  min median_us    1.415  ratio(min best) 1.131  same-run median ratios 1.00-1.00
-  f_pr2          runs 1 guesses    1.903  min best_us    1.293  min median_us    1.305  ratio(min best) 1.094  same-run median ratios -
-  f_pr2_fail1    runs 1 guesses    2.582  min best_us    1.189  min median_us    1.204  ratio(min best) 1.007  same-run median ratios -
-  f_pr2_w120f    runs 1 guesses    2.053  min best_us    1.569  min median_us    1.633  ratio(min best) 1.328  same-run median ratios -
-  f_pr_fail1     runs 1 guesses    2.587  min best_us    1.188  min median_us    1.197  ratio(min best) 1.005  same-run median ratios 0.84-0.84
-  f_pr_fail2     runs 1 guesses    2.601  min best_us    1.179  min median_us    1.181  ratio(min best) 0.998  same-run median ratios -
-  f_pr_first8    runs 1 guesses    2.386  min best_us    1.223  min median_us    1.226  ratio(min best) 1.035  same-run median ratios -
-  f_pr_r1f       runs 1 guesses    2.533  min best_us    1.247  min median_us    1.293  ratio(min best) 1.056  same-run median ratios -
-  f_pr_w120f     runs 1 guesses    2.188  min best_us    1.287  min median_us    1.294  ratio(min best) 1.089  same-run median ratios 0.91-0.91
-  f_pz           runs 1 guesses    2.097  min best_us    1.339  min median_us    1.347  ratio(min best) 1.134  same-run median ratios -
-  f_pz2          runs 1 guesses    1.903  min best_us    1.322  min median_us    1.331  ratio(min best) 1.119  same-run median ratios -
-  f_pz2_fail1    runs 1 guesses    2.582  min best_us    1.191  min median_us    1.216  ratio(min best) 1.008  same-run median ratios -
-  f_pz2_w120f    runs 1 guesses    2.053  min best_us    1.286  min median_us    1.294  ratio(min best) 1.088  same-run median ratios -
-  f_w            runs 1 guesses    2.001  min best_us    1.339  min median_us    1.594  ratio(min best) 1.133  same-run median ratios 1.12-1.12
-  f_w2           runs 1 guesses    2.042  min best_us    1.317  min median_us    1.340  ratio(min best) 1.115  same-run median ratios -
-  f_w_fail1      runs 1 guesses    2.591  min best_us    1.201  min median_us    1.217  ratio(min best) 1.016  same-run median ratios 0.86-0.86
-  f_w_w120f      runs 1 guesses    2.138  min best_us    1.275  min median_us    1.283  ratio(min best) 1.079  same-run median ratios -
+  tdoku_port     runs 2 guesses    2.603  min best_us    1.175  min median_us    1.183  ratio(min best) 1.000  same-run median ratios 1.00-1.00
+  f_pr           runs 2 guesses    2.097  min best_us    1.321  min median_us    1.364  ratio(min best) 1.124  same-run median ratios 1.00-1.15
+  f_pr2          runs 1 guesses    1.903  min best_us    1.293  min median_us    1.305  ratio(min best) 1.100  same-run median ratios -
+  f_pr2_fail1    runs 2 guesses    2.582  min best_us    1.186  min median_us    1.195  ratio(min best) 1.010  same-run median ratios 1.01-1.01
+  f_pr2_w120f    runs 2 guesses    2.053  min best_us    1.275  min median_us    1.612  ratio(min best) 1.085  same-run median ratios 1.36-1.36
+  f_pr_fail1     runs 1 guesses    2.587  min best_us    1.188  min median_us    1.197  ratio(min best) 1.011  same-run median ratios 0.84-0.84
+  f_pr_fail2     runs 1 guesses    2.601  min best_us    1.179  min median_us    1.181  ratio(min best) 1.003  same-run median ratios -
+  f_pr_first8    runs 1 guesses    2.386  min best_us    1.223  min median_us    1.226  ratio(min best) 1.041  same-run median ratios -
+  f_pr_r1f       runs 1 guesses    2.533  min best_us    1.247  min median_us    1.293  ratio(min best) 1.062  same-run median ratios -
+  f_pr_w120f     runs 1 guesses    2.188  min best_us    1.287  min median_us    1.294  ratio(min best) 1.095  same-run median ratios 0.91-0.91
+  f_pz           runs 1 guesses    2.097  min best_us    1.339  min median_us    1.347  ratio(min best) 1.140  same-run median ratios -
+  f_pz2          runs 1 guesses    1.903  min best_us    1.322  min median_us    1.331  ratio(min best) 1.125  same-run median ratios -
+  f_pz2_fail1    runs 1 guesses    2.582  min best_us    1.191  min median_us    1.216  ratio(min best) 1.014  same-run median ratios -
+  f_pz2_w120f    runs 1 guesses    2.053  min best_us    1.286  min median_us    1.294  ratio(min best) 1.094  same-run median ratios -
+  f_w            runs 1 guesses    2.001  min best_us    1.339  min median_us    1.594  ratio(min best) 1.139  same-run median ratios 1.12-1.12
+  f_w2           runs 1 guesses    2.042  min best_us    1.317  min median_us    1.340  ratio(min best) 1.121  same-run median ratios -
+  f_w_fail1      runs 1 guesses    2.591  min best_us    1.201  min median_us    1.217  ratio(min best) 1.022  same-run median ratios 0.86-0.86
+  f_w_w120f      runs 1 guesses    2.138  min best_us    1.275  min median_us    1.283  ratio(min best) 1.085  same-run median ratios -
 props limit 2
-  tdoku_port     runs 1 guesses    2.759  min best_us    1.252  min median_us    1.283  ratio(min best) 1.000  same-run median ratios 1.00-1.00
-  f_pr           runs 1 guesses    2.271  min best_us    1.405  min median_us    1.421  ratio(min best) 1.122  same-run median ratios 1.11-1.11
-  f_pr2          runs 1 guesses    2.093  min best_us    1.371  min median_us    1.377  ratio(min best) 1.095  same-run median ratios -
-  f_pr2_fail1    runs 1 guesses    2.736  min best_us    1.251  min median_us    1.254  ratio(min best) 0.999  same-run median ratios -
-  f_pr2_w120f    runs 1 guesses    2.227  min best_us    1.345  min median_us    1.354  ratio(min best) 1.074  same-run median ratios -
-  f_pr_fail1     runs 1 guesses    2.741  min best_us    1.260  min median_us    1.265  ratio(min best) 1.006  same-run median ratios 0.99-0.99
-  f_pr_fail2     runs 1 guesses    2.756  min best_us    1.248  min median_us    1.261  ratio(min best) 0.996  same-run median ratios -
-  f_pr_first8    runs 1 guesses    2.559  min best_us    1.300  min median_us    1.306  ratio(min best) 1.038  same-run median ratios -
-  f_pr_r1f       runs 1 guesses    2.688  min best_us    1.279  min median_us    1.287  ratio(min best) 1.021  same-run median ratios -
-  f_pr_w120f     runs 1 guesses    2.358  min best_us    1.357  min median_us    1.364  ratio(min best) 1.084  same-run median ratios 1.06-1.06
-  f_pz           runs 1 guesses    2.271  min best_us    1.420  min median_us    1.426  ratio(min best) 1.133  same-run median ratios -
-  f_pz2          runs 1 guesses    2.093  min best_us    1.402  min median_us    1.409  ratio(min best) 1.119  same-run median ratios -
-  f_pz2_fail1    runs 1 guesses    2.736  min best_us    1.264  min median_us    1.272  ratio(min best) 1.009  same-run median ratios -
-  f_pz2_w120f    runs 1 guesses    2.227  min best_us    1.373  min median_us    1.479  ratio(min best) 1.096  same-run median ratios -
-  f_w            runs 1 guesses    2.170  min best_us    1.374  min median_us    1.380  ratio(min best) 1.097  same-run median ratios 1.08-1.08
-  f_w2           runs 1 guesses    2.209  min best_us    1.379  min median_us    1.382  ratio(min best) 1.101  same-run median ratios -
-  f_w_fail1      runs 1 guesses    2.743  min best_us    1.258  min median_us    1.393  ratio(min best) 1.005  same-run median ratios 1.09-1.09
-  f_w_w120f      runs 1 guesses    2.295  min best_us    1.343  min median_us    1.348  ratio(min best) 1.073  same-run median ratios -
+  tdoku_port     runs 2 guesses    2.759  min best_us    1.242  min median_us    1.251  ratio(min best) 1.000  same-run median ratios 1.00-1.00
+  f_pr           runs 2 guesses    2.271  min best_us    1.394  min median_us    1.405  ratio(min best) 1.123  same-run median ratios 1.11-1.12
+  f_pr2          runs 1 guesses    2.093  min best_us    1.371  min median_us    1.377  ratio(min best) 1.104  same-run median ratios -
+  f_pr2_fail1    runs 2 guesses    2.736  min best_us    1.251  min median_us    1.254  ratio(min best) 1.007  same-run median ratios 1.01-1.01
+  f_pr2_w120f    runs 2 guesses    2.227  min best_us    1.340  min median_us    1.350  ratio(min best) 1.079  same-run median ratios 1.08-1.08
+  f_pr_fail1     runs 1 guesses    2.741  min best_us    1.260  min median_us    1.265  ratio(min best) 1.015  same-run median ratios 0.99-0.99
+  f_pr_fail2     runs 1 guesses    2.756  min best_us    1.248  min median_us    1.261  ratio(min best) 1.004  same-run median ratios -
+  f_pr_first8    runs 1 guesses    2.559  min best_us    1.300  min median_us    1.306  ratio(min best) 1.046  same-run median ratios -
+  f_pr_r1f       runs 1 guesses    2.688  min best_us    1.279  min median_us    1.287  ratio(min best) 1.030  same-run median ratios -
+  f_pr_w120f     runs 1 guesses    2.358  min best_us    1.357  min median_us    1.364  ratio(min best) 1.093  same-run median ratios 1.06-1.06
+  f_pz           runs 1 guesses    2.271  min best_us    1.420  min median_us    1.426  ratio(min best) 1.143  same-run median ratios -
+  f_pz2          runs 1 guesses    2.093  min best_us    1.402  min median_us    1.409  ratio(min best) 1.129  same-run median ratios -
+  f_pz2_fail1    runs 1 guesses    2.736  min best_us    1.264  min median_us    1.272  ratio(min best) 1.017  same-run median ratios -
+  f_pz2_w120f    runs 1 guesses    2.227  min best_us    1.373  min median_us    1.479  ratio(min best) 1.105  same-run median ratios -
+  f_w            runs 1 guesses    2.170  min best_us    1.374  min median_us    1.380  ratio(min best) 1.106  same-run median ratios 1.08-1.08
+  f_w2           runs 1 guesses    2.209  min best_us    1.379  min median_us    1.382  ratio(min best) 1.110  same-run median ratios -
+  f_w_fail1      runs 1 guesses    2.743  min best_us    1.258  min median_us    1.393  ratio(min best) 1.013  same-run median ratios 1.09-1.09
+  f_w_w120f      runs 1 guesses    2.295  min best_us    1.343  min median_us    1.348  ratio(min best) 1.082  same-run median ratios -
 puzzles0_kaggle limit 1
   tdoku_port     runs 2 guesses    0.000  min best_us    0.788  min median_us    0.800  ratio(min best) 1.000  same-run median ratios 1.00-1.00
   f_pr           runs 1 guesses    0.000  min best_us    0.802  min median_us    0.825  ratio(min best) 1.018  same-run median ratios 1.03-1.03
@@ -64,11 +66,19 @@ puzzles0_kaggle limit 2
   f_w_fail1      runs 1 guesses    0.000  min best_us    0.873  min median_us    1.021  ratio(min best) 1.088  same-run median ratios 0.94-0.94
   tdoku_cc       runs 1 guesses    0.000  min best_us    0.777  min median_us    0.782  ratio(min best) 0.970  same-run median ratios 0.95-0.95
   tdoku_pr14     runs 1 guesses    0.000  min best_us    0.787  min median_us    0.879  ratio(min best) 0.982  same-run median ratios 1.07-1.07
+puzzles1_unbiased limit 1
+  tdoku_port     runs 1 guesses    1.013  min best_us    2.105  min median_us    2.124  ratio(min best) 1.000  same-run median ratios 1.00-1.00
+  f_pr           runs 1 guesses    0.815  min best_us    2.129  min median_us    2.321  ratio(min best) 1.011  same-run median ratios 1.09-1.09
+  f_pr2_fail1    runs 1 guesses    0.965  min best_us    2.120  min median_us    2.156  ratio(min best) 1.007  same-run median ratios 1.02-1.02
+  f_pr2_w120f    runs 1 guesses    0.945  min best_us    2.163  min median_us    2.387  ratio(min best) 1.028  same-run median ratios 1.12-1.12
 puzzles1_unbiased limit 2
-  tdoku_port     runs 1 guesses    1.113  min best_us    2.464  min median_us    2.578  ratio(min best) 1.000  same-run median ratios 1.00-1.00
-  f_pr           runs 1 guesses    0.870  min best_us    2.287  min median_us    2.323  ratio(min best) 0.928  same-run median ratios 0.90-0.90
-  f_pr2_w120f    runs 1 guesses    1.025  min best_us    2.312  min median_us    2.317  ratio(min best) 0.938  same-run median ratios 0.90-0.90
-  f_pr_fail1     runs 1 guesses    1.047  min best_us    2.312  min median_us    2.318  ratio(min best) 0.938  same-run median ratios 0.90-0.90
+  tdoku_port     runs 3 guesses    1.113  min best_us    2.297  min median_us    2.303  ratio(min best) 1.000  same-run median ratios 1.00-1.00
+  f_pr           runs 2 guesses    0.870  min best_us    2.287  min median_us    2.323  ratio(min best) 0.996  same-run median ratios 0.90-1.08
+  f_pr2_fail1    runs 1 guesses    1.047  min best_us    2.315  min median_us    2.334  ratio(min best) 1.008  same-run median ratios 0.98-0.98
+  f_pr2_w120f    runs 2 guesses    1.025  min best_us    2.312  min median_us    2.317  ratio(min best) 1.006  same-run median ratios 0.90-1.20
+  f_pr_fail1     runs 1 guesses    1.047  min best_us    2.312  min median_us    2.318  ratio(min best) 1.006  same-run median ratios 0.90-0.90
+  f_pz2_fail1    runs 1 guesses    1.047  min best_us    2.313  min median_us    2.323  ratio(min best) 1.007  same-run median ratios 1.01-1.01
+  f_pz2_w120f    runs 1 guesses    1.025  min best_us    2.325  min median_us    2.344  ratio(min best) 1.012  same-run median ratios 1.02-1.02
 puzzles2_17_clue limit 1
   tdoku_port     runs 2 guesses    0.462  min best_us    2.234  min median_us    2.257  ratio(min best) 1.000  same-run median ratios 1.00-1.00
   f_pr           runs 1 guesses    0.312  min best_us    2.206  min median_us    2.230  ratio(min best) 0.988  same-run median ratios 0.99-0.99
@@ -216,8 +226,10 @@ puzzles7_serg_benchmark limit 2
   tdoku_cc       runs 1 guesses    7.045  min best_us    1.552  min median_us    1.562  ratio(min best) 0.958  same-run median ratios 0.94-0.94
   tdoku_pr14     runs 1 guesses    6.454  min best_us    2.116  min median_us    2.161  ratio(min best) 1.306  same-run median ratios 1.30-1.30
 puzzles8_gen_puzzles limit 1
-  tdoku_port     runs 3 guesses    0.285  min best_us    0.255  min median_us    0.261  ratio(min best) 1.000  same-run median ratios 1.00-1.00
-  f_pr           runs 2 guesses    0.227  min best_us    0.273  min median_us    0.278  ratio(min best) 1.072  same-run median ratios 1.03-1.06
+  tdoku_port     runs 4 guesses    0.285  min best_us    0.255  min median_us    0.261  ratio(min best) 1.000  same-run median ratios 1.00-1.00
+  f_pr           runs 3 guesses    0.227  min best_us    0.273  min median_us    0.278  ratio(min best) 1.072  same-run median ratios 0.86-1.06
+  f_pr2_fail1    runs 1 guesses    0.283  min best_us    0.270  min median_us    0.285  ratio(min best) 1.058  same-run median ratios 0.85-0.85
+  f_pr2_w120f    runs 1 guesses    0.216  min best_us    0.274  min median_us    0.288  ratio(min best) 1.075  same-run median ratios 0.87-0.87
   f_pr_fail1     runs 1 guesses    0.284  min best_us    0.256  min median_us    0.264  ratio(min best) 1.004  same-run median ratios 1.00-1.00
   f_pr_r1f       runs 1 guesses    0.281  min best_us    0.259  min median_us    0.264  ratio(min best) 1.017  same-run median ratios 1.00-1.00
   f_pr_w120f     runs 1 guesses    0.233  min best_us    0.368  min median_us    0.442  ratio(min best) 1.445  same-run median ratios 1.68-1.68
@@ -230,8 +242,10 @@ puzzles8_gen_puzzles limit 1
   tdoku_cc       runs 1 guesses    0.285  min best_us    0.245  min median_us    0.261  ratio(min best) 0.960  same-run median ratios 1.00-1.00
   tdoku_pr14     runs 1 guesses    0.227  min best_us    0.333  min median_us    0.363  ratio(min best) 1.307  same-run median ratios 1.39-1.39
 puzzles8_gen_puzzles limit 2
-  tdoku_port     runs 3 guesses    0.298  min best_us    0.258  min median_us    0.259  ratio(min best) 1.000  same-run median ratios 1.00-1.00
-  f_pr           runs 2 guesses    0.242  min best_us    0.274  min median_us    0.278  ratio(min best) 1.063  same-run median ratios 1.07-1.62
+  tdoku_port     runs 4 guesses    0.298  min best_us    0.258  min median_us    0.259  ratio(min best) 1.000  same-run median ratios 1.00-1.00
+  f_pr           runs 3 guesses    0.242  min best_us    0.274  min median_us    0.278  ratio(min best) 1.063  same-run median ratios 1.07-1.62
+  f_pr2_fail1    runs 1 guesses    0.297  min best_us    0.265  min median_us    0.279  ratio(min best) 1.028  same-run median ratios 1.05-1.05
+  f_pr2_w120f    runs 1 guesses    0.233  min best_us    0.273  min median_us    0.278  ratio(min best) 1.061  same-run median ratios 1.04-1.04
   f_pr_fail1     runs 1 guesses    0.297  min best_us    0.257  min median_us    0.268  ratio(min best) 0.998  same-run median ratios 1.03-1.03
   f_pr_r1f       runs 1 guesses    0.294  min best_us    0.262  min median_us    0.266  ratio(min best) 1.017  same-run median ratios 1.02-1.02
   f_pr_w120f     runs 1 guesses    0.248  min best_us    0.270  min median_us    0.281  ratio(min best) 1.049  same-run median ratios 1.08-1.08

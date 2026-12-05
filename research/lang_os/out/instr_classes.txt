@@ -56,3 +56,23 @@ tdoku_gcc_fs puzzles0_kaggle limit2 n=5000: 48432780 instructions in functions m
   cmp/test                                   477546   1.0%
   vzeroupper                                 120567   0.2%
   nop                                         66718   0.1%
+tdoku_var puzzles6_forum_hardest_1106 limit2 n=375: 156012802 instructions in functions matching /lang_os::tdoku_var/ (416034/puzzle), load bias 0x0
+  simd                                    108010527  69.2%
+  scalar (mov/lea/shift/arith/tzcnt)       26652759  17.1%
+  push/pop                                  7729296   5.0%
+  branch                                    5488240   3.5%
+  call/ret                                  2285695   1.5%
+  cmp/test                                  2252244   1.4%
+  simd stack spill/reload                   1827419   1.2%
+  vzeroupper                                1163930   0.7%
+  nop                                        602692   0.4%
+tdoku_var puzzles0_kaggle limit2 n=5000: 34326719 instructions in functions matching /lang_os::tdoku_var/ (6865/puzzle), load bias 0x0
+  simd                                     20201689  58.9%
+  scalar (mov/lea/shift/arith/tzcnt)        9596993  28.0%
+  push/pop                                  1469988   4.3%
+  branch                                    1189042   3.5%
+  simd stack spill/reload                    724122   2.1%
+  call/ret                                   427563   1.2%
+  cmp/test                                   376042   1.1%
+  vzeroupper                                 218781   0.6%
+  nop                                        122499   0.4%

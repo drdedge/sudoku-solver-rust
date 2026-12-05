@@ -14,8 +14,10 @@ and what "guesses" means for each solver.
 - **Every run was pinned to core 3** and serialised with the shared lock:
   `flock /tmp/sudoku-bench.lock taskset -c 3 build_<x>/run_benchmark <args> -s <solvers> data/<file>`
   (one process and one lock acquisition per dataset per section; all recorded rows). Builds ran on cores 0-2. The machine
-  is a shared VM and other jobs were building on cores 0-2 during the runs, so expect a few percent of noise;
-  there are no repeated runs and no error bars.
+  is a shared VM and other jobs were building on cores 0-2 during the runs. There are no repeated runs and no
+  error bars. Measured run-to-run noise: sk_bforce2 does identical work with and without `-f` (its wrapper
+  ignores `limit`), and its two tuned-clang runs differ by -3 % to +18 % per dataset (section 2, last table).
+  Treat any single difference below about 20 % as unresolved.
 - Flags: plain `-O3` + `-march=...` as listed, C++ `-std=gnu++14`, no LTO, no PGO (upstream's published
   tables include `-Ofast`/PGO builds). rust_sudoku is built by rustc 1.97.0 (`--release`,
   `-C target-cpu=native` or `x86-64-v3`) and is the same `libsudoku.so` for the gcc and clang builds.
@@ -31,6 +33,8 @@ and what "guesses" means for each solver.
 | raw file | build (from the binary's `build info`) | mode | date (UTC) | sections: run_benchmark args |
 |---|---|---|---|---|
 | `raw/tdoku_bench_clang_native.txt` | Clang 18.1.3 -O3  -march=native | uniqueness (limit=2) | 2026-12-05T12:06:19Z | top set: `-t15 -w5 -n250000 -e1 -v0`; other solvers: `-t3 -w1 -n250000 -e1 -v0` |
+| `raw/tdoku_bench_gcc_native.txt` | GNU 13.3.0 -O3  -march=native | uniqueness (limit=2) | 2026-12-05T14:14:23Z | top set: `-t5 -w2 -n250000 -e1 -v0` |
+| `raw/tdoku_bench_clang_x86-64-v3.txt` | Clang 18.1.3 -O3  -march=x86-64-v3 | uniqueness (limit=2) | 2026-12-05T13:37:06Z | top set: `-t5 -w2 -n250000 -e1 -v0` |
 | `raw/tdoku_bench_clang_native_first.txt` | Clang 18.1.3 -O3  -march=native | first solution (`-f`, limit=1) | 2026-12-05T13:13:29Z | top set: `-f -t5 -w2 -n250000 -e1 -v0` |
 
 Coverage and deviations from tdoku's standard `-t15 -w5` (the measurement core is shared; the lead capped
@@ -71,6 +75,30 @@ paths differ.
 
 tdoku is **not** the fastest on: puzzles0_kaggle: fsss2 0.694, fsss2_locked 0.706, tdoku 0.917; puzzles1_unbiased: rust_sudoku 2.407, tdoku 2.451; puzzles2_17_clue: rust_sudoku 2.505, tdoku 2.687 (µs/puzzle).
 
+**Uniqueness mode (limit=2), tuned gcc, `-t5 -w2`** — µs/puzzle (lower is better); **bold** = fastest in the row.
+
+| dataset | tdoku | jczsolve | sk_bforce2 | fsss2 | fsss2_locked | rust_sudoku | fastest | tdoku ÷ fastest |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle | 0.922 | 1.870 | 0.887 | **0.715** | 0.725 | 1.028 | fsss2 | 1.29 |
+
+tdoku is **not** the fastest on: puzzles0_kaggle: fsss2 0.715, fsss2_locked 0.725, sk_bforce2 0.887, tdoku 0.922 (µs/puzzle).
+
+**Uniqueness mode (limit=2), portable clang (`-march=x86-64-v3`), `-t5 -w2`** — µs/puzzle (lower is better); **bold** = fastest in the row.
+
+| dataset | tdoku | jczsolve | sk_bforce2 | fsss2 | fsss2_locked | rust_sudoku | fastest | tdoku ÷ fastest |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle | 1.037 | 1.821 | 0.868 | **0.691** | 0.741 | 1.011 | fsss2 | 1.50 |
+| puzzles1_unbiased | 2.829 | 3.479 | 3.437 | 3.022 | 3.980 | **2.427** | rust_sudoku | 1.17 |
+| puzzles2_17_clue | 2.868 | 3.560 | 2.665 | 4.522 | 3.499 | **2.395** | rust_sudoku | 1.20 |
+| puzzles3_magictour_top1465 | **7.809** | 13.53 | 12.57 | 23.92 | 20.68 | 11.90 | tdoku | 1.00 |
+| puzzles4_forum_hardest_1905 | **38.14** | 64.22 | 59.44 | 75.68 | 105.3 | 54.85 | tdoku | 1.00 |
+| puzzles5_forum_hardest_1905_11+ | **44.55** | 80.39 | 75.75 | 93.38 | 123.8 | 69.87 | tdoku | 1.00 |
+| puzzles6_forum_hardest_1106 | **71.44** | 158.5 | 151.9 | 180.5 | 245.8 | 131.9 | tdoku | 1.00 |
+| puzzles7_serg_benchmark | **2.019** | 3.237 | 2.810 | 2.827 | 5.424 | 2.090 | tdoku | 1.00 |
+| puzzles8_gen_puzzles | **0.306** | 0.732 | 0.525 | 0.399 | 0.525 | 0.551 | tdoku | 1.00 |
+
+tdoku is **not** the fastest on: puzzles0_kaggle: fsss2 0.691, fsss2_locked 0.741, sk_bforce2 0.868, rust_sudoku 1.011, tdoku 1.037; puzzles1_unbiased: rust_sudoku 2.427, tdoku 2.829; puzzles2_17_clue: rust_sudoku 2.395, sk_bforce2 2.665, tdoku 2.868 (µs/puzzle).
+
 **First-solution mode (`-f`, limit=1), tuned clang, `-t5 -w2`** — µs/puzzle (lower is better); **bold** = fastest in the row.
 
 | dataset | tdoku | jczsolve | sk_bforce2 | fsss2 | fsss2_locked | rust_sudoku | fastest | tdoku ÷ fastest |
@@ -82,6 +110,8 @@ tdoku is **not** the fastest on: puzzles0_kaggle: fsss2 0.694, fsss2_locked 0.70
 | puzzles4_forum_hardest_1905 | **19.79** | 35.32 | 58.86 | 40.23 | 58.10 | 29.69 | tdoku | 1.00 |
 | puzzles5_forum_hardest_1905_11+ | **23.04** | 43.66 | 75.73 | 45.29 | 69.82 | 37.83 | tdoku | 1.00 |
 | puzzles6_forum_hardest_1106 | **34.19** | 90.46 | 160.3 | 90.54 | 120.8 | 69.95 | tdoku | 1.00 |
+| puzzles7_serg_benchmark | **1.823** | 3.354 | 2.903 | 2.159 | 4.871 | 2.021 | tdoku | 1.00 |
+| puzzles8_gen_puzzles | **0.244** | 0.766 | 0.574 | 0.442 | 0.475 | 0.617 | tdoku | 1.00 |
 
 tdoku is **not** the fastest on: puzzles0_kaggle: fsss2 0.623, fsss2_locked 0.674, sk_bforce2 0.931, tdoku 1.020; puzzles2_17_clue: rust_sudoku 2.134, tdoku 2.654 (µs/puzzle).
 
@@ -92,7 +122,36 @@ still uniqueness checks; fsss2 switches to a has-any-solution routine; tdoku add
 ## 2. Ratios (same solver, same test set)
 
 Numerator and denominator come from separate runs (and the tuned-clang uniqueness run used `-t15 -w5`
-against `-t5 -w2` for the others), each a single run on a shared VM: treat differences of a few percent as noise.
+against `-t5 -w2` for the others), each a single run on a shared VM. The sk_bforce2 column of the last table is a
+noise gauge (identical work in both modes; observed 0.97 to 1.18): differences below about 20 % are unresolved.
+
+**Portable ÷ tuned clang, uniqueness mode (>1 = the x86-64-v3 build is slower)**
+
+| dataset | tdoku | jczsolve | sk_bforce2 | fsss2 | fsss2_locked | rust_sudoku |
+|---|---:|---:|---:|---:|---:|---:|
+| puzzles0_kaggle | 1.13 | 0.94 | 0.92 | 1.00 | 1.05 | 0.99 |
+| puzzles1_unbiased | 1.15 | 0.97 | 1.10 | 1.01 | 1.05 | 1.01 |
+| puzzles2_17_clue | 1.07 | 1.00 | 0.93 | 0.97 | 0.94 | 0.96 |
+| puzzles3_magictour_top1465 | 1.14 | 0.94 | 0.96 | 0.96 | 1.00 | 1.06 |
+| puzzles4_forum_hardest_1905 | 1.13 | 0.99 | 0.98 | 1.00 | 0.98 | 0.95 |
+| puzzles5_forum_hardest_1905_11+ | 1.07 | 0.89 | 1.04 | 1.01 | 0.91 | 0.98 |
+| puzzles6_forum_hardest_1106 | 1.07 | 1.04 | 1.05 | 1.05 | 1.07 | 1.03 |
+| puzzles7_serg_benchmark | 1.08 | 0.96 | 1.01 | 1.02 | 0.97 | 0.98 |
+| puzzles8_gen_puzzles | 1.22 | 1.00 | 0.90 | 0.96 | 1.02 | 0.88 |
+
+**gcc ÷ clang, both tuned, uniqueness mode (>1 = gcc slower)**
+
+| dataset | tdoku | jczsolve | sk_bforce2 | fsss2 | fsss2_locked | rust_sudoku |
+|---|---:|---:|---:|---:|---:|---:|
+| puzzles0_kaggle | 1.00 | 0.97 | 0.94 | 1.03 | 1.03 | 1.01 |
+| puzzles1_unbiased | – | – | – | – | – | – |
+| puzzles2_17_clue | – | – | – | – | – | – |
+| puzzles3_magictour_top1465 | – | – | – | – | – | – |
+| puzzles4_forum_hardest_1905 | – | – | – | – | – | – |
+| puzzles5_forum_hardest_1905_11+ | – | – | – | – | – | – |
+| puzzles6_forum_hardest_1106 | – | – | – | – | – | – |
+| puzzles7_serg_benchmark | – | – | – | – | – | – |
+| puzzles8_gen_puzzles | – | – | – | – | – | – |
 
 **First-solution ÷ uniqueness, tuned clang (<1 = first-solution mode is cheaper)**
 
@@ -105,163 +164,163 @@ against `-t5 -w2` for the others), each a single run on a shared VM: treat diffe
 | puzzles4_forum_hardest_1905 | 0.59 | 0.55 | 0.97 | 0.53 | 0.54 | 0.51 |
 | puzzles5_forum_hardest_1905_11+ | 0.55 | 0.48 | 1.04 | 0.49 | 0.51 | 0.53 |
 | puzzles6_forum_hardest_1106 | 0.51 | 0.59 | 1.11 | 0.53 | 0.53 | 0.55 |
-| puzzles7_serg_benchmark | 0.97 | 0.99 | – | – | – | – |
-| puzzles8_gen_puzzles | – | – | – | – | – | – |
+| puzzles7_serg_benchmark | 0.97 | 0.99 | 1.05 | 0.78 | 0.87 | 0.94 |
+| puzzles8_gen_puzzles | 0.97 | 1.04 | 0.99 | 1.06 | 0.92 | 0.99 |
 
 ## 3. Per dataset — UNIQUENESS mode (limit=2), all solvers
 
 ### puzzles0_kaggle
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| fsss2 | 0.694 | 1,440,435 | 0.00 | 100.0% | -t15 -w5 |
-| fsss2_locked | 0.706 | 1,416,508 | 0.00 | 100.0% | -t15 -w5 |
-| tdoku | 0.917 | 1,089,976 | 0.00 | 100.0% | -t15 -w5 |
-| sk_bforce2 | 0.947 | 1,056,284 | 0.00 | 100.0% | -t15 -w5 |
-| rust_sudoku | 1.020 | 980,774 | 0.00 | 100.0% | -t15 -w5 |
-| _tdev_basic_heuristic | 1.292 | 774,205 | 0.00 | 100.0% | -t3 -w1 |
-| jczsolve | 1.937 | 516,294 | 0.00 | 100.0% | -t15 -w5 |
-| jsolve | 2.616 | 382,239 | 0.00 | 100.0% | -t3 -w1 |
-| _tdev_basic | 2.867 | 348,795 | 54.40 | 0.0% | -t3 -w1 |
-| lhl_sudoku | 2.971 | 336,593 | 0.00 | 100.0% | -t3 -w1 |
-| fsss | 3.102 | 322,328 | 0.00 | 100.0% | -t3 -w1 |
-| zerodoku | 3.274 | 305,467 | 0.00 | 100.0% | -t3 -w1 |
-| bb_sudoku | 4.356 | 229,578 | 0.00 | 100.0% | -t3 -w1 |
-| kudoku | 12.40 | 80,622 | 0.00 | 100.0% | -t3 -w1 |
-| fast_solv_9r2 | 13.27 | 75,363 | 0.00 | 100.0% | -t3 -w1 |
-| _tdev_dpll_triad_scc_h | 65.42 | 15,286 | 0.00 | 100.0% | -t3 -w1 |
-| _tdev_dpll_triad_scc_ih | 65.56 | 15,254 | 0.00 | 100.0% | -t3 -w1 |
-| _tdev_dpll_triad_scc_i | 66.18 | 15,111 | 0.00 | 100.0% | -t3 -w1 |
-| _tdev_dpll_triad | 69.91 | 14,303 | 0.00 | 100.0% | -t3 -w1 |
-| norvig | 78.58 | 12,725 | 0.00 | 100.0% | -t3 -w1 |
-| minisat_minimal | 105.7 | 9,465 | 0.00 | 100.0% | -t3 -w1 |
-| minisat_natural | 112.1 | 8,924 | 0.00 | 100.0% | -t3 -w1 |
-| minisat_complete | 136.7 | 7,314 | 0.00 | 100.0% | -t3 -w1 |
-| minisat_augmented | 185.9 | 5,379 | 0.00 | 100.0% | -t3 -w1 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| fsss2 | 0.694 | 1,440,435 | 0.00 | 100.0% | 0.715 | 1,398,810 | 0.00 | 100.0% | 0.691 | 1,446,211 | 0.00 | 100.0% | -t15 -w5 / -t5 -w2 / -t5 -w2 |
+| fsss2_locked | 0.706 | 1,416,508 | 0.00 | 100.0% | 0.725 | 1,379,521 | 0.00 | 100.0% | 0.741 | 1,349,220 | 0.00 | 100.0% | -t15 -w5 / -t5 -w2 / -t5 -w2 |
+| tdoku | 0.917 | 1,089,976 | 0.00 | 100.0% | 0.922 | 1,084,612 | 0.00 | 100.0% | 1.037 | 963,918 | 0.00 | 100.0% | -t15 -w5 / -t5 -w2 / -t5 -w2 |
+| sk_bforce2 | 0.947 | 1,056,284 | 0.00 | 100.0% | 0.887 | 1,127,266 | 0.00 | 100.0% | 0.868 | 1,151,940 | 0.00 | 100.0% | -t15 -w5 / -t5 -w2 / -t5 -w2 |
+| rust_sudoku | 1.020 | 980,774 | 0.00 | 100.0% | 1.028 | 972,859 | 0.00 | 100.0% | 1.011 | 989,438 | 0.00 | 100.0% | -t15 -w5 / -t5 -w2 / -t5 -w2 |
+| _tdev_basic_heuristic | 1.292 | 774,205 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| jczsolve | 1.937 | 516,294 | 0.00 | 100.0% | 1.870 | 534,816 | 0.00 | 100.0% | 1.821 | 549,240 | 0.00 | 100.0% | -t15 -w5 / -t5 -w2 / -t5 -w2 |
+| jsolve | 2.616 | 382,239 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_basic | 2.867 | 348,795 | 54.40 | 0.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| lhl_sudoku | 2.971 | 336,593 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| fsss | 3.102 | 322,328 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| zerodoku | 3.274 | 305,467 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| bb_sudoku | 4.356 | 229,578 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| kudoku | 12.40 | 80,622 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| fast_solv_9r2 | 13.27 | 75,363 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_h | 65.42 | 15,286 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_ih | 65.56 | 15,254 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_i | 66.18 | 15,111 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad | 69.91 | 14,303 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| norvig | 78.58 | 12,725 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_minimal | 105.7 | 9,465 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_natural | 112.1 | 8,924 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_complete | 136.7 | 7,314 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_augmented | 185.9 | 5,379 | 0.00 | 100.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
 
 ### puzzles1_unbiased
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| rust_sudoku | 2.407 | 415,510 | 1.86 | 40.2% | -t15 -w5 |
-| tdoku | 2.451 | 407,980 | 1.13 | 47.5% | -t15 -w5 |
-| fsss2 | 3.002 | 333,131 | 2.01 | 35.2% | -t15 -w5 |
-| sk_bforce2 | 3.134 | 319,072 | 1.61 | 44.7% | -t15 -w5 |
-| jczsolve | 3.591 | 278,486 | 1.86 | 40.2% | -t15 -w5 |
-| fsss2_locked | 3.778 | 264,710 | 1.48 | 45.0% | -t15 -w5 |
-| fsss | 5.158 | 193,880 | 1.51 | 45.0% | -t3 -w1 |
-| jsolve | 5.195 | 192,501 | 1.44 | 45.0% | -t3 -w1 |
-| bb_sudoku | 8.241 | 121,341 | 2.89 | 45.0% | -t3 -w1 |
-| _tdev_basic_heuristic | 12.41 | 80,610 | 29.25 | 1.1% | -t3 -w1 |
-| zerodoku | 13.55 | 73,810 | 2.18 | 35.2% | -t3 -w1 |
-| kudoku | 17.71 | 56,472 | 1.98 | 35.2% | -t3 -w1 |
-| lhl_sudoku | 20.53 | 48,704 | 27.39 | 1.1% | -t3 -w1 |
-| fast_solv_9r2 | 22.14 | 45,171 | 2.16 | 35.2% | -t3 -w1 |
-| _tdev_dpll_triad | 91.52 | 10,926 | 1.44 | 47.4% | -t3 -w1 |
-| norvig | 93.77 | 10,664 | 2.16 | 35.2% | -t3 -w1 |
-| _tdev_dpll_triad_scc_ih | 105.6 | 9,469 | 0.46 | 64.6% | -t3 -w1 |
-| _tdev_dpll_triad_scc_h | 105.6 | 9,466 | 0.80 | 47.4% | -t3 -w1 |
-| _tdev_dpll_triad_scc_i | 121.9 | 8,204 | 0.65 | 64.6% | -t3 -w1 |
-| minisat_complete | 207.5 | 4,819 | 4.23 | 35.4% | -t3 -w1 |
-| minisat_augmented | 286.2 | 3,494 | 2.66 | 45.0% | -t3 -w1 |
-| minisat_natural | 386.1 | 2,590 | 51.11 | 1.1% | -t3 -w1 |
-| minisat_minimal | 414.5 | 2,412 | 62.38 | 1.1% | -t3 -w1 |
-| _tdev_basic | 903.8 | 1,106 | 31,600.85 | 0.0% | -t3 -w1 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| rust_sudoku | 2.407 | 415,510 | 1.86 | 40.2% | – | – | – | – | 2.427 | 412,034 | 1.86 | 40.2% | -t15 -w5 / – / -t5 -w2 |
+| tdoku | 2.451 | 407,980 | 1.13 | 47.5% | – | – | – | – | 2.829 | 353,420 | 1.13 | 47.5% | -t15 -w5 / – / -t5 -w2 |
+| fsss2 | 3.002 | 333,131 | 2.01 | 35.2% | – | – | – | – | 3.022 | 330,884 | 2.01 | 35.2% | -t15 -w5 / – / -t5 -w2 |
+| sk_bforce2 | 3.134 | 319,072 | 1.61 | 44.7% | – | – | – | – | 3.437 | 290,920 | 1.61 | 44.7% | -t15 -w5 / – / -t5 -w2 |
+| jczsolve | 3.591 | 278,486 | 1.86 | 40.2% | – | – | – | – | 3.479 | 287,434 | 1.86 | 40.2% | -t15 -w5 / – / -t5 -w2 |
+| fsss2_locked | 3.778 | 264,710 | 1.48 | 45.0% | – | – | – | – | 3.980 | 251,273 | 1.48 | 45.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss | 5.158 | 193,880 | 1.51 | 45.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| jsolve | 5.195 | 192,501 | 1.44 | 45.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| bb_sudoku | 8.241 | 121,341 | 2.89 | 45.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_basic_heuristic | 12.41 | 80,610 | 29.25 | 1.1% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| zerodoku | 13.55 | 73,810 | 2.18 | 35.2% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| kudoku | 17.71 | 56,472 | 1.98 | 35.2% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| lhl_sudoku | 20.53 | 48,704 | 27.39 | 1.1% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| fast_solv_9r2 | 22.14 | 45,171 | 2.16 | 35.2% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad | 91.52 | 10,926 | 1.44 | 47.4% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| norvig | 93.77 | 10,664 | 2.16 | 35.2% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_ih | 105.6 | 9,469 | 0.46 | 64.6% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_h | 105.6 | 9,466 | 0.80 | 47.4% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_i | 121.9 | 8,204 | 0.65 | 64.6% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_complete | 207.5 | 4,819 | 4.23 | 35.4% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_augmented | 286.2 | 3,494 | 2.66 | 45.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_natural | 386.1 | 2,590 | 51.11 | 1.1% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_minimal | 414.5 | 2,412 | 62.38 | 1.1% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_basic | 903.8 | 1,106 | 31,600.85 | 0.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
 
 ### puzzles2_17_clue
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| rust_sudoku | 2.505 | 399,260 | 1.74 | 70.5% | -t15 -w5 |
-| tdoku | 2.687 | 372,147 | 0.61 | 78.7% | -t15 -w5 |
-| sk_bforce2 | 2.872 | 348,133 | 1.02 | 74.2% | -t15 -w5 |
-| jczsolve | 3.576 | 279,669 | 1.75 | 70.5% | -t15 -w5 |
-| fsss2_locked | 3.719 | 268,892 | 0.95 | 76.0% | -t15 -w5 |
-| fsss2 | 4.659 | 214,636 | 4.46 | 44.6% | -t15 -w5 |
-| fsss | 5.022 | 199,122 | 0.94 | 76.0% | -t3 -w1 |
-| jsolve | 5.742 | 174,156 | 0.77 | 76.0% | -t3 -w1 |
-| bb_sudoku | 7.522 | 132,948 | 1.55 | 76.0% | -t3 -w1 |
-| zerodoku | 21.20 | 47,174 | 4.81 | 44.6% | -t3 -w1 |
-| kudoku | 23.23 | 43,045 | 4.57 | 44.6% | -t3 -w1 |
-| fast_solv_9r2 | 31.85 | 31,398 | 4.47 | 44.5% | -t3 -w1 |
-| _tdev_dpll_triad | 71.63 | 13,961 | 0.78 | 78.7% | -t3 -w1 |
-| _tdev_dpll_triad_scc_i | 77.98 | 12,824 | 0.22 | 88.5% | -t3 -w1 |
-| _tdev_dpll_triad_scc_ih | 83.55 | 11,969 | 0.13 | 88.5% | -t3 -w1 |
-| _tdev_dpll_triad_scc_h | 83.83 | 11,929 | 0.27 | 78.7% | -t3 -w1 |
-| norvig | 111.5 | 8,968 | 4.98 | 44.1% | -t3 -w1 |
-| minisat_complete | 186.2 | 5,369 | 5.06 | 43.8% | -t3 -w1 |
-| minisat_augmented | 228.3 | 4,381 | 1.05 | 75.7% | -t3 -w1 |
-| _tdev_basic_heuristic | 946.7 | 1,056 | 5,431.11 | 0.0% | -t3 -w1 |
-| lhl_sudoku | 2,187 | 457 | 6,199.63 | 0.0% | -t3 -w1 |
-| minisat_natural | 4,392 | 228 | 669.55 | 0.0% | -t3 -w1 |
-| minisat_minimal | 4,697 | 213 | 712.61 | 0.0% | -t3 -w1 |
-| _tdev_basic | 370,370 | 3 | 15,822,184.08 | 0.0% | -t3 -w1 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| rust_sudoku | 2.505 | 399,260 | 1.74 | 70.5% | – | – | – | – | 2.395 | 417,609 | 1.74 | 70.5% | -t15 -w5 / – / -t5 -w2 |
+| tdoku | 2.687 | 372,147 | 0.61 | 78.7% | – | – | – | – | 2.868 | 348,629 | 0.61 | 78.7% | -t15 -w5 / – / -t5 -w2 |
+| sk_bforce2 | 2.872 | 348,133 | 1.02 | 74.2% | – | – | – | – | 2.665 | 375,294 | 1.02 | 74.2% | -t15 -w5 / – / -t5 -w2 |
+| jczsolve | 3.576 | 279,669 | 1.75 | 70.5% | – | – | – | – | 3.560 | 280,868 | 1.75 | 70.5% | -t15 -w5 / – / -t5 -w2 |
+| fsss2_locked | 3.719 | 268,892 | 0.95 | 76.0% | – | – | – | – | 3.499 | 285,822 | 0.95 | 76.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2 | 4.659 | 214,636 | 4.46 | 44.6% | – | – | – | – | 4.522 | 221,145 | 4.46 | 44.6% | -t15 -w5 / – / -t5 -w2 |
+| fsss | 5.022 | 199,122 | 0.94 | 76.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| jsolve | 5.742 | 174,156 | 0.77 | 76.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| bb_sudoku | 7.522 | 132,948 | 1.55 | 76.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| zerodoku | 21.20 | 47,174 | 4.81 | 44.6% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| kudoku | 23.23 | 43,045 | 4.57 | 44.6% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| fast_solv_9r2 | 31.85 | 31,398 | 4.47 | 44.5% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad | 71.63 | 13,961 | 0.78 | 78.7% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_i | 77.98 | 12,824 | 0.22 | 88.5% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_ih | 83.55 | 11,969 | 0.13 | 88.5% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_dpll_triad_scc_h | 83.83 | 11,929 | 0.27 | 78.7% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| norvig | 111.5 | 8,968 | 4.98 | 44.1% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_complete | 186.2 | 5,369 | 5.06 | 43.8% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_augmented | 228.3 | 4,381 | 1.05 | 75.7% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_basic_heuristic | 946.7 | 1,056 | 5,431.11 | 0.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| lhl_sudoku | 2,187 | 457 | 6,199.63 | 0.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_natural | 4,392 | 228 | 669.55 | 0.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| minisat_minimal | 4,697 | 213 | 712.61 | 0.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
+| _tdev_basic | 370,370 | 3 | 15,822,184.08 | 0.0% | – | – | – | – | – | – | – | – | -t3 -w1 / – / – |
 
 ### puzzles3_magictour_top1465
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| tdoku | 6.822 | 146,591 | 9.05 | 7.9% | -t15 -w5 |
-| rust_sudoku | 11.27 | 88,758 | 20.64 | 2.3% | -t15 -w5 |
-| sk_bforce2 | 13.12 | 76,212 | 15.42 | 3.6% | -t15 -w5 |
-| jczsolve | 14.42 | 69,363 | 20.76 | 2.3% | -t15 -w5 |
-| fsss2_locked | 20.69 | 48,327 | 14.01 | 4.1% | -t15 -w5 |
-| fsss2 | 24.93 | 40,114 | 37.38 | 0.0% | -t15 -w5 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| tdoku | 6.822 | 146,591 | 9.05 | 7.9% | – | – | – | – | 7.809 | 128,053 | 9.05 | 7.9% | -t15 -w5 / – / -t5 -w2 |
+| rust_sudoku | 11.27 | 88,758 | 20.64 | 2.3% | – | – | – | – | 11.90 | 84,061 | 20.64 | 2.3% | -t15 -w5 / – / -t5 -w2 |
+| sk_bforce2 | 13.12 | 76,212 | 15.42 | 3.6% | – | – | – | – | 12.57 | 79,538 | 15.42 | 3.6% | -t15 -w5 / – / -t5 -w2 |
+| jczsolve | 14.42 | 69,363 | 20.76 | 2.3% | – | – | – | – | 13.53 | 73,912 | 20.76 | 2.3% | -t15 -w5 / – / -t5 -w2 |
+| fsss2_locked | 20.69 | 48,327 | 14.01 | 4.1% | – | – | – | – | 20.68 | 48,349 | 14.01 | 4.1% | -t15 -w5 / – / -t5 -w2 |
+| fsss2 | 24.93 | 40,114 | 37.38 | 0.0% | – | – | – | – | 23.92 | 41,806 | 37.38 | 0.0% | -t15 -w5 / – / -t5 -w2 |
 
 ### puzzles4_forum_hardest_1905
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| tdoku | 33.62 | 29,740 | 54.99 | 0.0% | -t15 -w5 |
-| rust_sudoku | 57.73 | 17,323 | 133.53 | 0.0% | -t15 -w5 |
-| sk_bforce2 | 60.40 | 16,556 | 103.31 | 0.0% | -t15 -w5 |
-| jczsolve | 64.64 | 15,471 | 138.54 | 0.0% | -t15 -w5 |
-| fsss2 | 75.50 | 13,245 | 117.97 | 0.0% | -t15 -w5 |
-| fsss2_locked | 107.4 | 9,310 | 97.58 | 0.0% | -t15 -w5 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| tdoku | 33.62 | 29,740 | 54.99 | 0.0% | – | – | – | – | 38.14 | 26,219 | 54.99 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| rust_sudoku | 57.73 | 17,323 | 133.53 | 0.0% | – | – | – | – | 54.85 | 18,230 | 133.53 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| sk_bforce2 | 60.40 | 16,556 | 103.31 | 0.0% | – | – | – | – | 59.44 | 16,824 | 103.21 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| jczsolve | 64.64 | 15,471 | 138.54 | 0.0% | – | – | – | – | 64.22 | 15,572 | 138.54 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2 | 75.50 | 13,245 | 117.97 | 0.0% | – | – | – | – | 75.68 | 13,213 | 117.97 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2_locked | 107.4 | 9,310 | 97.58 | 0.0% | – | – | – | – | 105.3 | 9,501 | 97.49 | 0.0% | -t15 -w5 / – / -t5 -w2 |
 
 ### puzzles5_forum_hardest_1905_11+
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| tdoku | 41.78 | 23,935 | 64.98 | 0.0% | -t15 -w5 |
-| rust_sudoku | 71.25 | 14,036 | 161.98 | 0.0% | -t15 -w5 |
-| sk_bforce2 | 72.81 | 13,734 | 122.70 | 0.0% | -t15 -w5 |
-| jczsolve | 90.22 | 11,084 | 171.27 | 0.0% | -t15 -w5 |
-| fsss2 | 92.90 | 10,764 | 139.25 | 0.0% | -t15 -w5 |
-| fsss2_locked | 135.9 | 7,357 | 112.93 | 0.0% | -t15 -w5 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| tdoku | 41.78 | 23,935 | 64.98 | 0.0% | – | – | – | – | 44.55 | 22,445 | 64.98 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| rust_sudoku | 71.25 | 14,036 | 161.98 | 0.0% | – | – | – | – | 69.87 | 14,311 | 161.98 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| sk_bforce2 | 72.81 | 13,734 | 122.70 | 0.0% | – | – | – | – | 75.75 | 13,201 | 122.76 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| jczsolve | 90.22 | 11,084 | 171.27 | 0.0% | – | – | – | – | 80.39 | 12,439 | 171.04 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2 | 92.90 | 10,764 | 139.25 | 0.0% | – | – | – | – | 93.38 | 10,708 | 139.17 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2_locked | 135.9 | 7,357 | 112.93 | 0.0% | – | – | – | – | 123.8 | 8,075 | 112.91 | 0.0% | -t15 -w5 / – / -t5 -w2 |
 
 ### puzzles6_forum_hardest_1106
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| tdoku | 66.78 | 14,974 | 113.16 | 0.0% | -t15 -w5 |
-| rust_sudoku | 127.7 | 7,831 | 325.90 | 0.0% | -t15 -w5 |
-| sk_bforce2 | 144.5 | 6,920 | 271.01 | 0.0% | -t15 -w5 |
-| jczsolve | 152.1 | 6,575 | 366.21 | 0.0% | -t15 -w5 |
-| fsss2 | 171.8 | 5,822 | 280.05 | 0.0% | -t15 -w5 |
-| fsss2_locked | 230.0 | 4,347 | 223.02 | 0.0% | -t15 -w5 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| tdoku | 66.78 | 14,974 | 113.16 | 0.0% | – | – | – | – | 71.44 | 13,997 | 113.16 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| rust_sudoku | 127.7 | 7,831 | 325.90 | 0.0% | – | – | – | – | 131.9 | 7,581 | 326.31 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| sk_bforce2 | 144.5 | 6,920 | 271.01 | 0.0% | – | – | – | – | 151.9 | 6,585 | 271.27 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| jczsolve | 152.1 | 6,575 | 366.21 | 0.0% | – | – | – | – | 158.5 | 6,311 | 366.37 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2 | 171.8 | 5,822 | 280.05 | 0.0% | – | – | – | – | 180.5 | 5,539 | 281.34 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2_locked | 230.0 | 4,347 | 223.02 | 0.0% | – | – | – | – | 245.8 | 4,068 | 223.11 | 0.0% | -t15 -w5 / – / -t5 -w2 |
 
 ### puzzles7_serg_benchmark
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| tdoku | 1.875 | 533,192 | 7.13 | 0.0% | -t15 -w5 |
-| rust_sudoku | 2.142 | 466,955 | 7.09 | 0.0% | -t15 -w5 |
-| sk_bforce2 | 2.770 | 361,007 | 7.07 | 0.0% | -t15 -w5 |
-| fsss2 | 2.780 | 359,738 | 7.75 | 0.0% | -t15 -w5 |
-| jczsolve | 3.379 | 295,928 | 7.09 | 0.0% | -t15 -w5 |
-| fsss2_locked | 5.615 | 178,103 | 7.60 | 0.0% | -t15 -w5 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| tdoku | 1.875 | 533,192 | 7.13 | 0.0% | – | – | – | – | 2.019 | 495,321 | 7.13 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| rust_sudoku | 2.142 | 466,955 | 7.09 | 0.0% | – | – | – | – | 2.090 | 478,578 | 7.09 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| sk_bforce2 | 2.770 | 361,007 | 7.07 | 0.0% | – | – | – | – | 2.810 | 355,820 | 7.07 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2 | 2.780 | 359,738 | 7.75 | 0.0% | – | – | – | – | 2.827 | 353,761 | 7.75 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| jczsolve | 3.379 | 295,928 | 7.09 | 0.0% | – | – | – | – | 3.237 | 308,889 | 7.09 | 0.0% | -t15 -w5 / – / -t5 -w2 |
+| fsss2_locked | 5.615 | 178,103 | 7.60 | 0.0% | – | – | – | – | 5.424 | 184,367 | 7.60 | 0.0% | -t15 -w5 / – / -t5 -w2 |
 
 ### puzzles8_gen_puzzles
 
-| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
-|---|---:|---:|---:|---:|---|
-| tdoku | 0.252 | 3,973,761 | 0.28 | 97.4% | -t15 -w5 |
-| fsss2 | 0.415 | 2,408,342 | 0.30 | 97.3% | -t15 -w5 |
-| fsss2_locked | 0.515 | 1,943,426 | 0.30 | 97.3% | -t15 -w5 |
-| sk_bforce2 | 0.582 | 1,717,156 | 0.30 | 97.4% | -t15 -w5 |
-| rust_sudoku | 0.625 | 1,599,882 | 0.29 | 97.3% | -t15 -w5 |
-| jczsolve | 0.735 | 1,359,632 | 0.31 | 97.3% | -t15 -w5 |
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | gcc native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | clang x86-64-v3 µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native / gcc native / clang x86-64-v3) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| tdoku | 0.252 | 3,973,761 | 0.28 | 97.4% | – | – | – | – | 0.306 | 3,263,184 | 0.28 | 97.4% | -t15 -w5 / – / -t5 -w2 |
+| fsss2 | 0.415 | 2,408,342 | 0.30 | 97.3% | – | – | – | – | 0.399 | 2,506,366 | 0.30 | 97.3% | -t15 -w5 / – / -t5 -w2 |
+| fsss2_locked | 0.515 | 1,943,426 | 0.30 | 97.3% | – | – | – | – | 0.525 | 1,905,465 | 0.30 | 97.3% | -t15 -w5 / – / -t5 -w2 |
+| sk_bforce2 | 0.582 | 1,717,156 | 0.30 | 97.4% | – | – | – | – | 0.525 | 1,904,099 | 0.30 | 97.4% | -t15 -w5 / – / -t5 -w2 |
+| rust_sudoku | 0.625 | 1,599,882 | 0.29 | 97.3% | – | – | – | – | 0.551 | 1,815,049 | 0.29 | 97.3% | -t15 -w5 / – / -t5 -w2 |
+| jczsolve | 0.735 | 1,359,632 | 0.31 | 97.3% | – | – | – | – | 0.732 | 1,366,059 | 0.31 | 97.3% | -t15 -w5 / – / -t5 -w2 |
 
 ## 4. Per dataset — FIRST-SOLUTION mode (`-f`, limit=1), top set
 
@@ -347,5 +406,20 @@ against `-t5 -w2` for the others), each a single run on a shared VM: treat diffe
 | solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
 |---|---:|---:|---:|---:|---|
 | tdoku | 1.823 | 548,446 | 6.47 | 0.0% | -t5 -w2 |
+| rust_sudoku | 2.021 | 494,818 | 6.51 | 0.0% | -t5 -w2 |
+| fsss2 | 2.159 | 463,281 | 7.06 | 0.0% | -t5 -w2 |
+| sk_bforce2 | 2.903 | 344,513 | 7.07 | 0.0% | -t5 -w2 |
 | jczsolve | 3.354 | 298,125 | 6.51 | 0.0% | -t5 -w2 |
+| fsss2_locked | 4.871 | 205,301 | 6.93 | 0.0% | -t5 -w2 |
+
+### puzzles8_gen_puzzles
+
+| solver | clang native µs/puzzle | puzzles/s | guesses/puzzle | %no-guess | args (clang native) |
+|---|---:|---:|---:|---:|---|
+| tdoku | 0.244 | 4,099,337 | 0.27 | 97.4% | -t5 -w2 |
+| fsss2 | 0.442 | 2,264,977 | 0.29 | 97.3% | -t5 -w2 |
+| fsss2_locked | 0.475 | 2,106,185 | 0.28 | 97.3% | -t5 -w2 |
+| sk_bforce2 | 0.574 | 1,741,389 | 0.30 | 97.4% | -t5 -w2 |
+| rust_sudoku | 0.617 | 1,620,621 | 0.27 | 97.3% | -t5 -w2 |
+| jczsolve | 0.766 | 1,304,955 | 0.30 | 97.3% | -t5 -w2 |
 

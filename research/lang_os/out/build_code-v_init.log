@@ -46,3 +46,4 @@ warning: method `to_array` is never used
     |                ^^^^^^^^
 
 warning: `sudoku-engine` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 11.15s

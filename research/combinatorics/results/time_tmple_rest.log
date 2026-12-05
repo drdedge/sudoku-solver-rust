@@ -1,0 +1,11 @@
+tdoku_port                 puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.8082 best_us=6.7697 guesses=8.9447
+tmple                      puzzles3_magictour_top1465         limit=2 status="ok" median_us=10.4937 best_us=10.4606 guesses=7.8171
+tdoku_port                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.4448 best_us=2.4318 guesses=0.5412
+tmple                      puzzles2_17_clue                   limit=2 status="ok" median_us=2.6921 best_us=2.6651 guesses=0.4128
+tdoku_port                 puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.6592 best_us=1.6484 guesses=7.3150
+tmple                      puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.7769 best_us=2.1763 guesses=7.3150
+tdoku_port                 puzzles0_kaggle                    limit=2 status="ok" median_us=0.8046 best_us=0.7943 guesses=0.0000
+tmple                      puzzles0_kaggle                    limit=2 status="ok" median_us=1.0190 best_us=0.8276 guesses=0.0000
+tdoku_port                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.3439 best_us=0.2526 guesses=0.2596
+tmple                      puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.4682 best_us=0.3324 guesses=0.2590
+Sat Dec  5 13:56:45 UTC 2026

@@ -1,0 +1,8 @@
+tdoku_port                 puzzles1_unbiased                  limit=1 status="ok" median_us=2.1236 best_us=2.1051 guesses=1.0130
+f_pr                       puzzles1_unbiased                  limit=1 status="ok" median_us=2.3208 best_us=2.1292 guesses=0.8151
+f_pr2_fail1                puzzles1_unbiased                  limit=1 status="ok" median_us=2.1558 best_us=2.1203 guesses=0.9651
+f_pr2_w120f                puzzles1_unbiased                  limit=1 status="ok" median_us=2.3866 best_us=2.1635 guesses=0.9446
+tdoku_port                 puzzles1_unbiased                  limit=2 status="ok" median_us=2.3869 best_us=2.3666 guesses=1.1125
+f_pr                       puzzles1_unbiased                  limit=2 status="ok" median_us=2.5794 best_us=2.4913 guesses=0.8700
+f_pr2_fail1                puzzles1_unbiased                  limit=2 status="ok" median_us=2.3341 best_us=2.3154 guesses=1.0466
+f_pr2_w120f                puzzles1_unbiased                  limit=2 status="ok" median_us=2.8756 best_us=2.4079 guesses=1.0253

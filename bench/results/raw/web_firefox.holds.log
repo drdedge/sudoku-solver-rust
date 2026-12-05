@@ -7,3 +7,8 @@
 2026-12-05 14:04:38Z firefox main: exit 0; 6 of 30 pending units done; waited 232 s for the lock, held it 65 s
 2026-12-05 14:09:09Z firefox main: exit 0; 10 of 24 pending units done; waited 202 s for the lock, held it 69 s
 2026-12-05 14:12:51Z firefox main: exit 0; 12 of 14 pending units done; waited 149 s for the lock, held it 73 s
+2026-12-05 14:20:37Z firefox main: exit 0; 2 of 2 pending units done; waited 447 s for the lock, held it 19 s
+2026-12-05 14:29:31Z firefox competitors: exit 0; 13 of 185 pending units done; waited 462 s for the lock, held it 72 s
+2026-12-05 14:35:18Z firefox competitors: exit 0; 16 of 172 pending units done; waited 274 s for the lock, held it 72 s
+2026-12-05 14:40:39Z firefox competitors: exit 0; 14 of 156 pending units done; waited 246 s for the lock, held it 75 s
+2026-12-05 14:44:58Z firefox competitors: exit 0; 13 of 142 pending units done; waited 190 s for the lock, held it 69 s
