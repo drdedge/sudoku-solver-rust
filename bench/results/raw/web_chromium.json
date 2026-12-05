@@ -56,7 +56,7 @@
   "totalMemGiB": 15.7
  },
  "project": {
-  "repoHead": "a9839896d9a448543f640abf283c5ba6a1341014",
+  "repoHead": "f3173125325b2c7625fe9eb5f5f3adeca8b7f375",
   "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
   "emsdkVersion": "7.0.3",
   "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
@@ -10085,6 +10085,1001 @@
    ],
    "project": {
     "repoHead": "a9839896d9a448543f640abf283c5ba6a1341014",
+    "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
+    "emsdkVersion": "7.0.3",
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
+    "wasmManifest": {
+     "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
+     "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
+     "clang": "clang version 24.0.0git (https://github.com/llvm/llvm-project 3a13d53cbb69e6ed4b1c6ddc1eb0d335f6c9add4)",
+     "commonFlags": "-O3 -std=c++17 -DNDEBUG",
+     "linkFlags": "--no-entry -sSTANDALONE_WASM=1 -sEXPORTED_FUNCTIONS=_tdoku_solve,_tdoku_solve_batch,_malloc,_free -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432",
+     "shimSha256": "026b64c81becb81407cafa591dfbf652e7f646e819b66b30ea74734a2ad3dabb",
+     "patchSha256": "a242bea8878a30d55ddce213e226ff4595f5a18d5a95b3345d33bd4fc58b5767",
+     "builds": [
+      {
+       "file": "tdoku_sse2.wasm",
+       "variant": "sse2",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -msse2",
+       "bytes": 54773,
+       "gzipBytes": 11362,
+       "sha256": "76569c06f0ffcc0aa2ab01c46972bb12ab5aafa5935944afc396453cdc2eec5c"
+      },
+      {
+       "file": "tdoku_sse2_firstsol.wasm",
+       "variant": "sse2",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -msse2",
+       "bytes": 54765,
+       "gzipBytes": 11367,
+       "sha256": "c3b4bce25d4ce81636af1ad23d6c5deff7f3d9010fade7698d7b74052759cd46"
+      },
+      {
+       "file": "tdoku_ssse3.wasm",
+       "variant": "ssse3",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -mssse3",
+       "bytes": 43935,
+       "gzipBytes": 10116,
+       "sha256": "59e4a2fa5fa469665248c46690e58c4111da10eeeb7eb254422f3c6a673300b2"
+      },
+      {
+       "file": "tdoku_ssse3_firstsol.wasm",
+       "variant": "ssse3",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -mssse3",
+       "bytes": 43927,
+       "gzipBytes": 10123,
+       "sha256": "c5670a887dd2bb0f7a6010cdf1d8cf381409efc952688e0b2778310e8ebef930"
+      },
+      {
+       "file": "tdoku_sse41.wasm",
+       "variant": "sse41",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -msse4.1",
+       "bytes": 43121,
+       "gzipBytes": 10031,
+       "sha256": "9cce5c6a0e11a002b8b6a226d2f945d301b03238e42d2f8b3b3bbf7c5365c26b"
+      },
+      {
+       "file": "tdoku_sse41_firstsol.wasm",
+       "variant": "sse41",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -msse4.1",
+       "bytes": 43113,
+       "gzipBytes": 10037,
+       "sha256": "b9b9d49aa0403bae26d547dc6bb75cae8002570c225d8f5ddfc2ac350907fca5"
+      },
+      {
+       "file": "tdoku_sse42.wasm",
+       "variant": "sse42",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -msse4.2",
+       "bytes": 43017,
+       "gzipBytes": 10020,
+       "sha256": "d94da9ade79c74888257466b3f5688d84ef845fa47b41ac167c76b652fa73590"
+      },
+      {
+       "file": "tdoku_sse42_firstsol.wasm",
+       "variant": "sse42",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -msse4.2",
+       "bytes": 43009,
+       "gzipBytes": 10024,
+       "sha256": "7961d59a43ffdcd4adf882c42685b3869cbec0e837836356b2a522925972b321"
+      },
+      {
+       "file": "tdoku_avx.wasm",
+       "variant": "avx",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -mavx",
+       "bytes": 43017,
+       "gzipBytes": 10018,
+       "sha256": "d94da9ade79c74888257466b3f5688d84ef845fa47b41ac167c76b652fa73590"
+      },
+      {
+       "file": "tdoku_avx_firstsol.wasm",
+       "variant": "avx",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -mavx",
+       "bytes": 43009,
+       "gzipBytes": 10022,
+       "sha256": "7961d59a43ffdcd4adf882c42685b3869cbec0e837836356b2a522925972b321"
+      },
+      {
+       "file": "tdoku_avx2.wasm",
+       "variant": "avx2",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -mavx2",
+       "bytes": 39461,
+       "gzipBytes": 10225,
+       "sha256": "a5f084c30fd69c55afb753ca4053d87d643c3a64c44e9bbf206a32e683f4a2d6"
+      },
+      {
+       "file": "tdoku_avx2_firstsol.wasm",
+       "variant": "avx2",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -mavx2",
+       "bytes": 39453,
+       "gzipBytes": 10233,
+       "sha256": "7ecc6dd9c28633e68fcbcba7e5d2e7f8e2e73a4a05adc21a135685189f32c7fb"
+      }
+     ]
+    },
+    "engineJsSha256": "442ccebd1c81c9801da0f597455edf02be4b7ff6e4bdab7bba0c4a008bdf879c",
+    "refSha256": [
+     "f9b8ed0ffb9b9cd44055ac4d431a4bce84698c7306fce71c86f2050934e752fb  puzzles0_kaggle.sol",
+     "d47f40fb265632b3eb6ba0fbd82c5261c0a228e275d5747d520acda5de76c1cf  puzzles2_17_clue.sol",
+     "755e70e620fb276bbbcf229d5ec20b04af5126ffa7d399cd1fffde46036e83f6  puzzles3_magictour_top1465.sol",
+     "e475757bd01ea19b2ee6812a5cc3c7844d100cce5180e8f0fb585ec9ccec1972  puzzles5_forum_hardest_1905_11+.sol",
+     "9f456753bdc309eaba536de05634e59d7487103e7372a188261e61fdf8b012de  puzzles6_forum_hardest_1106.sol"
+    ],
+    "harnessSha256": {
+     "index.html": "37657ce910412a8a1173a88e56b58d0e163cd641916778e6164443270b32357e",
+     "main.js": "bb9e4f8fa91cb7d45625849586cf371851b7c0611dd5942ef695abcc113a9b02",
+     "worker.js": "166abb7da7b7a65ea79db1109a5cd7a1bcbbcd65823b15973197549c79d14cd0",
+     "lib/passes.js": "c68cb9a614246f3053cce2a81202aef82cdd3e91c599a11fc86515788d70700a",
+     "lib/units.js": "e4b9ea4f32150fd1006d73f64a00380cd4307b7004c09d38c6bb58446c7695f2",
+     "run.mjs": "f566667ebc18fa4becd8d3ec1608e38daeace571829549f9c68c657042cfe9b6",
+     "run_matrix.mjs": "cf45d2a538233533f5c82e654a58c08200a8c307f1514b40875fd94ed12a0b1f",
+     "adapters/_competitor.js": "99d182a7e06ada9c56e2f7afaf40df4a57a1c71ad8476b6a24a19ff353b97e43",
+     "adapters/_rivalwasm.js": "c2026ce199c024152b93b24ab038c5ec541b8838cf60db631989e57c1f0abb67",
+     "adapters/_rustwasm.js": "6a27e370811e562401eacdc7c4fd59dd388dd3405d3c483c3e5cc1179274e051",
+     "adapters/_tdoku.js": "56b74cb02c49c40390735fa4189ed238c7d5ed50d346e5bb942c038fbc0ba9a8",
+     "adapters/algorithm-ts-sudoku.js": "a5de4e7e2dece04222826ed7f2c7c8349b0e6bb8c99556eea9e3ba34ca17d3eb",
+     "adapters/cedwards036-sudoku-solver.js": "2beb3af9bf9c676e25da4ccbbfa77829bc23f500a083aa40d232dfd37efc9534",
+     "adapters/chamodanethra-sudoku-solver-wasm.js": "0463b354c9cfd2030b338333d82c862be8bcaaf762c308b49d65f592e282eef0",
+     "adapters/edracoon-sudoku-solver-wasm.js": "3a589b07eb4d4015630fe1987af91ecb66d72ea54cb37e7b5bd2602dd117f97b",
+     "adapters/engine-js.js": "aeaed8699a2e16b8c33cb2cbe4e49e8ddd6fce2f829c1bb56c070d107bade14a",
+     "adapters/fast-sudoku-solver.js": "ef53e768b345637a388601eaeef36c83c9bb42e6e332ca7d01167c7135736101",
+     "adapters/forfuns-sudoku.js": "8712c744350152e1c83582a08804f51c53d3ee390a6b55ea2640eb5004783d52",
+     "adapters/index.js": "60add51769e469e76d548448e1eb2d5224103d565b641780bc15bb431a9af1ee",
+     "adapters/jons-sudoku-solver.js": "7ff82edd04fb083918f5f553a9ceb59ebc383ffabed2bcb4a05d09ea2acb8850",
+     "adapters/js-sudoku-solver.js": "8aa068d96ca5d3a790f229eb15fed2176e786ad9e764209de42a91894b2ab4e6",
+     "adapters/lisudoku-solver.js": "7ba4c23143d0f766cd163c2551e5eaad82ea43f463da33904d1b272449acd6c6",
+     "adapters/lulek1410-sudokudlx.js": "97d9257903131753b2729fbb226828b27d60eadc69ebff7b0da210839b17a497",
+     "adapters/mattflow-sudoku-solver.js": "cc672af4fd03472626f2c75fbffdff6625df5bac83c5edccc293b9f1304dec7e",
+     "adapters/openzeloku.js": "596e2d09af1cab1c45b59287d4bad7f8476ceed3d4416f09ea1768228f70b4e1",
+     "adapters/pyroth-sodo.js": "e1ed62db63d8b927854aead27b4100ab0035963fbf3ca48cefbc7d4275b2c58e",
+     "adapters/qqwing.js": "f8dbd8215adf3ac35ca92698894fdbbf1f78ccb05716f045a04d61b2dff742ee",
+     "adapters/rival-fastdoku-wasm.js": "a2737a3f7fc150bb14f545e8e542e82735ba91f95cf908041a5481a30bf8b906",
+     "adapters/rival-hydrosudoku-wasm.js": "0e53c8d9c5dcb2ff8c3858e72224978e036b7e488ce545c85dcb962912db42ef",
+     "adapters/rust-sudoku-solver.js": "49e3f93563890c396b1b024eec87ad426018efff89a34b33e7e5a4f0e2e7bbde",
+     "adapters/rust-wasm-faithful-nosimd.js": "ea9f5cb893ef5c9e5ec3f1a88e42eebc2543e3c191052ac2b7d283bb8ca53d64",
+     "adapters/rust-wasm-faithful-simd.js": "d156cba5f02ada7b44f354cf3d79d2acba9a1c4b084e824c0a26e896475cedaa",
+     "adapters/rust-wasm-tdoku-port-nosimd.js": "85bb779550a42c2271e1717fdf037a2eba126f2350ece689283736fbfa8e6fb9",
+     "adapters/rust-wasm-tdoku-port-simd.js": "46d1ca6235a151d7d441996e7584de8c93b733fddc1d9ea2e498e8e83ca5e74d",
+     "adapters/rustoku-wasm.js": "89ede7b72039c42f1281d11d170b5d3dedb3ddc66b69dda222d1ed3f4306c91e",
+     "adapters/sudogame.js": "fbf034acc975539428a831f82107dc2720a2ff5b4ff1df6318e6f7efcb7f7663",
+     "adapters/sudoku-core-solve.js": "e3852e88e602da7edd6ff6eea391060845be2177ba0ebedf32824f623a408f99",
+     "adapters/sudoku-core.js": "2530d283ed411f197a4d68b794a718b04d60eabe84e76078c9415cf73add7ec9",
+     "adapters/sudoku-dlx.js": "8f27c3a23c944826db6f023c3872b198dd791bb799e4d63b66cf4d76dbbf631b",
+     "adapters/sudoku-multi-solver.js": "27095c4bf9ec3b090eb5bb21fabb14332de4078f574eeedc4f3279bed024cf6d",
+     "adapters/sudoku-rust.js": "bb79c7b4e7616b6889559d822c25fb74ea59bbbc85fa2a94e236e7e012978c78",
+     "adapters/sudoku-umd.js": "aa29919f208c84b5e566bc753463b1e35ad17b493cf952a11b69e0c632d397e4",
+     "adapters/sudoku-vision-solver.js": "8420c6d3d99949a2bd9fb9ac794626f07262ba48952c863b8599703770f44620",
+     "adapters/sudoku.js": "1df96aaa44cd31099eb45296138fb9f28438d01044982d05f87990d71a65469a",
+     "adapters/sudokublitz.js": "7a3a50696c1d50ed01e6ed442c89f568bf6596ca822b413b88639c56bc7e27a6",
+     "adapters/tdoku-avx-firstsol.js": "fcdc9daa0f08d6af586efde4fb7802a0afbde95b3aa32b2df33096606afd07a2",
+     "adapters/tdoku-avx.js": "c21ec852cf3e3e3be849f789b84b48cd5f129d741e613ba8c3f8edef53eaf7e5",
+     "adapters/tdoku-avx2-firstsol.js": "db288d331e219eeafbfdef32d167a453f8069503a697b719bc169885a02a2096",
+     "adapters/tdoku-avx2.js": "666d97406a12ad71ddcce19f886539413744b916998964b75fcc507af4ac0a7b",
+     "adapters/tdoku-sse2-firstsol.js": "a594e10ed1a8300379037a4ec60de55ad4af171aea320dd59d68f8b7eab4febc",
+     "adapters/tdoku-sse2.js": "5fee35cd5ea498da19391db15932055f192edaccb41f5427e5f31c452d1792a9",
+     "adapters/tdoku-sse41-firstsol.js": "a317722c686cd9884d5a26c921dadfadb7c0de4a2000a656a40aae2dba939ce8",
+     "adapters/tdoku-sse41.js": "4069ce0bd656d11a11d52fa61c31ea6c138953c0ff0441db52ff3f6513db1e95",
+     "adapters/tdoku-sse42-firstsol.js": "d27365b7f5235e7cdd066cadefa0a94194bb0516cb5cd777dd94593726decdf5",
+     "adapters/tdoku-sse42.js": "1510462db68fa13fbf25a5446de80d8e4bcc5277279c4d380fc7e296eb853c3d",
+     "adapters/tdoku-ssse3-firstsol.js": "6be6e4b675b206541967d83211f992eb5f77fa3285a38a43d77a65b705f3f708",
+     "adapters/tdoku-ssse3.js": "be16b7520baf5964f3e21f68dc4a8ed34bc7a27a9e9d4a45df46ad800acf5d6a",
+     "adapters/your-own-sudoku-engine.js": "42622bd17e73b2106ce5350454b30e19ad06e93ea70e5fb919f1e5e4d59d815c"
+    }
+   },
+   "truncatedByHoldBudget": true,
+   "unitsCompleted": 11
+  },
+  {
+   "startedAt": "2026-12-05T14:47:54.378Z",
+   "finishedAt": "2026-12-05T14:49:04.627Z",
+   "wallSeconds": 70.249,
+   "argv": [
+    "--browser",
+    "chromium",
+    "--datasets",
+    "puzzles0_kaggle,puzzles2_17_clue,puzzles3_magictour_top1465,puzzles5_forum_hardest_1905_11+,puzzles6_forum_hardest_1106",
+    "--n",
+    "2000,200",
+    "--boundaries",
+    "best",
+    "--all-n-solvers",
+    "none",
+    "--units-file",
+    "/tmp/sudoku-bench-units-3877.json",
+    "--hold-budget-s",
+    "80",
+    "--timeout-s",
+    "120",
+    "--out",
+    "/home/user/sudoku-solver-rust/bench/results/raw/web_chromium.json",
+    "--merge",
+    "--warmup",
+    "3",
+    "--passes",
+    "10",
+    "--min-warmup-ms",
+    "1000",
+    "--max-warmup-ms",
+    "2500",
+    "--pass-budget-ms",
+    "3000",
+    "--cell-budget-ms",
+    "8000",
+    "--prune-failed"
+   ],
+   "config": {
+    "datasets": [
+     "puzzles0_kaggle",
+     "puzzles2_17_clue",
+     "puzzles3_magictour_top1465",
+     "puzzles5_forum_hardest_1905_11+",
+     "puzzles6_forum_hardest_1106"
+    ],
+    "nList": [
+     2000,
+     200
+    ],
+    "allNSolvers": [
+     "none"
+    ],
+    "warmup": 3,
+    "passes": 10,
+    "solvers": [
+     "rust-sudoku-solver",
+     "sudoku-rust",
+     "edracoon-sudoku-solver-wasm",
+     "openzeloku",
+     "sudokublitz",
+     "your-own-sudoku-engine",
+     "qqwing",
+     "sudogame",
+     "cedwards036-sudoku-solver",
+     "lulek1410-sudokudlx",
+     "jons-sudoku-solver",
+     "algorithm-ts-sudoku",
+     "sudoku-core",
+     "sudoku-core-solve",
+     "sudoku",
+     "sudoku-umd",
+     "lisudoku-solver",
+     "sudoku-dlx",
+     "fast-sudoku-solver",
+     "sudoku-multi-solver",
+     "forfuns-sudoku",
+     "mattflow-sudoku-solver",
+     "js-sudoku-solver",
+     "sudoku-vision-solver",
+     "rustoku-wasm",
+     "pyroth-sodo",
+     "chamodanethra-sudoku-solver-wasm"
+    ],
+    "limits": [
+     1,
+     2
+    ],
+    "boundaries": [
+     "best"
+    ],
+    "minPassMs": 50,
+    "minWarmupMs": 1000,
+    "maxWarmupMs": 2500,
+    "passBudgetMs": 3000,
+    "cellBudgetMs": 8000,
+    "initBudgetMs": 30000,
+    "probeMs": 250,
+    "pauseMs": 5,
+    "settleMs": 50,
+    "units": [
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "rust-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "sudoku-rust",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "edracoon-sudoku-solver-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "openzeloku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "openzeloku",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "sudokublitz",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "sudokublitz",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "your-own-sudoku-engine",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "qqwing",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "qqwing",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "sudogame",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "cedwards036-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "cedwards036-sudoku-solver",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "lulek1410-sudokudlx",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "lulek1410-sudokudlx",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles2_17_clue",
+      "solver": "jons-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "algorithm-ts-sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-core",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-core",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-core-solve",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-umd",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "lisudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "lisudoku-solver",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-dlx",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-dlx",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "fast-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-multi-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "forfuns-sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "forfuns-sudoku",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "mattflow-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "js-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-vision-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "rustoku-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "rustoku-wasm",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "pyroth-sodo",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "chamodanethra-sudoku-solver-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "rust-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudoku-rust",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "edracoon-sudoku-solver-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "openzeloku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "openzeloku",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudokublitz",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudokublitz",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "your-own-sudoku-engine",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "qqwing",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "qqwing",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "sudogame",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "cedwards036-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "cedwards036-sudoku-solver",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "lulek1410-sudokudlx",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "lulek1410-sudokudlx",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles3_magictour_top1465",
+      "solver": "jons-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "algorithm-ts-sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-core",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-core",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-core-solve",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-umd",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "lisudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "lisudoku-solver",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-dlx",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-dlx",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "fast-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-multi-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "forfuns-sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "forfuns-sudoku",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "mattflow-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "js-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-vision-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "rustoku-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "rustoku-wasm",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "pyroth-sodo",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "chamodanethra-sudoku-solver-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "rust-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudoku-rust",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "edracoon-sudoku-solver-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "openzeloku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "openzeloku",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudokublitz",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudokublitz",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "your-own-sudoku-engine",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "qqwing",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "qqwing",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "sudogame",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "cedwards036-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "cedwards036-sudoku-solver",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "lulek1410-sudokudlx",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "lulek1410-sudokudlx",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles5_forum_hardest_1905_11+",
+      "solver": "jons-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "algorithm-ts-sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-core",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-core",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-core-solve",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-umd",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "lisudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "lisudoku-solver",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-dlx",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-dlx",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "fast-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-multi-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "forfuns-sudoku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "forfuns-sudoku",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "mattflow-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "js-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-vision-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "rustoku-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "rustoku-wasm",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "pyroth-sodo",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "chamodanethra-sudoku-solver-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "rust-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudoku-rust",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "edracoon-sudoku-solver-wasm",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "openzeloku",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "openzeloku",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudokublitz",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudokublitz",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "your-own-sudoku-engine",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "qqwing",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "qqwing",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "sudogame",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "cedwards036-sudoku-solver",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "cedwards036-sudoku-solver",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "lulek1410-sudokudlx",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "lulek1410-sudokudlx",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "jons-sudoku-solver",
+      "limit": 1
+     }
+    ],
+    "holdBudgetMs": 80000,
+    "pruneFailed": true,
+    "failedSolvers": {
+     "js-sudoku-solver": "wrong answer on puzzles0_kaggle (limit=1, n=2000)",
+     "lulek1410-sudokudlx": "wrong answer on puzzles0_kaggle (limit=1, n=2000)",
+     "jons-sudoku-solver": "too slow at every n on puzzles0_kaggle (limit=1, n=2000/200)",
+     "sudoku-core": "too slow at every n on puzzles2_17_clue (limit=1, n=2000/200)",
+     "sudoku-core-solve": "too slow at every n on puzzles2_17_clue (limit=1, n=2000/200)",
+     "fast-sudoku-solver": "too slow at every n on puzzles2_17_clue (limit=1, n=2000/200)",
+     "sudoku-multi-solver": "too slow at every n on puzzles2_17_clue (limit=1, n=2000/200)",
+     "forfuns-sudoku": "DNF on puzzles2_17_clue (limit=1, n=2000)",
+     "mattflow-sudoku-solver": "DNF on puzzles2_17_clue (limit=1, n=2000)",
+     "sudoku-vision-solver": "too slow at every n on puzzles2_17_clue (limit=1, n=2000/200)",
+     "chamodanethra-sudoku-solver-wasm": "too slow at every n on puzzles2_17_clue (limit=1, n=2000/200)"
+    }
+   },
+   "pageEnv": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "crossOriginIsolated": true,
+    "hardwareConcurrency": 1,
+    "sharedArrayBuffer": true,
+    "deviceMemory": 16,
+    "language": "en-US",
+    "wasmSimd": true,
+    "pageUrl": "http://127.0.0.1:39983/index.html"
+   },
+   "unknownSolvers": [],
+   "hostAtStart": {
+    "lscpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "lscpuCpus": "4",
+    "lscpuMHz": "4600.00",
+    "lscpuL2": "8 MiB (4 instances)",
+    "lscpuL3": "504 MiB (1 instance)",
+    "hypervisor": "KVM",
+    "cpusAllowedList": "3",
+    "kernel": "6.18.44-fc-v1252",
+    "os": "Ubuntu 24.04.5 LTS",
+    "node": "v22.23.5",
+    "loadavg": [
+     1.68,
+     1.92,
+     2.07
+    ],
+    "totalMemGiB": 15.7
+   },
+   "loadavgAtEnd": [
+    2.3,
+    2.04,
+    2.1
+   ],
+   "project": {
+    "repoHead": "f3173125325b2c7625fe9eb5f5f3adeca8b7f375",
     "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
     "emsdkVersion": "7.0.3",
     "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
@@ -61143,6 +62138,845 @@
    "adapterNotes": null,
    "run": 12,
    "date": "2026-12-05T14:42:26.894Z"
+  },
+  {
+   "solver": "rust-sudoku-solver",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 2000,
+   "id": "rust-sudoku-solver",
+   "label": "rust-sudoku-solver (Rust wasm)",
+   "version": "0.1.3",
+   "licence": "none declared",
+   "kind": "wasm",
+   "supportsCount": false,
+   "hasBatch": false,
+   "hasNative": false,
+   "notes": null,
+   "status": "DNF",
+   "initMs": 14.089999999850988,
+   "failure": {
+    "budgetMs": 10500,
+    "during": "probe / first pass",
+    "stuck": {
+     "phase": "probe",
+     "passIndex": -1,
+     "puzzleIndex": 6,
+     "samePuzzleOneSecondLater": true,
+     "puzzle": ".................1.....2.3.....4...5..2.1...6..3..78.....9.32...1.....4..5......."
+    },
+    "passesCompleted": [],
+    "note": "not retried at n=200: the puzzle it hung on (#6) is part of every smaller n"
+   },
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "sudoku-rust",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "native",
+   "n": 2000,
+   "id": "sudoku-rust",
+   "label": "sudoku-rust (Rust wasm)",
+   "version": "0.1.1",
+   "licence": "none declared",
+   "kind": "wasm",
+   "supportsCount": false,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": null,
+   "status": "DNF",
+   "initMs": 19.449999999254942,
+   "failure": {
+    "budgetMs": 10500,
+    "during": "probe / first pass",
+    "stuck": {
+     "phase": "probe",
+     "passIndex": -1,
+     "puzzleIndex": 4,
+     "samePuzzleOneSecondLater": true,
+     "puzzle": ".................1.....2.3......45.6..3.......17...8.....16......8....4..6.5..2.."
+    },
+    "passesCompleted": [],
+    "note": "not retried at n=200: the puzzle it hung on (#4) is part of every smaller n"
+   },
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "edracoon-sudoku-solver-wasm",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "native",
+   "n": 2000,
+   "id": "edracoon-sudoku-solver-wasm",
+   "label": "@edracoon/sudoku-solver-wasm (C wasm)",
+   "version": "1.6.2",
+   "licence": "none declared",
+   "kind": "wasm",
+   "supportsCount": false,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": null,
+   "status": "DNF",
+   "initMs": 15.214999999850988,
+   "failure": {
+    "budgetMs": 10500,
+    "during": "probe / first pass",
+    "stuck": {
+     "phase": "probe",
+     "passIndex": -1,
+     "puzzleIndex": 0,
+     "samePuzzleOneSecondLater": true,
+     "puzzle": ".................1.....2.3......3.2...1.4......5....6..3......4.7..8...962...7..."
+    },
+    "passesCompleted": [],
+    "note": "not retried at n=200: the puzzle it hung on (#0) is part of every smaller n"
+   },
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "openzeloku",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "native",
+   "n": 2000,
+   "id": "openzeloku",
+   "label": "openzeloku",
+   "version": "0.1.0",
+   "licence": "MIT",
+   "kind": "js",
+   "supportsCount": true,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": null,
+   "status": "skipped_too_slow",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 0,
+   "passes": 0,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [],
+   "probe": {
+    "puzzles": 8,
+    "ms": 928.0449999999255,
+    "predictedPassMs": 264893.9999997616
+   },
+   "validation": null,
+   "solutionReturned": null,
+   "failure": {
+    "predictedPassMs": 264893.9999997616,
+    "passBudgetMs": 3000,
+    "probePuzzles": 8,
+    "probeMs": 928.0449999999255,
+    "note": "not run at this n: pass time extrapolated from a cold probe exceeds the pass budget"
+   },
+   "inputMutated": false,
+   "cellMs": 948.625,
+   "initMs": 7.379999998956919,
+   "timerResolutionUs": 4.999998956918716,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": null,
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "openzeloku",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "native",
+   "n": 200,
+   "id": "openzeloku",
+   "label": "openzeloku",
+   "version": "0.1.0",
+   "licence": "MIT",
+   "kind": "js",
+   "supportsCount": true,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": null,
+   "status": "skipped_too_slow",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 0,
+   "passes": 0,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [],
+   "probe": {
+    "puzzles": 8,
+    "ms": 972.7200000006706,
+    "predictedPassMs": 28897.19999998808
+   },
+   "validation": null,
+   "solutionReturned": null,
+   "failure": {
+    "predictedPassMs": 28897.19999998808,
+    "passBudgetMs": 3000,
+    "probePuzzles": 8,
+    "probeMs": 972.7200000006706,
+    "note": "not run at this n: pass time extrapolated from a cold probe exceeds the pass budget"
+   },
+   "inputMutated": false,
+   "cellMs": 978.894999999553,
+   "initMs": 6.549999998882413,
+   "timerResolutionUs": 4.999998956918716,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": null,
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "openzeloku",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "-",
+   "n": 2000,
+   "status": "not_run",
+   "failure": {
+    "reason": "too slow at every n on puzzles2_17_clue (limit=1, n=2000/200)"
+   },
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "sudokublitz",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 2000,
+   "id": "sudokublitz",
+   "label": "sudokublitz",
+   "version": "1.0.0",
+   "licence": "MIT",
+   "kind": "js",
+   "supportsCount": true,
+   "hasBatch": false,
+   "hasNative": false,
+   "notes": null,
+   "status": "skipped_too_slow",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 0,
+   "passes": 0,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [],
+   "probe": {
+    "puzzles": 24,
+    "ms": 392.2900000009686,
+    "predictedPassMs": 32690.833333414048
+   },
+   "validation": null,
+   "solutionReturned": null,
+   "failure": {
+    "predictedPassMs": 32690.833333414048,
+    "passBudgetMs": 3000,
+    "probePuzzles": 24,
+    "probeMs": 392.2900000009686,
+    "note": "not run at this n: pass time extrapolated from a cold probe exceeds the pass budget"
+   },
+   "cellMs": 394.839999999851,
+   "initMs": 6.605000000447035,
+   "timerResolutionUs": 4.999998956918716,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": null,
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "sudokublitz",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 200,
+   "id": "sudokublitz",
+   "label": "sudokublitz",
+   "version": "1.0.0",
+   "licence": "MIT",
+   "kind": "js",
+   "supportsCount": true,
+   "hasBatch": false,
+   "hasNative": false,
+   "notes": null,
+   "status": "skipped_too_slow",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 0,
+   "passes": 0,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [],
+   "probe": {
+    "puzzles": 24,
+    "ms": 420.14499999955297,
+    "predictedPassMs": 3501.208333329608
+   },
+   "validation": null,
+   "solutionReturned": null,
+   "failure": {
+    "predictedPassMs": 3501.208333329608,
+    "passBudgetMs": 3000,
+    "probePuzzles": 24,
+    "probeMs": 420.14499999955297,
+    "note": "not run at this n: pass time extrapolated from a cold probe exceeds the pass budget"
+   },
+   "cellMs": 421.2649999987334,
+   "initMs": 6.294999999925494,
+   "timerResolutionUs": 4.999998956918716,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": null,
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "sudokublitz",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "-",
+   "n": 2000,
+   "status": "not_run",
+   "failure": {
+    "reason": "too slow at every n on puzzles2_17_clue (limit=1, n=2000/200)"
+   },
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "your-own-sudoku-engine",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "native",
+   "n": 2000,
+   "id": "your-own-sudoku-engine",
+   "label": "your-own-sudoku-engine",
+   "version": "1.0.1",
+   "licence": "ISC",
+   "kind": "js",
+   "supportsCount": false,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": null,
+   "status": "DNF",
+   "initMs": 30.32999999821186,
+   "failure": {
+    "budgetMs": 10500,
+    "during": "probe / first pass",
+    "stuck": {
+     "phase": "probe",
+     "passIndex": -1,
+     "puzzleIndex": 0,
+     "samePuzzleOneSecondLater": true,
+     "puzzle": ".................1.....2.3......3.2...1.4......5....6..3......4.7..8...962...7..."
+    },
+    "passesCompleted": [],
+    "note": "not retried at n=200: the puzzle it hung on (#0) is part of every smaller n"
+   },
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "qqwing",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "native",
+   "n": 2000,
+   "id": "qqwing",
+   "label": "qqwing (JS port)",
+   "version": "1.3.4",
+   "licence": "GPL-2.0 (package.json only)",
+   "kind": "js",
+   "supportsCount": true,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": "limit=2 returns the count only; solve() randomises guess order",
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 3,
+   "passes": 9,
+   "reducedPasses": true,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 629.4350000005215,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 674.1349999997765,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 448.6149999983609,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 299.2949999999255,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 328.73499999940395,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 385.695000000298,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 350.570000000298,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 321.160000000149,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 347.90000000037253,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 290.39000000059605,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 363.06000000052154,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 406.3250000011176,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 520,
+    "ms": 255.3300000000745,
+    "predictedPassMs": 742.6162790723665
+   },
+   "validation": {
+    "passesValidated": 12,
+    "checkedPerPass": 2000,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "inputMutated": false,
+   "warmupMs": 1752.184999998659,
+   "warmupConverged": null,
+   "cellMs": 5239.120000001043,
+   "medianUsPerPuzzle": 173.95000000018626,
+   "bestUsPerPuzzle": 145.19500000029802,
+   "worstUsPerPuzzle": 203.1625000005588,
+   "puzzlesPerSecMedian": 5748.778384587118,
+   "puzzlesPerSecBest": 6887.289507200299,
+   "timedSpread": 0.33324231101005286,
+   "repsFinal": 1,
+   "timedPassMsMedian": 347.90000000037253,
+   "firstPassWithin10pct": 3,
+   "warmupPassesNeeded": 3,
+   "warmupSolvesNeeded": 6520,
+   "warmupMsNeeded": 2007.5149999987334,
+   "firstPassOverMedian": 1.8092411612527954,
+   "lastWarmupOverMedian": 1.2894941074960635,
+   "initMs": 10.800000000745058,
+   "timerResolutionUs": 4.999998956918716,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": "limit=2 returns the count only; solve() randomises guess order",
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "qqwing",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "native",
+   "n": 2000,
+   "id": "qqwing",
+   "label": "qqwing (JS port)",
+   "version": "1.3.4",
+   "licence": "GPL-2.0 (package.json only)",
+   "kind": "js",
+   "supportsCount": true,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": "limit=2 returns the count only; solve() randomises guess order",
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 7,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 396.4500000011176,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 393,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 340.4900000002235,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 348.375,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 380.01999999955297,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 344.820000000298,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 368.15499999932945,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 416.445000000298,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 382.2949999999255,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 338.5099999997765,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 440.5599999986589,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 385.31000000052154,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 338.73000000044703,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 375.5449999999255,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 373.3549999985844,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 373.9900000002235,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 340.625,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 448,
+    "ms": 250.50999999977648,
+    "predictedPassMs": 573.5714285710485
+   },
+   "validation": {
+    "passesValidated": 17,
+    "checkedPerPass": 2000,
+    "what": "count and solution of every puzzle, every pass (count only: solver returns no solution in this mode)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "inputMutated": false,
+   "warmupMs": 2571.3100000005215,
+   "warmupConverged": false,
+   "cellMs": 6702.575000001118,
+   "medianUsPerPuzzle": 187.38375000003725,
+   "bestUsPerPuzzle": 169.25499999988824,
+   "worstUsPerPuzzle": 220.27999999932945,
+   "puzzlesPerSecMedian": 5336.642051404144,
+   "puzzlesPerSecBest": 5908.24495583977,
+   "timedSpread": 0.27230216066991436,
+   "repsFinal": 1,
+   "timedPassMsMedian": 374.7675000000745,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 448,
+   "warmupMsNeeded": 250.50999999977648,
+   "firstPassOverMedian": 1.0578558706425685,
+   "lastWarmupOverMedian": 0.982355727215557,
+   "initMs": 10.984999999403954,
+   "timerResolutionUs": 4.999998956918716,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": "limit=2 returns the count only; solve() randomises guess order",
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "sudogame",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "native",
+   "n": 2000,
+   "id": "sudogame",
+   "label": "sudogame (SpeedSolver, SAT)",
+   "version": "2.0.1",
+   "licence": "MIT (package.json only)",
+   "kind": "js",
+   "supportsCount": false,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": null,
+   "status": "skipped_too_slow",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 0,
+   "passes": 0,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [],
+   "probe": {
+    "puzzles": 80,
+    "ms": 253.55499999970198,
+    "predictedPassMs": 3342.3437500023283
+   },
+   "validation": null,
+   "solutionReturned": null,
+   "failure": {
+    "predictedPassMs": 3342.3437500023283,
+    "passBudgetMs": 3000,
+    "probePuzzles": 80,
+    "probeMs": 253.55499999970198,
+    "note": "not run at this n: pass time extrapolated from a cold probe exceeds the pass budget"
+   },
+   "inputMutated": false,
+   "cellMs": 260.60500000044703,
+   "initMs": 96.68999999947846,
+   "timerResolutionUs": 4.999998956918716,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": null,
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
+  },
+  {
+   "solver": "sudogame",
+   "group": "competitor",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "native",
+   "n": 200,
+   "id": "sudogame",
+   "label": "sudogame (SpeedSolver, SAT)",
+   "version": "2.0.1",
+   "licence": "MIT (package.json only)",
+   "kind": "js",
+   "supportsCount": false,
+   "hasBatch": false,
+   "hasNative": true,
+   "notes": null,
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 7,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 267.22000000067055,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 325.35500000044703,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 288.4550000000745,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 295.72499999962747,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 394.31000000052154,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 490.9900000002235,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 452.83500000089407,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 331.554999999702,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 353.75500000081956,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 410.7599999997765,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 380.5049999989569,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 410.9599999990314,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 411.88000000081956,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 434.1949999984354,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 441.18500000052154,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 467.1299999989569,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 464.929999999702,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 72,
+    "ms": 252.6900000013411,
+    "predictedPassMs": 389.7846153894296
+   },
+   "validation": {
+    "passesValidated": 17,
+    "checkedPerPass": 200,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "inputMutated": false,
+   "warmupMs": 2514.8900000024587,
+   "warmupConverged": false,
+   "cellMs": 6982.3300000000745,
+   "medianUsPerPuzzle": 2057.0999999996275,
+   "bestUsPerPuzzle": 1657.7749999985099,
+   "worstUsPerPuzzle": 2335.6499999947846,
+   "puzzlesPerSecMedian": 486.12123863700407,
+   "puzzlesPerSecBest": 603.2181689317904,
+   "timedSpread": 0.3295294346392482,
+   "repsFinal": 1,
+   "timedPassMsMedian": 411.4199999999255,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 7,
+   "warmupSolvesNeeded": 1472,
+   "warmupMsNeeded": 2767.5800000038,
+   "firstPassOverMedian": 0.649506586944531,
+   "lastWarmupOverMedian": 1.100663555493112,
+   "initMs": 82.75500000081956,
+   "timerResolutionUs": 4.999998956918716,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": null,
+   "run": 13,
+   "date": "2026-12-05T14:47:54.378Z"
   }
  ],
  "unitsDone": {
@@ -61288,6 +63122,17 @@
   "rustoku-wasm|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 12,
   "rustoku-wasm|puzzles2_17_clue|limit2|n=2000/200;b=best;allN=0": 12,
   "pyroth-sodo|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 12,
-  "chamodanethra-sudoku-solver-wasm|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 12
+  "chamodanethra-sudoku-solver-wasm|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 12,
+  "rust-sudoku-solver|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 13,
+  "sudoku-rust|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 13,
+  "edracoon-sudoku-solver-wasm|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 13,
+  "openzeloku|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 13,
+  "openzeloku|puzzles2_17_clue|limit2|n=2000/200;b=best;allN=0": 13,
+  "sudokublitz|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 13,
+  "sudokublitz|puzzles2_17_clue|limit2|n=2000/200;b=best;allN=0": 13,
+  "your-own-sudoku-engine|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 13,
+  "qqwing|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 13,
+  "qqwing|puzzles2_17_clue|limit2|n=2000/200;b=best;allN=0": 13,
+  "sudogame|puzzles2_17_clue|limit1|n=2000/200;b=best;allN=0": 13
  }
 }

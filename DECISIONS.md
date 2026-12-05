@@ -160,3 +160,98 @@ sample, serg, props; both modes).
 With the tree already halved by the volume rule the repeated failures are rarer, as that
 report predicted: under its own 3% kill threshold. Rejected; the code is not kept in the
 engine.
+
+## D11. `apex`: SIMD front end in front of the triad search: kept (Phase B)
+Source: `research/simd/REPORT.md` (ideas 1-3), ported into `engine/src/apex/`. Stage 1 holds
+the candidate cube as per-digit band bitboards in 5 x 256-bit registers (9 x 128-bit in wasm)
+and runs naked/hidden singles and locked candidates for all digits at once, in rounds.
+
+Instructions per puzzle, limit 2, portable build (`-C target-cpu=x86-64-v3`), callgrind:
+
+| dataset | tdoku_port | apex |
+|---|---:|---:|
+| kaggle (20,000) | 7,792 | 2,228 |
+| 17_clue (20,000) | 18,984 | 13,026 |
+| unbiased (20,000) | 18,001 | 14,622 |
+| gen_puzzles (20,000) | 3,260 | 1,892 |
+
+Kept. All of kaggle ends in stage 1 (2.08 rounds on average).
+
+## D12. 256-bit front end by default, also in AVX-512 builds: kept (Phase B)
+A 512-bit front end (3 registers) is 8-12% faster on puzzles it finishes alone, but the
+256-bit search behind it then ran 6-24% slower on this CPU (`research/simd/REPORT.md`
+section 1.8; same binary, same run). The engine uses 256-bit registers on x86-64 in every
+build; `apex_<rule>_z4` selects the 512-bit front end for experiments.
+
+## D13. State injection without re-propagation: kept (Phase B)
+A puzzle the front end cannot finish is handed to the triad search by converting the front
+end's candidate boards into band configurations and box cells (`engine/src/tdoku/inject.rs`)
+instead of initialising the search from the clues again. The injected state is not
+re-propagated: the front end's fixpoint already contains singles and locked candidates.
+This is argued and tested, not proven: the triad state reached this way is slightly weaker
+than tdoku's own fixpoint (0.1-9.6% more nodes, `research/simd/REPORT.md`), and soundness is
+checked by `engine/tests/apex.rs` (18 engine variants x 4 corpora x 2 modes) and by the
+full differential run (D17). Kept: the saved initialisation outweighs the extra nodes on
+every dataset measured (D11 table: 17_clue and unbiased rows are search-bound).
+
+## D14. Stage 2 (bounded search on the front-end state): kept, gate unchanged (Phase B)
+A stuck puzzle with at most 50 undecided cells and at least 6 cells decided beyond the clues
+gets up to 16 guesses propagated by the front end before the triad search is tried. The
+parameters come from `research/simd` and were tuned on the benchmark datasets (in-sample).
+
+Same-run timings, tuned build, n = 20,000 stride sample, best of 5 passes, µs/puzzle
+(scratch run of 2026-12-05 with the always-volume policy, before D15):
+
+| dataset, mode | with stage 2 | without |
+|---|---:|---:|
+| 17_clue, limit 1 | 1.322 | 1.494 |
+| unbiased, limit 1 | 1.241 | 1.570 |
+| unbiased, limit 2 | 1.451 | 1.554 |
+| magictour, limit 1 | 3.894 | 3.781 |
+| 17_clue / magictour / 1106, limit 2 | 1.318 / 5.424 / 41.39 | 1.329 / 5.435 / 41.38 |
+
+Instruction counts point the other way (17_clue limit 2: 13,026 with, 12,201 without), so
+this is a decision by time: the front end's instructions are cheaper than the search's.
+Opening the gate to every stuck puzzle (`apex_rw120_o81_m0`) costs +21% instructions on
+serg (limit 1: 18,153 against 14,961) and was rejected.
+
+## D15. Branching policy: volume rule gated by root weight, else after the first failure: kept (Phase B/C)
+The volume rule (D7) costs about 4x tdoku's rule per decision and only pays where branches
+fail. Candidates were compared by instructions per puzzle (portable build, callgrind,
+limit 2; "weight" = band configurations still possible, 54 solved ... 324 empty):
+
+| policy | 1106 | magictour | serg | gen (20,000) | props | 17_clue (20,000) |
+|---|---:|---:|---:|---:|---:|---:|
+| tdoku's rule always (`apex_cheap`) | 450,543 | 52,356 | 16,512 | 1,559 | 8,545 | 13,151 |
+| volume always (`apex_vol`, before D16) | 354,841 | 48,248 | 26,762 | 1,918 | 10,907 | 13,000 |
+| volume after 1 failed branch (`vf1`) | about 399,000 | - | - | - | - | - |
+| volume after 4 nodes (`vn4`) | about 399,000 | - | - | - | - | - |
+| volume at node weight >= 100 (`w100`) | 358,838 | 47,875 | 20,455 | 1,789 | 9,894 | 12,995 |
+| first 4 nodes or after a failure, weight >= 100 (`a100n4`) | 360,657 | 47,861 | 20,198 | 1,728 | 9,347 | 12,997 |
+| root weight in [120, 150) or after a failure (`rb120x150`) | 401,018 | 48,993 | 17,498 | 1,707 | 9,276 | 12,979 |
+| **root weight >= 120 or after a failure (`rw120`)** | 355,031 | 48,473 | 17,495 | 1,913 | 10,894 | 13,020 |
+
+`rw110` gives serg 22,311; `rw130` / `rw140` give magictour 49,241 / 50,173. Chosen: `rw120`.
+It keeps the volume rule's gain on the hard sets and removes its loss on serg (many solutions,
+3.7-4.1% failed branches). It still pays on gen_puzzles and props, where no root-weight
+threshold separates the puzzles from the hard sets (gen root weights reach 189, above
+1106's 157-169). The branching-heuristics track reached the same rule independently, on
+timings (`research/heuristics/REPORT.md`, idea 3). Caveat: the threshold was chosen on the
+benchmark datasets.
+
+## D16. Smaller-volume arm first on two-configuration digits: kept (Phase C -> B)
+From `research/heuristics/REPORT.md` (idea 4): the two splits of a digit with two
+configurations are the same split, so assert the configuration with the smaller estimated
+volume first. Instructions per puzzle, portable build, callgrind, apex with / without:
+
+| dataset, mode | with | without |
+|---|---:|---:|
+| 1106, limit 1 | 180,758 | 193,748 |
+| 1905_11+ (3,000), limit 1 | 123,676 | 128,827 |
+| magictour, limit 1 | 34,671 | 35,061 |
+| props, limit 2 (multi-solution puzzles) | 10,686 | 10,898 |
+| 1106, limit 2 | 357,641 | 355,143 |
+| 1905_11+ (3,000), limit 2 | 231,080 | 229,544 |
+
+Kept: -4.0% to -6.7% at limit 1 on the hard sets for +0.7% at limit 2 on unique puzzles
+(the chooser stores six more vectors). `tdoku_volume` keeps PR #14's order as the reference.

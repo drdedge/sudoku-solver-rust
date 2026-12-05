@@ -106,3 +106,11 @@ Vulnerability Vmscape:                   Not affected
 |fsss2                      D/sh..../m.|     12794.5 |        78.2 |       0.0% |         117.78 |
 |fsss2_locked               D/shrc../m.|      8652.9 |       115.6 |       0.0% |          97.45 |
 |rust_sudoku                B/shr.../m.|     18514.2 |        54.0 |       0.0% |         133.53 |
+
+|data/puzzles5_forum_hardest_1905_11+  |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     22625.6 |        44.2 |       0.0% |          64.98 |
+|jczsolve                   B/shr.../m.|     11211.1 |        89.2 |       0.0% |         171.13 |
+|sk_bforce2                 B/shrc-./m+|     12513.8 |        79.9 |       0.0% |         122.76 |
+|fsss2                      D/sh..../m.|     10342.6 |        96.7 |       0.0% |         139.16 |
+|fsss2_locked               D/shrc../m.|      7672.9 |       130.3 |       0.0% |         112.82 |
