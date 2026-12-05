@@ -310,3 +310,131 @@ With tc21 these drop to 1.006/0.994, 1.015/1.011 and 1.037/1.026. Hard-set nodes
 - Summary script: `sum2.py`.
 - Campaign script: `final2.sh`.
 - Props trace: `props_te.txt`.
+
+# Third pass (same engineer): AVX2 template kernel, scalar-path tests, wasm check; made the default by the coordinator
+
+
+**Outcome**
+1. **New AVX2 per-digit kernel; scalar kernel kept.** The kernel cost per call of the template step (portable) halves or better: props 11.1K → 4.6K instructions, 1106 15.6K → 7.3K. The scalar kernel stays as the reference and the wasm path.
+ - Props target (under +4%) is met: +2.4% / +1.5%, tuned, 3 invocations.
+ - Gen target (under +2%) is met at L1 (+0.1%) but **not at L2: +2.7%** (per-invocation ratios 1.033 / 1.025 / 1.006).
+ - The hard-set gain grew: 1106 −28% / −29%, 1905 −20% / −27% against apex.
+2. **Scalar kernel now tested.** A `_ts` variant forces it on the full apex corpora, and a new test compares scalar and vector results on 612,246 digit states (0 differences).
+3. **Wasm: enabling the step looks worth it (Node, indicative only).** Hard sets are 15–31% faster; props, magictour and gen are within ±2% apart from noisy outliers. Since the wasm simd128 build of `apex` uses `Config::DEFAULT`, it gets the step automatically when DEFAULT changes; nothing to exclude.
+
+### Item 1: the kernel
+I wrote a re-implementation rather than a port: module `avx2` in `engine/src/tdoku/template.rs`, about 150 lines.
+- **Factorisation:**
+- The 27-bit column-triple words, with 8 lanes. Lane h (6 used) is one row permutation of a band, and its word is the AND of three per-box factors.
+- The bands are combined in 8 lanes with fixed variable shifts (`translate<0/1>`). I do not use `skip_clean`.
+- **Two differences from Sudoku Race:**
+- Each per-box factor is one `vpermd` from an 8-word table per stack (`srlv` + `and` + `permd`), instead of the 48 KB factor tables.
+- The kernel outputs only the live row and column permutation sets. The cell-domain rebuild loop is gone, because `template.rs` turns those sets into band-configuration eliminations itself.
+- **Licence.** My translate tables follow theirs closely, so I treated it as derived to be safe:
+- the header carries both notices (MIT, Copyright (c) 2026 Jaykob Detar; BSD-2-Clause, Tom Dillon and rocketbombs);
+- `engine/LICENSE-sudoku-race` holds the MIT and BSD texts copied from the clone.
+- **Kernel selection.** `Kernel::{Auto, Scalar, Check}` is a new `Config` / `Search` field, `template_kernel`, with DEFAULT = `Auto`. It is a behaviour-neutral field addition; the DEFAULT values are otherwise unchanged. Tokens: `_ts` forces scalar; `_tk` runs both kernels (and both digit-mask builders) and panics on any difference.
+- **Bit-for-bit equality, before any timing.** `_tk` worker runs, tuned and portable, limits 1 and 2, for both `te150_tc21_tk` (the gated root states) and `te1_tk` (every root state):
+- sets: 1106, 1905, 1905_11+, magictour, props (10,502), gen (100,000 sample);
+- result: 48/48 runs ok — no panic, golden answers matched.
+
+**Callgrind, portable, L2.** Inclusive cost of `template::eliminate`, which includes the band propagation it triggers:
+
+| | calls | before | after (AVX2) | `_ts` (scalar, the wasm path) |
+|---|---:|---:|---:|---:|
+| props | 518 | 5.746M (11.1K/call) | 2.373M (4.6K/call) | 7.453M (14.4K/call) |
+| 1106 | 742 | 11.553M (15.6K/call) | 5.419M (7.3K/call) | not measured |
+
+The props timing regression was larger than its instruction share (2.15% of instructions vs +7–9% time). That points to mispredicts in the branchy 216-triple loop, which the branch-free kernel removes.
+
+**Timing, apex vs `apex_rw120_te150_tc21`.** Same invocation each time, µs per puzzle. Ratio = floor/floor.
+
+| set, limit | apex (tuned ×3) | cand (tuned ×3) | tuned ratio | portable apex / cand | portable ratio |
+|---|---|---|---:|---|---:|
+| props L1 | .767/.805/.802 | .785/.822/.824 | **1.024** | .935 / .972 | 1.039 |
+| props L2 | .845/.881/.887 | .857/.897/.901 | **1.015** | 1.050 / 1.069 | 1.018 |
+| gen L1 | .149/.156/.156 | .149/.158/.158 | **1.001** | .178 / .185 | 1.043 |
+| gen L2 | .153/.160/.161 | .158/.164/.162 | **1.027** | .182 / .184 | 1.012 |
+| magictour L1 | 3.596/3.824/3.801 | 3.701/3.840/3.793 | 1.029 (per run 1.029/1.004/0.998) | 4.316 / 4.190 | 0.971 |
+| magictour L2 | 5.468/5.502/5.504 | 5.362/5.497/5.519 | 0.981 | 6.032 / 6.046 | 1.002 |
+| 17_clue L1 | 1.030/1.056/1.047 | 1.037/1.069/1.062 | 1.007 | 1.351 / 1.334 | 0.987 |
+| 17_clue L2 | 1.133/1.151/1.147 | 1.136/1.149/1.123 | 0.992 | 1.432 / 1.432 | 1.000 |
+| 1106 L1 | 20.341/20.942/20.900 | 14.727/15.175/15.132 | 0.724 | 23.343 / 17.030 | 0.730 |
+| 1106 L2 | 40.555/41.670/41.292 | 28.945/30.411/30.203 | 0.714 | 48.025 / 33.732 | 0.702 |
+| 1905 L1 | 11.386/11.849/11.749 | 9.126/9.338/9.209 | 0.801 | 13.265 / 10.620 | 0.801 |
+| 1905 L2 | 21.138/21.273/21.082 | 15.395/15.860/15.499 | 0.730 | 23.579 / 17.820 | 0.756 |
+
+For comparison, box 2 had cand/apex at props 1.088 / 1.074, gen 1.037 / 1.026, 1106 0.837 / 0.772 and 1905 0.921 / 0.824. Nodes are unchanged.
+
+### Item 2: tests (`engine/tests/apex.rs`)
+- The existing golden-answer test now also runs `apex_rw120_te150_tc21_ts` and `apex_rw120_te1_ts` over props, mixed and their transformed copies, at both limits.
+- New test `template_kernels_agree` runs `apex_rw120_te1_tk` and `apex_rw120_nob_te1_tk` over the same corpora. It requires at least 300 compared digit results; it compares 612,246, with 0 differences.
+- Public hooks for the test: `tdoku::TemplateKernel` and `tdoku::template_kernel_checks()`.
+
+### Item 3: WebAssembly
+- **Method.** I built a scratch cdylib (`/tmp/claude-0/s/643369357025/scratchpad/round2/prune/wasmx/`) that copies `engine/wasm` with the engine list set to `apex` and the candidate, and compiled it with simd128. Timing script: `wasmx/time.mjs`, on `solve_batch`, Node pinned to core 1, 1 warm-up pass then 5 interleaved passes, floor taken. No .wasm files were committed.
+- **Results, cand/apex.** 2 runs; 20,000 puzzles for gen and 1905_11+:
+
+| set | L1 | L2 |
+|---|---|---|
+| 1106 | 0.686, 0.761 | 0.727, 0.785 |
+| 1905_11+ | 0.845, 0.848 | 0.757, 0.762 |
+| magictour | 1.009, 1.001 | 1.108, 1.004 |
+| props | 1.016, 0.949 | 1.015, 1.017 |
+| gen | 1.006, 0.666 | 1.502, 1.010 |
+
+- **Noise.** The 0.666 and 1.502 gen outliers come from the apex side and the cand side respectively. Treat these numbers as indicative only.
+- **Recommendation:** enable the step for wasm.
+
+### Decisions (including failures)
+- Chose a re-implementation over a port, but kept the notices and licence file because the translate structure is close to theirs.
+- Removed the old AVX2 `band_perms` shuffle: the scalar triple loop is now pure scalar on every target, which is exactly the wasm path that `_ts` exercises. As a result, `_ts` on x86 costs 14.4K per call against 11.1K for the old mixed kernel; that is irrelevant to the default.
+- Gen L2 at +2.7% does not meet the under-2% target. Its per-invocation ratios are 1.033, 1.025, 1.006, so it is borderline.
+- Not done: re-tuning the gate (te / tc) for the cheaper kernel, and no pr14_fs / sudoku_race columns, which were not requested this box.
+
+### Correctness on d8913c0
+- **Differential** (`/tmp/claude-0/s/643369357025/scratchpad/round2/prune_diff_kc.jsonl`, `prune_diff_kd.jsonl`):
+- tuned + permuted: 88 runs, 0 not ok;
+- portable: 44 runs, 0 not ok;
+- 7,734,954 solves per (flavour, solver).
+- **cargo test --release:** native 2 + 3 + 5 ok; x86-64-v3 2 + 3 + 5 ok.
+- **Wasm:** `build_wasm.sh` then `npm/test.mjs` gives "268104 checks passed" (simd=true engines include apex). I restored the .wasm files afterwards.
+
+### Branch
+`wt-prune`, not pushed, tree clean. Fast-forwarded to 2bf3816, then:
+- dfe6f00: AVX2 kernel, `_ts` / `_tk`, tests;
+- d8913c0: notices and `engine/LICENSE-sudoku-race`.
+
+Files in the scratch dir `/tmp/claude-0/s/643369357025/scratchpad/round2/prune/`:
+- Timing results: `f_kfin_*.jsonl`.
+- `_tk` equality log: `tk_eq.txt`.
+- Callgrind helper: `cgk.sh`.
+- Wasm scratch crate and Node timing script: `wasmx/`.
+
+## Coordinator's check after making the step the default (`Config::DEFAULT`: `template_w: 150, template_clues: 21`)
+
+Tests: `cargo test --release` passes with `-C target-cpu=x86-64-v3` and `-C target-cpu=native`.
+Spot check, one invocation per row, fastest pass in µs per puzzle, 20,000-puzzle samples,
+protocol of `bench/README.md`, 4-vCPU KVM guest (Xeon family 6 model 173), other jobs
+running on the other cores. `old` = `apex_rw120_fr_m6_te0` (engine before round 2),
+`no template` = `apex_rw120_te0`. All rows validated against the golden solutions.
+
+| build | dataset | limit | apex (new default) | no template | old | sudoku_race | tdoku_pr14_fs |
+|---|---|---:|---:|---:|---:|---:|---:|
+| tuned | forum_hardest_1106 | 1 | 15.136 | 20.884 | 20.881 | 21.831 | 22.097 |
+| tuned | forum_hardest_1106 | 2 | 30.379 | 41.015 | 41.695 | 47.218 | 39.574 |
+| tuned | forum_hardest_1905 | 1 | 9.443 | 11.815 | 11.661 | 12.811 | 11.996 |
+| tuned | forum_hardest_1905 | 2 | 15.929 | 21.409 | 21.397 | 25.400 | 21.018 |
+| tuned | forum_hardest_1905_11+ | 1 | 12.513 | 14.579 | 14.554 | 16.532 | 15.034 |
+| tuned | forum_hardest_1905_11+ | 2 | 21.224 | 27.695 | 28.356 | 31.506 | 27.171 |
+| tuned | magictour_top1465 | 1 | 3.828 | 3.800 | 3.860 | 4.704 | 3.997 |
+| tuned | magictour_top1465 | 2 | 5.513 | 5.414 | 5.610 | 7.164 | 5.380 |
+| tuned | gen_puzzles | 1 | 0.157 | 0.157 | 0.162 | 0.129 | 0.248 |
+| tuned | gen_puzzles | 2 | 0.159 | 0.162 | 0.165 | 0.133 | 0.248 |
+| portable | forum_hardest_1106 | 1 | 17.297 | 23.864 | 23.933 | 22.660 | 25.236 |
+| portable | forum_hardest_1106 | 2 | 34.392 | 47.598 | 46.612 | 50.134 | 46.150 |
+| portable | gen_puzzles | 1 | 0.183 | 0.181 | 0.197 | 0.141 | 0.276 |
+| portable | gen_puzzles | 2 | 0.193 | 0.187 | 0.205 | 0.143 | 0.290 |
+
+Single invocations: differences under 4% are ties (magictour and gen_puzzles against "no
+template" are inside that band). The sudoku_race limit-2 figures are count-only.

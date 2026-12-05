@@ -72,7 +72,7 @@ pub struct Config {
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: crate::tdoku::TemplateKernel::Auto };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto };
 }
 
 pub struct ApexWith<R: Reg, const NR: usize> {
