@@ -2,7 +2,8 @@
 // one mode (limit), with all the boundaries and n values of the current plan. Shared by the page (main.js),
 // the driver (run.mjs) and the orchestrator (run_matrix.mjs) so that all three agree on what is done.
 export function unitTag(cfg, solver) {
-  return `n=${cfg.nList.join('/')};b=${cfg.boundaries.join('+')};allN=${cfg.allNSolvers.includes(solver) ? 1 : 0}`;
+  // round: the same unit measured again in another browser session (round 0 has no tag, so old keys stay valid)
+  return `n=${cfg.nList.join('/')};b=${cfg.boundaries.join('+')};allN=${cfg.allNSolvers.includes(solver) ? 1 : 0}${cfg.round ? `;round=${cfg.round}` : ''}`;
 }
 export function unitKey(cfg, solver, dataset, limit) {
   return `${solver}|${dataset}|limit${limit}|${unitTag(cfg, solver)}`;

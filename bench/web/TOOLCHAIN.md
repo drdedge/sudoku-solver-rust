@@ -26,6 +26,14 @@ compositor, network) share the single core with the solver. `run.mjs` prints a w
 freshly started browser, and every cell a fresh Worker, so nothing is ever measured in a long-lived,
 fully warmed-up browser process; the adaptive warm-up inside each cell is all the warm-up there is.
 
+Measurement noise on this machine is large and comes in phases of many seconds (the other three cores run
+builds and other jobs; core 3 is only protected against other *timing* jobs): the same cell can come out
+1.5x slower in one session than in another, with a small spread inside the cell. For that reason the
+solvers that are compared directly are measured in several rounds (`run_matrix.mjs --part h2h`, default
+`--rounds 3`): every round measures all of them for one dataset and mode inside one browser session, with a
+different solver order per round; all rounds are kept in the result file (`round` field) and the report
+gives the ratios round by round.
+
 ## 1. Emscripten (via emsdk, not the apt package)
 
 | | |

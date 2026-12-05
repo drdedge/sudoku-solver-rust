@@ -32,6 +32,11 @@ const DATASET_ORDER = ['puzzles0_kaggle', 'puzzles2_17_clue', 'puzzles3_magictou
 const dsRank = (d) => { const i = DATASET_ORDER.indexOf(d); return i < 0 ? 99 : i; };
 const BOUNDARY_TEXT = { api: 'api (string in, object out)', native: 'package types (conversions untimed)', batch: 'batch (one call)' };
 const isTdoku = (r) => r.group === 'tdoku';
+// who made what: 'own' = this project; 'tdoku' = upstream tdoku C++ built by us with Emscripten; 'rival' = the 2026
+// native solvers hydrosudoku / fastdoku, compiled by us to wasm32; 'competitor' = a package published on npm
+const GROUP_TEXT = { own: 'ours', tdoku: 'tdoku wasm', rival: 'rival wasm (our build)', competitor: 'npm package' };
+const groupText = (r) => GROUP_TEXT[r.group] || r.group || '';
+const isNonOwn = (r) => r.group === 'tdoku' || r.group === 'rival' || r.group === 'competitor';
 const returns = (r) => (r.status !== 'ok' ? '' : r.limit === 1 ? 'grid' : r.solutionReturned ? 'grid + count' : 'count only');
 
 function failureText(r) {
@@ -105,7 +110,7 @@ w('## Regenerating');
 w();
 w('```');
 w('bench/scripts/setup_web.sh                                # toolchains, wasm builds, bundles (idempotent)');
-w('node bench/web/run_matrix.mjs --browser chromium          # main + npm packages + reference rows, in short lock holds');
+w('node bench/web/run_matrix.mjs --browser chromium          # main + head to head + npm packages + reference rows, in short lock holds');
 w('node bench/web/run_matrix.mjs --browser firefox');
 w('node bench/web/run_matrix.mjs --browser webkitgtk --part main --main-solvers engine-js,rust-wasm-tdoku-port-simd,rust-wasm-tdoku-port-nosimd,tdoku-sse41,tdoku-sse41-firstsol,tdoku-avx2');
 w('node bench/web/run_matrix.mjs --browser webkitgtk --part competitors');
@@ -120,6 +125,21 @@ w('## How to read these tables');
 w();
 w('* One table per browser, dataset, mode and **n** (number of puzzles = the first n of the dataset). Numbers from tables with');
 w('  different n are different workloads and must not be compared. The first-n subsets differ a lot in difficulty.');
+w('* **group** says whose code and whose build a row is:');
+w('  * `ours`: `engine-js` (the project\'s JS baseline) and `rust-wasm-<engine>-<simd|nosimd>` (the project\'s wasm package');
+w('    `engine/npm`, called through its public JS API with the engine named explicitly: `apex`, `tdoku_port`).');
+w('  * `tdoku wasm`: upstream tdoku (C++, BSD-2-Clause) compiled by us with Emscripten, one build per SSE level.');
+w('  * `rival wasm (our build)`: **2026 native rivals compiled to wasm32 by us** (`rival-hydrosudoku-wasm`, `rival-fastdoku-wasm`):');
+w('    their Rust code (BSD-2-Clause) at a pinned commit, **our** wasm32 simd128 build (`bench/scripts/build_rivals_wasm.sh`), driven');
+w('    through the same JS glue as our own package. Neither project publishes a wasm build or a JS API, so these rows are not');
+w('    a published artefact of theirs. They return the solution at limit=2. According to the build notes in');
+w('    `bench/web/adapters/_rivalwasm.js`, on wasm32 each runs its scalar band engine because their SIMD engines are AVX2/NEON only.');
+w('  * `npm package`: a published package of `bench/web/COMPETITORS.md`, bundled unmodified.');
+w('* Rows measured in several **rounds** (the directly compared wasm solvers) appear once per round in the per-dataset tables;');
+w('  the other facts tables use the round with the lowest median unless they say otherwise.');
+w('* **session** = number of the browser session (one hold of the benchmark lock, one browser start) the row was measured in.');
+w('  Rows with the same session number saw the same browser process and the same minute of machine load. The directly compared');
+w('  solvers (ours, the rivals, the best tdoku builds) were measured once more with one session per dataset and mode for that reason.');
 w('* **limit=1** = return the first solution. **limit=2** = stop after a second solution (uniqueness check). The two are never');
 w('  in one table. Solvers that cannot count are absent from limit=2 tables. "returns" says what the solver gave back in limit=2:');
 w('  `grid + count`, or `count only` (less work at the boundary: no grid is produced).');
@@ -175,10 +195,10 @@ for (const { key, doc } of docs) {
     w(`### ${B} · \`${dataset}\` · ${mode === 'limit1' ? 'limit=1 (first solution)' : 'limit=2 (uniqueness)'} · n = ${n}${Number(n) < total ? ` (first ${n} of ${total})` : ' (whole dataset)'}`);
     w();
     if (ok.length) {
-      w('| # | solver | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns |');
-      w('|--:|---|---|---|--:|--:|--:|--:|---|---|---|');
+      w('| # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |');
+      w('|--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|');
       ok.forEach((r, i) => {
-        w(`| ${i + 1} | \`${r.solver}\` | ${r.kind} | ${r.boundary === 'native' ? 'package types' : r.boundary} | ${us(r.medianUsPerPuzzle)} | ${us(r.bestUsPerPuzzle)} | ${int(r.puzzlesPerSecMedian)} | ${pct(r.timedSpread)} | ${r.warmup}${r.warmupConverged === false ? '!' : ''} (${r.warmupPassesNeeded} p, ${(r.warmupMsNeeded / 1000).toFixed(1)} s) | ${r.passes} x ${r.repsFinal}${r.reducedPasses ? ' reduced' : ''} | ${returns(r)} |`);
+        w(`| ${i + 1} | \`${r.solver}\` | ${groupText(r)} | ${r.kind} | ${r.boundary === 'native' ? 'package types' : r.boundary} | ${us(r.medianUsPerPuzzle)} | ${us(r.bestUsPerPuzzle)} | ${int(r.puzzlesPerSecMedian)} | ${pct(r.timedSpread)} | ${r.warmup}${r.warmupConverged === false ? '!' : ''} (${r.warmupPassesNeeded} p, ${(r.warmupMsNeeded / 1000).toFixed(1)} s) | ${r.passes} x ${r.repsFinal}${r.reducedPasses ? ' reduced' : ''} | ${returns(r)} | ${r.run ?? ''}${r.round ? ` (round ${r.round})` : ''} |`);
       });
       w();
       const byBest = [...ok].sort((a, b) => a.bestUsPerPuzzle - b.bestUsPerPuzzle)[0];
@@ -239,7 +259,8 @@ fw('## Facts (computed from the tables; no interpretation)');
 fw();
 for (const { B, res, fastestLines } of facts) {
   const okRes = res.filter((r) => r.status === 'ok');
-  const find = (solver, dataset, mode, boundary, n) => okRes.find((r) => r.solver === solver && r.dataset === dataset && r.mode === mode && r.boundary === boundary && r.n === n);
+  // a cell measured in several rounds: the facts tables below use the round with the lowest median
+  const find = (solver, dataset, mode, boundary, n) => okRes.filter((r) => r.solver === solver && r.dataset === dataset && r.mode === mode && r.boundary === boundary && r.n === n).sort((a, b) => a.medianUsPerPuzzle - b.medianUsPerPuzzle)[0];
   const datasets = [...new Set(res.map((r) => r.dataset))].sort((a, b) => dsRank(a) - dsRank(b));
   const maxN = (dataset) => Math.max(...res.filter((r) => r.dataset === dataset).map((r) => r.n));
   fw(`### ${B}`);
@@ -251,26 +272,73 @@ for (const { B, res, fastestLines } of facts) {
   fastestLines.forEach((l) => fw(l));
   fw();
 
-  // head to head: ours vs tdoku wasm vs the fastest npm package, per table (never across n)
-  fw('**Head to head, per table** (median µs/puzzle, best in brackets; only rows of the SAME table, i.e. same n, are put side by side):');
-  fw();
-  fw('| dataset | mode | n | engine.js (ours, JS) api | our Rust wasm simd: api | batch | our Rust wasm scalar: api | fastest tdoku-wasm (Emscripten): api | batch | fastest npm package in this table |');
-  fw('|---|---|--:|--:|--:|--:|--:|---|---|---|');
+  // head to head: ours vs tdoku wasm vs the rivals compiled to wasm vs the fastest npm package, per table (never across n)
   const tableKeys = [...new Set(res.map((r) => `${r.dataset}|${r.mode}|${r.n}`))].sort((a, b) => {
     const [da, ma, na] = a.split('|'), [db, mb, nb] = b.split('|');
     return dsRank(da) - dsRank(db) || ma.localeCompare(mb) || Number(nb) - Number(na);
   });
+  const OURS = okRes.some((r) => r.solver === 'rust-wasm-apex-simd') ? 'rust-wasm-apex-simd' : 'rust-wasm-tdoku-port-simd';
+  const OPP = [['tdoku-sse41', 'tdoku-sse41'], ['tdoku-ssse3', 'tdoku-ssse3'], ['tdoku-sse41-firstsol', 'tdoku-sse41-firstsol (grid + count)'], ['rival-hydrosudoku-wasm', 'rival hydrosudoku wasm'], ['rival-fastdoku-wasm', 'rival fastdoku wasm'], ['rust-wasm-tdoku-port-simd', 'ours: tdoku_port simd']].filter(([id]) => id !== OURS);
+  const maxRounds = Math.max(1, ...okRes.map((r) => (r.round || 0) + 1));
+  fw(`**Head to head, per table.** The directly compared wasm solvers were measured in up to ${maxRounds} rounds; every round is one browser session per`);
+  fw('dataset and mode, with a different solver order. Each cell: `api / batch`; the number is the **lowest round median** in µs/puzzle,');
+  fw('in brackets the best single pass of any round, in square brackets the number of rounds. (Slow phases of the machine only make a');
+  fw('round slower, never faster, so the lowest round is the least disturbed one; every round is in the per-dataset tables.)');
+  fw('Only rows of the SAME table (same n) are side by side. `engine.js` and the npm packages were measured once, in other sessions.');
+  fw();
+  fw('| dataset | mode | n | engine.js (ours, JS) api | ours: apex simd | ours: tdoku_port simd | ours: tdoku_port scalar | best tdoku wasm (pristine) | tdoku firstsol (grid + count) | rival: hydrosudoku wasm | rival: fastdoku wasm | fastest npm package |');
+  fw('|---|---|--:|--:|---|---|---|---|---|---|---|---|');
+  const ratioLines = [];
   for (const k of tableKeys) {
     const [dataset, mode, ns] = k.split('|'); const n = Number(ns);
     const rows = okRes.filter((r) => r.dataset === dataset && r.mode === mode && r.n === n);
-    const c = (r) => (r ? `${us(r.medianUsPerPuzzle)} (${us(r.bestUsPerPuzzle)})` : '');
-    const named = (r) => (r ? `\`${r.solver}\` ${us(r.medianUsPerPuzzle)} (${us(r.bestUsPerPuzzle)})${r.limit === 2 ? (r.solutionReturned ? '' : ' count only') : ''}` : '');
-    const fastest = (fn) => rows.filter(fn).sort((x, y) => x.medianUsPerPuzzle - y.medianUsPerPuzzle)[0];
-    const comp = fastest((r) => r.group === 'competitor');
+    const all = (solver, b) => rows.filter((r) => r.solver === solver && r.boundary === b).sort((x, y) => (x.round || 0) - (y.round || 0));
+    const agg = (rs) => (rs.length ? { med: Math.min(...rs.map((r) => r.medianUsPerPuzzle)), best: Math.min(...rs.map((r) => r.bestUsPerPuzzle)), k: rs.length, rs } : null);
+    const A = (solver, b) => agg(all(solver, b));
+    const c = (a) => (a ? `${us(a.med)} (${us(a.best)})${a.k > 1 ? ` [${a.k}]` : ''}` : '-');
+    const pair = (solver) => { const a = A(solver, 'api'), b = A(solver, 'batch'); return a || b ? `${c(a)} / ${c(b)}` : ''; };
+    const countOnly = (a) => (a && a.rs[0].limit === 2 && !a.rs[0].solutionReturned ? ' count only' : '');
+    const pristineIds = [...new Set(rows.filter((r) => isTdoku(r) && !r.solver.endsWith('-firstsol')).map((r) => r.solver))];
+    const bestT = pristineIds.map((id) => ({ id, a: A(id, 'api') })).filter((o) => o.a).sort((x, y) => x.a.med - y.a.med)[0];
+    const fsIds = [...new Set(rows.filter((r) => isTdoku(r) && r.solver.endsWith('-firstsol')).map((r) => r.solver))];
+    const bestFs = fsIds.map((id) => ({ id, a: A(id, 'api') })).filter((o) => o.a).sort((x, y) => x.a.med - y.a.med)[0];
+    const comp = rows.filter((r) => r.group === 'competitor').sort((x, y) => x.medianUsPerPuzzle - y.medianUsPerPuzzle)[0];
     const nComp = rows.filter((r) => r.group === 'competitor').length;
-    fw(`| \`${dataset}\` | ${mode} | ${n} | ${c(find('engine-js', dataset, mode, 'api', n))} | ${c(find('rust-wasm-tdoku-port-simd', dataset, mode, 'api', n))} | ${c(find('rust-wasm-tdoku-port-simd', dataset, mode, 'batch', n))} | ${c(find('rust-wasm-tdoku-port-nosimd', dataset, mode, 'api', n))} | ${named(fastest((r) => isTdoku(r) && r.boundary === 'api'))} | ${named(fastest((r) => isTdoku(r) && r.boundary === 'batch'))} | ${comp ? named(comp) + ` [${comp.boundary === 'native' ? 'package types' : comp.boundary}; ${nComp} packages timed here]` : 'none timed at this n'} |`);
+    const oursApi = A(OURS, 'api');
+    const e = A('engine-js', 'api');
+    fw(`| \`${dataset}\` | ${mode} | ${n} | ${e ? c(e) : ''} | ${pair('rust-wasm-apex-simd')} | ${pair('rust-wasm-tdoku-port-simd')} | ${pair('rust-wasm-tdoku-port-nosimd')} | ${bestT ? `\`${bestT.id}\` ${pair(bestT.id)}${countOnly(bestT.a)}` : ''} | ${bestFs ? `\`${bestFs.id}\` ${pair(bestFs.id)}` : ''} | ${pair('rival-hydrosudoku-wasm')} | ${pair('rival-fastdoku-wasm')} | ${comp ? `\`${comp.solver}\` ${us(comp.medianUsPerPuzzle)} (${us(comp.bestUsPerPuzzle)}) (${comp.boundary === 'native' ? 'package types' : comp.boundary}; fastest of ${nComp})${oursApi ? ` = ${x(comp.medianUsPerPuzzle / oursApi.med)} ours` : ''}` : 'none timed at this n'} |`);
+    // per-round ratios: opponent / ours inside one session
+    for (const b of ['api', 'batch']) {
+      const mine = A(OURS, b);
+      if (!mine) continue;
+      const cells = [], notFaster = [];
+      for (const [id] of OPP) {
+        const o = A(id, b);
+        if (!o) { cells.push(''); continue; }
+        const per = mine.rs.map((m) => { const r = o.rs.find((q) => (q.round || 0) === (m.round || 0)); return r ? { v: r.medianUsPerPuzzle / m.medianUsPerPuzzle, same: r.run === m.run } : null; }).filter(Boolean);
+        const rb = o.best / mine.best;
+        cells.push(`${per.map((q) => q.v.toFixed(2) + (q.same ? '' : '*')).join(', ')} (best: ${rb.toFixed(2)})`);
+        const vals = [...per.map((q) => q.v), rb];
+        if (id !== 'rust-wasm-tdoku-port-simd' && !vals.every((v) => v > 1)) notFaster.push(`${id} (ours faster in ${per.filter((q) => q.v > 1).length} of ${per.length} rounds by median; best-pass ratio ${rb.toFixed(2)})`);
+      }
+      const any = cells.some(Boolean);
+      if (!any) continue;
+      ratioLines.push(`| \`${dataset}\` | ${mode} | ${n} | ${b} | ${mine.rs.map((r) => us(r.medianUsPerPuzzle)).join(', ')} (best ${us(mine.best)}) | ${cells.join(' | ')} | ${notFaster.length ? 'not established or slower against: ' + notFaster.join('; ') : `ours faster than every row listed, in every round (${mine.k}) and by best pass`} |`);
+    }
   }
   fw();
+  if (ratioLines.length) {
+    fw(`**\`${OURS}\` against each directly compared row, round by round.** ratio = their median / our median **inside the same round**`);
+    fw('(same browser session; `*` = not the same session), so **above 1 means ours is faster**; one number per round, then in brackets');
+    fw('the ratio of the best single passes over all rounds. A row is called faster only if every one of these numbers is above 1.');
+    fw('A ratio within a few percent of 1 is inside the noise of this machine. At limit=2 the pristine tdoku builds only count');
+    fw('(no grid is returned: less work at the boundary); `tdoku-sse41-firstsol` returns the grid, as ours and the rivals do.');
+    fw();
+    fw(`| dataset | mode | n | boundary | ours: median per round (best) µs | ${OPP.map(([, t]) => t).join(' | ')} | reading |`);
+    fw(`|---|---|--:|---|---|${OPP.map(() => '---|').join('')}---|`);
+    ratioLines.forEach((l) => fw(l));
+    fw();
+  }
 
   // tdoku wasm vs engine.js
   const tdokuIds = [...new Set(okRes.filter(isTdoku).map((r) => r.solver))];
@@ -324,6 +392,7 @@ for (const { B, res, fastestLines } of facts) {
   fw('| group | cells | warm-up passes needed: median / max | seconds needed: median / max | cold first pass / median: median / max | cells that hit the warm-up cap (`!`) |');
   fw('|---|--:|---|---|---|--:|');
   const groups = [['engine.js (api)', (r) => r.solver === 'engine-js'], ['our Rust wasm, api', (r) => r.group === 'own' && r.kind === 'wasm' && r.boundary === 'api'], ['our Rust wasm, batch', (r) => r.group === 'own' && r.kind === 'wasm' && r.boundary === 'batch'], ['tdoku wasm, api', (r) => isTdoku(r) && r.boundary === 'api'], ['tdoku wasm, batch', (r) => isTdoku(r) && r.boundary === 'batch'],
+    ['rivals compiled to wasm, api', (r) => r.group === 'rival' && r.boundary === 'api'], ['rivals compiled to wasm, batch', (r) => r.group === 'rival' && r.boundary === 'batch'],
     ['npm competitors, JS', (r) => r.group === 'competitor' && r.kind === 'js'], ['npm competitors, wasm', (r) => r.group === 'competitor' && r.kind === 'wasm']];
   for (const [name, fn] of groups) {
     const g = okRes.filter(fn).filter((r) => !r.reducedPasses);

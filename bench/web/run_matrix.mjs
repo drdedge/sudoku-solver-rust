@@ -23,6 +23,9 @@
 //               pass would not fit the budget, n = 200. Time budget rule (--prune-failed): once a package
 //               returned a wrong answer, threw, did not finish or was too slow at every n on one dataset
 //               it is not run on the later datasets; that is recorded as 'not_run' with the reason.
+//   h2h         the directly compared solvers (our apex and tdoku_port builds, the rivals compiled to wasm,
+//               the best tdoku wasm builds) once more, one browser session per (dataset, mode), so that
+//               every head-to-head row comes from a single session. Replaces the rows 'main' measured.
 //   refs        engine-js, tdoku-sse41(-firstsol) and the Rust simd build at n = 200 on the datasets where
 //               some package was timed at n = 200, so that those tables have reference rows (api only).
 // n = 2000 means the first 2000 puzzles of the dataset (or all of it: magictour 1465, hardest_1106 375).
@@ -49,13 +52,19 @@ const TIMED = ['flock', LOCK, 'taskset', '-c', CORE];
 const DATASETS = list(opt('datasets', 'puzzles0_kaggle,puzzles2_17_clue,puzzles3_magictour_top1465,puzzles5_forum_hardest_1905_11+,puzzles6_forum_hardest_1106'));
 const N_MAIN = Number(opt('n', 2000));
 const N_SMALL = Number(opt('n-small', 200));
+const ROUNDS = Number(opt('rounds', 3));   // head-to-head rounds (part h2h)
 const TDOKU = list(opt('tdoku', 'sse2,ssse3,sse41,sse42,avx2'));
-const OWN_WASM = ['rust-wasm-tdoku-port-simd', 'rust-wasm-tdoku-port-nosimd'];
+const OWN_WASM = ['rust-wasm-apex-simd', 'rust-wasm-tdoku-port-simd', 'rust-wasm-tdoku-port-nosimd'];
 // hydrosudoku / fastdoku compiled by us to wasm32 (adapters/_rivalwasm.js); present only after bench/scripts/build_rivals_wasm.sh
 const RIVAL_WASM = fs.existsSync(path.join(HERE, 'wasm/rivals.wasm')) ? ['rival-hydrosudoku-wasm', 'rival-fastdoku-wasm'] : [];
 const MAIN_SOLVERS = opt('main-solvers') ? list(opt('main-solvers')) : ['engine-js', ...OWN_WASM, ...TDOKU.map((v) => `tdoku-${v}`), 'tdoku-sse41-firstsol', ...RIVAL_WASM];
 const COMPETITORS = opt('competitors') ? list(opt('competitors')) : ADAPTERS.filter((a) => a.group === 'competitor').map((a) => a.id);
-const REF_SOLVERS = ['engine-js', 'tdoku-sse41', 'tdoku-sse41-firstsol', 'rust-wasm-tdoku-port-simd'];
+const REF_SOLVERS = ['engine-js', 'tdoku-sse41', 'tdoku-sse41-firstsol', 'rust-wasm-apex-simd'];
+// head to head: the solvers that are compared directly. Each (dataset, mode) group is measured in ONE
+// browser session (one hold), so that rows which are within a few percent of each other saw the same
+// browser process, the same minute and the same machine load. Order = priority if a hold runs out.
+const H2H_SOLVERS = opt('h2h-solvers') ? list(opt('h2h-solvers'))
+  : ['rust-wasm-apex-simd', 'rust-wasm-tdoku-port-simd', ...RIVAL_WASM, 'tdoku-sse41', 'tdoku-ssse3', 'tdoku-sse41-firstsol', 'rust-wasm-tdoku-port-nosimd'];
 const MAIN_SCHEDULE = { warmup: 3, passes: 10, 'min-warmup-ms': 1200, 'max-warmup-ms': 3000, 'pass-budget-ms': 5000, 'cell-budget-ms': 10000 };
 const COMP_SCHEDULE = { warmup: 3, passes: 10, 'min-warmup-ms': 1000, 'max-warmup-ms': 2500, 'pass-budget-ms': 3000, 'cell-budget-ms': 8000 };
 const stamp = () => new Date().toISOString().replace('T', ' ').slice(0, 19) + 'Z';
@@ -82,7 +91,7 @@ if (opt('node')) {
 }
 
 const browser = opt('browser');
-if (!browser || browser === true) { console.error('usage: run_matrix.mjs --browser chromium|firefox|webkitgtk [--part main|competitors|refs|all] [--datasets a,b] [--tdoku sse41,avx2] [--main-solvers a,b] [--competitors a,b] [--n 2000] [--n-small 200] [--hold-budget-s 80] [--redo] | --node'); process.exit(2); }
+if (!browser || browser === true) { console.error('usage: run_matrix.mjs --browser chromium|firefox|webkitgtk [--part main|h2h|competitors|refs|all] [--datasets a,b] [--tdoku sse41,avx2] [--main-solvers a,b] [--competitors a,b] [--n 2000] [--n-small 200] [--hold-budget-s 80] [--rounds 3] [--redo] | --node'); process.exit(2); }
 const part = opt('part', 'all');
 const outFile = path.resolve(opt('out', path.join(ROOT, 'bench/results/raw', `web_${browser}.json`)));
 const holdsLog = outFile.replace(/\.json$/, '') + '.holds.log';
@@ -91,16 +100,17 @@ const redo = !!opt('redo');
 let redoCleared = new Set();
 
 // one plan = one set of driver options; its units (dataset x solver x mode) are worked off hold by hold
-function runPlan(name, datasets, solvers, sched, nList, boundaries, extra = []) {
-  const cfg = { nList, boundaries, allNSolvers: [] };
-  const all = datasets.flatMap((d) => unitsFor(ADAPTERS, solvers, [1, 2]).map((u) => ({ dataset: d, ...u })));
+function runPlan(name, datasets, solvers, sched, nList, boundaries, extra = [], limits = [1, 2], force = redo, round = 0) {
+  const cfg = { nList, boundaries, allNSolvers: [], round };
+  if (round) extra = [...extra, '--round', String(round)];
+  const all = datasets.flatMap((d) => unitsFor(ADAPTERS, solvers, limits).map((u) => ({ dataset: d, ...u })));
   const key = (u) => unitKey(cfg, u.solver, u.dataset, u.limit);
   let stalls = 0;
   const givenUp = new Set();
-  if (redo) {
+  if (force) {
     const doc = readDoc();
     if (doc && doc.unitsDone) {
-      for (const u of all) if (!redoCleared.has(key(u))) { delete doc.unitsDone[key(u)]; redoCleared.add(key(u)); }
+      for (const u of all) if (force === 'always' || !redoCleared.has(key(u))) { delete doc.unitsDone[key(u)]; redoCleared.add(key(u)); }
       fs.writeFileSync(outFile, JSON.stringify(doc, null, 1));
     }
   }
@@ -142,6 +152,25 @@ syncOwnWasm();
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.appendFileSync(holdsLog, `${stamp()} ${browser} start: part ${part}, hold budget ${HOLD_S} s, n ${N_MAIN}/${N_SMALL}, argv ${argv.join(' ')}\n`);
 if (part === 'all' || part === 'main') runPlan('main', DATASETS, MAIN_SOLVERS, MAIN_SCHEDULE, [N_MAIN], ['api', 'batch']);
+if (part === 'all' || part === 'h2h') {
+  // The machine has slow phases of many seconds (other jobs on the other cores), so one session is not enough to
+  // rank solvers that are close: the whole head to head is measured in ROUNDS rounds, every round in its own
+  // sessions and with a different solver order, and all rounds are kept (the report shows each and the per-round ratios).
+  for (let round = 0; round < ROUNDS; round++) {
+    const cfg = { nList: [N_MAIN], boundaries: ['api', 'batch'], allNSolvers: [], round };
+    const k = H2H_SOLVERS.length, shift = Math.floor((round >> 1) * k / 2) % k;
+    let order = [...H2H_SOLVERS.slice(shift), ...H2H_SOLVERS.slice(0, shift)];
+    if (round % 2) order = order.reverse();
+    for (const d of DATASETS) for (const l of [1, 2]) {
+      // a group is kept only if all of its units come from one and the same session; otherwise all of it is measured again
+      const done = (readDoc() || {}).unitsDone || {};
+      const runs = new Set(unitsFor(ADAPTERS, order, [l]).map((u) => done[unitKey(cfg, u.solver, d, l)]));
+      const oneSession = runs.size === 1 && !runs.has(undefined);
+      if (oneSession && !redo) continue;
+      runPlan(`h2h round ${round} ${d} limit${l}`, [d], order, MAIN_SCHEDULE, [N_MAIN], ['api', 'batch'], [], [l], 'always', round);
+    }
+  }
+}
 if (part === 'all' || part === 'competitors') runPlan('competitors', DATASETS, COMPETITORS, COMP_SCHEDULE, [N_MAIN, N_SMALL], ['best'], ['--prune-failed']);
 if (part === 'all' || part === 'refs') {
   // reference rows at the small n, on the datasets where a package was actually timed there

@@ -16,9 +16,9 @@ import * as pkg from '../wasm/own/index.mjs';
 
 const hex = async (buf) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-// engine: one of the names the package reports from engines() ('tdoku_port', 'faithful', ...).
-// NOTE: the package's own default is engines()[0], which at the time of writing is 'faithful' (the port
-// of baseline/engine.js), NOT 'tdoku_port'; the adapters therefore always name the engine explicitly.
+// engine: one of the names the package reports from engines() ('apex', 'tdoku_port', 'faithful', ...).
+// The adapters always name the engine explicitly, so a row is tied to one engine whatever the package
+// default is (index.mjs prefers 'apex' where the build contains it; the scalar build has no 'apex').
 export function makeRustWasm(simd, engine) {
   const adapter = {
     id: `rust-wasm-${engine.replace(/_/g, '-')}-${simd ? 'simd' : 'nosimd'}`,
@@ -33,7 +33,15 @@ export function makeRustWasm(simd, engine) {
       const bytes = await (await fetch(new URL(`../wasm/own/${file}`, import.meta.url))).arrayBuffer();
       const glue = await (await fetch(new URL('../wasm/own/index.mjs', import.meta.url))).arrayBuffer();
       const info = await pkg.init({ simd, bytes, engine });
-      adapter.notes = { wasm: file, wasmBytes: bytes.byteLength, wasmSha256: await hex(bytes), indexMjsSha256: await hex(glue), engines: info.engines, packageDefaultEngine: info.engines[0], engineUsed: engine };
+      // The engine is pinned by name: init() passes it to setEngine(), which throws for a name the module
+      // does not contain, so an adapter can never silently run another engine (e.g. the package default).
+      if (!info.engines.includes(engine)) throw new Error(`engine ${engine} is not in ${file}: ${info.engines.join(', ')}`);
+      // what a user gets from init() without naming an engine: the first entry of index.mjs's PREFERRED
+      // list that the module contains (read from the served index.mjs text; null if that list is gone)
+      const pref = /PREFERRED\s*=\s*\[([^\]]*)\]/.exec(new TextDecoder().decode(glue));
+      const prefList = pref ? pref[1].split(',').map((x) => x.trim().replace(/['"]/g, '')).filter(Boolean) : null;
+      const packageDefaultEngine = prefList ? (prefList.find((n) => info.engines.includes(n)) ?? info.engines[0]) : null;
+      adapter.notes = { wasm: file, wasmBytes: bytes.byteLength, wasmSha256: await hex(bytes), indexMjsSha256: await hex(glue), engines: info.engines, packageDefaultEngine, engineUsed: engine };
     },
     solve(puzzle, limit) { return pkg.solve(puzzle, { limit }); },
     solveBatch(bytes, n, limit, out) { return pkg.solveBatch(bytes, n, limit, out); },

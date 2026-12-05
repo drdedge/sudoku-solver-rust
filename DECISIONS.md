@@ -255,3 +255,34 @@ volume first. Instructions per puzzle, portable build, callgrind, apex with / wi
 
 Kept: -4.0% to -6.7% at limit 1 on the hard sets for +0.7% at limit 2 on unique puzzles
 (the chooser stores six more vectors). `tdoku_volume` keeps PR #14's order as the reference.
+
+## D17. Range hints against bounds checks; two machine-word clue loops: kept (Phase C -> B)
+From `research/lang_os/REPORT.md`: the only codegen differences between the Rust port and
+clang's build of the C++ original were bounds checks in the propagation loop and a 128-bit
+clue-mask loop. Four `core::hint::assert_unchecked` range facts (`index_hint!` in
+`engine/src/tdoku/mod.rs`; checked as `debug_assert!` when the test suite runs unoptimised)
+and two 64/32-bit clue loops. Instructions per puzzle, limit 2, portable build, callgrind,
+before -> after:
+
+| dataset | tdoku_port | apex |
+|---|---:|---:|
+| 1106 | 449,385 -> 428,665 (-4.6%) | 357,641 -> 345,281 (-3.5%) |
+| magictour | 50,352 -> 47,858 (-5.0%) | 48,711 -> 47,390 (-2.7%) |
+| serg | 16,946 -> 15,663 (-7.6%) | 17,514 -> 16,899 (-3.5%) |
+| 17_clue (20,000) | 18,984 -> 17,781 (-6.3%) | 13,026 -> 12,985 (-0.3%) |
+| gen_puzzles (20,000) | 3,260 -> 2,688 (-17.5%) | 1,892 -> 1,878 (-0.7%) |
+| kaggle (20,000) | 7,792 -> 7,056 (-9.4%) | 2,228 -> 2,228 (front end only) |
+
+Kept. The language track measured -2.5% to -8.6% time for the same change on `tdoku_port`
+(tuned, limit 2, same-binary A/B). `apex` gains only in its search stage. Not adopted from
+the same report: `-C relocation-model=static` (time gain inside the 1.4% code-layout bias),
+BOLT, alignment flags.
+
+## D18. Rivals compiled to wasm32 by us as browser comparison points (Phase A/C)
+No rival ships a WebAssembly build. To avoid claiming the browser against JavaScript
+packages only, hydrosudoku and fastdoku (both BSD-2-Clause, pinned commits in
+`bench/LICENSES.md`) are compiled unmodified to `wasm32-unknown-unknown` with
+`+simd128,+bulk-memory,+sign-ext,+nontrapping-fptoint` (`bench/scripts/build_rivals_wasm.sh`)
+and driven through the same JS boundary as our package. Caveats recorded with the results:
+the build is ours, not the authors'; on wasm32 both fall back to their scalar band engines
+(they have no simd128 back end); in that configuration they return the solution at limit 2.

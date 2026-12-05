@@ -1,0 +1,221 @@
+# RESEARCH.md — every Phase C idea, its evidence and its verdict
+
+Eight research tracks ran in parallel against the shared harness (`bench/`). Each idea had to
+state its source, why it might beat tdoku and on which datasets, show a prototype measured in
+the harness, and end in a verdict: **CONTINUE** (worth engine work) or **KILL** (cannot beat
+our best engine on at least one dataset within one to two days of work). This file is the
+index; the full reports, with every command and raw output path, are linked per track.
+
+## How to read the numbers
+
+- **Machine**: one 4-vCPU KVM guest, Intel Xeon (family 6, model 173; AVX-512, GFNI, BMI2),
+  2.3 GHz nominal, Linux 6.18. Timing runs hold `/tmp/sudoku-bench.lock` and are pinned to
+  core 3. The machine was shared between the tracks: the same binary moved by up to 18-25%
+  between invocations, so ratios come from solvers measured in the same invocation, by best
+  of passes, and are backed by instruction counts where the margin is small.
+- **Builds**: "tuned" = `rustc -C target-cpu=native`, release profile with fat LTO;
+  "portable" = `-C target-cpu=x86-64-v3`. Instruction counts are callgrind on the portable
+  build (valgrind has no AVX-512) and are deterministic.
+- **Modes**: limit 1 (first solution) and limit 2 (uniqueness proof) are never compared with
+  each other. A ratio is always against `tdoku_port` (our Rust port of tdoku) in the same
+  mode unless the line names another reference; below 1 is faster.
+- **Datasets**: tdoku's files, named by their suffix (kaggle, unbiased, 17_clue, magictour,
+  1905, 1905_11+, 1106, serg, gen_puzzles), plus `mixed` and `props` (`bench/README.md`).
+  Sample sizes are in each report.
+- **Nodes** are branch nodes per puzzle (tdoku's "guesses").
+- **Commit**: prototypes live under `research/<track>/` and were measured against the engine
+  as it stood on 2026-12-05 on branch `claude/ecstatic-hawking-jdqwoj` (before `apex`); each
+  report names its binary and command lines. Prototype numbers are evidence for a verdict,
+  not published results: the published tables are in `RESULTS.md`.
+
+## What the research changed in the engine
+
+| finding | from | now in `engine/` | decision log |
+|---|---|---|---|
+| Round-based SIMD front end: all of kaggle solved without search in 2.08 rounds, 2,242 instructions per puzzle against 7,811 (tdoku_port) and 4,493 (hydrosudoku) | SIMD track | `apex/front.rs` (stage 1) | D11, D12 |
+| Hand the front end's candidates to the triad search without initialising from the clues again | SIMD track | `tdoku/inject.rs` | D13 |
+| A few guesses on the front-end state before the triad search | SIMD track | `apex/mod.rs` (stage 2) | D14 |
+| Branch-volume rule of tdoku PR #14 (found by the literature scout): about half the nodes on hard puzzles | scout, heuristics track | `tdoku/volume.rs` | D7, D9 |
+| Pay for that rule only where branches fail: at root weight >= 120 or after the first failed branch | heuristics track and Phase B, independently | `tdoku/search.rs` | D15 |
+| Assert the smaller-volume arm first on two-configuration digits: 4-7% fewer nodes at limit 1 on hard sets | heuristics track | `tdoku/volume.rs` | D16 |
+| The chooser must not be inlined into the recursion (0.82x instead of 0.67x on 1106) | heuristics track | `tdoku/search.rs` | D15 |
+| Range hints against bounds checks, and two machine-word clue loops | language track | `tdoku/mod.rs` | D17 |
+| Benchmark rule: no state between puzzles, enforced by per-puzzle random symmetry transforms; unpermuted files favour tdoku's tie-breaking by 4-6% of nodes | combinatorics track | `--permute`, permuted tables in `RESULTS.md` | - |
+
+Everything else below was killed, with the measurement that killed it.
+
+---
+
+## 1. SAT / CP techniques — [`research/sat_cp/REPORT.md`](research/sat_cp/REPORT.md)
+
+Question: does anything from modern SAT or constraint programming pay on top of tdoku's
+triad propagation? Ratios are limit 2 against `tdoku_port`.
+
+| idea | source | evidence | verdict |
+|---|---|---|---|
+| Clause learning / nogood recording (oracle bound) | CDCL (Marques-Silva and Sakallah 1996; MiniSat) | nodes 0.575x on 1106 and 0.708x on 1905_11+ with a perfect oracle; no cheap implementation; MiniSat itself 39x slower | KILL |
+| Lazy global unit nogoods | this project | time 0.934-0.946x on 1106, 1.00-1.05x elsewhere, with tdoku's rule. Re-tested on top of the volume rule: nodes -2.4%, instructions -0.27% on 1106 (D10) | KILL after composition test |
+| Failed-literal probing, restricted forms | lookahead solvers (march, kcnfs) | time 1.19x at best (1106) | KILL |
+| Root-only probing | same | propagations 1.24x (1106), 1.37x (17_clue) | KILL |
+| Dilemma rule | Stålmarck | propagations 1.63x (scope 1), 3.02x (scope 2) | KILL |
+| Naked/hidden pairs at every node | CP folklore | nodes 0.829x, instructions 3.56x (1106) | KILL |
+| Pairs, root-only | same | nodes 0.783x, instructions 1.093x, time 1.15x (magictour) | KILL |
+| All-different GAC | Régin 1994 | nodes 0.793x on 1106: 4% beyond pairs | KILL |
+| SCC / 2-SAT reasoning | tdoku's own dev solvers | guesses 0.61x of tdoku on 1106 at 73x the time | KILL |
+| Backjumping (oracle bound) | Prosser 1993 | nodes 0.848x on 1106 | KILL |
+| wdeg / VSIDS-style weights | Boussemart et al. 2004 | nodes 1.035x (1106), 1.158x (1905_11+), 0.876x (magictour) | KILL |
+| Randomised restarts, limit 1 | Gomes et al. 1998 | nodes 1.57-1.88x on 1106 | KILL |
+| Alternative encodings | - | the triad encoding is the strongest of the four compared | KILL |
+| GF(2) parity reasoning | - | nodes 0.946x on 1106 at more than 100x the cost of a node | KILL |
+
+Why the family fails here: a tdoku node costs about 4,100 instructions and the hardest
+puzzles need 55-110 of them. Anything that learns, probes or strengthens propagation must
+recoup its cost within a tree that small.
+
+## 2. Combinatorics — [`research/combinatorics/REPORT.md`](research/combinatorics/REPORT.md)
+
+Question: can Sudoku's structure (templates, bands, symmetry) beat generic propagation?
+
+| idea | source | evidence | verdict |
+|---|---|---|---|
+| Band-level template elimination (`tmple`): delete band configurations on no live single-digit template | pattern overlay method (players' forum, 2005-06); 46,656 templates = 6^6 | limit-2 nodes 0.45x (1106), 0.51x (1905_11+). Time 0.96x on 1106 at limit 2 (5 of 5 invocations), 1.03-1.54x everywhere else | KILL (narrow win, below the real bar) |
+| The same on top of the volume rule | - | nodes 0.64-0.68x of the volume rule; time 1.04-1.58x slower in 8 of 8 comparisons; instructions 1.06-1.07x | KILL unless the elimination gets about 2x cheaper |
+| Cell-level template closure, pairwise template intersection | same | nodes 0.44x / 0.40x on 1106; time 1.14x at best; 932M pair tests per 375 puzzles | KILL |
+| Exact template counts as the branching score | - | 1.4-3.3x the nodes of the PR #14 rule | KILL |
+| Exact cover (dancing links, dancing cells, bitset X) | Knuth, TAOCP 4B (2022) | 2.7-9.2x more nodes than tdoku; real implementations 7-14x slower in tdoku's harness | KILL |
+| Choosing or racing orientations | Russell and Jarvis 2006 (symmetry group) | oracle over 8 orientations: 0.75-0.83x nodes at limit 2; racing two: 1.78-1.85x. The spread is tie-breaking, so no predictor exists | KILL |
+| Separate uniqueness proof after the first solution | McGuire, Tugemann, Civario 2012 (unavoidable sets) | best guided restart needs 1.36x the nodes and 2.1x the propagations of simply continuing | KILL |
+| Caching by canonical form or by solution grid | - | at most 0.07% of any file is equivalent puzzles; canonical form costs 195-243 µs | KILL; benchmark rule adopted |
+| ZDD/BDD compilation, hitting sets, band-class tables | Felgenhauer and Jarvis 2005 | not built; cost arguments in the report | KILL |
+
+Facts kept: tdoku's band state already is the product form of the 46,656 templates; 40-49%
+of limit-2 time on the hard sets is the uniqueness proof; orientation changes node counts by
+a median factor of 1.35-1.40 per hard puzzle at limit 2.
+
+## 3. Systems and SIMD — [`research/simd/REPORT.md`](research/simd/REPORT.md)
+
+Question: how much machine-level speed is left, especially on puzzles that need no search?
+
+| idea | evidence (limit 2, tuned, locked) | verdict |
+|---|---|---|
+| Round-based SIMD front end | kaggle 0.184-0.201 µs against 0.827 (tdoku_port) and 0.713 (hydrosudoku); 17_clue 1.26-1.40 against 2.81 and 1.66; unbiased 1.48-1.54 against 3.06 and 2.09 | CONTINUE: stage 1 of `apex` |
+| State injection into the triad search | 1106: 60.52 µs against 60.33 (no loss on hard puzzles); adds 0.1-9.6% nodes | CONTINUE: in `apex` |
+| Bounded search on the front-end state | 17_clue and unbiased rows above; parameters tuned on the benchmark datasets | CONTINUE: stage 2 of `apex` |
+| 512-bit front end | 8-12% faster where it finishes alone; the 256-bit search behind it 6-24% slower on this CPU | not the default (D12) |
+| Bit-slicing across puzzles (batch SIMD) | measured; a different claim category (throughput of a batch, not per-puzzle solving) | KILL for the engine |
+| Skip-stable registers, undo trail instead of state copy, smaller tables | each measured slower or neutral | KILL |
+| WebAssembly simd128 front end | builds and validates; indicative Node timings in the report | CONTINUE: in the wasm package |
+| GPU batch solving | assessment only: published GPU figures top out near 2.7M easy boards/s, below multi-threaded CPU solvers | KILL; separate claim category |
+
+## 4. Branching heuristics and learning — [`research/heuristics/REPORT.md`](research/heuristics/REPORT.md)
+
+Question: is there a better or cheaper branching rule than PR #14's, and when should it run?
+
+| idea | evidence (tuned; time ratio by min of best) | verdict |
+|---|---|---|
+| PR #14 volume rule, always | reproduced exactly: 1106 limit-2 nodes 110.44 -> 54.56, time 0.67x; but serg 1.30x, props 1.12x, gen 1.06x | CONTINUE as base rule, not alone |
+| Ablation of its formula | the gain is the normalised crossing term over both arms, searched over all bands; the four fitted constants are worth at most ±5% of nodes | simplification possible, not needed |
+| Cheaper rules (W rule, count-only, band-restricted) | W: 0.72x on 1106, slower than PR #14 on every hard set, serg still 1.25x; count-only rules need more nodes than tdoku | KILL natively |
+| Tdoku's rule until the first failed branch, then volume | 1106 0.77x, 1905_11+ 0.80x, magictour 0.92x; serg 1.00-1.05x, gen and props 1.00-1.01x | CONTINUE (no-regression variant) |
+| Volume at root weight >= 120, or after the first failure | 1106 0.68x, 1905_11+ 0.72x, magictour 0.82x, mixed 0.73x at limit 2; 0.63x / 0.71x / 0.89x at limit 1; serg 1.02-1.05x, gen 1.04-1.06x, props 1.07-1.09x | CONTINUE: the engine's policy |
+| First-K-nodes, depth and per-node-weight policies | dominated in nodes at equal or larger use of the expensive rule | KILL |
+| Smaller-volume arm first on two-configuration digits | 1106 limit 1: 0.633x against 0.676x without | CONTINUE: in the engine |
+| Learned linear scores (least squares, soft-min policy; 8,988 training states) | one-step gain over PR #14: 1%; end to end 3-10% more nodes | KILL |
+| Classic CP rules (dom, most-constrained) | best 116.6 nodes against tdoku's 110.4 on 1106 | KILL |
+| AVX-512 back end for the chooser | 42.54 against 42.67 µs on 1106; slower on serg | KILL |
+
+Open headroom, not reachable by the features tried: an oracle that always picks the best
+split would cut one-step subtree size from 31.5 to 20.3 on 1106.
+
+## 5. Literature scout — [`research/literature_scout.md`](research/literature_scout.md)
+
+Question: who could undercut a "fastest Sudoku solver" claim? Searched 2026-12-05.
+
+- **Native is contested.** Between 2026-03 and 2026-12 four self-published projects claim to
+  beat tdoku (hydrosudoku, fastdoku, Schoku, autoresearch-sudoku) and one open pull request
+  on tdoku (PR #14) claims 1.45-1.63x on hard puzzles. None publishes all nine datasets in
+  both modes. Reproduced here: hydrosudoku and fastdoku lead tdoku on easy sets (1.3-1.8x)
+  but not on hard ones; PR #14 leads on hard sets (1.13-1.50x) and loses on serg and
+  gen_puzzles; Schoku (GPL-3.0, stateful) leads on kaggle only; autoresearch-sudoku's claim
+  compares its limit 1 with tdoku's limit 2 and was not reproduced.
+- **Consequence for the benchmark** (D3): the field was widened to hydrosudoku, fastdoku and
+  tdoku + PR #14 at pinned commits, all BSD-2-Clause, and the engine combines what none of
+  them combines: an easy-puzzle front end and the volume rule.
+- **The web is open.** No browser benchmark of any top native solver was found; the highest
+  published npm figure is 49,237 puzzles/s. The real bar is the rivals' scalar engines
+  compiled to wasm32 (424K puzzles/s on 17_clue in Node, preliminary), so the browser harness
+  measures those too (`bench/web/adapters/rival-*.js`).
+- **GPU**: no published GPU solver threatens a CPU claim.
+- Licences of everything read or linked: `bench/LICENSES.md`.
+
+## 6. Recent mathematics and theory — [`research/math/REPORT.md`](research/math/REPORT.md)
+
+Question (from the owner): do recent results in mathematics (P vs NP, the Riemann
+hypothesis, new proofs in combinatorics) give a faster way through the search space?
+
+Answer: no. 25 areas were examined; none yields a mechanism for a fixed 9x9 instance, and
+the three that had one were measured and killed.
+
+| idea | source | evidence | verdict |
+|---|---|---|---|
+| P vs NP; claimed refutations of the exponential-time hypothesis; VP vs VNP claims (2026, unreviewed, from secondary sources) | Clay problem; preprints | asymptotic statements; one preprint puts the crossover near 2^(8.6·10^9) variables; a 9x9 puzzle has 729 | KILL |
+| Riemann hypothesis (2026 Lean announcement, unverified; Guth and Maynard 2024) | - | about zeros of zeta and primes; no link to constraint search | KILL |
+| Symmetry breaking on 4-cell unavoidable rectangles (a rigorous "unique rectangle" rule, correct on multi-solution puzzles) | McGuire et al. 2012; Bogaerts et al. 2023 | prototype validated on every dataset, both limits: -6 to -14% nodes under tdoku's rule, -0.3 to -2.4% under the volume rule, about 2,400 instructions per scan | KILL |
+| #SAT-style component decomposition | SharpSAT-TD 2021-23 | 0.5-0.8% of search nodes on hard sets lie under a node whose problem splits | KILL |
+| Dynamic programming over bands, transfer matrices, tensor networks | Felgenhauer and Jarvis 2005; Kourtis et al. 2019 | enumerating the two smallest bands of an 1106 puzzle costs at least 437K instructions; the whole solve costs 359-452K | KILL |
+| Belief / survey propagation, solution-density branching | Braunstein et al. 2005; Pesant et al. 2012 | one sweep costs more than a node; PR #14 is the cheap member of this family | KILL |
+| Bounded variable addition, proof-complexity counting arguments | Haberlandt et al. 2023; Haken 1985 | triads and band configurations already are the auxiliary variables; the counting step is all-different GAC (track 1) | KILL |
+| AlphaDev, FunSearch, AlphaEvolve, neural branching | DeepMind 2022-25; Gasse et al. 2019 | inference costs far more than a 1,000-2,000-instruction decision; machine-assisted search of heuristics is how PR #14 was found, and track 4 measured the headroom left | KILL for this project |
+| Gröbner bases, quantum backtracking, Ramsey / sunflower / Latin-square results, phase transitions | various | seconds per puzzle, no hardware, or existence statements | KILL / context |
+
+## 7. Language, compiler and operating system
+
+Full report: [`research/lang_os/REPORT.md`](research/lang_os/REPORT.md). Question (from
+the owner): is there a faster language, or anything at kernel level, that would make the
+solver faster? Compilers: rustc 1.97.0 (LLVM 22.1.6), clang 18.1.3, gcc 13.3.0. Times are
+floors of 3-4 interleaved runs, tuned build, measured on `tdoku_port` (the same algorithm in
+every language).
+
+| idea | evidence | verdict |
+|---|---|---|
+| Another language or compiler for the same algorithm | upstream C++ tdoku doing the same work: clang 0.948-1.022x of the Rust port over 8 datasets and both modes; g++ 1.00-1.13x. All three compilers emit the same SIMD work (108.0M / 111.8M / 117.5M instructions on 1106); the difference is scalar bookkeeping | KILL: language does not matter |
+| Remove Rust's leftover bounds checks (four range hints) and the 128-bit clue loop | instructions -6.0% to -17.8%; time -4.9% kaggle, -3.2% 17_clue, -2.5% 1106, -8.6% gen_puzzles (limit 2, same-binary A/B) | CONTINUE: adopted (D17) |
+| Hand-written assembly | not written; bounded by estimate under 10% of time, since the SIMD instruction count is already compiler-independent | KILL as a language question |
+| Zig, ISPC | not installed, not measured; Zig release builds use LLVM, like clang | not measured |
+| Build flags: opt-level 2 / s, no LTO, thin LTO, codegen units, panic strategy, loop / function / block alignment, inline threshold, frame pointers, static CRT | each neutral or slower: opt-level s +6.7-14.5% time, opt-level 2 +1.8-5.5%, no LTO +3.4-4.5%; five variants with identical instruction counts differ by up to 1.4% in time (code-layout bias) | keep opt-level 3, fat LTO, 1 codegen unit, panic=abort |
+| `-C relocation-model=static` | instructions -2.2% to -3.1%; time 0.992-0.996x, inside the layout bias | optional, not adopted (not applicable to the library or wasm) |
+| BOLT post-link optimisation | time 0.998-1.013x of base; the hot code is about 9.9 KB in 3 pages | KILL |
+| Kernel module, unikernel, io_uring, eBPF | the solve loop makes 0 system calls and takes 0 page faults (113 syscalls and 4,276 faults with 1 pass and with 51 passes); about 0 instruction-cache and last-level-cache misses. There is nothing for the kernel to remove; eBPF has no SIMD | KILL |
+| OS launch settings: ASLR off, real-time priority, nice, mlockall, huge-page heap | none moves the timing floor by more than 1-3% (the spread of repeated runs); `chrt -f` is harmful here (two 44-47 ms throttling gaps per 2 s) | KILL as speed levers |
+| Bare-metal isolation (isolcpus, nohz_full, turbo and SMT control) | not measurable in this guest; interruptions cost 1.9-6.7% of wall time here, which bounds what isolation could return | not measured |
+| Multi-thread batch throughput, native (separate claim category) | `tdoku_port`, limit 2, 4 threads: 3.84M puzzles/s on kaggle, 1.31M on 17_clue, 51,112 on 1106 (lower bounds: other jobs were running); 2.95-3.23x of one thread | CONTINUE as its own category; rivals not run in it |
+| wasm worker threads (separate category) | Node 22, simd128, 3 workers: 2.03M puzzles/s on kaggle, 0.76M on 17_clue | CONTINUE as its own category |
+| Relaxed SIMD, wasm tail calls, WebGPU | not measured; relaxed SIMD is behind a flag in Safari, the recursion is not in tail position, GPU is a batch category | not measured |
+| FPGA / ASIC | published designs exist; none found that beats a tuned CPU solver on a public dataset (sources not fully verified) | different category |
+
+Two findings shape the benchmark protocol rather than the engine:
+
+- **The machine's noise is host-level.** 17-28% of process runs are 6-64% slow for their
+  whole duration, and a pure register spin loop varied between 64.5 and 81.3 iterations/µs
+  within 10 s. Single runs are unreliable; margins under about 3.5% (kaggle), 2.5% (17_clue)
+  and 1.5% (1106) are not resolved even from the minimum of 3 runs.
+- **"Fastest in the world" is not a sentence the evidence can carry.** What can be supported
+  is: on dataset D, in mode M, single thread, on CPU class C with flags F, the engine is
+  faster than each named solver at its pinned version by a margin above the measured
+  resolution. Private solvers, other CPUs, bare metal, GPUs and dedicated hardware are
+  outside any such statement. `CLAIM.md` follows this form.
+
+## 8. In-house experiments outside the tracks (decision log)
+
+| experiment | evidence | verdict |
+|---|---|---|
+| Naive lookahead branching (D4) | fewer nodes, more propagations than it saves | KILL |
+| Worklist ("wave") propagation (D5) | slower in search; superseded at the root by the SIMD front end | KILL |
+| Profile-guided optimisation of the tdoku port (D6) | no measurable effect; BOLT (section 7) confirms there is no code-layout problem to fix | not adopted |
+| Lazy unit nogoods on top of the volume rule (D10) | instructions -0.27% on 1106 | KILL |
+| Volume rule after k failures / after k nodes; node-weight gates; root-weight band (D15) | 11-13% more instructions on 1106, or no better on easy sets | KILL in favour of the root-weight gate |
+
+## 9. Red-team audit
+
+The auditor ran last and independently of the tracks above; its findings and the claim
+wording it accepts are in [`CLAIM.md`](CLAIM.md).

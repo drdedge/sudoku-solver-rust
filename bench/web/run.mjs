@@ -293,6 +293,9 @@ async function main() {
     // --prune-failed: do not run a solver on later datasets of the plan after it failed on an earlier one
     // (recorded as status 'not_run' with the reason). failedSolvers carries failures of earlier holds.
     pruneFailed: !!a['prune-failed'], failedSolvers: {},
+    // --round r (default 0): the same cells measured again in another browser session; rounds are kept side
+    // by side in the result file (a cell of round r replaces only an earlier cell of the same round)
+    round: Number(a.round || 0),
   };
   if (config.units) config.solvers = [...new Set(config.units.map((u) => u.solver))];
   if (config.warmup < 1) throw new Error('--warmup must be >= 1');
@@ -391,8 +394,8 @@ async function main() {
   // which units (solver|dataset|mode|plan) are done: lets run_matrix.mjs resume instead of redoing work
   doc.unitsDone = doc.unitsDone || {};
   for (const k of page.completedUnits || []) doc.unitsDone[k] = runIndex;
-  const key = (r) => [r.solver, r.dataset, r.mode, r.boundary, r.n].join('|');
-  const fresh = new Map(page.results.map((r) => [key(r), { ...r, run: runIndex, date: run.startedAt }]));
+  const key = (r) => [r.solver, r.dataset, r.mode, r.boundary, r.n, r.round || 0].join('|');
+  const fresh = new Map(page.results.map((r) => [key({ ...r, round: config.round }), { ...r, round: config.round, run: runIndex, date: run.startedAt }]));
   doc.results = doc.results.filter((r) => !fresh.has(key(r))).concat([...fresh.values()]);
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, JSON.stringify(doc, null, 1));

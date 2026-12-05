@@ -51,16 +51,27 @@ Rules the harness relies on:
 
 `_rustwasm.js` + `rust-wasm-<engine>-<simd|nosimd>.js` measure the package in `engine/npm` through its
 public JS API (`init`, `solve(puzzle81, {limit})`, `solveBatch`), one adapter per engine name and build:
-`rust-wasm-tdoku-port-simd`, `rust-wasm-tdoku-port-nosimd`, `rust-wasm-faithful-simd`,
-`rust-wasm-faithful-nosimd`. The driver only serves `bench/web`, so the package is copied first
-(`run_matrix.mjs` does it at start; by hand:
+`rust-wasm-apex-simd`, `rust-wasm-tdoku-port-simd`, `rust-wasm-tdoku-port-nosimd`, `rust-wasm-faithful-simd`,
+`rust-wasm-faithful-nosimd`. Every adapter passes its engine name to `init({engine})`; the package throws
+for a name the build does not contain, so a row can never silently run the package's default engine.
+`adapterNotes` of every cell records `engineUsed`, the engines the build contains, the package default
+(`packageDefaultEngine`) and the sha256 of the `.wasm` and of `index.mjs` that were loaded.
+The driver only serves `bench/web`, so the package is copied first (`run_matrix.mjs` does it at start; by hand:
 `mkdir -p bench/web/wasm/own && cp engine/npm/index.mjs engine/npm/*.wasm bench/web/wasm/own/`).
-The adapter hashes the `.wasm` and `index.mjs` it loaded; both sha256 are stored with every cell.
-After rebuilding `engine/npm`, measure the new build and regenerate the tables (`--redo` runs units
-again that are already in the result file; without it finished units are skipped):
+
+`_rivalwasm.js` + `rival-<name>-wasm.js` (registry group `rival`) are the 2026 native rivals compiled to
+wasm32 by this project (`bench/scripts/build_rivals_wasm.sh` -> `bench/web/wasm/rivals.wasm`), driven through
+the same JS glue as our own package.
+
+After rebuilding `engine/npm`, measure the new build and regenerate the tables. `--part h2h` measures the
+directly compared solvers (ours, the rivals, the best tdoku builds) in rounds, one browser session per
+dataset and mode and round, and always measures a group again as a whole (rows of the same round and
+group come from one session). `--redo` runs units again that are already in the result file; without it
+finished units are skipped:
 
 ```
-node bench/web/run_matrix.mjs --browser chromium --part main --redo   # also firefox, webkitgtk
+node bench/web/run_matrix.mjs --browser chromium --part h2h --redo   # also firefox; --rounds 3 is the default
+node bench/web/run_matrix.mjs --browser chromium --part main --redo  # the full variant matrix, if wanted
 node bench/web/report.mjs
 ```
 
@@ -92,7 +103,7 @@ node bench/web/run.mjs --browser chromium --solvers rust-wasm-simd,engine-js --d
      --n 375 --warmup 3 --passes 5 --min-warmup-ms 300 --out /tmp/try.json
 ```
 
-Real run: add the id to `MAIN_SOLVERS` in `bench/web/run_matrix.mjs` (one line) and run the matrix; only the
+Real run: add the id to `MAIN_SOLVERS` (and to `H2H_SOLVERS` if it is to be compared directly) in `bench/web/run_matrix.mjs` and run the matrix; only the
 units that are not yet in the result file are run, in short holds of the benchmark lock:
 
 ```
@@ -190,5 +201,6 @@ but every solver gets exactly one Worker and the whole browser is pinned to one 
 | `engine-js.js` | our baseline JS solver (`baseline/engine.js`, served unmodified) |
 | `_tdoku.js`, `tdoku-<variant>.js`, `tdoku-<variant>-firstsol.js` | tdoku compiled to wasm, one thin file per build |
 | `_rustwasm.js`, `rust-wasm-<engine>-<simd\|nosimd>.js` | the project's own Rust wasm package (`engine/npm`), through its public JS API |
+| `_rivalwasm.js`, `rival-<name>-wasm.js` | hydrosudoku / fastdoku, compiled to wasm32 by this project (not a published artefact of theirs) |
 | `_competitor.js` | helpers for npm packages: conversions, `makeCompetitor`, wasm-bindgen instantiation |
 | every other `*.js` | one npm competitor each; the header comment states the package version, licence and exactly which calls are used |

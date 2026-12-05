@@ -272,8 +272,24 @@ impl Default for Tdoku {
     }
 }
 
+/// Range fact the optimiser cannot see through the index tables: checked in debug builds
+/// (the test suite runs once that way), assumed in release builds. Removes the bounds checks
+/// rustc otherwise keeps in the propagation loop (research/lang_os/REPORT.md: -3.9% to -7.3%
+/// instructions; clang and gcc emit none for the C++ original).
+macro_rules! index_hint {
+    ($cond:expr) => {{
+        debug_assert!($cond);
+        // SAFETY: every caller passes indices taken from DIV3 / MOD3 / BOX_PEERS / BOX_INDEXING
+        // (all entries in range by construction) or from a branching rule that returns
+        // band < 6 split as (band / 3, band % 3); the clue loop passes positions < 81 of
+        // bytes in b'1'..=b'9'.
+        unsafe { core::hint::assert_unchecked($cond) }
+    }};
+}
+
 /// Restrict the cell, mini-row and mini-column clauses of a box to the given candidates.
 fn box_restrict<const FROM_VERTICAL: usize>(state: &mut State, box_idx: usize, candidates: V16) -> bool {
+    index_hint!(box_idx < 9);
     let mut cells = state.boxen[box_idx];
     cnt!(2);
     // return immediately if there are no new eliminations
@@ -401,7 +417,9 @@ fn band_eliminate<const VERTICAL: usize>(state: &mut State, band_idx: usize, fro
 
     // convert positive triads to box restriction messages and send to the three box
     // peers, in an order that returns to the inbound peer last.
+    index_hint!(from_peer < 3 && band_idx < 3);
     let peer = [MOD3[from_peer + 1], MOD3[from_peer + 2], from_peer];
+    index_hint!(peer[0] < 3 && peer[1] < 3);
     let box_peers = &BOX_PEERS[VERTICAL][band_idx];
     let peer_triads = [triads.lo(), triads.lo().rotate_cols(), triads.hi()];
     box_restrict::<VERTICAL>(state, box_peers[peer[0]], positive_triads_to_box_candidates(peer_triads[peer[0]], VERTICAL))
@@ -538,6 +556,7 @@ impl Tdoku {
 
 #[inline(always)]
 fn init_clue(digit: usize, state: &mut State, pos: usize) {
+    index_hint!(digit < 9 && pos < 81);
     let ix = &BOX_INDEXING[pos];
     let candidate = V8::splat(1 << digit);
     // perform eliminations for the clue in its own box, but don't propagate.
@@ -552,11 +571,19 @@ fn init_clue(digit: usize, state: &mut State, pos: usize) {
 
 #[inline(always)]
 fn init_vanilla_by_band(input: &[u8; 81], state: &mut State) -> bool {
-    let mut clues = vecimpl::clue_mask(input);
-    while clues != 0 {
-        let pos = clues.trailing_zeros() as usize;
+    // two machine-word loops instead of one u128 loop (same clue order; research/lang_os)
+    let clues = vecimpl::clue_mask(input) & ((1u128 << 81) - 1);
+    let mut lo = clues as u64;
+    while lo != 0 {
+        let pos = lo.trailing_zeros() as usize;
         init_clue((input[pos] - b'1') as usize, state, pos);
-        clues &= clues - 1;
+        lo &= lo - 1;
+    }
+    let mut hi = (clues >> 64) as u32;
+    while hi != 0 {
+        let pos = 64 + hi.trailing_zeros() as usize;
+        init_clue((input[pos] - b'1') as usize, state, pos);
+        hi &= hi - 1;
     }
     band_eliminate::<0>(state, 0, 1)
         && band_eliminate::<1>(state, 0, 1)

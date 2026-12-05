@@ -50,6 +50,7 @@ export const ADAPTERS = [
   // COMPETITORS-END
   // ---- the project's own Rust -> wasm package (engine/npm, copied to bench/web/wasm/own/; see _rustwasm.js).
   // Not in the default set because the copy is a build artefact that may be absent: name them in --solvers.
+  { id: 'rust-wasm-apex-simd', module: 'rust-wasm-apex-simd.js', group: 'own', supportsCount: true, boundaries: ['api', 'batch'], default: false },
   { id: 'rust-wasm-tdoku-port-simd', module: 'rust-wasm-tdoku-port-simd.js', group: 'own', supportsCount: true, boundaries: ['api', 'batch'], default: false },
   { id: 'rust-wasm-tdoku-port-nosimd', module: 'rust-wasm-tdoku-port-nosimd.js', group: 'own', supportsCount: true, boundaries: ['api', 'batch'], default: false },
   { id: 'rust-wasm-faithful-simd', module: 'rust-wasm-faithful-simd.js', group: 'own', supportsCount: true, boundaries: ['api', 'batch'], default: false },
