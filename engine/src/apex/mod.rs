@@ -52,10 +52,12 @@ pub struct Config {
     pub reprop: bool,
     /// Stage 3: root template elimination at root weight >= this (0 = off; `Search::template_w`).
     pub template_w: u32,
+    /// Stage 3: ... and root weight < this (`Search::template_hi`).
+    pub template_hi: u32,
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 6, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, reprop: false, template_w: 0 };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 6, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, reprop: false, template_w: 0, template_hi: u32::MAX };
 }
 
 pub struct ApexWith<R: Reg, const NR: usize> {
@@ -81,6 +83,7 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
         back.smaller_first = cfg.smaller_first;
         back.reprop = cfg.reprop;
         back.template_w = cfg.template_w;
+        back.template_hi = cfg.template_hi;
         ApexWith {
             back,
             cfg,
@@ -236,7 +239,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_rp` re-propagates the injected state; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w; `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_rp` re-propagates the injected state; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let mut parts = name.strip_prefix("apex_")?.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
@@ -247,6 +250,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "nob" => cfg.budget = 0,
             "nosf" => cfg.smaller_first = false,
             "rp" => cfg.reprop = true,
+            _ if p.len() > 2 && p.starts_with("tu") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_hi = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("te") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_w = p[2..].parse().ok()?,
             _ if p.len() > 1 && p[1..].bytes().all(|c| c.is_ascii_digit()) && matches!(p.as_bytes()[0], b'b' | b'o' | b'm') => {
                 let v: u32 = p[1..].parse().ok()?;

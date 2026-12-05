@@ -75,13 +75,15 @@ pub struct Search {
     /// band-level template elimination at the root (`template.rs`) when the injected
     /// position has at least this many band configurations left (0 = never)
     pub template_w: u32,
+    /// ... and fewer than this many (`u32::MAX` = no upper bound)
+    pub template_hi: u32,
     name: &'static str,
     stats: Stats,
 }
 
 impl Search {
     pub fn new(name: &'static str, policy: Policy) -> Self {
-        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, template_w: 0, name, stats: Stats::default() }
+        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, template_w: 0, template_hi: u32::MAX, name, stats: Stats::default() }
     }
 
     #[inline(always)]
@@ -185,7 +187,7 @@ impl Search {
         }
         let w = weight_of(&state);
         self.root_weight = w;
-        if self.template_w > 0 && w >= self.template_w && !super::template::eliminate(&mut state) {
+        if self.template_w > 0 && w >= self.template_w && w < self.template_hi && !super::template::eliminate(&mut state) {
             return 0;
         }
         self.count_solutions(&mut state);
