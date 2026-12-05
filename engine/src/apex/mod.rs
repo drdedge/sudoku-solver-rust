@@ -25,10 +25,15 @@ use front::{Boards, Node, Outcome, Reg};
 /// front end is 8-12% faster on puzzles it finishes alone, but the 256-bit search behind it
 /// then ran 6-24% slower on this CPU; research/simd/REPORT.md section 1.8), 9 x 128-bit in
 /// WebAssembly.
-#[cfg(target_arch = "x86_64")]
+#[cfg(all(target_arch = "x86_64", target_feature = "avx512vl"))]
 pub type DefaultReg = front::Y2;
-#[cfg(target_arch = "x86_64")]
+#[cfg(all(target_arch = "x86_64", target_feature = "avx512vl"))]
 pub const DEFAULT_NR: usize = 5;
+/// AVX2 without AVX-512VL: digit 8 packed into the pad words, 4 registers (`front::Y2P`).
+#[cfg(all(target_arch = "x86_64", not(target_feature = "avx512vl")))]
+pub type DefaultReg = front::Y2P;
+#[cfg(all(target_arch = "x86_64", not(target_feature = "avx512vl")))]
+pub const DEFAULT_NR: usize = 4;
 #[cfg(target_arch = "wasm32")]
 pub type DefaultReg = front::W1;
 #[cfg(target_arch = "wasm32")]
@@ -229,7 +234,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers).
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let mut parts = name.strip_prefix("apex_")?.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
@@ -247,7 +252,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
                     _ => cfg.min_new = v,
                 }
             }
-            "y2" | "x1" | "z4" => reg = p,
+            "y2" | "x1" | "z4" | "p4" => reg = p,
             _ => return None,
         }
     }
@@ -257,6 +262,8 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
         "y2" => Box::new(ApexWith::<front::Y2, 5>::with_config(name, cfg)),
         #[cfg(all(target_arch = "x86_64", target_feature = "avx512f", target_feature = "avx512bw", target_feature = "avx512vl"))]
         "z4" => Box::new(ApexWith::<front::Z4, 3>::with_config(name, cfg)),
+        #[cfg(target_arch = "x86_64")]
+        "p4" => Box::new(ApexWith::<front::Y2P, 4>::with_config(name, cfg)),
         #[cfg(target_arch = "x86_64")]
         "x1" => Box::new(ApexWith::<front::X1, 9>::with_config(name, cfg)),
         "" => Box::new(Apex::with_config(name, cfg)),
