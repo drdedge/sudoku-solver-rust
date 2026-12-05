@@ -4,18 +4,24 @@
 //!    SIMD registers; naked/hidden singles and locked candidates for every digit and band
 //!    at once, in rounds, until the grid is solved, contradicted or stuck. Most easy
 //!    puzzles end here.
-//! 2. **Short search on the front-end state**: a puzzle that is stuck but mostly decided
-//!    gets a few guesses propagated by the same rounds.
+//! 2. **Short search on the front-end state**: a puzzle that is stuck with at most 50
+//!    undecided cells gets up to 16 guesses in an incremental band-word search (`jcz.rs`,
+//!    ported from hydrosudoku's subband engine): only the (digit, band) words a guess
+//!    touches are re-evaluated. (Before round 2 these guesses were propagated by the front
+//!    end's whole-board rounds and gated by min_new = 6; `apex_rw120_fr_m6`.)
 //! 3. **Triad search** (`crate::tdoku::search`): the front end's candidates are injected into
 //!    the tdoku-style box/band state (no second pass over the clues) and searched with the
 //!    tdoku port's propagation and the branch-volume rule.
 //!
 //! Attribution: stage 3 is built on the Rust port of tdoku (BSD-2-Clause, Tom Dillon) and of
 //! the branch-volume heuristic of tdoku PR #14 (BSD-2-Clause, TonyCongqianWang); see
-//! `engine/LICENSE-tdoku`. The band-bitboard representation of stage 1 is the JCZSolve
+//! `engine/LICENSE-tdoku`. Stage 2 is ported from hydrosudoku (BSD-2-Clause, Tássio
+//! Virgínio, with parts credited there to fastdoku, BSD-2-Clause, rocketbombs); see
+//! `engine/LICENSE-hydrosudoku`. The band-bitboard representation of stage 1 is the JCZSolve
 //! family's idea; the round-based evaluation and the code are ours.
 
 pub mod front;
+pub mod jcz;
 
 use crate::tdoku::search::{Policy, Search};
 use crate::{Solver, Stats};
@@ -48,10 +54,22 @@ pub struct Config {
     pub policy: Policy,
     /// Stage 3: assert the smaller-volume configuration first on two-configuration digits.
     pub smaller_first: bool,
+    /// Stage 2 engine: the incremental band-word search (`jcz.rs`) instead of front-end rounds.
+    pub jcz: bool,
+    /// Puzzles outside stage 2's gate with at most this many undecided cells go to the
+    /// incremental band-word search (0 = never).
+    pub jcz_open: u32,
+    /// Stage 3: re-run the triad rules on the injected state before searching
+    /// (`crate::tdoku::repropagate`; experimental, `_rp`).
+    pub reprop: bool,
+    /// Stage 3: root template elimination at root weight >= this (0 = off; `Search::template_w`).
+    pub template_w: u32,
+    /// Stage 3: ... and root weight < this (`Search::template_hi`).
+    pub template_hi: u32,
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 6, policy: Policy::VolumeIfRootWeight(120), smaller_first: true };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 0, template_hi: u32::MAX };
 }
 
 pub struct ApexWith<R: Reg, const NR: usize> {
@@ -75,6 +93,9 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
     pub fn with_config(name: &'static str, cfg: Config) -> Self {
         let mut back = Search::new(name, cfg.policy);
         back.smaller_first = cfg.smaller_first;
+        back.reprop = cfg.reprop;
+        back.template_w = cfg.template_w;
+        back.template_hi = cfg.template_hi;
         ApexWith {
             back,
             cfg,
@@ -162,6 +183,32 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
     }
 }
 
+impl<R: Reg, const NR: usize> ApexWith<R, NR> {
+    /// Incremental band-word search from the front end's fixpoint; `None` if it ran out of
+    /// budget (the caller hands the same state to stage 3).
+    #[inline(always)]
+    unsafe fn run_jcz(&mut self, state: &Boards, limit: u32, solution: &mut [u8; 81]) -> Option<u32> {
+        let mut st = jcz::State::from_boards(&state.0);
+        let mut j = jcz::Jcz { limit, count: 0, first: [0; 27], guesses: 0, tried: 0, budget: self.cfg.budget, aborted: false };
+        j.run(&mut st);
+        if j.aborted {
+            return None;
+        }
+        self.stats.branch_nodes += j.guesses as u64;
+        self.stats.candidates_tried += j.tried as u64;
+        if j.count > 0 {
+            let mut b = Boards([[0; 4]; 12]);
+            for band in 0..3 {
+                for d in 0..9 {
+                    b.0[d][band] = j.first[9 * band + d];
+                }
+            }
+            front::format(&b, front::allx(), b'0', solution);
+        }
+        Some(j.count)
+    }
+}
+
 impl<R: Reg, const NR: usize> Default for ApexWith<R, NR> {
     fn default() -> Self {
         Self::new()
@@ -194,7 +241,17 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
                             w[0].count_ones() + w[1].count_ones() + w[2].count_ones()
                         };
                         let (decided, clues) = (pop(ones), pop(s[0]));
-                        if 81 - decided <= self.cfg.max_open && decided - clues >= self.cfg.min_new {
+                        let open = 81 - decided;
+                        let gate2 = open <= self.cfg.max_open && decided - clues >= self.cfg.min_new;
+                        if (gate2 && self.cfg.jcz) || (!gate2 && open <= self.cfg.jcz_open) {
+                            let mut state = Boards([[0; 4]; 12]);
+                            node.store(&mut state);
+                            if let Some(c) = self.run_jcz(&state, limit, solution) {
+                                return c;
+                            }
+                            return self.back.solve_boards(&state.0, limit, solution);
+                        }
+                        if gate2 {
                             (self.limit, self.count, self.guesses, self.tried, self.aborted) = (limit, 0, 0, 0, false);
                             let mut root = node;
                             self.search(&mut root);
@@ -230,7 +287,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers).
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let mut parts = name.strip_prefix("apex_")?.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
@@ -240,11 +297,17 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
         match p {
             "nob" => cfg.budget = 0,
             "nosf" => cfg.smaller_first = false,
-            _ if p.len() > 1 && p[1..].bytes().all(|c| c.is_ascii_digit()) && matches!(p.as_bytes()[0], b'b' | b'o' | b'm') => {
+            "j" => cfg.jcz = true,
+            "fr" => cfg.jcz = false,
+            "rp" => cfg.reprop = true,
+            _ if p.len() > 2 && p.starts_with("tu") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_hi = p[2..].parse().ok()?,
+            _ if p.len() > 2 && p.starts_with("te") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_w = p[2..].parse().ok()?,
+            _ if p.len() > 1 && p[1..].bytes().all(|c| c.is_ascii_digit()) && matches!(p.as_bytes()[0], b'b' | b'o' | b'm' | b'q') => {
                 let v: u32 = p[1..].parse().ok()?;
                 match p.as_bytes()[0] {
                     b'b' => cfg.budget = v,
                     b'o' => cfg.max_open = v,
+                    b'q' => cfg.jcz_open = v,
                     _ => cfg.min_new = v,
                 }
             }

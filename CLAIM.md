@@ -1,5 +1,7 @@
 # CLAIM — what can be said, in which words, and on what evidence
 
+> **Notice, 2026-12-05, later the same day: the claims below are out of date.** A new solver, Sudoku Race (github.com/jaykobdetar/sudoku-race, commit `aeb16ba`, first published 2026-12-05, BSD-2-Clause + MIT), was added to the benchmark after this document was written. Under our protocol, on our machine, its single-threaded kernel is faster than `apex` for first solution (limit 1) on kaggle, unbiased, 17_clue, serg and gen_puzzles in every invocation (its time is 0.70 to 0.89 of ours with AVX-512 flags, 0.66 to 0.89 with AVX2 flags). `apex` stays ahead of it on magictour and the three forum_hardest sets with AVX-512 flags (4% to 24%). With AVX2 flags `apex` is ahead on magictour (8% to 10%) and level with it (within 4%) on the three forum_hardest sets. For the uniqueness proof (limit 2) it returns a count without a solution; it is ahead of `apex` on kaggle and gen_puzzles (both builds) and on 17_clue (3% to 7%, AVX-512 flags; 16% to 18%, AVX2 flags), and behind or level on the other sets. Raw rows: `bench/results/native_sudoku_race_*.jsonl` (392 rows, all validated). Every statement below that says "fastest or tied" against the whole field must be read with this in mind until the tables are regenerated.
+
 Status: 2026-12-05. Engine sources frozen at commit `8143eb1` (later commits change only
 documents, scripts and result files; `RESULTS.md`, Environment, states how that was
 checked). Every number below is copied from `RESULTS.md` or `bench/web/RESULTS_PRELIM.md`,
