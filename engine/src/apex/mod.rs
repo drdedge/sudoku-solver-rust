@@ -69,7 +69,8 @@ pub struct Config {
     /// Stage 3: ... and root weight < this (`Search::template_hi`).
     pub template_hi: u32,
     /// Stage 1: 0 = rounds (`Node::run`), 1 = naked rounds first (`naked::run`), 2 = cell-major
-    /// front end (`cells`, x86-64 AVX2 + BMI2 only; elsewhere it falls back to 0).
+    /// front end (`cells`, x86-64 AVX2 + BMI2 only; elsewhere it falls back to 0), 3 = the same
+    /// with the duplicate-clue test before the first sweep.
     pub front: u8,
 }
 
@@ -231,7 +232,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
     fn solve(&mut self, puzzle: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
         unsafe {
             #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
-            if self.cfg.front == 2 {
+            if self.cfg.front >= 2 {
                 return cells::solve(self, puzzle, limit, solution);
             }
             let s = front::slices(puzzle);
@@ -311,6 +312,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
         match p {
             "ns" => cfg.front = 1,
             "cm" => cfg.front = 2,
+            "cmu" => cfg.front = 3,
             "nob" => cfg.budget = 0,
             "nosf" => cfg.smaller_first = false,
             "j" => cfg.jcz = true,

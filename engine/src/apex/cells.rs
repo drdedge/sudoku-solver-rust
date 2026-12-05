@@ -298,9 +298,11 @@ pub enum Front {
 }
 
 /// The cell-major front end on its own: (outcome, sweeps, logic steps). `out` receives the
-/// solution when the outcome is `Solved`.
+/// solution when the outcome is `Solved`. `UPFRONT`: test the clues for duplicates before
+/// the first sweep (variant `cmu`; conflict puzzles -62% instructions, kaggle +5.5%) instead
+/// of at the first stall.
 #[inline(always)]
-pub unsafe fn front(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
+pub unsafe fn front<const UPFRONT: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
     let mut cells = [zero(); 9];
     let mut fixed = [zero(); 9];
     for r in 0..9 {
@@ -320,6 +322,9 @@ pub unsafe fn front(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
         };
     }
     refresh!();
+    if UPFRONT && !fixed_consistent(&fixed) {
+        return (Front::Contradiction, 0, 0);
+    }
     let (mut sweeps, mut logical) = (0u32, 0u32);
     loop {
         sweeps += 1;
@@ -365,7 +370,7 @@ pub unsafe fn front(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
         // stall: the sweeps never compare decided cells with each other, so test them
         // before the first logic step (duplicate clues end here) and before the hand-over
         // (the final test of a full grid covers the solved case)
-        if logical == 0 && !fixed_consistent(&fixed) {
+        if !UPFRONT && logical == 0 && !fixed_consistent(&fixed) {
             return (Front::Contradiction, sweeps, logical);
         }
         logical += 1;
@@ -379,7 +384,7 @@ pub unsafe fn front(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
         }
         refresh!();
     }
-    if logical > 1 && !fixed_consistent(&fixed) {
+    if logical > (if UPFRONT { 0 } else { 1 }) && !fixed_consistent(&fixed) {
         return (Front::Contradiction, sweeps, logical);
     }
     let mut b = Boards([[0; 4]; 12]);
@@ -391,7 +396,8 @@ pub unsafe fn front(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
 /// `apex` with the cell-major front end; stages 2 and 3 as in `ApexWith::solve` (same gates).
 #[inline(always)]
 pub(crate) unsafe fn solve<R: Reg, const NR: usize>(a: &mut ApexWith<R, NR>, p: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
-    match front(p, solution).0 {
+    let f = if a.cfg.front == 3 { front::<true>(p, solution).0 } else { front::<false>(p, solution).0 };
+    match f {
         Front::Solved => 1,
         Front::Contradiction => 0,
         Front::Stuck(state, words, decided) => {

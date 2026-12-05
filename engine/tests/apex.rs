@@ -86,7 +86,8 @@ fn cell_major_front_end_outcomes_are_proofs() {
     for (what, corpus) in corpora() {
         for (i, (p, sol, count)) in corpus.iter().enumerate() {
             let mut out = [0u8; 81];
-            match unsafe { front(p, &mut out) }.0 {
+            let f = if what.contains("transformed") { unsafe { front::<true>(p, &mut out) } } else { unsafe { front::<false>(p, &mut out) } };
+            match f.0 {
                 Front::Solved => {
                     solved += 1;
                     assert_eq!(*count, 1, "{what} puzzle {i}: cell-major front end solved a puzzle with {count} solutions");
@@ -157,6 +158,8 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_cm_fr_o81_m0_b1000000",
         #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
         "apex_cm_nob",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        "apex_cmu",
         #[cfg(target_arch = "x86_64")]
         "apex_rw120_x1",
         #[cfg(target_arch = "x86_64")]
