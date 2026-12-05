@@ -663,6 +663,11 @@ fn solve_cmd(a: &Args) {
             }
         }
         eprintln!("solutions counted: {sum}; guesses {:?}", s.guesses());
+        #[cfg(feature = "count")]
+        #[allow(static_mut_refs)]
+        unsafe {
+            eprintln!("events [band visits, band work, box visits, box work, box iterations, band iterations]: {:?}", sudoku_engine::tdoku::CNT);
+        }
         return;
     }
     for p in &puzzles {

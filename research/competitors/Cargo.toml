@@ -21,3 +21,9 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "abort"
+
+[features]
+# Also link tdoku's comparison solvers (third_party/build/libcompsolvers_*_sealed.a, built by
+# bench/scripts/build_tdoku.sh) so the whole field is in one binary. Local use only: the
+# result contains GPL, AGPL and non-commercial code and must not be distributed.
+ffi = ["sbench/ffi"]

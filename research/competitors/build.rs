@@ -47,12 +47,31 @@ fn main() {
     cxx(&["-O3".into(), "-std=c++17".into(), "-DNDEBUG".into(), "-fPIC".into(), "-c".into(), format!("-march={march}"),
           format!("-I{}", variants[0].1.display()), util.display().to_string(), "-o".into(), o.display().to_string()]);
     objs.push(o);
+    // Merge into one relocatable object with COMDAT groups dissolved and every symbol but
+    // the two entry points made local, so this code cannot collide with (or be deduplicated
+    // against) the copy of tdoku inside the comparison-solver archive.
+    let merged = out.join("tdokucc_merged.o");
+    let st = Command::new("ld").args(["-r", "--force-group-allocation", "-o"]).arg(&merged).args(&objs).status().expect("ld");
+    assert!(st.success());
+    let sealed = out.join("tdokucc_sealed.o");
+    let st = Command::new("objcopy")
+        .args(["--keep-global-symbol=TdokuSolverDpllTriadSimdUp", "--keep-global-symbol=TdokuSolverDpllTriadSimdPr14"])
+        .arg(&merged)
+        .arg(&sealed)
+        .status()
+        .expect("objcopy");
+    assert!(st.success());
     let lib = out.join("libtdokucc.a");
     let _ = fs::remove_file(&lib);
-    let st = Command::new("ar").arg("crs").arg(&lib).args(&objs).status().expect("ar");
+    let st = Command::new("ar").arg("crs").arg(&lib).arg(&sealed).status().expect("ar");
     assert!(st.success());
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static=tdokucc");
     println!("cargo:rustc-link-lib=dylib=stdc++");
+    if env::var("CARGO_FEATURE_FFI").is_ok() {
+        // rust_sudoku is a shared library; sbench's own rpath does not reach dependents
+        let dir = root.join("third_party/build").join(&flavour).canonicalize().unwrap();
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{}", dir.display());
+    }
     println!("cargo:rustc-env=COMPETITORS_CXX=clang++ -O3 -march={march} -std=c++17 -DNDEBUG");
 }

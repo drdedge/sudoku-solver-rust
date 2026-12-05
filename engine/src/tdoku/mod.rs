@@ -46,8 +46,19 @@ use vecimpl::V8;
 
 use crate::{Solver, Stats};
 
+macro_rules! cnt {
+    ($i:expr) => {
+        #[cfg(feature = "count")]
+        unsafe {
+            $crate::tdoku::CNT[$i] += 1;
+        }
+    };
+}
+
 #[cfg(feature = "lab")]
 pub mod lab;
+#[cfg(feature = "wave")]
+pub mod wave;
 
 /// Which vector backend this build of the port uses.
 pub const BACKEND: &str = if cfg!(all(target_arch = "x86_64", target_feature = "avx512bitalg", target_feature = "avx512vl")) {
@@ -233,6 +244,11 @@ impl State {
 
 const NONE: u32 = u32::MAX;
 
+/// Development counters (feature `count`): [band visits, band work, box visits, box work, box inner iterations, band assert iterations].
+#[cfg(feature = "count")]
+pub static mut CNT: [u64; 12] = [0; 12];
+
+
 pub struct Tdoku {
     solution: State,
     limit: u32,
@@ -249,16 +265,19 @@ impl Default for Tdoku {
 /// Restrict the cell, mini-row and mini-column clauses of a box to the given candidates.
 fn box_restrict<const FROM_VERTICAL: usize>(state: &mut State, box_idx: usize, candidates: V16) -> bool {
     let mut cells = state.boxen[box_idx];
+    cnt!(2);
     // return immediately if there are no new eliminations
     if cells.subset_of(candidates) {
         return true;
     }
+    cnt!(3);
     let mut eliminating = cells.and_not(candidates);
     let (box_i, box_j) = (DIV3[box_idx], MOD3[box_idx]);
     let mut h_elims = state.bands[0][box_i].eliminations;
     let mut v_elims = state.bands[1][box_j].eliminations;
     let box_minimums = V16::load(&BOX_MINIMUMS);
     loop {
+        cnt!(4);
         // apply eliminations and check that no cell clause now violates its minimum
         cells = cells.and_not(eliminating);
         let counts = cells.popcounts9();
@@ -351,9 +370,12 @@ fn gather_triad_clause_assertions(cells: V16, rotate: impl Fn(V16) -> V16, asser
 
 fn band_eliminate<const VERTICAL: usize>(state: &mut State, band_idx: usize, from_peer: usize) -> bool {
     let band = &mut state.bands[VERTICAL][band_idx];
+    cnt!(0);
     if !band.configurations.intersects(band.eliminations) {
         return true;
     }
+    cnt!(1);
+    cnt!(5);
     let mut configurations = band.configurations.and_not(band.eliminations);
 
     let triads = configurations_to_positive_triads(configurations);

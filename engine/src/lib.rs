@@ -43,6 +43,8 @@ pub fn by_name(name: &str) -> Option<Box<dyn Solver>> {
     match name {
         "faithful" => Some(Box::new(faithful::Faithful::new())),
         "tdoku_port" => Some(Box::new(tdoku::Tdoku::new())),
+        #[cfg(feature = "wave")]
+        "wave" => Some(Box::new(tdoku::wave::Wave::new())),
         #[cfg(feature = "lab")]
         n if n.starts_with("lab_la") => tdoku::lab::Lookahead::from_name(n).map(|s| Box::new(s) as Box<dyn Solver>),
         _ => None,

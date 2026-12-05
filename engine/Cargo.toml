@@ -12,3 +12,7 @@ name = "sudoku_engine"
 default = []
 # Research variants used for node-count experiments (not shipped engines).
 lab = []
+# Engine under development (worklist propagation); off by default until validated.
+wave = []
+# Development counters for propagation events (not thread-safe; never in a timed build).
+count = []
