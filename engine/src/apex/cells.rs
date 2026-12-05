@@ -215,8 +215,9 @@ unsafe fn load(p: &[u8; 81], r: usize) -> V {
 /// Decided cells (one-hot masks) -> ASCII digits.
 #[inline(always)]
 unsafe fn save(fixed: &[V; 9], out: &mut [u8; 81]) {
-    // top nibble of the 16-bit product by 4945 is distinct for the nine one-hot masks
-    let lut = _mm256_broadcastsi128_si256(_mm_setr_epi8(48, 49, 50, 53, 51, 57, 54, 48, 48, 52, 56, 48, 48, 55, 48, 48));
+    // top nibble of the 16-bit product by 4945 is distinct for the nine one-hot masks; entry
+    // 0 must stay 0 (it is also the lookup of every high byte)
+    let lut = _mm256_broadcastsi128_si256(_mm_setr_epi8(0, 49, 50, 53, 51, 57, 54, 0, 0, 52, 56, 0, 0, 55, 0, 0));
     let sel = _mm_setr_epi8(0, 1, 2, 4, 5, 6, 8, 9, 10, -1, -1, -1, -1, -1, -1, -1);
     let p = out.as_mut_ptr();
     for r in 0..9 {
