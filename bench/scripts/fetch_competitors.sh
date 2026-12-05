@@ -4,6 +4,7 @@
 #   hydrosudoku  BSD-2-Clause  https://github.com/tassiovirginio/hydrosudoku
 #   fastdoku     BSD-2-Clause  https://github.com/rocketbombs/fastdoku
 #   tdoku PR #14 BSD-2-Clause  https://github.com/TonyCongqianWang/tdoku (branch branch-volume)
+#   sudoku-race  BSD-2-Clause (fastdoku/tdoku parts) + MIT (own parts)  https://github.com/jaykobdetar/sudoku-race
 # This code is untrusted: it is only ever built and run inside the benchmark container.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -20,3 +21,4 @@ get() { # name url commit [branch]
 get hydrosudoku https://github.com/tassiovirginio/hydrosudoku 567ac279ddca06c37ebe1ae450daad43a55e8a4a
 get fastdoku    https://github.com/rocketbombs/fastdoku       93250e411ae862cded2a21f8ebd397882485458b
 get tdoku-pr14  https://github.com/TonyCongqianWang/tdoku     e1098a55460bde68a1989ff27ea6c85d5572c5df branch-volume
+get sudoku-race https://github.com/jaykobdetar/sudoku-race   aeb16ba301ba3368a510c498b45b9023405c9e29

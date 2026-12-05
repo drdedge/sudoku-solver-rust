@@ -21,7 +21,7 @@ $S/differential.sh
 $S/differential_apex.sh || { log "differential test failed: no timing"; exit 1; }
 for a in "simd apex" "simd tdoku_port" "nosimd tdoku_port"; do taskset -c 0-2 node $S/differential_wasm.mjs $a; done > $R/differential_wasm.jsonl \
   || { log "wasm differential test failed: no timing"; exit 1; }
-LEAD="apex,tdoku_port,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku"
+LEAD="apex,tdoku_port,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku,sudoku_race"
 rm -f $R/native_quick_tuned*.jsonl $R/native_quick_portable*.jsonl $R/native_full_tuned*.jsonl
 $S/run_native.sh quick tuned top
 PERMUTE=20261205 OUT=$R/native_quick_tuned_permuted.jsonl $S/run_native.sh quick tuned "$LEAD"
