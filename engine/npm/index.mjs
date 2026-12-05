@@ -13,6 +13,8 @@
 
 let wasm = null, mem = null, inPtr = 0, outPtr = 0, engineId = 0;
 const names = [];
+// Default engine: the first of these that the loaded module contains.
+const PREFERRED = ['apex', 'tdoku_port', 'faithful'];
 
 async function loadBytes(simd) {
   const url = new URL(simd ? './sudoku_engine.simd.wasm' : './sudoku_engine.nosimd.wasm', import.meta.url);
@@ -31,7 +33,7 @@ export const simdSupported = () => WebAssembly.validate(SIMD_PROBE);
 /**
  * @param {{ simd?: boolean, engine?: string, bytes?: BufferSource }} [opts]
  *   simd:   force the simd128 or the scalar build (default: feature-detect)
- *   engine: one of engines() (default: the first, which is the fastest)
+ *   engine: one of engines() (default: the fastest one the module contains)
  *   bytes:  the wasm module bytes, if the host wants to load them itself
  */
 export async function init(opts = {}) {
@@ -46,7 +48,7 @@ export async function init(opts = {}) {
     names.push(String.fromCharCode(...new Uint8Array(wasm.memory.buffer, p, n)));
   }
   inPtr = wasm.in_ptr(); outPtr = wasm.out_ptr(); inView = outView = null;
-  setEngine(opts.engine ?? names[0]);
+  setEngine(opts.engine ?? PREFERRED.find((n) => names.includes(n)) ?? names[0]);
   return { simd, engines: [...names] };
 }
 

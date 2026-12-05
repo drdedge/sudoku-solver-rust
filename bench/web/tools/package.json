@@ -1,0 +1,9 @@
+{
+  "name": "sudoku-bench-web-tools",
+  "private": true,
+  "description": "Build-time tools for the browser benchmark (esbuild bundles the vendored npm packages as text; it never executes them). Install with: npm ci --ignore-scripts",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "0.28.2"
+  }
+}

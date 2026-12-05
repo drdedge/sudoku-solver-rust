@@ -101,7 +101,7 @@ front end adds data-dependent branches that a profile can lay out.
 vector type with two backends, AVX2 (`wide_x86.rs`; GFNI and BITALG used when the build has
 them) and WebAssembly simd128 (`wide_wasm.rs`).
 Correctness: every puzzle of all nine datasets plus `mixed` and `props`, both modes
-(4,261,477 puzzles x 2), status ok. Branch nodes per puzzle are identical to the C++ original on
+(3,867,477 puzzles x 2), status ok. Branch nodes per puzzle are identical to the C++ original on
 every dataset compared so far (kaggle 0 / 0, unbiased 0.8239 / 0.8800, 17_clue 0.3118 / 0.3502,
 magictour 3.8382 / 5.0471, forum_hardest_1905 15.6781 / 26.4047 at limit 1 / 2; 1106 at limit
 2: 20,458 nodes in both), in the GFNI build, the plain AVX2 build and the wasm build.

@@ -82,6 +82,12 @@ const fn compat(x: usize) -> B32 {
     bcast(t)
 }
 static COMPAT: [B32; 3] = [compat(0), compat(1), compat(2)];
+/// USING[p][e] = using_elem(p, e), as constants
+const USING: [[u8; 3]; 3] = [
+    [using_elem(0, 0), using_elem(0, 1), using_elem(0, 2)],
+    [using_elem(1, 0), using_elem(1, 1), using_elem(1, 2)],
+    [using_elem(2, 0), using_elem(2, 1), using_elem(2, 2)],
+];
 
 const fn pack_ctrl() -> B32 {
     let mut t = [0x80u8; 16];
@@ -232,7 +238,7 @@ fn half(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6]) -> W {
             if p == 0 {
                 qp[p][el] = qp[p][el].adds8(fp); // own-band fraction, folded in
             }
-            let unused = cfg.and(W::splat8(using_elem(p, el))).cmpeq8(zero);
+            let unused = cfg.and(W::splat8(USING[p][el])).cmpeq8(zero);
             m[el] = e[p][el].and_not(unused);
         }
         let x0 = m[1].or(m[2]);

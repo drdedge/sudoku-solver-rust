@@ -66,9 +66,12 @@ fi
 [ "$(sha other/jczsolve/JCZSolve.c)" = "$JCZ_C_PATCHED_SHA" ] || { echo "JCZSolve.c checksum mismatch" >&2; exit 1; }
 [ "$(sha other/jczsolve/JCZSolve.h)" = "$JCZ_H_SHA" ] || { echo "JCZSolve.h checksum mismatch" >&2; exit 1; }
 
-# Our patches to tdoku (build fixes only).
-for p in "$SCRIPTS"/patches/*.patch; do
-    [ -e "$p" ] || continue
+# Our patches to tdoku: build fixes only, listed explicitly. Other files in patches/ (e.g.
+# tdoku-first-solution.patch, which changes solver behaviour and belongs to the wasm build's
+# private source copy) must NOT be applied to third_party/tdoku.
+TDOKU_PATCHES=(0001-tdoku-solver_dpll_triad_scc-include-cstdint.patch)
+for p in "${TDOKU_PATCHES[@]/#/$SCRIPTS/patches/}"; do
+    [ -e "$p" ] || { echo "missing patch $p" >&2; exit 1; }
     if git apply --reverse --check "$p" 2>/dev/null; then
         log "patch already applied: $(basename "$p")"
     else
@@ -100,7 +103,10 @@ build_rust() { # variant rustflags
     git -C "$RS" archive HEAD | tar -x -C "$tmp"
     cp "$SCRIPTS/patches/rust_sudoku.Cargo.lock" "$tmp/Cargo.lock"
     # RUSTFLAGS overrides the crate's .cargo/config ([build] rustflags = -C target-cpu=native).
-    (cd "$tmp" && RUSTFLAGS="$2" CARGO_TARGET_DIR="$tmp/target" $T cargo build --release --locked -j"$JOBS")
+    # --remap-path-prefix keeps the temporary path out of the binary, which makes the .so
+    # bit-for-bit reproducible (verified: identical sha256 from two different directories).
+    (cd "$tmp" && RUSTFLAGS="$2 --remap-path-prefix=$tmp=/rust_sudoku" CARGO_TARGET_DIR="$tmp/target" \
+        $T cargo build --release --locked -j"$JOBS")
     mkdir -p "$dest"
     cp "$tmp/target/release/libsudoku.so" "$dest/libsudoku.so"
     echo "$rs_stamp $2" > "$dest/stamp"
@@ -168,9 +174,20 @@ mklib() { # build_dir variant rust_dir
     rm -f "$lib"
     (cd "$stage" && ar rcsD "$lib" $(ls | LC_ALL=C sort))
     rm -rf "$stage"
+    # "Sealed" variant: the same objects merged into one relocatable object in which only the
+    # solver entry points (OtherSolver*, Tdoku*) stay global. The plain archive exports ~225
+    # generic C names (solve, Solve, verbose, matrix, p, g, set, clear, ...) that can collide
+    # with other C/C++ code linked into the same binary; the sealed one cannot.
+    local sealed=$OUT/libcompsolvers_$2_sealed.a tmpo
+    tmpo=$(mktemp -d)
+    ld -r --whole-archive "$lib" -o "$tmpo/compsolvers_$2.o"
+    objcopy -w --keep-global-symbol='OtherSolver*' --keep-global-symbol='Tdoku*' "$tmpo/compsolvers_$2.o"
+    rm -f "$sealed"
+    (cd "$tmpo" && ar rcsD "$sealed" "compsolvers_$2.o")
+    rm -rf "$tmpo"
     mkdir -p "$OUT/$2"
     cp "$RS/$3/libsudoku.so" "$OUT/$2/libsudoku.so"
-    log "wrote $lib ($(ar t "$lib" | wc -l) objects) and $OUT/$2/libsudoku.so"
+    log "wrote $lib ($(ar t "$lib" | wc -l) objects), $sealed and $OUT/$2/libsudoku.so"
 }
 mklib build_clang    native clang
 mklib build_clang_v3 v3     clang-v3
@@ -178,15 +195,30 @@ mklib build_clang_v3 v3     clang-v3
 # Link + smoke test of both archives (see third_party/build/SYMBOLS.md for the link line).
 MINISAT_LIBS=""; MINISAT_DEF=""
 [ "$HAVE_MINISAT" = 1 ] && MINISAT_LIBS="-lminisat" || MINISAT_DEF="-DNO_MINISAT"
-for v in native v3; do
-    march=native; [ $v = v3 ] && march=x86-64-v3
+for v in native v3 native_sealed v3_sealed; do
+    arch=${v%_sealed}
+    march=native; [ "$arch" = v3 ] && march=x86-64-v3
     # shellcheck disable=SC2086
     $T clang++ -O2 -march=$march -std=gnu++14 -I"$TDOKU/src" $MINISAT_DEF \
         "$SCRIPTS/compsolvers_link_test.cc" "$OUT/libcompsolvers_$v.a" \
-        "$OUT/$v/libsudoku.so" -Wl,-rpath,"$OUT/$v" $MINISAT_LIBS -o "$OUT/link_test_$v"
+        "$OUT/$arch/libsudoku.so" -Wl,-rpath,"$OUT/$arch" $MINISAT_LIBS -o "$OUT/link_test_$v" \
+        2> "$OUT/link_test_$v.build.log" || { cat "$OUT/link_test_$v.build.log"; exit 1; }
     $T "$OUT/link_test_$v" > "$OUT/link_test_$v.log" || { cat "$OUT/link_test_$v.log"; exit 1; }
     log "link test ($v) ok"
 done
+
+# Behaviour probe (limit handling, solution output, buffer overruns) of every solver entry.
+if [ "$HAVE_MINISAT" = 1 ]; then
+    DEFS=$(grep -o -- '-D[A-Za-z0-9_]*' build_clang/CMakeFiles/run_benchmark.dir/flags.make | sort -u |
+           grep -v -e M32bit -e GCC_POPCNT32 | tr '\n' ' ')
+    # shellcheck disable=SC2086
+    $T clang++ -O2 -std=gnu++14 -I"$TDOKU/src" $DEFS "$SCRIPTS/compsolvers_probe.cc" \
+        "$OUT/libcompsolvers_native.a" "$OUT/native/libsudoku.so" -Wl,-rpath,"$OUT/native" \
+        $MINISAT_LIBS -o "$OUT/probe_native" 2> "$OUT/probe_native.build.log" ||
+        { cat "$OUT/probe_native.build.log"; exit 1; }
+    $T "$OUT/probe_native" > "$OUT/probe_native.log"
+    log "probe written to $OUT/probe_native.log"
+fi
 
 {
     echo "tdoku $TDOKU_COMMIT"

@@ -1,0 +1,81 @@
+##################################################################################################
+# tdoku run_benchmark raw output: clang_v3 (portable, -march=x86-64-v3), mode = UNIQUENESS (default, limit=2)
+##################################################################################################
+date_utc:      2026-12-05T13:37:06Z
+tdoku commit:  af426180dc53aef89b82868e7b3fdfcf42165654
+tdoku patches:  M src/solver_dpll_triad_scc.cc;
+binary:        third_party/tdoku/build_clang_v3/run_benchmark sha256=2fe51f3874b6781fb07c5d1ac417016c8d2bcbe5db40aabe543335bc56c9fa2b
+build info: Clang 18.1.3 -O3  -march=x86-64-v3
+pinning:       every run is: flock /tmp/sudoku-bench.lock taskset -c 3 <cmd>   (cwd = third_party/tdoku)
+kernel:        Linux 6.18.44-fc-v1252 x86_64
+
+##################################################################################################
+# CPU INFO (lscpu)
+##################################################################################################
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           52 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) Processor @ 2.30GHz
+CPU family:                              6
+Model:                                   173
+Thread(s) per core:                      1
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                4600.00
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd arat avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b fsrm md_clear serialize tsxldtrk amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               192 KiB (4 instances)
+L1i cache:                               256 KiB (4 instances)
+L2 cache:                                8 MiB (4 instances)
+L3 cache:                                504 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI Vulnerable
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+
+##################################################################################################
+# SECTION: top set, REDUCED time (-t5 -w2), mode=uniqueness(limit=2)
+# CMD: flock /tmp/sudoku-bench.lock taskset -c 3 build_clang_v3/run_benchmark -t5 -w2 -n250000 -e1 -v0 -s tdoku,jczsolve,sk_bforce2,fsss2,fsss2_locked,rust_sudoku <dataset>
+# started 2026-12-05T13:37:06Z; one lock acquisition per dataset; datasets: data/puzzles0_kaggle data/puzzles1_unbiased data/puzzles2_17_clue data/puzzles3_magictour_top1465 data/puzzles4_forum_hardest_1905 data/puzzles5_forum_hardest_1905_11+ data/puzzles6_forum_hardest_1106 data/puzzles7_serg_benchmark data/puzzles8_gen_puzzles
+##################################################################################################
+
+|data/puzzles0_kaggle                  |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    963918.0 |         1.0 |     100.0% |           0.00 |
+|jczsolve                   B/shr.../m.|    549240.5 |         1.8 |     100.0% |           0.00 |
+|sk_bforce2                 B/shrc-./m+|   1151939.9 |         0.9 |     100.0% |           0.00 |
+|fsss2                      D/sh..../m.|   1446210.6 |         0.7 |     100.0% |           0.00 |
+|fsss2_locked               D/shrc../m.|   1349219.7 |         0.7 |     100.0% |           0.00 |
+|rust_sudoku                B/shr.../m.|    989437.6 |         1.0 |     100.0% |           0.00 |
+
+|data/puzzles1_unbiased                |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    353419.7 |         2.8 |      47.5% |           1.13 |
+|jczsolve                   B/shr.../m.|    287433.5 |         3.5 |      40.2% |           1.86 |
+|sk_bforce2                 B/shrc-./m+|    290920.5 |         3.4 |      44.7% |           1.61 |
+|fsss2                      D/sh..../m.|    330884.4 |         3.0 |      35.2% |           2.01 |
+|fsss2_locked               D/shrc../m.|    251273.4 |         4.0 |      45.0% |           1.48 |
+|rust_sudoku                B/shr.../m.|    412034.2 |         2.4 |      40.2% |           1.86 |
