@@ -79,6 +79,8 @@ pub struct Search {
     pub template_hi: u32,
     /// ... and the puzzle has at least this many clues (`clues`, set by the caller)
     pub template_clues: u32,
+    /// per-digit kernel of the template step (`_ts`: scalar, `_tk`: both, compared)
+    pub template_kernel: super::TemplateKernel,
     /// number of clues of the current puzzle (set by `apex` before `solve_boards`)
     pub clues: u32,
     name: &'static str,
@@ -87,7 +89,7 @@ pub struct Search {
 
 impl Search {
     pub fn new(name: &'static str, policy: Policy) -> Self {
-        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, template_w: 0, template_hi: u32::MAX, template_clues: 0, clues: 0, name, stats: Stats::default() }
+        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: super::TemplateKernel::Auto, clues: 0, name, stats: Stats::default() }
     }
 
     #[inline(always)]
@@ -191,7 +193,7 @@ impl Search {
         }
         let w = weight_of(&state);
         self.root_weight = w;
-        if self.template_w > 0 && w >= self.template_w && w < self.template_hi && self.clues >= self.template_clues && !super::template::eliminate(&mut state) {
+        if self.template_w > 0 && w >= self.template_w && w < self.template_hi && self.clues >= self.template_clues && !super::template::eliminate(&mut state, self.template_kernel) {
             return 0;
         }
         self.count_solutions(&mut state);

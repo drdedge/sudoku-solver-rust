@@ -70,6 +70,11 @@ pub mod volume;
 pub mod inject;
 pub mod search;
 mod template;
+pub use template::Kernel as TemplateKernel;
+/// Number of per-digit results compared so far by `TemplateKernel::Check` (for tests).
+pub fn template_kernel_checks() -> u64 {
+    template::CHECKED.load(core::sync::atomic::Ordering::Relaxed)
+}
 
 /// Which vector backend this build of the port uses.
 pub const BACKEND: &str = if cfg!(all(target_arch = "x86_64", target_feature = "avx512bitalg", target_feature = "avx512vl")) {
