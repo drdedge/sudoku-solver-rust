@@ -124,8 +124,8 @@ def include(path, skip_title=True):
 
 
 tuned = rows_of(f'native_{profile}_tuned.jsonl', f'native_{profile}_tuned_r2.jsonl', f'native_{profile}_tuned_r3.jsonl')
-portable = rows_of(f'native_{profile}_portable.jsonl')
-permuted = rows_of(f'native_{profile}_tuned_permuted.jsonl')
+portable = rows_of(f'native_{profile}_portable.jsonl', f'native_{profile}_portable_r2.jsonl', f'native_{profile}_portable_r3.jsonl')
+permuted = rows_of(f'native_{profile}_tuned_permuted.jsonl', f'native_{profile}_tuned_permuted_r2.jsonl', f'native_{profile}_tuned_permuted_r3.jsonl')
 rest = rows_of(f'native_{profile}_tuned_rest.jsonl')
 ours = [o for o in OURS if any(r['solver'] == o for r in tuned)]
 main = ours[0] if ours else None

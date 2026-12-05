@@ -4,8 +4,8 @@
     python3 bench/scripts/make_charts.py [--profile quick]
     python3 bench/scripts/make_results_md.py [--profile quick] > RESULTS.md
 
-Inputs (bench/results/): native_<profile>_tuned.jsonl plus the repeat rounds _r2 / _r3,
-native_<profile>_tuned_permuted.jsonl, native_<profile>_portable.jsonl, native_full_tuned.jsonl,
+Inputs (bench/results/): native_<profile>_tuned.jsonl, native_<profile>_tuned_permuted.jsonl and
+native_<profile>_portable.jsonl, each with its repeat rounds _r2 / _r3, native_full_tuned.jsonl,
 native_<profile>_tuned_rest.jsonl, differential.jsonl, differential_apex.jsonl, charts/*.svg and
 bench/web/RESULTS_PRELIM.md. Every number in the output is read from those files.
 """
@@ -208,8 +208,8 @@ def include(path):
 
 
 tuned = load(f'native_{profile}_tuned.jsonl', f'native_{profile}_tuned_r2.jsonl', f'native_{profile}_tuned_r3.jsonl')
-permuted = load(f'native_{profile}_tuned_permuted.jsonl')
-portable = load(f'native_{profile}_portable.jsonl')
+permuted = load(f'native_{profile}_tuned_permuted.jsonl', f'native_{profile}_tuned_permuted_r2.jsonl', f'native_{profile}_tuned_permuted_r3.jsonl')
+portable = load(f'native_{profile}_portable.jsonl', f'native_{profile}_portable_r2.jsonl', f'native_{profile}_portable_r3.jsonl')
 full = load('native_full_tuned.jsonl') if profile != 'full' else []
 rest = load(f'native_{profile}_tuned_rest.jsonl')
 rounds = max((r.get('rounds', 1) for r in tuned if r['solver'] == OURS), default=0)
@@ -234,8 +234,9 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
   passes of all rounds of that cell; "median" is the median over the same passes. On this
   machine 17-28% of process runs are 6-64% slow for their whole duration (host-level noise,
   `research/lang_os/REPORT.md`), so the floor is the statistic that repeats and ratios are
-  given by floor first. A round is one process per solver; in the tuned tables the
-  leaders have {rounds} round(s), all other cells one.
+  given by floor first. A round is one process per solver; the leaders have {rounds}
+  round(s) in the tuned, permuted and portable tables, all other cells one (the count is in
+  the tables).
 - **Resolution.** Differences below about 3.5% (easy sets) to 1.5% (hard sets) are not
   resolved even by the floor of three rounds; between two different binaries add up to 1.4%
   of code-layout bias. Treat ratios between 0.96 and 1.04 as ties.
@@ -338,8 +339,9 @@ print('''
 
 Build: `cargo build --release` with `opt-level=3`, fat LTO, one codegen unit, `panic=abort`;
 tuned = `RUSTFLAGS="-C target-cpu=native"`, portable = `RUSTFLAGS="-C target-cpu=x86-64-v3"`.
-No profile-guided optimisation and no post-link optimisation: both were measured and gave
-nothing (D6, `research/lang_os/REPORT.md`). WebAssembly: `wasm32-unknown-unknown`,
+No profile-guided optimisation and no post-link optimisation: both were measured and showed
+no gain that repeats beyond the resolution of the method (D6, D19,
+`research/lang_os/REPORT.md`). WebAssembly: `wasm32-unknown-unknown`,
 `+simd128` for the SIMD package, a scalar build of the tdoku port as the fallback
 (`engine/build_wasm.sh`).
 

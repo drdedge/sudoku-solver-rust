@@ -20,13 +20,15 @@ $S/build_field.sh all
 $S/differential.sh
 $S/differential_apex.sh || { log "differential test failed: no timing"; exit 1; }
 LEAD="apex,tdoku_port,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku"
-rm -f $R/native_quick_tuned.jsonl $R/native_quick_tuned_r2.jsonl $R/native_quick_tuned_r3.jsonl \
-      $R/native_quick_tuned_permuted.jsonl $R/native_quick_portable.jsonl $R/native_quick_tuned_rest.jsonl $R/native_full_tuned.jsonl
+rm -f $R/native_quick_tuned*.jsonl $R/native_quick_portable*.jsonl $R/native_full_tuned.jsonl
 $S/run_native.sh quick tuned top
 PERMUTE=20261205 OUT=$R/native_quick_tuned_permuted.jsonl $S/run_native.sh quick tuned "$LEAD"
 $S/run_native.sh quick portable top
-OUT=$R/native_quick_tuned_r2.jsonl $S/run_native.sh quick tuned "$LEAD"     # rounds 2 and 3 of the leaders
-OUT=$R/native_quick_tuned_r3.jsonl $S/run_native.sh quick tuned "$LEAD"
+for r in 2 3; do                                                            # rounds 2 and 3 of the leaders
+  OUT=$R/native_quick_tuned_r$r.jsonl $S/run_native.sh quick tuned "$LEAD"
+  PERMUTE=20261205 OUT=$R/native_quick_tuned_permuted_r$r.jsonl $S/run_native.sh quick tuned "$LEAD"
+  OUT=$R/native_quick_portable_r$r.jsonl $S/run_native.sh quick portable "$LEAD"
+done
 $S/run_native.sh full tuned "$LEAD"
 OUT=$R/native_quick_tuned_rest.jsonl $S/run_native.sh quick tuned rest
 $S/run_tdoku_bench.sh
