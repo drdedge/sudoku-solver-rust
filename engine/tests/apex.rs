@@ -166,6 +166,11 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_cm_nob",
         #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
         "apex_cmu",
+        "apex_cmh",
+        "apex_rw120_cc30",
+        "apex_rw120_cc24",
+        "apex_cmh_fr_m6",
+        "apex_cmh_nob",
         #[cfg(target_arch = "x86_64")]
         "apex_rw120_x1",
         #[cfg(target_arch = "x86_64")]

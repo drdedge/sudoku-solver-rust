@@ -75,12 +75,17 @@ pub struct Config {
     pub template_kernel: crate::tdoku::TemplateKernel,
     /// Stage 1: 0 = rounds (`Node::run`), 1 = naked rounds first (`naked::run`), 2 = cell-major
     /// front end (`cells`, x86-64 AVX2 + BMI2 only; elsewhere it falls back to 0), 3 = the same
-    /// with the duplicate-clue test before the first sweep.
+    /// with the duplicate-clue test before the first sweep, 4 = the cell-major naked-single
+    /// sweeps to their first stall, then the rounds of 0 on that state (same targets as 2).
     pub front: u8,
+    /// With `front` 0 on x86-64 AVX2 + BMI2: puzzles with at least this many clues take the
+    /// cell-major front end instead (0 = never). Many clues: naked singles do most or all of
+    /// the work, which is where its sweeps are cheaper than the rounds.
+    pub cm_clues: u32,
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0 };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30 };
     /// `policy_by_name` spelling of `DEFAULT.policy`.
     pub const DEFAULT_RULE: &'static str = "rw120";
 }
@@ -239,12 +244,50 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
     fn solve(&mut self, puzzle: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
         unsafe {
             #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
-            if self.cfg.front >= 2 {
+            if self.cfg.front == 2 || self.cfg.front == 3 || (self.cfg.cm_clues > 0 && self.cfg.front == 0 && cells::clue_count(puzzle) >= self.cfg.cm_clues) {
                 return cells::solve(self, puzzle, limit, solution);
             }
-            let s = front::slices(puzzle);
-            let mut node = Node::<R, NR>::root(&s);
-            let (outcome, ones, _) = if self.cfg.front == 1 { naked::run(&mut node) } else { node.run_root() };
+            #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+            let hybrid = self.cfg.front == 4;
+            #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2")))]
+            let hybrid = false;
+            // clues as cells (round front end) or counted from the bytes (hybrid)
+            let s0;
+            let mut node;
+            let (outcome, ones);
+            if hybrid {
+                // naked-single sweeps of the cell-major front end to their first stall, then
+                // the round front end on that state (its decided cells are already applied)
+                #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+                match cells::front_with::<false, false>(puzzle, solution).0 {
+                    cells::Front::Solved => return 1,
+                    cells::Front::Contradiction => return 0,
+                    cells::Front::Stuck(state, words, _) => {
+                        node = Node::<R, NR> { m: [R::zero(); NR], n: [R::zero(); NR], any: front::xo::zero(), solved: front::x_from_words(words) };
+                        node.load(&state);
+                        (outcome, ones, _) = node.run();
+                        s0 = None;
+                    }
+                }
+                #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2")))]
+                unreachable!();
+            } else {
+                let s = front::slices(puzzle);
+                node = Node::<R, NR>::root(&s);
+                (outcome, ones, _) = if self.cfg.front == 1 { naked::run(&mut node) } else { node.run_root() };
+                s0 = Some(s[0]);
+            }
+            let pop = |x: front::X| {
+                let w = front::x_to_words(x);
+                w[0].count_ones() + w[1].count_ones() + w[2].count_ones()
+            };
+            let clue_count = || match s0 {
+                Some(x) => pop(x),
+                #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+                None => cells::clue_count(puzzle),
+                #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2")))]
+                None => unreachable!(),
+            };
             match outcome {
                 Outcome::Solved => {
                     let mut state = Boards([[0; 4]; 12]);
@@ -256,15 +299,10 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
                 Outcome::Stuck => {
                     if self.cfg.template_clues > 0 {
                         // read by stage 3's template gate, whichever path reaches it
-                        let w = front::x_to_words(s[0]);
-                        self.back.clues = w[0].count_ones() + w[1].count_ones() + w[2].count_ones();
+                        self.back.clues = clue_count();
                     }
                     if self.cfg.budget > 0 {
-                        let pop = |x: front::X| {
-                            let w = front::x_to_words(x);
-                            w[0].count_ones() + w[1].count_ones() + w[2].count_ones()
-                        };
-                        let (decided, clues) = (pop(ones), pop(s[0]));
+                        let (decided, clues) = (pop(ones), if self.cfg.min_new > 0 { clue_count() } else { 0 });
                         let open = 81 - decided;
                         let gate2 = open <= self.cfg.max_open && decided - clues >= self.cfg.min_new;
                         if (gate2 && self.cfg.jcz) || (!gate2 && open <= self.cfg.jcz_open) {
@@ -311,7 +349,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front (`apex_ns`, `apex_cm`, `apex_cmu`: default rule); `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front, `_cmh` the cell-major naked-single sweeps to their first stall and then the round front end (`apex_ns`, `apex_cm`, `apex_cmu`, `apex_cmh`: default rule); `_cc<n>` sends puzzles with at least n clues to the cell-major front end and the rest to the rounds; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let rest = name.strip_prefix("apex_")?;
     // `apex_ns...` / `apex_cm...`: the default rule with another front end
@@ -325,6 +363,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "ns" => cfg.front = 1,
             "cm" => cfg.front = 2,
             "cmu" => cfg.front = 3,
+            "cmh" => cfg.front = 4,
             "nob" => cfg.budget = 0,
             "nosf" => cfg.smaller_first = false,
             "j" => cfg.jcz = true,
@@ -332,6 +371,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "rp" => cfg.reprop = true,
             "ts" => cfg.template_kernel = crate::tdoku::TemplateKernel::Scalar,
             "tk" => cfg.template_kernel = crate::tdoku::TemplateKernel::Check,
+            _ if p.len() > 2 && p.starts_with("cc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.cm_clues = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("tc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_clues = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("tu") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_hi = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("te") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_w = p[2..].parse().ok()?,

@@ -287,7 +287,7 @@ unsafe fn decided_words(fixed: &[V; 9]) -> ([u32; 4], u32) {
 }
 
 #[inline(always)]
-unsafe fn clue_count(p: &[u8; 81]) -> u32 {
+pub(crate) unsafe fn clue_count(p: &[u8; 81]) -> u32 {
     let mut n = 0;
     for off in [0usize, 32, 49] {
         let v = _mm256_loadu_si256(p.as_ptr().add(off) as *const __m256i);
@@ -315,6 +315,15 @@ pub enum Front {
 /// of at the first stall.
 #[inline(always)]
 pub unsafe fn front<const UPFRONT: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
+    front_with::<UPFRONT, true>(p, out)
+}
+
+/// [`front`] with `LOGIC = false` stops at the first stall of the naked-single sweeps (after
+/// the consistency test of the decided cells) and returns that state as `Stuck`: every
+/// decided cell is then removed from its peers, which is what the round front end needs to
+/// take the state over with those cells marked as applied (variant `cmh`).
+#[inline(always)]
+pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
     let mut cells = [zero(); 9];
     let mut fixed = [zero(); 9];
     for r in 0..9 {
@@ -384,6 +393,9 @@ pub unsafe fn front<const UPFRONT: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (F
         // (the final test of a full grid covers the solved case)
         if !UPFRONT && logical == 0 && !fixed_consistent(&fixed) {
             return (Front::Contradiction, sweeps, logical);
+        }
+        if !LOGIC {
+            break;
         }
         logical += 1;
         match logic(&mut cells) {
