@@ -1,0 +1,12 @@
+[package]
+name = "sudoku-engine-wasm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT AND BSD-2-Clause"
+description = "WebAssembly build of sudoku-engine: raw C-ABI exports, no wasm-bindgen."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sudoku-engine = { path = ".." }
