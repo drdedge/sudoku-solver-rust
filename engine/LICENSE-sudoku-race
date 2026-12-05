@@ -3,8 +3,9 @@ template filter of Sudoku Race (third_party/competitors/sudoku-race/src/challeng
 ternary.hpp): the 27-bit column-triple words, 8 lanes and fixed variable shifts. Sudoku Race's own
 contributions are MIT; its fastdoku/tdoku-derived parts are BSD 2-Clause. Both licences follow.
 
-The cell-major front end in engine/src/apex/cells.rs is a Rust port of Sudoku Race's own (MIT)
-code: the row layout, load / save, the naked-single sweep and logic() of
+The cell-major front end in engine/src/apex/cells.rs is a Rust port of Sudoku Race code (files
+without a licence header of their own, in a directory under the BSD 2-Clause licence; both
+notices are kept): the row layout, load / save, the naked-single sweep and logic() of
 src/challenger/packed_cells.hpp and src/challenger/gridwave_bridge.cpp (commit aeb16ba). The
 file's header says which parts were taken and what was changed.
 

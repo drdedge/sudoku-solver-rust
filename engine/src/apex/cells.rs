@@ -7,8 +7,7 @@
 //! of three cells plus a zero pad lane, and a fourth all-zero group:
 //! `[c0 c1 c2 0 | c3 c4 c5 0 | c6 c7 c8 0 | 0 0 0 0]`.
 //!
-//! Ported from Sudoku Race (github.com/jaykobdetar/sudoku-race, commit aeb16ba), its own
-//! (MIT-licensed) code: the row layout, `load` / `save` (the 4945 multiply-and-lookup), the
+//! Ported from Sudoku Race (github.com/jaykobdetar/sudoku-race, commit aeb16ba): the row layout, `load` / `save` (the 4945 multiply-and-lookup), the
 //! sweep and `logic()` (hidden singles, `transversal` locked candidates) come from
 //! `src/challenger/packed_cells.hpp` and `src/challenger/gridwave_bridge.cpp` (lines 17-100,
 //! 280-298 `fixed_consistent`, 321-364 the sweep loop), rewritten in Rust. Our changes: ASCII
@@ -16,6 +15,14 @@
 //! exit, no `restrict_house`, logic run to a fixpoint (no GRID_LIMIT), the consistency test of
 //! the decided cells before the first logic step (so duplicate clues stop early) and before
 //! the hand-over, and the converter to `Boards`.
+//!
+//! Notices. The two upstream files carry no licence header of their own and live in a
+//! directory with fastdoku's BSD 2-Clause licence; Sudoku Race's NOTICE asks that files mixing
+//! its own and upstream code keep both notices, so both are kept here:
+//! - Sudoku Race original contributions: MIT License, Copyright (c) 2026 Jaykob Detar.
+//! - fastdoku- and Tdoku-derived parts of Sudoku Race: BSD 2-Clause License,
+//!   Copyright (c) 2019, Tom Dillon; Copyright (c) 2026, rocketbombs.
+//! Full texts of both: `engine/LICENSE-sudoku-race`. The MIT text:
 //!
 //! MIT License, Copyright (c) 2026 Jaykob Detar (the ported parts):
 //!

@@ -79,7 +79,7 @@ Three more files carry ported or re-implemented code, each with its notice in th
 | file | from | licence | licence text |
 |---|---|---|---|
 | `src/apex/jcz.rs` | hydrosudoku `subband.rs` (band-word search) | BSD-2-Clause | [`LICENSE-hydrosudoku`](LICENSE-hydrosudoku) |
-| `src/apex/cells.rs` | Sudoku Race `packed_cells.hpp`, `gridwave_bridge.cpp` (cell-major front end), commit `aeb16ba` | MIT | [`LICENSE-sudoku-race`](LICENSE-sudoku-race) |
+| `src/apex/cells.rs` | Sudoku Race `packed_cells.hpp`, `gridwave_bridge.cpp` (cell-major front end), commit `aeb16ba` | MIT + BSD-2-Clause | [`LICENSE-sudoku-race`](LICENSE-sudoku-race) |
 | `src/tdoku/template.rs`, module `avx2` | Sudoku Race `compact.hpp`, `ternary.hpp` (per-digit template filter, re-implemented) | MIT + BSD-2-Clause | [`LICENSE-sudoku-race`](LICENSE-sudoku-race) |
 
 `jcz.rs` is compiled into the SIMD `.wasm` module, so `LICENSE-hydrosudoku` ships with the

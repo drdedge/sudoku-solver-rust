@@ -550,3 +550,35 @@ Weaknesses, stated: the threshold was chosen on the benchmark datasets (in-sampl
 1%) and costs 1% to 4% on the property corpus. Timings taken while a differential test ran on
 another core. Raw rows: scratch only; the benchmark matrix of `bench/results/` supersedes
 them. Not applicable to wasm (the cell-major front end is x86-64 only).
+
+## D38. Template gate checked on held-out puzzles (advisor phase 2): 150 kept, 140 not adopted, cost on many-solution inputs stated
+
+The advisor built four sets the gate was not fitted on, from data on disk, with golden
+answers from the harness (`research/advisor/PHASE2.md`): forum_hardest_1106 plus one clue of
+the solution (`h1106p1`, 375 puzzles, unique), forum_hardest_1905_11+ plus two clues
+(`h1905p2`, 603, unique), forum_hardest_1106 minus one clue (`h1106m1`, 375, several
+solutions), magictour minus one clue (`magm1`, 733, several solutions). Timed by the
+coordinator: floor of 3 invocations, µs per puzzle, limit 1 / 2; `off` = `apex_rw120_te999`.
+
+| build | set | default (150) | 140 | 130 | off |
+|---|---|---:|---:|---:|---:|
+| AVX-512 flags | h1106p1 | 8.402 / 13.785 | 8.241 / 13.300 | 8.007 / 13.627 | 10.240 / 18.661 |
+| AVX-512 flags | h1905p2 | 4.054 / 5.810 | 3.930 / 5.468 | 4.022 / 5.266 | 4.030 / 6.005 |
+| AVX-512 flags | h1106m1 | 4.643 / 4.941 | 4.485 / 4.956 | 4.725 / 4.909 | 4.115 / 4.450 |
+| AVX-512 flags | magm1 | 3.228 / 3.379 | 3.341 / 3.557 | 3.373 / 3.768 | 2.981 / 3.256 |
+| AVX2 flags | h1106p1 | 9.135 / 15.637 | 8.986 / 15.200 | 9.077 / 15.147 | 11.766 / 20.591 |
+| AVX2 flags | h1905p2 | 4.468 / 6.577 | 4.393 / 6.122 | 4.404 / 5.940 | 4.595 / 6.985 |
+| AVX2 flags | h1106m1 | 5.447 / 5.932 | 5.460 / 5.914 | 5.536 / 5.921 | 4.957 / 5.320 |
+| AVX2 flags | magm1 | 3.784 / 4.169 | 3.984 / 4.385 | 4.056 / 4.505 | 3.632 / 4.016 |
+
+Reading: on held-out hard puzzles with one solution the step keeps its gain (h1106p1 −18% to
+−26%; h1905p2 −3% to −6% at limit 2, level at limit 1). On puzzles with several solutions it
+costs 4% to 13% (h1106m1 +10% to +13%, magm1 +4% to +8%): the search finds solutions quickly
+there and the elimination is wasted work. No gate tried separates the two kinds (D25 c).
+Threshold 140 against 150: 2% to 7% better on the unique sets, 3% to 5% worse on magm1, and
+level in sample with the AVX2 kernel (magictour 3.764 / 5.481 vs 3.762 / 5.453 with AVX-512
+flags, 4.281 / 6.259 vs 4.263 / 6.174 with AVX2 flags; forum_hardest_1106 14.60 / 29.58 vs
+14.66 / 29.93). Not a clear gain in either direction, so the default stays at 150.
+
+Consequence for claims: a caller that checks uniqueness on a puzzle that is still being
+built (several solutions, 19 to 26 clues) pays up to 13% for this step.
