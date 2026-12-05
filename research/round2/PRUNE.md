@@ -196,3 +196,117 @@ Scratch: `/tmp/claude-0/s/643369357025/scratchpad/round2/prune/` holds:
 - the timing jsonl files (`t_*.jsonl`);
 - `gate_cg.txt`, `te_cg.txt`, `te_nodes.txt`;
 - the unmerged experiments (stale, ns, bl, ic, dbl, ta) in `experiments.diff` and `search.rs.with_ta`.
+
+---
+
+# Second pass (same engineer, later the same day): `te150` with a clue gate, measured on the merged base 420099c (includes d665172, the jcz stage 2)
+
+**Outcome**
+1. Proposed default: keep the current `Config::DEFAULT` and add `template_w: 150, template_clues: 21` (`apex_rw120_te150_tc21`). I did not change DEFAULT. On the hard sets, tuned, it is faster than apex by 3.5–22.8% and faster than pr14_fs by 6.7–20.7%. Magictour is the exception: it is 2.1% ahead of pr14_fs at L1 and 3.2% behind it at L2.
+2. Against apex, the clue gate removes most of the cost on the easy sets. Magictour is now +1.5% / +1.1%, which meets the "within 1.5%" target. Remaining costs: gen +3.7% / +2.6%, and props +8.8% / +7.4% (3 invocations). Props is a corpus of puzzles with several solutions; the step runs on 259 such puzzles at the same weights and clue counts as the hard sets, so no cheap gate separates them.
+3. Correctness: full differential 88 + 44 runs, 0 not ok. cargo test passes in both builds. wasm build plus test.mjs: 268104 checks passed. The Sudoku Race kernel port (item 2) was not done.
+
+**Merge.** `git merge claude/ecstatic-hawking-jdqwoj` conflicted in `apex/mod.rs`: in DEFAULT and the variant doc comment, I kept both sides' fields.
+- Fixed a real bug that the merge exposed: the new jcz path (`run_jcz` falling back to `solve_boards`) entered stage 3 without setting `back.clues`, so `_tc` would have stopped the template step for those puzzles. The clue count is now set once at the start of `Outcome::Stuck`, before every stage-3 entry.
+- Commit 420099c.
+- Nodes are unchanged by the merge (1106 L2: 54.608 → 38.624).
+
+### Tuned build, 3 invocations, floors in µs per puzzle
+Each cell lists the three invocations. te150 (no clue gate) ran only on the sets the gate acts on, as a re-check.
+
+| set, limit | apex | cand | te150 | pr14_fs | sudoku_race | cand/apex | cand/pr14 |
+|---|---|---|---|---|---|---:|---:|
+| kaggle L1 | .196/.191/.194 | .198/.195/.196 | | | | 1.020 | |
+| kaggle L2 | .196/.186/.196 | .197/.190/.195 | | | | 1.023 | |
+| unbiased L1 | 1.019/1.022/1.021 | 1.020/1.020/1.017 | | | | 0.998 | |
+| unbiased L2 | 1.272/1.262/1.261 | 1.280/1.265/1.221 | | | | 0.968 | |
+| 17_clue L1 | 1.058/1.052/1.042 | 1.048/1.054/1.052 | 1.079/1.091/1.091 | | | 1.006 | |
+| 17_clue L2 | 1.146/1.148/1.226 | 1.145/1.143/1.138 | 1.160/1.173/1.176 | | | 0.994 | |
+| magictour L1 | 3.790/3.807/3.719 | 3.896/3.775/3.859 | 3.871/4.051/3.900 | 3.963/3.988/3.856 | 4.579/4.714/4.493 | 1.015 | 0.979 |
+| magictour L2 | 5.508/5.551/5.247 | 5.571/5.527/5.303 | 5.766/5.775/5.629 | 5.366/5.141/5.149 | 7.162/6.810/6.817 | 1.011 | 1.032 |
+| 1905 L1 | 11.870/11.787/11.743 | 11.312/10.811/10.976 | | 11.928/11.920/11.752 | 13.104/12.778/12.809 | 0.921 | 0.920 |
+| 1905 L2 | 21.304/21.426/21.521 | 17.752/17.554/17.686 | | 21.058/20.892/20.978 | 25.552/25.190/25.399 | 0.824 | 0.840 |
+| 1905_11+ L1 | 14.509/14.772/14.708 | 14.107/14.172/14.005 | | 15.205/15.117/15.008 | 16.576/16.480/16.341 | 0.965 | 0.933 |
+| 1905_11+ L2 | 27.923/27.535/27.961 | 23.299/22.219/23.274 | | 26.213/26.219/26.558 | 31.985/31.956/30.904 | 0.807 | 0.848 |
+| 1106 L1 | 19.963/20.950/20.444 | 17.196/17.131/16.700 | | 22.227/22.120/21.065 | 27.584/21.296/21.217 | 0.837 | 0.793 |
+| 1106 L2 | 40.705/40.726/41.766 | 31.755/31.442/31.502 | | 40.677/38.659/38.689 | 45.507/46.142/45.477 | 0.772 | 0.813 |
+| serg L1 | 1.063/1.061/1.063 | 1.071/1.066/1.068 | | | | 1.005 | |
+| serg L2 | 1.249/1.246/1.252 | 1.248/1.260/1.251 | | | | 1.002 | |
+| gen L1 | .156/.157/.155 | .161/.161/.161 | .176/.175/.174 | | | 1.037 | |
+| gen L2 | .161/.161/.161 | .166/.165/.165 | .180/.180/.181 | | | 1.026 | |
+
+**The clue gate on this base (te150 / apex):**
+- 17_clue: 1.035 / 1.013.
+- magictour: 1.041 / 1.073.
+- gen: 1.127 / 1.118.
+
+With tc21 these drop to 1.006/0.994, 1.015/1.011 and 1.037/1.026. Hard-set nodes are identical with and without the gate.
+
+**Nodes per puzzle, L2 (apex → cand):**
+- 1905: 26.384 → 17.050.
+- 1905_11+: 33.968 → 23.720.
+- 1106: 54.608 → 38.624.
+- magictour: 5.720 → 5.715.
+
+**Mixed and props, tuned.** Mixed ran once. Props ran three times (apex / cand per invocation):
+- mixed L1: 5.830 / 5.626 (0.965).
+- mixed L2: 10.766 / 9.147 (0.850).
+- props L1: 0.774/0.842, 0.790/0.842, 0.812/0.865 → floors 0.774 / 0.842 (**1.088**).
+- props L2: 0.866/0.944, 0.865/0.929, 0.885/0.939 → floors 0.865 / 0.929 (**1.074**).
+
+### Portable build, 1 invocation (apex / cand / pr14_fs / race)
+| set | L1 | L2 |
+|---|---|---|
+| kaggle | .237 / .236 | .237 / .237 |
+| unbiased | 1.181 / 1.182 | 1.427 / 1.448 |
+| 17_clue | 1.312 / 1.334 | 1.403 / 1.414 |
+| serg | 1.120 / 1.087 | 1.296 / 1.273 |
+| gen | .178 / .181 | .182 / .187 |
+| magictour | 4.112 / 4.168 / 4.353 / 4.617 | 6.136 / 6.044 / 5.905 / 7.370 |
+| 1905 | 13.381 / 12.205 / 13.844 / 12.784 | 24.055 / 19.434 / 24.424 / 26.464 |
+| 1905_11+ | 16.849 / 15.368 / 17.599 / 17.091 | 30.432 / 25.776 / 31.387 / 33.252 |
+| 1106 | 23.565 / 18.880 / 25.352 / 22.055 | 46.051 / 35.264 / 46.230 / 46.840 |
+
+### Permuted, tuned, seed 20261205, 1 invocation (apex / cand / pr14_fs)
+| set | L1 | L2 |
+|---|---|---|
+| 17_clue | 1.052 / 1.038 / 2.333 | 1.099 / 1.134 / 2.338 |
+| magictour | 3.748 / 3.807 / 3.757 | 5.419 / 5.595 / 5.419 |
+| 1905 | 11.586 / 11.092 / 11.701 | 20.619 / 17.759 / 21.203 |
+| 1905_11+ | 14.771 / 14.291 / 14.966 | 28.079 / 22.814 / 26.992 |
+| 1106 | 20.495 / 17.506 / 21.009 | 41.767 / 32.596 / 41.281 |
+| gen | .156 / .161 / .241 | .156 / .168 / .245 |
+
+### Decisions (including failures)
+- **Gate for the many-solution case (item 1): clue count ≥ 21. Kept.**
+- Trace before the merge (calls / calls that eliminate anything, w ≥ 150, L2): 17_clue 390/153 → 0; magictour 172/33 → 37/13; gen 176/18 → 35/7.
+- Hard sets keep all their calls, apart from 1106 losing 2 calls (20 clues, 0 eliminations).
+- The gate is fitted to these datasets: 17_clue has exactly 17 clues, and the hard sets have 21–27.
+- **Gate on the number of cyclic digits (nc): rejected.** nc ≥ 7 loses 15% of 1905's calls.
+- **tc22: rejected.** 1106 L2 nodes go from 38.62 to 40.44.
+- **te155: rejected.** 1905 L2 nodes go from 17.05 to 19.75.
+- **Magictour sweep (item 3).** Before the merge, magictour could not get within 1.5% of apex at L2 with any gate tried (140/150/155/160, with or without tc). After the merge, tc21 is at +1.5% / +1.1% while keeping 100% of the hard-set node gain.
+- **Many-solution cost on props (new, failure).** I made a temporary trace build and discarded it; it is not committed.
+- The 259 props puzzles that pass the gate (w ≥ 150, ≥ 21 clues) all have ≥ 2 solutions.
+- Their weights are 140–199, the same range as the hard sets. Their clue counts are 21–26 (21: 120, 22: 82, 23: 38), which overlap 1905 and 1106.
+- So neither a weight cap (`tu`) nor a clue threshold separates them. The cost is about 2.4 µs per call: 0.06 µs × 10502 puzzles / 259 calls.
+- Not solved. If props matters for the default, it needs a cheaper kernel, not a gate.
+- **Sudoku Race kernel port (item 2): not done, for time.** Nothing was ported, so no licence files are needed.
+- **Bug fix needed for the merge:** the clue count is now set before every stage-3 entry (420099c).
+- **Wrong earlier differential (failure).** I stopped the pre-merge differential partway. Its portable half had finished: 44 runs, 0 not ok. The permuted half had a filter bug that skipped the candidate; it is fixed in `diff_te2.sh`.
+
+### Correctness on 420099c
+- **Differential, tuned + permuted** (`prune_diff_mc.jsonl`): 88 runs, 0 not ok. apex and cand: 7,734,954 solves each, per flavour.
+- **Differential, portable** (`prune_diff_md.jsonl`): 44 runs, 0 not ok.
+- **cargo test --release** passes with target-cpu native (2 + 2 + 5) and x86-64-v3 (2 + 2 + 5). A plain `cargo test` without target-cpu runs 0 apex tests because of `cfg(wide_simd)`.
+- **wasm:** `build_wasm.sh` then `npm/test.mjs`: "268104 checks passed". I restored the .wasm files afterwards.
+- **Not covered:** the scalar template path is still not exercised by any test, because the wasm default does not enable the step.
+
+### Branch
+- `wt-prune`, not pushed, tree clean.
+- New commits: 485fe10 (`_tc<c>` gate), 285d2d2 (earlier merge), 3e9abe5 (tests: `apex_rw120_te150_tc21`), 420099c (merge of d665172 plus the clue-count fix).
+- Files in the scratch dir `/tmp/claude-0/s/643369357025/scratchpad/round2/prune/`:
+- Timing: `f_mfin_*.jsonl` and `perm_m_*.jsonl`.
+- Summary script: `sum2.py`.
+- Campaign script: `final2.sh`.
+- Props trace: `props_te.txt`.
