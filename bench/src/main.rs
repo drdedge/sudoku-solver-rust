@@ -618,6 +618,26 @@ fn mix(a: &Args) {
     eprintln!("wrote {} puzzles", all.len());
 }
 
+/// Print one line per puzzle: `solution count branch_nodes candidates_tried`.
+/// Used for cross-language parity checks (engine.js vs the faithful port).
+fn solve_cmd(a: &Args) {
+    let puzzles = load_puzzles(&a.req("dataset"));
+    let limit: u32 = a.num("limit", 2);
+    let mut s = make_solver(&a.req("solver")).unwrap_or_else(|| die("unknown solver"));
+    let stdout = std::io::stdout();
+    let mut w = std::io::BufWriter::new(stdout.lock());
+    let (mut g, mut c) = (0u64, 0u64);
+    for p in &puzzles {
+        let mut out = [b'0'; 96];
+        let n = s.solve(p, limit, &mut out);
+        let (g1, c1) = s.guesses();
+        let sol = if n >= 1 && s.returns_solution(limit) { String::from_utf8_lossy(&out[..81]).to_string() } else { "-".into() };
+        writeln!(w, "{sol} {n} {} {}", g1 - g, c1 - c).unwrap();
+        g = g1;
+        c = c1;
+    }
+}
+
 fn main() {
     let mut it = std::env::args().skip(1);
     let cmd = it.next().unwrap_or_default();
@@ -630,6 +650,7 @@ fn main() {
         "solvers" => println!("{}", all_solver_names().join("\n")),
         "props" => props::generate(&a),
         "mix" => mix(&a),
+        "solve" => solve_cmd(&a),
         _ => die("usage: sbench <worker|run|golden|props|mix|env|solvers> [--key value ...]  (see bench/README.md)"),
     }
 }

@@ -7,6 +7,7 @@
 
 pub mod faithful;
 pub mod grid;
+pub mod tdoku;
 
 /// Search-effort counters, cumulative since the last [`Solver::reset_stats`].
 ///
@@ -35,12 +36,13 @@ pub trait Solver {
 }
 
 /// Names accepted by [`by_name`].
-pub const ENGINES: &[&str] = &["faithful"];
+pub const ENGINES: &[&str] = &["faithful", "tdoku_port"];
 
 /// Construct an engine by name, so harnesses can swap engines without code changes.
 pub fn by_name(name: &str) -> Option<Box<dyn Solver>> {
     match name {
         "faithful" => Some(Box::new(faithful::Faithful::new())),
+        "tdoku_port" => Some(Box::new(tdoku::Tdoku::new())),
         _ => None,
     }
 }
