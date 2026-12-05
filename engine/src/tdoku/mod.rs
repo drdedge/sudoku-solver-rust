@@ -69,6 +69,7 @@ mod wide;
 pub mod volume;
 pub mod inject;
 pub mod search;
+mod template;
 
 /// Which vector backend this build of the port uses.
 pub const BACKEND: &str = if cfg!(all(target_arch = "x86_64", target_feature = "avx512bitalg", target_feature = "avx512vl")) {
@@ -288,12 +289,19 @@ macro_rules! index_hint {
 }
 
 /// Restrict the cell, mini-row and mini-column clauses of a box to the given candidates.
+#[inline(always)]
 fn box_restrict<const FROM_VERTICAL: usize>(state: &mut State, box_idx: usize, candidates: V16) -> bool {
+    box_restrict_impl::<FROM_VERTICAL, false>(state, box_idx, candidates)
+}
+
+/// `FORCE`: evaluate the box's clauses even if `candidates` removes nothing (used once to
+/// bring an injected state to a fixpoint of the triad rules, `repropagate`).
+fn box_restrict_impl<const FROM_VERTICAL: usize, const FORCE: bool>(state: &mut State, box_idx: usize, candidates: V16) -> bool {
     index_hint!(box_idx < 9);
     let mut cells = state.boxen[box_idx];
     cnt!(2);
     // return immediately if there are no new eliminations
-    if cells.subset_of(candidates) {
+    if !FORCE && cells.subset_of(candidates) {
         return true;
     }
     cnt!(3);
@@ -394,10 +402,31 @@ fn gather_triad_clause_assertions(cells: V16, rotate: impl Fn(V16) -> V16, asser
     *assertions = V16::andnot_or(cells, two_or_more, *assertions);
 }
 
+#[inline(always)]
 fn band_eliminate<const VERTICAL: usize>(state: &mut State, band_idx: usize, from_peer: usize) -> bool {
+    band_eliminate_impl::<VERTICAL, false>(state, band_idx, from_peer)
+}
+
+/// Run the band and box rules once on every band and box of a state built without
+/// propagation (`inject.rs`), with the usual cascade, so that it reaches a fixpoint of the
+/// triad rules as tdoku's own initialisation does (the front end's fixpoint lacks the
+/// mini-row / mini-column naked-triple rules). Returns false on a contradiction. On
+/// magictour it gives exactly tdoku + PR #14's node count with the volume rule (5.0471 at
+/// limit 2) instead of 5.3474.
+pub(super) fn repropagate(state: &mut State) -> bool {
+    band_eliminate_impl::<0, true>(state, 0, 1)
+        && band_eliminate_impl::<1, true>(state, 0, 1)
+        && band_eliminate_impl::<0, true>(state, 1, 2)
+        && band_eliminate_impl::<1, true>(state, 1, 2)
+        && band_eliminate_impl::<0, true>(state, 2, 0)
+        && band_eliminate_impl::<1, true>(state, 2, 0)
+        && (0..9).all(|b| box_restrict_impl::<0, true>(state, b, V16::splat(0xffff)))
+}
+
+fn band_eliminate_impl<const VERTICAL: usize, const FORCE: bool>(state: &mut State, band_idx: usize, from_peer: usize) -> bool {
     let band = &mut state.bands[VERTICAL][band_idx];
     cnt!(0);
-    if !band.configurations.intersects(band.eliminations) {
+    if !FORCE && !band.configurations.intersects(band.eliminations) {
         return true;
     }
     cnt!(1);

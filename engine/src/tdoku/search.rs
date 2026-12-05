@@ -5,7 +5,7 @@
 //! hard puzzles, but one decision costs about half a node's propagation).
 
 use super::inject::{inject, Boards};
-use super::{band_eliminate, choose_band_and_value_to_branch, clear_low_bit, extract_solution, init_vanilla_by_band, State, MOD3, NONE, V8};
+use super::{band_eliminate, choose_band_and_value_to_branch, clear_low_bit, extract_solution, init_vanilla_by_band, repropagate, State, MOD3, NONE, V8};
 use crate::{Solver, Stats};
 
 /// When to use the volume rule instead of tdoku's.
@@ -70,13 +70,18 @@ pub struct Search {
     policy: Policy,
     /// assert the smaller-volume configuration first on two-configuration digits
     pub smaller_first: bool,
+    /// re-run the triad rules on the injected state before searching (`solve_boards`)
+    pub reprop: bool,
+    /// band-level template elimination at the root (`template.rs`) when the injected
+    /// position has at least this many band configurations left (0 = never)
+    pub template_w: u32,
     name: &'static str,
     stats: Stats,
 }
 
 impl Search {
     pub fn new(name: &'static str, policy: Policy) -> Self {
-        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, name, stats: Stats::default() }
+        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, template_w: 0, name, stats: Stats::default() }
     }
 
     #[inline(always)]
@@ -175,8 +180,13 @@ impl Search {
         self.begin(limit);
         let mut state = State::new();
         inject(boards, &mut state);
-        if let Policy::VolumeIfRootWeight(_) | Policy::RootBand { .. } = self.policy {
-            self.root_weight = weight_of(&state);
+        if self.reprop && !repropagate(&mut state) {
+            return 0;
+        }
+        let w = weight_of(&state);
+        self.root_weight = w;
+        if self.template_w > 0 && w >= self.template_w && !super::template::eliminate(&mut state) {
+            return 0;
         }
         self.count_solutions(&mut state);
         if self.num_solutions > 0 {
