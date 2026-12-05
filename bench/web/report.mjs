@@ -20,6 +20,16 @@ for (const b of BROWSERS) {
 }
 const nodeDoc = fs.existsSync(path.join(RAW, 'node.json')) ? JSON.parse(fs.readFileSync(path.join(RAW, 'node.json'), 'utf8')) : null;
 if (!docs.length) { console.error('no web_*.json under ' + RAW); process.exit(1); }
+// Our wasm package was rebuilt while the matrix ran. A row of ours counts only if it was measured with the newest
+// build of its .wasm file that appears in the result file; rows of older builds stay in the per-dataset tables,
+// marked, and are left out of every facts table (except the one that compares the builds).
+const buildOf = (r) => (r.group === 'own' && r.adapterNotes && r.adapterNotes.wasmSha256) || null;
+for (const { doc } of docs) {
+  const newest = new Map();   // wasm file -> { sha, date }
+  for (const r of doc.results) { const b = buildOf(r); if (!b) continue; const f = r.adapterNotes.wasm; if (!newest.has(f) || r.date > newest.get(f).date) newest.set(f, { sha: b, date: r.date }); }
+  for (const r of doc.results) { const b = buildOf(r); r._stale = !!b && newest.get(r.adapterNotes.wasm).sha !== b; }
+  doc._newestBuilds = newest;
+}
 
 // ------------------------------------------------------------------ formatting helpers
 const us = (v) => (v == null || !isFinite(v) ? '' : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : v < 100000 ? String(Math.round(v)) : Math.round(v).toLocaleString('en-US'));
@@ -159,6 +169,12 @@ w('* Time budget rule: a package that failed (wrong answer, exception, no result
 w('  not run on the following datasets; each browser section ends with the list of what was not run and why.');
 w('* Schedules are short (see provenance) because the machine is shared: the tables are good for factors, not for');
 w('  differences of a few percent.');
+w('* **The machine has slow phases.** Pass times sit on plateaus: the same cell runs for seconds at one level (pass to pass');
+w('  within 1 %) and then, or in another session, at a level 1.3x to 1.6x slower. Both browsers show it for every wasm solver,');
+w('  so it is the machine (shared, virtualised; the other three cores run builds and other jobs), not a JIT effect. A plain');
+w('  busy loop on another core does not reproduce it (`bench/scripts/probe_core_interference.mjs`); the cause was not found.');
+w('  Consequences: the median of a single cell can be 1.5x off; a difference below about 1.5x between two single cells means');
+w('  nothing; the **best pass** and the **lowest round median** are the figures to compare, and close results stay undecided.');
 w('* Everything ran on **one core shared by the whole browser** (project rule `taskset -c 3`). The browser\'s GC and JIT helper');
 w('  threads compete with the solver, which makes allocation-heavy cells noisy (large spread, median well above best).');
 w('  When median and best disagree about a ranking, the ranking is not established.');
@@ -198,12 +214,13 @@ for (const { key, doc } of docs) {
       w('| # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |');
       w('|--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|');
       ok.forEach((r, i) => {
-        w(`| ${i + 1} | \`${r.solver}\` | ${groupText(r)} | ${r.kind} | ${r.boundary === 'native' ? 'package types' : r.boundary} | ${us(r.medianUsPerPuzzle)} | ${us(r.bestUsPerPuzzle)} | ${int(r.puzzlesPerSecMedian)} | ${pct(r.timedSpread)} | ${r.warmup}${r.warmupConverged === false ? '!' : ''} (${r.warmupPassesNeeded} p, ${(r.warmupMsNeeded / 1000).toFixed(1)} s) | ${r.passes} x ${r.repsFinal}${r.reducedPasses ? ' reduced' : ''} | ${returns(r)} | ${r.run ?? ''}${r.round ? ` (round ${r.round})` : ''} |`);
+        w(`| ${i + 1} | \`${r.solver}\`${r._stale ? ` (older build ${buildOf(r).slice(0, 8)})` : ''} | ${groupText(r)} | ${r.kind} | ${r.boundary === 'native' ? 'package types' : r.boundary} | ${us(r.medianUsPerPuzzle)} | ${us(r.bestUsPerPuzzle)} | ${int(r.puzzlesPerSecMedian)} | ${pct(r.timedSpread)} | ${r.warmup}${r.warmupConverged === false ? '!' : ''} (${r.warmupPassesNeeded} p, ${(r.warmupMsNeeded / 1000).toFixed(1)} s) | ${r.passes} x ${r.repsFinal}${r.reducedPasses ? ' reduced' : ''} | ${returns(r)} | ${r.run ?? ''}${r.round ? ` (round ${r.round})` : ''} |`);
       });
       w();
-      const byBest = [...ok].sort((a, b) => a.bestUsPerPuzzle - b.bestUsPerPuzzle)[0];
-      const f = ok[0];
-      fastestLines.push(`| \`${dataset}\` | ${mode} | ${n} | \`${f.solver}\` ${f.boundary} ${us(f.medianUsPerPuzzle)} | \`${byBest.solver}\` ${byBest.boundary} ${us(byBest.bestUsPerPuzzle)} | ${(() => { const a = ok.find((r) => r.boundary !== 'batch'); return a ? `\`${a.solver}\` ${us(a.medianUsPerPuzzle)}` : ''; })()} | ${ok.length} ok, ${bad.length} failed/skipped |`);
+      const cur = ok.filter((r) => !r._stale);
+      const byBest = [...cur].sort((a, b) => a.bestUsPerPuzzle - b.bestUsPerPuzzle)[0];
+      const f = cur[0];
+      fastestLines.push(`| \`${dataset}\` | ${mode} | ${n} | \`${f.solver}\` ${f.boundary} ${us(f.medianUsPerPuzzle)} | \`${byBest.solver}\` ${byBest.boundary} ${us(byBest.bestUsPerPuzzle)} | ${(() => { const a = cur.find((r) => r.boundary !== 'batch'); return a ? `\`${a.solver}\` ${us(a.medianUsPerPuzzle)}` : ''; })()} | ${ok.length} ok, ${bad.length} failed/skipped |`);
     } else {
       w('No solver produced a valid timing in this cell.');
       w();
@@ -258,7 +275,8 @@ const fw = (s = '') => { F += s + '\n'; };
 fw('## Facts (computed from the tables; no interpretation)');
 fw();
 for (const { B, res, fastestLines } of facts) {
-  const okRes = res.filter((r) => r.status === 'ok');
+  const okAll = res.filter((r) => r.status === 'ok');
+  const okRes = okAll.filter((r) => !r._stale);
   // a cell measured in several rounds: the facts tables below use the round with the lowest median
   const find = (solver, dataset, mode, boundary, n) => okRes.filter((r) => r.solver === solver && r.dataset === dataset && r.mode === mode && r.boundary === boundary && r.n === n).sort((a, b) => a.medianUsPerPuzzle - b.medianUsPerPuzzle)[0];
   const datasets = [...new Set(res.map((r) => r.dataset))].sort((a, b) => dsRank(a) - dsRank(b));
@@ -280,11 +298,45 @@ for (const { B, res, fastestLines } of facts) {
   const OURS = okRes.some((r) => r.solver === 'rust-wasm-apex-simd') ? 'rust-wasm-apex-simd' : 'rust-wasm-tdoku-port-simd';
   const OPP = [['tdoku-sse41', 'tdoku-sse41'], ['tdoku-ssse3', 'tdoku-ssse3'], ['tdoku-sse41-firstsol', 'tdoku-sse41-firstsol (grid + count)'], ['rival-hydrosudoku-wasm', 'rival hydrosudoku wasm'], ['rival-fastdoku-wasm', 'rival fastdoku wasm'], ['rust-wasm-tdoku-port-simd', 'ours: tdoku_port simd']].filter(([id]) => id !== OURS);
   const maxRounds = Math.max(1, ...okRes.map((r) => (r.round || 0) + 1));
+  {
+    const byBuild = new Map();
+    for (const r of okAll) { const b = buildOf(r); if (!b || r.n < 300) continue; const k = `${r.adapterNotes.wasm}|${b}`; if (!byBuild.has(k)) byBuild.set(k, { file: r.adapterNotes.wasm, sha: b, stale: r._stale, rounds: new Set(), from: r.date, to: r.date, cells: 0 }); const e = byBuild.get(k); e.rounds.add(r.round || 0); e.cells++; if (r.date < e.from) e.from = r.date; if (r.date > e.to) e.to = r.date; }
+    if (byBuild.size) {
+      fw('**Builds of our wasm package in this file** (`engine/npm` was rebuilt while the matrix ran; only the newest build of each file is used in the facts below):');
+      fw();
+      fw('| .wasm file | sha256 | head-to-head rounds measured with it | sessions from / to (UTC) | cells | used below |');
+      fw('|---|---|---|---|--:|---|');
+      for (const e of [...byBuild.values()].sort((a, b) => a.from.localeCompare(b.from))) fw(`| \`${e.file}\` | \`${e.sha.slice(0, 16)}…\` | ${[...e.rounds].sort((a, b) => a - b).join(', ')} | ${e.from.slice(11, 16)} / ${e.to.slice(11, 16)} | ${e.cells} | ${e.stale ? 'no (older build; rows are marked in the per-dataset tables)' : '**yes**'} |`);
+      fw();
+      // old vs new build of the engine we compare with
+      const oldRows = okAll.filter((r) => r._stale && r.solver === OURS);
+      if (oldRows.length) {
+        fw(`\`${OURS}\`, newest build against the older build (lowest round median, best pass in brackets, rounds in square brackets; different sessions, so differences below about 1.5x per cell mean little, see "How to read"):`);
+        fw();
+        fw('| dataset | mode | n | newest build api | newest build batch | older build api | older build batch |');
+        fw('|---|---|--:|--:|--:|--:|--:|');
+        const ag = (rs) => (rs.length ? `${us(Math.min(...rs.map((r) => r.medianUsPerPuzzle)))} (${us(Math.min(...rs.map((r) => r.bestUsPerPuzzle)))}) [${rs.length}]` : '');
+        const ks = [...new Set(oldRows.map((r) => `${r.dataset}|${r.mode}|${r.n}`))].sort((a, b) => dsRank(a.split('|')[0]) - dsRank(b.split('|')[0]) || a.split('|')[1].localeCompare(b.split('|')[1]));
+        for (const k of ks) {
+          const [dataset, mode, ns] = k.split('|');
+          const sel = (stale, b) => okAll.filter((r) => r.solver === OURS && r.dataset === dataset && r.mode === mode && r.n === Number(ns) && r.boundary === b && !!r._stale === stale);
+          fw(`| \`${dataset}\` | ${mode} | ${ns} | ${ag(sel(false, 'api'))} | ${ag(sel(false, 'batch'))} | ${ag(sel(true, 'api'))} | ${ag(sel(true, 'batch'))} |`);
+        }
+        fw();
+      }
+    }
+  }
   fw(`**Head to head, per table.** The directly compared wasm solvers were measured in up to ${maxRounds} rounds; every round is one browser session per`);
   fw('dataset and mode, with a different solver order. Each cell: `api / batch`; the number is the **lowest round median** in µs/puzzle,');
   fw('in brackets the best single pass of any round, in square brackets the number of rounds. (Slow phases of the machine only make a');
   fw('round slower, never faster, so the lowest round is the least disturbed one; every round is in the per-dataset tables.)');
+  fw('How this summary came about, so that it can be weighed: the first measurement had one cell per solver in unrelated sessions;');
+  fw('one same-session round then disagreed with it by up to 1.5x for the same solver; rounds were added, and the aggregate');
+  fw('(lowest round median, best pass) was chosen **after** seeing that noise, because slow phases only inflate times. It is one');
+  fw('of several defensible aggregates; every round median is in the per-dataset tables for anyone who prefers another.');
+  fw('"best tdoku wasm" is taken from the builds measured in the same rounds as ours where there is one (same number of rounds on both sides).');
   fw('Only rows of the SAME table (same n) are side by side. `engine.js` and the npm packages were measured once, in other sessions.');
+  fw('Only the rounds measured with the newest build of our package count, for ours and for the solvers measured in the same sessions.');
   fw();
   fw('| dataset | mode | n | engine.js (ours, JS) api | ours: apex simd | ours: tdoku_port simd | ours: tdoku_port scalar | best tdoku wasm (pristine) | tdoku firstsol (grid + count) | rival: hydrosudoku wasm | rival: fastdoku wasm | fastest npm package |');
   fw('|---|---|--:|--:|---|---|---|---|---|---|---|---|');
@@ -292,14 +344,23 @@ for (const { B, res, fastestLines } of facts) {
   for (const k of tableKeys) {
     const [dataset, mode, ns] = k.split('|'); const n = Number(ns);
     const rows = okRes.filter((r) => r.dataset === dataset && r.mode === mode && r.n === n);
-    const all = (solver, b) => rows.filter((r) => r.solver === solver && r.boundary === b).sort((x, y) => (x.round || 0) - (y.round || 0));
+    // rounds that count: those in which the current build of ours was measured; a solver measured in several rounds
+    // is taken from exactly those rounds (same sessions as ours), a solver measured once is taken as it is
+    const oursRounds = new Set(rows.filter((r) => r.solver === OURS).map((r) => r.round || 0));
+    const all = (solver, b) => {
+      const rs = rows.filter((r) => r.solver === solver && r.boundary === b).sort((x, y) => (x.round || 0) - (y.round || 0));
+      const inSet = rs.filter((r) => oursRounds.has(r.round || 0));
+      return inSet.length ? inSet : rs;
+    };
     const agg = (rs) => (rs.length ? { med: Math.min(...rs.map((r) => r.medianUsPerPuzzle)), best: Math.min(...rs.map((r) => r.bestUsPerPuzzle)), k: rs.length, rs } : null);
     const A = (solver, b) => agg(all(solver, b));
     const c = (a) => (a ? `${us(a.med)} (${us(a.best)})${a.k > 1 ? ` [${a.k}]` : ''}` : '-');
     const pair = (solver) => { const a = A(solver, 'api'), b = A(solver, 'batch'); return a || b ? `${c(a)} / ${c(b)}` : ''; };
     const countOnly = (a) => (a && a.rs[0].limit === 2 && !a.rs[0].solutionReturned ? ' count only' : '');
     const pristineIds = [...new Set(rows.filter((r) => isTdoku(r) && !r.solver.endsWith('-firstsol')).map((r) => r.solver))];
-    const bestT = pristineIds.map((id) => ({ id, a: A(id, 'api') })).filter((o) => o.a).sort((x, y) => x.a.med - y.a.med)[0];
+    const inOurRounds = (o) => o.a.rs.some((r) => oursRounds.has(r.round || 0) && rows.some((q) => q.solver === OURS && q.run === r.run));
+    const candT = pristineIds.map((id) => ({ id, a: A(id, 'api') })).filter((o) => o.a).sort((x, y) => x.a.med - y.a.med);
+    const bestT = candT.find(inOurRounds) || candT[0];
     const fsIds = [...new Set(rows.filter((r) => isTdoku(r) && r.solver.endsWith('-firstsol')).map((r) => r.solver))];
     const bestFs = fsIds.map((id) => ({ id, a: A(id, 'api') })).filter((o) => o.a).sort((x, y) => x.a.med - y.a.med)[0];
     const comp = rows.filter((r) => r.group === 'competitor').sort((x, y) => x.medianUsPerPuzzle - y.medianUsPerPuzzle)[0];
@@ -323,7 +384,7 @@ for (const { B, res, fastestLines } of facts) {
       }
       const any = cells.some(Boolean);
       if (!any) continue;
-      ratioLines.push(`| \`${dataset}\` | ${mode} | ${n} | ${b} | ${mine.rs.map((r) => us(r.medianUsPerPuzzle)).join(', ')} (best ${us(mine.best)}) | ${cells.join(' | ')} | ${notFaster.length ? 'not established or slower against: ' + notFaster.join('; ') : `ours faster than every row listed, in every round (${mine.k}) and by best pass`} |`);
+      ratioLines.push(`| \`${dataset}\` | ${mode} | ${n} | ${b} | ${mine.rs.map((r) => us(r.medianUsPerPuzzle)).join(', ')} (best ${us(mine.best)}) | ${cells.join(' | ')} | ${mine.k < 3 ? `only ${mine.k} round${mine.k > 1 ? 's' : ''} with the newest build: no reading (numbers only)` : notFaster.length ? 'not established or slower against: ' + notFaster.join('; ') : `ours faster than every row listed, in every round (${mine.k}) and by best pass`} |`);
     }
   }
   fw();

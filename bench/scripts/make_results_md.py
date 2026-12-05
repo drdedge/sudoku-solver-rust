@@ -315,9 +315,31 @@ alone" is the per-puzzle latency distribution from the validation pass (each puz
 on its own).''')
 print(detail(tuned))
 
-w = include('bench/web/RESULTS_PRELIM.md')
+def web_sections(path, wanted):
+    """The named `## ` sections of the browser report, headings pushed down one level."""
+    if not os.path.exists(path):
+        return None
+    out, on = [], False
+    for line in open(path).read().split('\n'):
+        if line.startswith('## '):
+            on = line[3:].split(' (')[0].strip() in wanted
+        if on:
+            out.append('#' + line if line.startswith('#') else line)
+    return '\n'.join(out).strip()
+
+
+w = web_sections('bench/web/RESULTS_PRELIM.md', {'Provenance', 'How to read these tables', 'Facts'})
 print('\n## 5. Browser\n')
-print(w if w else 'No browser table has been generated yet (`bench/web/run_matrix.mjs`, `bench/web/report.mjs`).')
+if w:
+    print("""Produced by `node bench/web/report.mjs` from `bench/results/raw/web_*.json`. Below: provenance, reading rules and the
+computed facts for Chromium and Firefox. The per-dataset tables (every solver, every round, every npm package, failures)
+are in [`bench/web/RESULTS_PRELIM.md`](bench/web/RESULTS_PRELIM.md). Not measured: Safari (WebKit could only be smoke-tested
+as WebKitGTK, without timings), mobile browsers, ARM. The unit of work in the `api` rows is one JavaScript call with an
+81-character string in and a result object out; `batch` rows are one call for all puzzles.
+""")
+    print(w)
+else:
+    print('No browser table has been generated yet (`bench/web/run_matrix.mjs`, `bench/web/report.mjs`).')
 
 print('''
 ## 6. Winning configuration

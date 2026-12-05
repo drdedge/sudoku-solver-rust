@@ -72,3 +72,7 @@
 2026-12-05 16:35:45Z firefox h2h round 4 puzzles3_magictour_top1465 limit1: exit 0; 7 of 7 pending units done; waited 61 s for the lock, held it 45 s
 2026-12-05 16:37:36Z firefox h2h round 4 puzzles3_magictour_top1465 limit2: exit 0; 8 of 8 pending units done; waited 53 s for the lock, held it 58 s
 2026-12-05 16:43:01Z firefox h2h round 4 puzzles5_forum_hardest_1905_11+ limit1: exit 0; 7 of 7 pending units done; waited 273 s for the lock, held it 52 s
+2026-12-05 16:49:06Z firefox h2h round 4 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 8 of 8 pending units done; waited 291 s for the lock, held it 74 s
+2026-12-05 16:51:07Z firefox h2h round 4 puzzles6_forum_hardest_1106 limit1: exit 0; 7 of 7 pending units done; waited 73 s for the lock, held it 48 s
+2026-12-05 16:54:08Z firefox h2h round 4 puzzles6_forum_hardest_1106 limit2: exit 0; 8 of 8 pending units done; waited 129 s for the lock, held it 52 s
+2026-12-05 16:54:12Z firefox start: part h2h, hold budget 85 s, n 2000/200, argv --browser firefox --part h2h --rounds 6 --hold-budget-s 85 --no-sync

@@ -91,7 +91,7 @@ if (opt('node')) {
 }
 
 const browser = opt('browser');
-if (!browser || browser === true) { console.error('usage: run_matrix.mjs --browser chromium|firefox|webkitgtk [--part main|h2h|competitors|refs|all] [--datasets a,b] [--tdoku sse41,avx2] [--main-solvers a,b] [--competitors a,b] [--n 2000] [--n-small 200] [--hold-budget-s 80] [--rounds 3] [--redo] | --node'); process.exit(2); }
+if (!browser || browser === true) { console.error('usage: run_matrix.mjs --browser chromium|firefox|webkitgtk [--part main|h2h|competitors|refs|all] [--datasets a,b] [--tdoku sse41,avx2] [--main-solvers a,b] [--competitors a,b] [--n 2000] [--n-small 200] [--hold-budget-s 80] [--rounds 3] [--no-sync] [--redo] | --node'); process.exit(2); }
 const part = opt('part', 'all');
 const outFile = path.resolve(opt('out', path.join(ROOT, 'bench/results/raw', `web_${browser}.json`)));
 const holdsLog = outFile.replace(/\.json$/, '') + '.holds.log';
@@ -148,7 +148,9 @@ function runPlan(name, datasets, solvers, sched, nList, boundaries, extra = [], 
   }
 }
 
-syncOwnWasm();
+// --no-sync: keep the copy of engine/npm that is already in bench/web/wasm/own (so that a rebuild of engine/npm
+// in the middle of a series of rounds does not change the build under test)
+if (!opt('no-sync')) syncOwnWasm();
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.appendFileSync(holdsLog, `${stamp()} ${browser} start: part ${part}, hold budget ${HOLD_S} s, n ${N_MAIN}/${N_SMALL}, argv ${argv.join(' ')}\n`);
 if (part === 'all' || part === 'main') runPlan('main', DATASETS, MAIN_SOLVERS, MAIN_SCHEDULE, [N_MAIN], ['api', 'batch']);
