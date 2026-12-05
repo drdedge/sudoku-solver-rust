@@ -445,3 +445,69 @@ limit-2 constraint: vacuous, the open siblings already exclude the first solutio
 Numbering note: `research/round2/SERG.md` and `research/round2/PRUNE.md` carry their
 engineers' own draft numbers (D20 to D24, D-P1 to D-P7). The numbers in this file are the
 record.
+
+## D32. Packed 4-register round front end (`Y2P`): default on every x86-64 build
+
+Digit 8's three band words go into the unused pad word of digits 0 to 2, so the candidate
+cube fits in four 256-bit registers instead of five. Same deductions, same node counts
+(unbiased limit 2: 1.4065 guesses per puzzle with both layouts). Diagnosis first: with AVX2
+flags the engine spent 86% to 91% of its instructions in front-end rounds on unbiased and
+17_clue, 142 instructions per register and round against 106 with AVX-512; stack spills were
+5.4% of that, so the cost was operation count, not spills. Measured with AVX2 flags, floor
+of 3 invocations, limit 1 / 2, before → after (µs): kaggle 0.236 → 0.173 / 0.240 → 0.174,
+unbiased 1.223 → 1.015 / 1.466 → 1.250, 17_clue 1.353 → 1.042 / 1.436 → 1.137. With AVX-512
+flags against the 5-register layout in the same binary: −10% to −17% on the easy sets, which
+is why it is the default there too. Hard sets unchanged. Flagged: serg limit 2 with AVX-512
+flags 1.226 vs 1.181 (+3.8%, 3 of 3 invocations); not reproduced in the coordinator's check
+(1.209 vs 1.206). The old layout is `_y2`. Report: `research/round2/AVX2.md`.
+
+## D33. Root empty-cell test before round 1's band logic, 4-operation "exactly one of three": kept
+
+The clues are applied to every register first; a cell left without a candidate ends the
+puzzle. Fires on 78% of gen_puzzles: 1,815 → 1,381 instructions per puzzle (−24%), +70 on
+kaggle and +148 on unbiased limit 2. No threshold. `(a^b^c) & !(a&b)` replaces
+`(a^b^c) & !(a&b&c)`: kaggle 2,228 → 2,114 instructions (−5.1%), unbiased limit 2 −3.9%.
+
+## D34. Not adopted on the AVX2 track
+
+Skipping stable registers (`SKIP_STABLE`): unbiased −2% instructions, kaggle +8.6%, simulated
+mispredictions 24 → 87 per puzzle; rejected again. Closure formulations without ternary
+logic: 29 to 50 operations each, none below the current 29. Duplicate-clue early exit: after
+D33 only 9.2% of gen_puzzles would benefit (about 74 instructions saved against about 125
+spent per puzzle); not done. Dropping the `fin` array from the hot loop: identical
+instruction counts. A packed layout for wasm (9 → 8 registers): not done.
+
+## D35. Naked singles first inside the round front end (`apex_ns`): superseded, kept as a variant
+
+Rounds that only apply placements and count candidates; band logic only when such a round
+places nothing. With AVX2 flags, before D32: kaggle 0.249 → 0.191 µs (−23%), gen −23%,
+unbiased −3%, 17_clue −5% (with +7% and +10% instructions: more rounds). It closed about 70%
+of the kaggle gap to Sudoku Race and almost none elsewhere. Written for the unpacked
+layouts, so the variant runs on `Y2`.
+
+## D36. Cell-major front end ported from Sudoku Race (`apex_cm`): kept, used by D37
+
+One 9-bit mask per cell in 16-bit lanes, naked-single sweeps band by band, hidden singles
+and locked candidates only on a stall; stuck puzzles are converted to band bitboards (306
+instructions) and continue in stages 2 and 3 unchanged. Port of Sudoku Race's MIT code
+(`engine/src/apex/cells.rs`, notice in the header, `engine/LICENSE-sudoku-race`); x86-64
+AVX2 + BMI2 only. On unbiased and 17_clue it executes 13% to 17% more instructions than the
+old round front end and was still 10% to 15% faster (shorter dependency chains). Against the
+packed front end of D32, floors of 3 invocations, limit 1 / 2, `apex_cm` vs D32 (µs): AVX2
+flags kaggle 0.151 / 0.150 vs 0.183 / 0.187, unbiased 1.092 / 1.333 vs 1.055 / 1.259, serg
+1.092 / 1.304 vs 1.065 / 1.232, gen 0.130 / 0.136 vs 0.124 / 0.131; AVX-512 flags kaggle
+0.128 / 0.127 vs 0.167 / 0.165, unbiased 0.964 / 1.203 vs 0.939 / 1.189, serg 1.046 / 1.256
+vs 1.000 / 1.222, gen 0.109 / 0.113 vs 0.115 / 0.121. So it wins kaggle by 18% to 23% and
+loses 1% to 6% elsewhere. Variants: `apex_cmu` (duplicate-clue test before the first sweep:
+conflict puzzles 1,900 → 742 instructions, kaggle +6.9%; not default). Rejected on the way:
+a converter with 81 × (shift, movemask, pext), 534 instructions. A bug on the way: the first
+port wrote byte 255 into solutions (lookup entry 0 must be 0); caught by the harness's
+validation. Report: `research/round2/FRONT.md`.
+
+## D36a. Hybrid `apex_cmh` (cell-major sweeps to their first stall, then the packed rounds): rejected
+
+Coordinator's experiment. One invocation, limit 1 / 2, `apex_cmh` vs `apex_cm` vs D32 (µs),
+AVX2 flags: kaggle 0.151 / 0.151 vs 0.149 / 0.153 vs 0.187 / 0.185, unbiased 1.145 / 1.384 vs
+1.074 / 1.337 vs 1.053 / 1.304, 17_clue 1.151 / 1.256 vs 1.135 / 1.220 vs 1.082 / 1.181, gen
+0.139 / 0.148 vs 0.125 / 0.135 vs 0.121 / 0.130. Equal to `apex_cm` on kaggle and worse than
+both on the rest. Kept as a variant.
