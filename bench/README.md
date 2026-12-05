@@ -7,20 +7,38 @@ holds the current standings; this file says how they are produced and how to rep
 ## Reproduce everything
 
 ```bash
+bench/scripts/reproduce.sh             # all native tables and figures, BENCHMARK.md, RESULTS.md (hours)
+```
+
+It runs these steps, which can also be run one at a time:
+
+```bash
 bench/scripts/fetch_data.sh            # tdoku @ af42618 into third_party/, datasets, sha256 check
 bench/scripts/build_tdoku.sh           # tdoku's own run_benchmark (gcc, clang, clang x86-64-v3) + comparison-solver archives
 bench/scripts/fetch_competitors.sh     # hydrosudoku, fastdoku, tdoku PR #14 at pinned commits
-cargo build --release -p sbench        # the harness alone (our engines only)
 bench/scripts/make_golden.sh           # golden answers for every dataset; verifies frozen hashes
 bench/scripts/build_field.sh all       # whole-field binary, tuned and portable flavours
-bench/scripts/differential.sh          # every puzzle, both modes, vs C++ tdoku and rivals
-bench/scripts/run_native.sh full tuned top      # native tables (see the script header for sets)
-PERMUTE=20261205 bench/scripts/run_native.sh full tuned top
-bench/scripts/run_native.sh full portable top
+bench/scripts/differential.sh          # every puzzle, both modes: baselines and rivals vs golden
+bench/scripts/differential_apex.sh     # every puzzle, both modes: final engine, tuned / portable / permuted
+bench/scripts/run_native.sh quick tuned top                  # round 1, whole top field
+PERMUTE=20261205 OUT=bench/results/native_quick_tuned_permuted.jsonl bench/scripts/run_native.sh quick tuned "$LEAD"
+bench/scripts/run_native.sh quick portable top
+OUT=bench/results/native_quick_tuned_r2.jsonl bench/scripts/run_native.sh quick tuned "$LEAD"   # rounds 2, 3 of the leaders
+OUT=bench/results/native_quick_tuned_r3.jsonl bench/scripts/run_native.sh quick tuned "$LEAD"
+bench/scripts/run_native.sh full tuned "$LEAD"               # up to 250,000 puzzles per dataset
+OUT=bench/results/native_quick_tuned_rest.jsonl bench/scripts/run_native.sh quick tuned rest
 bench/scripts/run_tdoku_bench.sh       # the same solvers in tdoku's own harness, for cross-checking
-bench/scripts/setup_web.sh && bench/scripts/run_web_all.sh   # browser tables (bench/web/TOOLCHAIN.md)
-python3 bench/scripts/report.py bench/results/native_full_tuned.jsonl   # markdown tables
+python3 bench/scripts/make_charts.py                         # bench/results/charts/*.svg
+python3 bench/scripts/make_benchmark_md.py > BENCHMARK.md
+python3 bench/scripts/make_results_md.py > RESULTS.md
+bench/scripts/setup_web.sh             # browser toolchains, wasm builds, bundles (bench/web/TOOLCHAIN.md)
+node bench/web/run_matrix.mjs --browser chromium && node bench/web/run_matrix.mjs --browser firefox
+node bench/web/report.mjs              # browser tables
 ```
+
+with `LEAD=apex,tdoku_port,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku`.
+`cargo build --release -p sbench` builds the harness with our engines only, and
+`python3 bench/scripts/report.py <files>` prints tables from any result files.
 
 Everything under `third_party/` is fetched, never committed. The comparison archives contain
 GPL, AGPL, non-commercial and unlicensed code (`bench/LICENSES.md`): they are linked
@@ -39,13 +57,26 @@ into local benchmark binaries only.
   no grid at limit 2 for a puzzle with exactly one solution; our engines always return the
   first solution. Rivals are run the way their own benchmark binaries run them.
 - **Metrics**: µs/puzzle and puzzles/s from whole passes over the puzzle list: median and
-  best of N timed passes (default 15, at least 1 s in total) after a qualification pass and
-  3 warm-up passes. The qualification pass also times every puzzle on its own, giving the
+  best of N timed passes after a qualification pass and warm-up passes (harness default: 3
+  warm-up, 15 timed, at least 1 s; `quick` profile: 2 warm-up, at least 5 timed and 250 ms;
+  `full` profile: 3 warm-up, at least 9 timed and 1 s). The qualification pass also times every puzzle on its own, giving the
   per-puzzle p50/p90/p99/max stored in each row (single-puzzle latency).
 - **Guesses, two ways**: `branch_nodes` (search nodes at which the solver had to branch;
   tdoku's `num_guesses`) and `candidates_tried` (alternatives explored; engine.js's
   `guesses`). Foreign solvers report their own counter; its definition is in the row
   (`guess_def`) and in `bench/ffi/solvers.txt`.
+
+## Rounds, and why tables show the floor
+
+A *round* is one `run_native.sh` invocation: one process per (solver, dataset, mode). On the
+shared virtual machine used here, 17-28% of processes run 6-64% slow for their whole
+duration (the slowdown is per process, not per pass: `research/lang_os/REPORT.md`), so the
+median of one process is not repeatable, while the fastest pass over several rounds is.
+`report.py` therefore pools the rounds of a cell (same solver, build, dataset, mode, sample,
+permutation), and the tables print the floor (fastest pass of all rounds) next to the pooled
+median. Measured resolution of the floor of three rounds: about 3.5% on kaggle, 2.5% on
+17_clue, 1.5% on forum_hardest_1106; two different binaries can differ by up to 1.4% from
+code layout alone. A cell with any round that is not `ok` shows that status.
 
 ## How a row is produced
 

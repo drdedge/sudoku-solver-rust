@@ -15,7 +15,7 @@ import report
 
 profile = sys.argv[sys.argv.index('--profile') + 1] if '--profile' in sys.argv else 'quick'
 R = 'bench/results'
-OURS = 'apex'
+OURS = os.environ.get('RESULTS_OURS', 'apex')
 OWN = {'apex', 'tdoku_port', 'tdoku_volume', 'faithful'}
 LEAD = ['apex', 'tdoku_port', 'tdoku', 'tdoku_cc_fs', 'tdoku_pr14', 'tdoku_pr14_fs', 'hydrosudoku', 'fastdoku']
 sig = report.sig
@@ -30,6 +30,19 @@ def short(ds):
     return ds.split('_', 1)[1] if ds.startswith('puzzles') else ds
 
 
+def ffi_text(e):
+    fl = e.get('ffi_flavour')
+    if not fl:
+        return 'not linked'
+    march = 'x86-64-v3' if fl == 'v3' else 'native'
+    try:
+        import subprocess
+        cv = subprocess.run(['clang', '--version'], capture_output=True, text=True).stdout.split('\n')[0].strip()
+    except OSError:
+        cv = 'clang'
+    return f'{cv}, `-O3 -march={march}` (`bench/scripts/build_tdoku.sh`)'
+
+
 def env_lines(rows):
     if not rows:
         return ''
@@ -40,9 +53,11 @@ def env_lines(rows):
     for r in rows:
         e = r.get('env') or {}
         k = (e.get('build_tag'), e.get('rustflags'))
+        if k in seen and e.get('ffi_flavour') and not seen[k][0].get('ffi_flavour'):
+            seen[k] = (e, seen[k][1])
         seen.setdefault(k, (e, set()))[1].add((e.get('commit') or '?')[:10] + ('+dirty' if e.get('dirty') else ''))
     for (tag, flags), (e, commits) in seen.items():
-        out.append(f"- build `{tag}`: {e.get('rustc')}, RUSTFLAGS=`{flags}`, profile `{e.get('profile')}`; C/C++ solvers: {e.get('ffi_build') or 'not linked'}; "
+        out.append(f"- build `{tag}`: {e.get('rustc')}, RUSTFLAGS=`{flags}`, profile `{e.get('profile')}`; C/C++ solvers: {ffi_text(e)}; "
                    f"repository commit(s) at run time: {', '.join(sorted(commits))}")
     return '\n'.join(out)
 
@@ -58,13 +73,13 @@ def headline(rows, title):
         if not any(r['solver'] == OURS for r in rs):
             continue
         out.append(f'\n**{title}: {mode}**\n')
-        h = '| dataset (puzzles timed) | apex µs: floor / median | fastest rival | rival µs: floor / median | apex ÷ rival: by floor / by median |'
+        h = f'| dataset (puzzles timed) | {OURS} µs: floor / median | fastest rival | rival µs: floor / median | {OURS} ÷ rival: by floor / by median |'
         a = '|---|---:|---|---:|---:|'
         if limit == 2:
-            h += ' fastest rival that returns the solution | its µs: floor | apex ÷ it (floor) |'
+            h += ' fastest rival that returns the solution | its µs: floor | ' + OURS + ' ÷ it (floor) |'
             a += '---|---:|---:|'
-        out += [h + ' rounds: apex / rival |', a + '---:|']
-        wins = ties = 0
+        out += [h + ' rounds: ' + OURS + ' / rival |', a + '---:|']
+        wins = ties = behind = 0
         for ds in dsets:
             cell = {r['solver']: r for r in rs if r['dataset'] == ds}
             ok = {k: v for k, v in cell.items() if v['status'] == 'ok'}
@@ -78,7 +93,9 @@ def headline(rows, title):
                 continue
             lead = min(riv.values(), key=lambda r: r['best_us'])
             ratio = a_['best_us'] / lead['best_us']
-            wins += ratio < 1
+            wins += ratio < 0.96
+            ties += 0.96 <= ratio <= 1.04
+            behind += ratio > 1.04
             star = '' if lead.get('returns_solution') else '*'
             line = (f"| {short(ds)} ({a_['n']:,}) | {sig(a_['best_us'])} / {sig(a_['median_us'])} | {lead['solver']}{star} | {sig(lead['best_us'])} / {sig(lead['median_us'])} | "
                     f"**{ratio:.2f}** / {a_['median_us'] / lead['median_us']:.2f} |")
@@ -90,7 +107,7 @@ def headline(rows, title):
                 else:
                     line += ' — | — | — |'
             out.append(line + f" {a_.get('rounds', 1)} / {lead.get('rounds', 1)} |")
-        out.append(f'\napex is ahead of every rival by floor on {wins} of {len([d for d in dsets if any(r["solver"] == OURS and r["dataset"] == d and r["status"] == "ok" for r in rs)])} datasets in this table.')
+        out.append(f'\nBy floor against the fastest rival: {OURS} ahead by more than 4% on {wins} dataset(s), within 4% (tie) on {ties}, behind by more than 4% on {behind}.')
     return '\n'.join(out)
 
 
@@ -194,8 +211,8 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
   passes of all rounds of that cell; "median" is the median over the same passes. On this
   machine 17-28% of process runs are 6-64% slow for their whole duration (host-level noise,
   `research/lang_os/REPORT.md`), so the floor is the statistic that repeats and ratios are
-  given by floor first. A round is one process per solver; the leaders have {rounds} rounds
-  in the tuned tables, all other cells one.
+  given by floor first. A round is one process per solver; in the tuned tables the
+  leaders have {rounds} round(s), all other cells one.
 - **Resolution.** Differences below about 3.5% (easy sets) to 1.5% (hard sets) are not
   resolved even by the floor of three rounds; between two different binaries add up to 1.4%
   of code-layout bias. Treat ratios between 0.96 and 1.04 as ties.

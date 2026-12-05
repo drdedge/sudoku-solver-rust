@@ -5,12 +5,13 @@
 
 Inputs (all optional except the tuned native file):
   bench/results/native_<profile>_tuned.jsonl            native matrix, tuned build
+  bench/results/native_<profile>_tuned_r2|_r3.jsonl     repeat rounds of the leaders (pooled)
   bench/results/native_<profile>_portable.jsonl         native matrix, portable build
   bench/results/native_<profile>_tuned_permuted.jsonl   same, puzzles randomly transformed
   bench/results/native_<profile>_tuned_rest.jsonl       the remaining comparison solvers
-  bench/results/differential.jsonl                      differential test
+  bench/results/differential.jsonl                      differential test, baselines and rivals
+  bench/results/differential_apex.jsonl                 differential test, final engine
   bench/results/tdoku_bench_summary.md                  tdoku's own run_benchmark, same machine
-  bench/web/RESULTS_PRELIM.md                           browser tables (bench/web/report.mjs)
 Nothing is typed in by hand: every number in the output comes from one of these files.
 """
 import collections, json, os, sys
@@ -21,12 +22,13 @@ profile = 'quick'
 if '--profile' in sys.argv:
     profile = sys.argv[sys.argv.index('--profile') + 1]
 R = 'bench/results'
-OURS = [s for s in os.environ.get('OURS', 'tdoku_port').split(',') if s]
+OURS = [s for s in os.environ.get('OURS', 'apex,tdoku_port,faithful').split(',') if s]
+OWN = set(OURS) | {'tdoku_volume', 'faithful'}
 
 
-def rows_of(name):
-    p = f'{R}/{name}'
-    return report.load([p]) if os.path.exists(p) else []
+def rows_of(*names):
+    ps = [f'{R}/{n}' for n in names if os.path.exists(f'{R}/{n}')]
+    return report.load(ps) if ps else []
 
 
 def env_lines(rows):
@@ -53,20 +55,20 @@ def leaders(rows, ours):
     for limit in (1, 2):
         mode = 'first solution (limit 1)' if limit == 1 else 'uniqueness proof (limit 2)'
         out.append(f'\n**{mode}**\n')
-        out.append('| dataset | fastest rival | µs/puzzle | ' + ' | '.join(f'{o} µs | {o} ÷ rival' for o in ours) + ' |')
+        out.append('| dataset | fastest rival | its floor µs/puzzle | ' + ' | '.join(f'{o} µs | {o} ÷ rival' for o in ours) + ' |')
         out.append('|---|---|---:|' + '---:|---:|' * len(ours))
         dsets = list(collections.OrderedDict((r['dataset'], None) for r in rows))
         for ds in dsets:
             cell = {r['solver']: r for r in rows if r['dataset'] == ds and r.get('limit') == limit and r['status'] == 'ok'}
-            rivals = {k: v for k, v in cell.items() if k not in ours and k != 'faithful'}
+            rivals = {k: v for k, v in cell.items() if k not in OWN}
             if not rivals:
                 continue
-            lead = min(rivals, key=lambda k: rivals[k]['median_us'])
+            lead = min(rivals, key=lambda k: rivals[k]['best_us'])
             star = '' if rivals[lead].get('returns_solution') else '*'
-            line = f"| {ds} | {lead}{star} | {report.sig(rivals[lead]['median_us'])} |"
+            line = f"| {ds} | {lead}{star} | {report.sig(rivals[lead]['best_us'])} |"
             for o in ours:
                 if o in cell:
-                    line += f" {report.sig(cell[o]['median_us'])} | {cell[o]['median_us'] / rivals[lead]['median_us']:.2f} |"
+                    line += f" {report.sig(cell[o]['best_us'])} | {cell[o]['best_us'] / rivals[lead]['best_us']:.2f} |"
                 else:
                     line += ' — | — |'
             out.append(line)
@@ -74,23 +76,42 @@ def leaders(rows, ours):
 
 
 def differential():
+    out = []
+    p = f'{R}/differential_apex.jsonl'
+    if os.path.exists(p):
+        per, bad, runs, commits = collections.Counter(), [], 0, set()
+        for line in open(p):
+            if not line.startswith('{'):
+                continue
+            r = json.loads(line)
+            runs += 1
+            commits.add(((r.get('env') or {}).get('commit') or '?')[:10])
+            if r.get('status') != 'ok':
+                bad.append(f"{r.get('flavour')} / {r.get('solver')} / {r.get('dataset')} / limit {r.get('limit')}: {r.get('status')}")
+            else:
+                per[(r['solver'], r.get('flavour'))] += r.get('n', 0)
+        names = {'tuned': 'tuned (AVX-512)', 'portable': 'portable (x86-64-v3)', 'permuted': 'tuned, every puzzle randomly transformed'}
+        out += [f'Final engine (`bench/results/differential_apex.jsonl`, commit {", ".join(sorted(commits))}): {runs} runs (solver x build x dataset x mode), **{len(bad)} not ok**.', '',
+                '| solver | build | puzzle-solves validated (both modes) |', '|---|---|---:|']
+        out += [f'| {s} | {names.get(f, f)} | {n:,} |' for (s, f), n in per.items()]
+        out += [f'- **{b}**' for b in bad] + ['']
     p = f'{R}/differential.jsonl'
-    if not os.path.exists(p):
-        return 'not run yet'
-    per, bad, runs = collections.Counter(), [], 0
-    for line in open(p):
-        if not line.startswith('{'):
-            continue
-        r = json.loads(line)
-        runs += 1
-        if r['status'] != 'ok':
-            bad.append(f"{r['solver']} / {r['dataset']} / limit {r.get('limit')}: {r['status']}")
-        else:
-            per[r['solver']] += r.get('n', 0)
-    out = [f'{runs} runs (solver x dataset x mode), {len(bad)} not ok.', '', '| solver | puzzle-solves validated (both modes) |', '|---|---:|']
-    out += [f'| {s} | {n:,} |' for s, n in per.items()]
-    out += [f'- **{b}**' for b in bad]
-    return '\n'.join(out)
+    if os.path.exists(p):
+        per, bad, runs = collections.Counter(), [], 0
+        for line in open(p):
+            if not line.startswith('{'):
+                continue
+            r = json.loads(line)
+            runs += 1
+            if r['status'] != 'ok':
+                bad.append(f"{r['solver']} / {r['dataset']} / limit {r.get('limit')}: {r['status']}")
+            else:
+                per[r['solver']] += r.get('n', 0)
+        out += [f'Baselines and rivals (`bench/results/differential.jsonl`): {runs} runs (solver x dataset x mode), **{len(bad)} not ok**.', '',
+                '| solver | puzzle-solves validated (both modes) |', '|---|---:|']
+        out += [f'| {s} | {n:,} |' for s, n in per.items()]
+        out += [f'- **{b}**' for b in bad]
+    return '\n'.join(out) if out else 'not run yet'
 
 
 def include(path, skip_title=True):
@@ -102,19 +123,22 @@ def include(path, skip_title=True):
     return '\n'.join(('#' + l) if l.startswith('#') else l for l in t).strip()
 
 
-tuned = rows_of(f'native_{profile}_tuned.jsonl')
+tuned = rows_of(f'native_{profile}_tuned.jsonl', f'native_{profile}_tuned_r2.jsonl', f'native_{profile}_tuned_r3.jsonl')
 portable = rows_of(f'native_{profile}_portable.jsonl')
 permuted = rows_of(f'native_{profile}_tuned_permuted.jsonl')
 rest = rows_of(f'native_{profile}_tuned_rest.jsonl')
 ours = [o for o in OURS if any(r['solver'] == o for r in tuned)]
 main = ours[0] if ours else None
 
-print(f'''# BENCHMARK — current standings
+print(f'''# BENCHMARK — the benchmark and the standings of the field
 
 Generated by `bench/scripts/make_benchmark_md.py --profile {profile}` from the files in
-`bench/results/`; nothing here is typed by hand. How the numbers are produced, and how to
-reproduce them, is in [`bench/README.md`](bench/README.md). Decisions are in
-[`DECISIONS.md`](DECISIONS.md).
+`bench/results/`; no number here is typed by hand. This file describes the benchmark and
+shows where every solver of the field stands on it. Method in full and reproduction:
+[`bench/README.md`](bench/README.md). Result tables in full (rounds, permuted puzzles,
+portable build, larger samples, per-dataset detail, figures, browser):
+[`RESULTS.md`](RESULTS.md). Decisions: [`DECISIONS.md`](DECISIONS.md). What may be claimed:
+[`CLAIM.md`](CLAIM.md).
 
 Reading rules:
 
@@ -126,9 +150,36 @@ Reading rules:
   the first solution, so that the comparison can also be made like for like.
 - Every answer of every pass is validated against the golden files; a row with a wrong
   answer, a timeout or a crash shows that status instead of a number and is excluded.
-- Numbers are median µs/puzzle over whole passes on one pinned core, parsing and solution
-  output included. The machine is a shared 4-vCPU cloud guest: differences under about 10%
-  between two rows are within run-to-run noise unless a section says otherwise.
+- Numbers are µs/puzzle over whole passes on one pinned core, parsing and solution output
+  included. Cells show the **floor**: the fastest pass among all passes of all rounds of
+  that cell (a round is one process per solver, dataset and mode).
+- **Noise.** The machine is a shared 4-vCPU cloud guest. In repeated identical runs 17-28%
+  of processes were 6-64% slow for their whole duration (`research/lang_os/REPORT.md`), so
+  a median of one process can be off by tens of percent while the floor repeats. With three
+  rounds the floor still leaves about 3.5% (easy datasets) to 1.5% (hard datasets)
+  unresolved, plus up to 1.4% of code-layout bias between two different binaries: ratios
+  between 0.96 and 1.04 are ties. Leaders have up to three rounds; every other cell has one.
+
+## What the benchmark is
+
+- **Unit of work**: one call on an 81-character puzzle string, returning the number of
+  solutions up to the limit and the first solution as 81 characters; parsing and output are
+  inside the timed region for every solver, as in tdoku's `run_benchmark`.
+- **Datasets**: the nine files of tdoku's benchmark, unchanged, in file order (stride sample
+  when capped), and again with every puzzle randomly transformed (`--permute`).
+- **Per row**: a fresh process pinned to one core; a qualification pass that validates every
+  answer against golden files and times every puzzle on its own; warm-up passes; timed
+  passes (`quick` profile: at least 5 and 250 ms; `full`: at least 9 and 1 s; the count is in
+  every row); every pass validated again; a 2 s per-puzzle watchdog. A wrong answer, timeout
+  or crash is printed in place of the number.
+- **Recorded with every row**: every pass time, per-puzzle p50/p90/p99/max, guesses two ways
+  (branch nodes; candidates tried), whether a solution was returned, CPU model and flags,
+  kernel, compiler, flags, cargo profile, git commit.
+- **One timing job at a time** on the machine (`flock`), builds and other work kept off the
+  timing core.
+- **Checks on the harness itself**: the same solvers in tdoku's own harness (below); golden
+  files produced by two independent solvers and frozen by hash; differential test of every
+  puzzle in both modes (below).
 
 ## Environment
 
@@ -155,6 +206,8 @@ Solver licences were recorded before any implementation was read
 | others (`jsolve`, `fsss`, `bb_sudoku`, `kudoku`, `fast_solv_9r2`, `zerodoku`, `norvig`, `lhl_sudoku`, `minisat_*`, `tdev_*`) | tdoku's remaining comparison solvers | see licence file | C/C++, linked |
 | `faithful` | Rust port of the app's `engine.js` (baseline) | ours | Rust |
 | `tdoku_port` | our Rust port of tdoku (strong baseline) | ours, BSD-2 attribution | Rust |
+| `tdoku_volume` | `tdoku_port` with the branching rule of PR #14 ported | ours, BSD-2 attribution | Rust |
+| `apex` | our engine: SIMD front end, short search, triad search from the injected state | ours; triad search and volume rule ported from tdoku and PR #14 with BSD-2 attribution | Rust |
 
 The comparison archives contain GPL, AGPL, non-commercial and unlicensed code: they are
 fetched and built locally by the scripts, never committed and never distributed.
@@ -162,7 +215,8 @@ fetched and built locally by the scripts, never committed and never distributed.
 
 if main:
     print('## Where we stand against the fastest rival, per dataset\n')
-    print(f'Build `tuned`, {profile} profile. "Rival" = every solver that is not ours.')
+    print(f'Build `tuned`, {profile} profile, floor µs/puzzle. "Rival" = every solver that is not ours. '
+          'The same comparison with medians, rounds, permuted puzzles, the portable build and larger samples is in `RESULTS.md` section 1.')
     print(leaders(tuned, ours))
 
 print('\n## Native standings, tuned build (`-C target-cpu=native`)\n')
@@ -202,11 +256,13 @@ if t:
             keep.append(line)
     print('\n'.join(keep).strip())
 
-w = include('bench/web/RESULTS_PRELIM.md')
-print('\n## Browser standings\n')
-if w:
-    print(w)
-else:
-    print('The browser matrix (Chromium, Firefox, WebKitGTK, Node; wasm builds of tdoku and of our engines; 26 npm packages) is '
-          'produced by `bench/web/run_matrix.mjs` and `bench/web/report.mjs`; see `bench/web/TOOLCHAIN.md` and '
-          '`bench/web/COMPETITORS.md`. No table has been generated yet.')
+print("""
+## Browser benchmark
+
+Same unit of work and the same golden validation, in a page: wasm builds of our engines
+(SIMD and scalar), tdoku compiled with Emscripten (SSE4.1 and AVX2 emulation paths, and the
+first-solution patch), hydrosudoku and fastdoku compiled to wasm32 by us, the app's
+`engine.js`, and npm solver packages at pinned versions, each in a fresh browser pinned to
+one core. npm packages run only inside the browser sandbox, in a worker, with no network.
+Browsers, versions, toolchain: `bench/web/TOOLCHAIN.md`; packages, versions and licences:
+`bench/web/COMPETITORS.md`; tables: `RESULTS.md` section 5.""")
