@@ -311,3 +311,70 @@ adopted. Every published number is from a plain `cargo build --release` with `RU
 only, which anyone can reproduce without a training step, and the WebAssembly build has no
 PGO path. If the two edge cells are real, a PGO build is worth at most about 3% on those
 two workloads.
+
+# Round 2 (2026-12-05, after the first deliverable set)
+
+Entries from here on were measured against a field that includes Sudoku Race (D20). Each
+entry names the engineer's report it comes from; the reports are under `research/round2/`
+and contain every invocation.
+
+## D20. Sudoku Race added as a rival: kept (benchmark)
+
+Sudoku Race (github.com/jaykobdetar/sudoku-race, commit `aeb16ba`, first published
+2026-12-05, BSD-2-Clause + MIT) was found by the round-2 literature scout
+(`research/equivalents/REPORT.md`). Its single-threaded "solo Challenger" kernel is linked
+into the harness as `sudoku_race` (thin adapter, no source patch; the two-core race mode is a
+different category and is not measured; limit 2 returns a count only, like fastdoku and
+hydrosudoku). Validation: 44 rows `ok`, 0 not ok, on the nine full files plus mixed and
+props, both limits, both builds. Timing (floor µs, 3 invocations, its time ÷ `apex` of commit
+`8143eb1`): limit 1 tuned kaggle 0.71, unbiased 0.89, 17_clue 0.86, serg 0.74, gen 0.78,
+magictour 1.19, 1905 1.13, 1905_11+ 1.14, 1106 1.04; portable kaggle 0.67, unbiased 0.76,
+17_clue 0.77, serg 0.72, gen 0.68, magictour 1.09, 1905 0.98, 1905_11+ 1.03, 1106 0.98.
+Permuted puzzles change its ratios by at most 0.07. Raw rows:
+`bench/results/native_sudoku_race_*.jsonl`. Consequence: the field statements of `CLAIM.md`
+of the first deliverable set are out of date (notice added there). Where its speed comes
+from: `research/round2/SUDOKU_RACE_DISSECTION.md`. An "H2+PR" variant described in its
+documents has no source in the repository and could not be measured.
+
+## D21. Stage 2 = incremental band-word search, gate "open ≤ 50" without `min_new`: kept (default)
+
+`engine/src/apex/jcz.rs`, a port of hydrosudoku's `subband.rs` (BSD-2-Clause; parts credited
+there to fastdoku, BSD-2-Clause; texts in `engine/LICENSE-hydrosudoku`). It starts from the
+front end's stuck boards with no re-propagation (the 27-bit band words are the same) and
+searches with budget 16; when the budget runs out, stage 3 gets the same front-end state.
+Gate: every stuck puzzle with at most 50 undecided cells (`min_new` 6 → 0). 50 and 16 are
+hydrosudoku's constants and were not tuned here. The stage 2 of D14 (front-end rounds) is
+kept as the variant `apex_rw120_fr_m6`; the numbers in D14 to D16 describe that engine.
+
+Same-run floors, 3 invocations per build, new ÷ old: serg 0.74 / 0.74 tuned and 0.69 / 0.67
+portable (limit 1 / limit 2); unbiased 0.88 / 0.85 and 0.80 / 0.77; 17_clue 0.94 / 0.92 and
+0.89 / 0.90; gen 0.96 / 0.96 and 0.97 / 0.93; magictour 0.98 / 0.98 and 0.96 / 0.94; kaggle
+and the three forum_hardest sets within ±2% (no kaggle puzzle reaches stage 2: identical
+instruction counts). Instructions per serg puzzle, limit 1, portable: 14,299 → 10,365
+(hydrosudoku 12,071, sudoku_race 11,175); about 1,311 instructions per propagated guess
+(sudoku_race about 1,190, a tdoku node about 1,400, the old round-based guess about 2,700).
+Out of sample (mixed, props, permuted serg): equal or better in both builds. Against rivals
+on serg, floors of 3 invocations: tuned 1.071 vs sudoku_race 1.140 (limit 1) and 1.245 vs
+fastdoku 1.464 (limit 2); portable 1.153 vs sudoku_race 1.190 (limit 1, a tie) and 1.342 vs
+hydrosudoku 1.489 (limit 2). Correctness: 154 differential runs, 0 not ok; tests in both
+builds; wasm test 268,104 checks. Report: `research/round2/SERG.md`.
+
+## D22. Wider band-word gate (open ≤ 60): rejected
+
+Hard sets regress by 10% to 27% in both builds (tuned 1905 limit 1 14.52 vs 11.65 µs,
+magictour limit 2 7.03 vs 5.46); unbiased and gen gain 2% to 4%.
+
+## D23. Old round-based stage 2 kept for puzzles with `min_new` ≥ 6, band-word search for the rest (`_q50`): rejected
+
+Loses to the band-word search for all stuck puzzles: serg limit 2 tuned 1.300 vs 1.215 µs,
+unbiased limit 2 tuned 1.563 vs 1.263.
+
+## D24. Second solution by digit-pair swap at limit 2: rejected
+
+After a first solution, look for a clue-free component of a digit pair that can be swapped
+(count = 2 without search). Offline hit rate on serg first solutions: 68.0% for a 4-cell
+rectangle, 77.1% for any pair component. The test costs about 4,400 instructions per call;
+the search it saves costs about 1,500 per serg puzzle: serg +13.8% instructions, 17_clue
++2.6% (callgrind, portable, limit 2). Not kept. A test under about 300 instructions might
+pay; none is known. Clue-only pre-checks were not attempted (0 hits on 2,000 serg puzzles in
+the advisor's measurement, `research/advisor/PHASE1.md`).
