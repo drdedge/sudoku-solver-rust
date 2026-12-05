@@ -240,28 +240,40 @@ unsafe fn row_bits(x: V) -> u32 {
     _pext_u32(_mm256_movemask_epi8(x) as u32, 0x2a2a2a)
 }
 
-/// Cell masks -> per-digit band bitboards (bit 9 * row_in_band + column).
+/// Two rows as bytes: the low (`HI = false`) or high byte of every lane, row a's 16 lanes
+/// then row b's.
+#[inline(always)]
+unsafe fn pack2<const HI: bool>(a: V, b: V) -> V {
+    let (a, b) = if HI { (_mm256_srli_epi16::<8>(a), _mm256_srli_epi16::<8>(b)) } else { (and(a, _mm256_set1_epi16(0xff)), and(b, _mm256_set1_epi16(0xff))) };
+    _mm256_permute4x64_epi64::<0xD8>(_mm256_packus_epi16(a, b))
+}
+
+/// Bit k of every byte of a `pack2` result -> row a's 9 cells (bits 0..8), row b's (9..17).
+#[inline(always)]
+unsafe fn pair_bits<const K: i32>(p: V) -> u32 {
+    _pext_u32(_mm256_movemask_epi8(_mm256_slli_epi16::<K>(p)) as u32, 0x0777_0777)
+}
+
+/// Cell masks -> per-digit band bitboards (bit 9 * row_in_band + column). Rows go two at a
+/// time through bytes: (0,1), (3,4), (6,7) fill bits 0..17 of their band, (2,5) and (8, -)
+/// the bits 18..26.
 #[inline(never)]
 pub(crate) unsafe fn to_boards(cells: &[V; 9], out: &mut Boards) {
     out.0 = [[0; 4]; 12];
-    for r in 0..9 {
-        let (band, sh) = (r / 3, 9 * (r % 3));
-        let c = cells[r];
-        macro_rules! digit {
-            ($d:literal) => {
-                out.0[$d][band] |= row_bits(_mm256_slli_epi16::<{ 15 - $d }>(c)) << sh;
-            };
-        }
-        digit!(0);
-        digit!(1);
-        digit!(2);
-        digit!(3);
-        digit!(4);
-        digit!(5);
-        digit!(6);
-        digit!(7);
-        digit!(8);
+    let c = cells;
+    macro_rules! pass {
+        ($hi:literal, $($d:literal => $k:literal),*) => {{
+            let p = [pack2::<$hi>(c[0], c[1]), pack2::<$hi>(c[3], c[4]), pack2::<$hi>(c[6], c[7]), pack2::<$hi>(c[2], c[5]), pack2::<$hi>(c[8], zero())];
+            $(
+                let t = pair_bits::<$k>(p[3]);
+                out.0[$d][0] = pair_bits::<$k>(p[0]) | (t & 0x1ff) << 18;
+                out.0[$d][1] = pair_bits::<$k>(p[1]) | (t >> 9) << 18;
+                out.0[$d][2] = pair_bits::<$k>(p[2]) | (pair_bits::<$k>(p[4]) & 0x1ff) << 18;
+            )*
+        }};
     }
+    pass!(false, 0 => 7, 1 => 6, 2 => 5, 3 => 4, 4 => 3, 5 => 2, 6 => 1, 7 => 0);
+    pass!(true, 8 => 7);
 }
 
 /// Decided cells as band words [band0, band1, band2, 0], and their number.
