@@ -387,26 +387,36 @@ pub unsafe fn front(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
     (Front::Stuck(b, w, n), sweeps, logical)
 }
 
-/// `apex` with the cell-major front end; stages 2 and 3 as in `ApexWith::solve`.
+/// `apex` with the cell-major front end; stages 2 and 3 as in `ApexWith::solve` (same gates).
 #[inline(always)]
 pub(crate) unsafe fn solve<R: Reg, const NR: usize>(a: &mut ApexWith<R, NR>, p: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
     match front(p, solution).0 {
         Front::Solved => 1,
         Front::Contradiction => 0,
         Front::Stuck(state, words, decided) => {
-            if a.cfg.budget > 0 && 81 - decided <= a.cfg.max_open && decided - clue_count(p) >= a.cfg.min_new {
-                let solved = front::x_from_words(words);
-                let mut node = Node::<R, NR> { m: [R::zero(); NR], n: [R::zero(); NR], any: front::xo::zero(), solved };
-                node.load(&state);
-                (a.limit, a.count, a.guesses, a.tried, a.aborted) = (limit, 0, 0, 0, false);
-                a.search(&mut node);
-                if !a.aborted {
-                    a.stats.branch_nodes += a.guesses as u64;
-                    a.stats.candidates_tried += a.tried as u64;
-                    if a.count > 0 {
-                        front::format(&a.first, front::allx(), b'0', solution);
+            if a.cfg.budget > 0 {
+                let open = 81 - decided;
+                let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || decided - clue_count(p) >= a.cfg.min_new);
+                if (gate2 && a.cfg.jcz) || (!gate2 && open <= a.cfg.jcz_open) {
+                    if let Some(c) = a.run_jcz(&state, limit, solution) {
+                        return c;
                     }
-                    return a.count;
+                    return a.back.solve_boards(&state.0, limit, solution);
+                }
+                if gate2 {
+                    let solved = front::x_from_words(words);
+                    let mut node = Node::<R, NR> { m: [R::zero(); NR], n: [R::zero(); NR], any: front::xo::zero(), solved };
+                    node.load(&state);
+                    (a.limit, a.count, a.guesses, a.tried, a.aborted) = (limit, 0, 0, 0, false);
+                    a.search(&mut node);
+                    if !a.aborted {
+                        a.stats.branch_nodes += a.guesses as u64;
+                        a.stats.candidates_tried += a.tried as u64;
+                        if a.count > 0 {
+                            front::format(&a.first, front::allx(), b'0', solution);
+                        }
+                        return a.count;
+                    }
                 }
             }
             a.back.solve_boards(&state.0, limit, solution)
