@@ -73,8 +73,15 @@ impl BenchSolver for Engine {
 /// Extra engines registered by a research binary (see `cli_main`).
 pub type EngineCtor = fn() -> Box<dyn Solver>;
 static EXTRA: std::sync::OnceLock<Vec<(&'static str, EngineCtor)>> = std::sync::OnceLock::new();
+/// Extra solvers registered at the harness level (foreign code with its own conventions
+/// about which modes return a solution; see `cli_main_with`).
+pub type BenchCtor = fn() -> Box<dyn BenchSolver>;
+static EXTRA_BENCH: std::sync::OnceLock<Vec<(&'static str, BenchCtor)>> = std::sync::OnceLock::new();
 
 fn make_solver(name: &str) -> Option<Box<dyn BenchSolver>> {
+    if let Some((_, ctor)) = EXTRA_BENCH.get().and_then(|v| v.iter().find(|(n, _)| *n == name)) {
+        return Some(ctor());
+    }
     if let Some((_, ctor)) = EXTRA.get().and_then(|v| v.iter().find(|(n, _)| *n == name)) {
         return Some(Box::new(Engine(ctor())));
     }
@@ -86,6 +93,7 @@ fn make_solver(name: &str) -> Option<Box<dyn BenchSolver>> {
 
 fn all_solver_names() -> Vec<String> {
     let mut v: Vec<String> = EXTRA.get().map(|v| v.iter().map(|(n, _)| n.to_string()).collect()).unwrap_or_default();
+    v.extend(EXTRA_BENCH.get().into_iter().flatten().map(|(n, _)| n.to_string()));
     v.extend(sudoku_engine::ENGINES.iter().map(|s| s.to_string()));
     v.extend(ffi::FFI_SOLVERS.iter().map(|s| s.name.to_string()));
     v
@@ -673,7 +681,13 @@ fn solve_cmd(a: &Args) {
 /// Extra engines are then usable by name in every subcommand, through exactly the same
 /// timing boundary and validation as the built-in ones.
 pub fn cli_main(extra: &[(&'static str, EngineCtor)]) {
+    cli_main_with(extra, &[]);
+}
+
+/// As `cli_main`, plus solvers that implement `BenchSolver` directly.
+pub fn cli_main_with(extra: &[(&'static str, EngineCtor)], extra_bench: &[(&'static str, BenchCtor)]) {
     EXTRA.set(extra.to_vec()).ok();
+    EXTRA_BENCH.set(extra_bench.to_vec()).ok();
     let mut it = std::env::args().skip(1);
     let cmd = it.next().unwrap_or_default();
     let a = Args::parse(it);

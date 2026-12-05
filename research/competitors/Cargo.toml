@@ -1,0 +1,23 @@
+# Rival solvers behind the shared harness, so they are timed and validated through exactly
+# the same boundary as our engines. Sources are fetched by bench/scripts/fetch_competitors.sh
+# into third_party/competitors/ (git-ignored, pinned commits); nothing of theirs is vendored.
+#   SBENCH_BUILD_TAG=tuned SBENCH_FFI_FLAVOUR=native RUSTFLAGS="-C target-cpu=native" \
+#     cargo build --release --target-dir ../../target/competitors-tuned
+[package]
+name = "competitors"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+sbench = { path = "../../bench" }
+hydrosudoku = { path = "../../third_party/competitors/hydrosudoku" }
+fastdoku = { path = "../../third_party/competitors/fastdoku" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

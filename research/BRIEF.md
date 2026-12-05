@@ -75,7 +75,36 @@ proven on an open benchmark. Reference: tdoku (BSD-2). Every claim needs measure
 Other solvers on this machine (tdoku's own harness, uniqueness mode, µs/puzzle): kaggle:
 fsss2 0.69, tdoku 0.92, sk_bforce2 0.95, rust_sudoku 1.02; 17-clue: rust_sudoku 2.5, tdoku 2.7,
 sk_bforce2 2.9; magictour: tdoku 6.8, rust_sudoku 11.3; forum_hardest_1905: tdoku 33.6,
-sk_bforce2 60.4. So tdoku leads on hard sets and is narrowly behind on the easiest ones.
+sk_bforce2 60.4.
+
+### The real bar: three 2026 rivals (found by the literature scout, `research/literature_scout.md`)
+
+tdoku is no longer the fastest on every dataset. All three below are BSD-2-Clause, so you MAY
+read and port from them with attribution. Sources (pinned) are in `third_party/competitors/`;
+`research/competitors/` registers them with the harness (binary
+`target/competitors-tuned/release/competitors`, solver names `hydrosudoku`, `fastdoku`,
+`tdoku_cc` (upstream C++ tdoku), `tdoku_pr14`, plus `tdoku_port`; it accepts the same
+subcommands as sbench).
+
+- **hydrosudoku** (2026-12, Rust) and **fastdoku** (2026-08, Rust): a scalar band-bitboard
+  engine in the JCZSolve style (27 subband masks, singles + locked candidates to a fixpoint)
+  solves easy puzzles outright and hands puzzles that still need real search to a tdoku-style
+  triad DPLL engine. Scout's measurements here, time relative to upstream tdoku: kaggle 0.56-0.63x,
+  unbiased and 17-clue 0.66-0.75x, gen_puzzles 0.74x, serg 0.87-0.93x; hard sets 0.90x-1.16x
+  (no real gain). No AVX-512, no wasm build.
+- **tdoku PR #14** (2026-11, C++; `third_party/competitors/tdoku-pr14/src/solver_dpll_triad_simd.cc`,
+  namespace `branch_volume`): replaces tdoku's branching rule with "smallest estimated search
+  volume" over all 6 bands x 9 digits x 6 configurations, scored in 8-bit log arithmetic in
+  AVX2/GFNI. Guesses per puzzle at limit 2: 1106 110.4 -> 54.6, 1905_11+ 61.7 -> 34.1,
+  magictour 8.9 -> 5.1, 17-clue 0.57 -> 0.35. Time relative to upstream tdoku: magictour
+  0.80x, 1905_11+ 0.70-0.88x, 1106 0.67-0.69x; BUT serg 1.33x (slower) and gen_puzzles
+  1.07-1.41x (slower); kaggle and 17-clue unchanged. About 400 cycles per decision versus 72.
+
+So the bar per dataset is min(tdoku_port, hydrosudoku, tdoku_pr14): roughly 0.57x of tdoku_port
+on kaggle, 0.67-0.75x on unbiased/17-clue, 0.68-0.80x on the hard sets. An idea still counts as
+alive if it beats `tdoku_port` AND composes with these two known wins (a front end for easy
+puzzles, a better branching rule for hard ones); say explicitly whether yours composes.
+Nobody has yet combined the two, used AVX-512 in the front end, or shipped either in wasm.
 
 Known facts about tdoku_port (callgrind, AVX2 build): ~15,100 instructions per kaggle puzzle
 (no guesses: all of it is clue initialisation plus the propagation cascade); on
