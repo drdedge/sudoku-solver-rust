@@ -8,7 +8,8 @@ pub struct FfiSolver {
     pub name: &'static str,
     pub f: unsafe extern "C" fn(*const u8, usize, u32, *mut u8, *mut usize) -> usize,
     pub configuration: u32,
-    /// bit 0: writes the solution when called with limit 1; bit 1: with limit >= 2.
+    /// bit 0: writes the solution when called with limit 1; bit 1: with limit >= 2;
+    /// bit 2: ignores `limit` (always a uniqueness check).
     pub solution_modes: u8,
     pub guess_def: &'static str,
     pub licence: &'static str,
@@ -27,13 +28,18 @@ impl BenchSolver for Ffi {
         let mut g: usize = 0;
         let c = unsafe { (self.s.f)(puzzle.as_ptr(), limit as usize, self.s.configuration, out.as_mut_ptr(), &mut g) };
         self.guesses += g as u64;
-        c as u32
+        // a few solvers overshoot the limit on multi-solution puzzles; the contract is
+        // "count up to limit", so clamp rather than call it wrong
+        (c as u32).min(limit)
     }
     fn guesses(&self) -> (u64, u64) {
         (self.guesses, 0)
     }
     fn returns_solution(&self, limit: u32) -> bool {
         self.s.solution_modes & if limit == 1 { 1 } else { 2 } != 0
+    }
+    fn supports_limit(&self, limit: u32) -> bool {
+        limit != 1 || self.s.solution_modes & 4 == 0
     }
     fn guess_def(&self) -> &'static str {
         self.s.guess_def

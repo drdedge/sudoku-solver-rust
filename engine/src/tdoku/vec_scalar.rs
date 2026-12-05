@@ -68,6 +68,7 @@ impl V8 {
     pub fn intersects(self, o: Self) -> bool {
         !self.and(o).is_zero()
     }
+    #[allow(dead_code)]
     #[inline(always)]
     pub fn subset_of(self, o: Self) -> bool {
         self.and_not(o).is_zero()

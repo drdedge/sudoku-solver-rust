@@ -46,6 +46,9 @@ use vecimpl::V8;
 
 use crate::{Solver, Stats};
 
+#[cfg(feature = "lab")]
+pub mod lab;
+
 /// Which vector backend this build of the port uses.
 pub const BACKEND: &str = if cfg!(all(target_arch = "x86_64", target_feature = "avx512bitalg", target_feature = "avx512vl")) {
     "x86-64 AVX2 + AVX-512VL/BITALG"

@@ -17,6 +17,7 @@ impl V16 {
         let hi: &super::A8 = unsafe { &*(a.0.as_ptr().add(8) as *const super::A8) };
         V16 { l: V8::load(lo), h: V8::load(hi) }
     }
+    #[allow(dead_code)]
     #[inline(always)]
     pub fn to_array(self) -> [u16; 16] {
         let (a, b) = (self.l.to_array(), self.h.to_array());

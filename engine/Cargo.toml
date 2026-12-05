@@ -10,3 +10,5 @@ name = "sudoku_engine"
 
 [features]
 default = []
+# Research variants used for node-count experiments (not shipped engines).
+lab = []

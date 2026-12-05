@@ -1,0 +1,30 @@
+# C/C++ comparison solvers linked from third_party/build/libcompsolvers_<flavour>_sealed.a
+# (built by bench/scripts/build_tdoku.sh from tdoku's own benchmark objects).
+# Facts below are from third_party/build/SYMBOLS.md and bench/results/tdoku_harness_notes.md.
+#
+# name | symbol | configuration | modes | guess definition | licence
+#   modes: bit 0 (1) = writes the solution when limit = 1
+#          bit 1 (2) = writes the solution when limit >= 2
+#          bit 2 (4) = ignores limit: always a uniqueness check (not run in limit-1 tables)
+tdoku            | TdokuSolverDpllTriadSimd | 0 | 1 | binary branch nodes | BSD-2-Clause
+jczsolve         | OtherSolverJCZSolve      | 0 | 3 | branch nodes for bivalue cells, candidates otherwise | none stated
+sk_bforce2       | OtherSolverSKBFORCE2     | 0 | 4 | per guess step (4 sites) | GPL-3.0
+rust_sudoku      | OtherSolverRustSudoku    | 0 | 0 | as jczsolve | AGPL-3.0
+fsss2            | OtherSolverFsss2         | 0 | 0 | branch nodes (per pushed guess) | none stated
+fsss2_locked     | OtherSolverFsss2         | 1 | 0 | branch nodes (per pushed guess) | none stated
+jsolve           | OtherSolverJSolve        | 0 | 3 | binary branch nodes | none stated
+fsss             | OtherSolverFsss          | 0 | 1 | candidates tried minus last per cell | non-commercial
+bb_sudoku        | OtherSolverBBSudoku      | 0 | 3 | guess calls - 1 | non-commercial
+kudoku           | OtherSolverKudoku        | 0 | 3 | candidates tried | MIT
+fast_solv_9r2    | OtherSolverFastSolv9r2   | 0 | 0 | n-ary branch nodes | see LICENSES.md
+zerodoku         | OtherSolverZeroDoku      | 0 | 0 | candidates tried minus last per cell | GPL-3.0
+norvig           | OtherSolverNorvig        | 0 | 1 | candidates tried minus last per cell | none stated (port)
+lhl_sudoku       | OtherSolverLHLSudoku     | 0 | 0 | candidates tried minus last per cell | none stated
+minisat_minimal  | OtherSolverMiniSat       | 0 | 1 | SAT decisions | MIT (MiniSat)
+minisat_natural  | OtherSolverMiniSat       | 1 | 1 | SAT decisions | MIT (MiniSat)
+minisat_complete | OtherSolverMiniSat       | 2 | 1 | SAT decisions | MIT (MiniSat)
+minisat_augmented| OtherSolverMiniSat       | 3 | 1 | SAT decisions | MIT (MiniSat)
+tdev_dpll_triad        | TdokuSolverDpllTriadScc | 0 | 3 | binary branch nodes | BSD-2-Clause
+tdev_dpll_triad_scc_i  | TdokuSolverDpllTriadScc | 1 | 3 | binary branch nodes | BSD-2-Clause
+tdev_dpll_triad_scc_h  | TdokuSolverDpllTriadScc | 2 | 3 | binary branch nodes | BSD-2-Clause
+tdev_dpll_triad_scc_ih | TdokuSolverDpllTriadScc | 3 | 3 | binary branch nodes | BSD-2-Clause

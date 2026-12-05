@@ -12,3 +12,4 @@ sudoku-engine = { path = "../engine" }
 [features]
 # Link the C/C++ comparison solvers built by bench/scripts/build_tdoku.sh.
 ffi = []
+lab = ["sudoku-engine/lab"]
