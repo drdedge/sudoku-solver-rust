@@ -5,12 +5,17 @@ modes are never mixed, and rows measured on different puzzle sets never share a 
 usage: report.py [--out FILE] [--solvers a,b] [--tags tuned,portable] [--matrix 1] [--ours name] file.jsonl [...]
 --matrix 1 prints one compact standings table per (mode, build, permutation): datasets down,
 solvers across, median µs/puzzle, fastest in bold, plus leader and our ratio to the leader.
-The last row wins when (solver, build tag, dataset, mode, n, permute) repeats.
+Rows that repeat (solver, build tag, dataset, mode, n, permute) are rounds of one cell and are pooled.
 """
 import json, sys, collections
 
 def load(paths):
-    rows = collections.OrderedDict()
+    """Rows of the given files. A (solver, build, dataset, mode, n, permute) cell measured in
+    several process-level rounds (several files, or several lines) becomes one row: its passes
+    are pooled, `best_us` is the floor over all passes of all rounds, `median_us` the median
+    over all passes, `rounds` the number of rounds and `round_best_us` each round's own best.
+    A cell with any round that is not `ok` keeps that status: correctness gates results."""
+    groups = collections.OrderedDict()
     for p in paths:
         for line in open(p):
             line = line.strip()
@@ -19,8 +24,25 @@ def load(paths):
             r = json.loads(line)
             env = r.get('env', {})
             key = (r['solver'], env.get('build_tag', ''), r['dataset'], r.get('limit'), r.get('n'), r.get('permute', 0))
-            rows[key] = r
-    return list(rows.values())
+            groups.setdefault(key, []).append(r)
+    out = []
+    for rs in groups.values():
+        bad = [r for r in rs if r.get('status') != 'ok']
+        if bad:
+            r = dict(bad[0]); r['rounds'] = len(rs)
+            out.append(r)
+            continue
+        r = dict(rs[-1])
+        passes = [x for q in rs for x in q['pass_ns']]
+        n = r['n']
+        srt = sorted(passes)
+        med = srt[len(srt) // 2] if len(srt) % 2 else (srt[len(srt) // 2 - 1] + srt[len(srt) // 2]) / 2
+        r['pass_ns'], r['passes'], r['rounds'] = passes, len(passes), len(rs)
+        r['best_us'], r['median_us'] = srt[0] / n / 1000, med / n / 1000
+        r['best_pps'], r['median_pps'] = n * 1e9 / srt[0], n * 1e9 / med
+        r['round_best_us'] = [q['best_us'] for q in rs]
+        out.append(r)
+    return out
 
 def fmt(x, nd=2):
     return '—' if x is None else f'{x:,.{nd}f}'
@@ -53,9 +75,11 @@ def tables(rows, solvers=None, tags=None):
 def sig(x):
     return '—' if x is None else (f'{x:.3f}' if x < 10 else f'{x:.2f}' if x < 100 else f'{x:.1f}')
 
-def matrix(rows, solvers=None, tags=None, ours=None):
-    """Compact standings. A cell is the median µs/puzzle; a status other than ok is printed
-    instead of a number. '*' marks rows where the solver returns no solution grid (count only)."""
+def matrix(rows, solvers=None, tags=None, ours=None, metric='best_us'):
+    """Compact standings. A cell is µs/puzzle by `metric` (`best_us`: the floor over all
+    passes of all rounds; `median_us`); a status other than ok is printed instead of a number.
+    '*' marks rows where the solver returns no solution grid (count only)."""
+    what = 'best (floor) µs/puzzle' if metric == 'best_us' else 'median µs/puzzle'
     out = []
     groups = collections.OrderedDict()
     for r in rows:
@@ -68,25 +92,25 @@ def matrix(rows, solvers=None, tags=None, ours=None):
         cols = solvers or sorted({r['solver'] for r in rs})
         cols = [c for c in cols if any(r['solver'] == c for r in rs)]
         dsets = list(collections.OrderedDict(((r['dataset'], r.get('n')), None) for r in rs))
-        out.append(f"\n#### {mode} — build `{tag or '-'}`" + (f' — permuted (seed {permute})' if permute else ' — file order, original orientation') + ' — median µs/puzzle\n')
+        out.append(f"\n#### {mode} — build `{tag or '-'}`" + (f' — permuted (seed {permute})' if permute else ' — file order, original orientation') + f' — {what}\n')
         out.append('| dataset (puzzles timed) | ' + ' | '.join(cols) + ' | leader | ' + (f'{ours} ÷ leader |' if ours else ''))
         out.append('|---|' + '---:|' * len(cols) + '---|' + ('---:|' if ours else ''))
         for ds, n in dsets:
             cell = {r['solver']: r for r in rs if r['dataset'] == ds and r.get('n') == n}
             ok = {k: v for k, v in cell.items() if v['status'] == 'ok'}
             if not cell: continue
-            lead = min(ok, key=lambda k: ok[k]['median_us']) if ok else None
+            lead = min(ok, key=lambda k: ok[k][metric]) if ok else None
             line = f'| {ds} ({n:,}) |' if n else f'| {ds} |'
             for c in cols:
                 r = cell.get(c)
                 if r is None: line += ' |'
                 elif r['status'] != 'ok': line += f" {r['status']} |"
                 else:
-                    t = sig(r['median_us']) + ('' if r.get('returns_solution') else '*')
+                    t = sig(r[metric]) + ('' if r.get('returns_solution') else '*')
                     line += f' **{t}** |' if c == lead else f' {t} |'
             line += f' {lead} |' if lead else ' — |'
             if ours:
-                line += f" {ok[ours]['median_us'] / ok[lead]['median_us']:.2f} |" if ours in ok and lead else ' — |'
+                line += f" {ok[ours][metric] / ok[lead][metric]:.2f} |" if ours in ok and lead else ' — |'
             out.append(line)
     return '\n'.join(out)
 
