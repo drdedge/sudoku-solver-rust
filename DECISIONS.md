@@ -116,3 +116,28 @@ timing is in BENCHMARK.md once the machine is quiet.
 Open: (a) the decision is too expensive for easy puzzles (PR #14 is slower than tdoku on
 serg_benchmark and gen_puzzles): adaptive policy, heuristics track; (b) a cheaper wasm
 formulation of the transposes.
+
+## D8. JS boundary: TextEncoder.encodeInto / TextDecoder instead of charCode loops: kept (Phase B)
+`engine/npm/index.mjs` `solve()`. The puzzle string was copied into wasm memory with a
+`charCodeAt` loop and the solution built with `String.fromCharCode`. Replaced by
+`TextEncoder.encodeInto` into a cached view and `TextDecoder.decode`, with the old loop as the
+fallback for input that is not 81 ASCII characters. A/B in one Node 22.23.5 process, same
+wasm module (`tdoku_port`, simd128), kaggle first 20,000, limit 2, core 3 under the lock, 18
+timed passes each, interleaved, median (best) µs/puzzle:
+
+| path | µs/puzzle |
+|---|---|
+| `solve()` before | 2.146 (2.070) |
+| `solve()` after | 1.603 (1.575) |
+| `solveBatch()` (one call for all puzzles, no strings) | 1.402 (1.372) |
+
+The per-call overhead over the batch path falls from 0.74 to 0.20 µs. Kept. It matters more
+once the engine itself is faster: at 0.3 µs of solving, 0.2 µs of boundary is 40% of a call.
+
+## D9. Volume chooser: element masks as constants (Phase B)
+`using_elem(p, e)` was evaluated at run time inside the chooser's inner loop (a `const fn`
+call is not folded unless used in a const context). Replaced by a constant table.
+forum_hardest_1106, limit 2, portable build, callgrind: 144.99M -> 134.59M instructions for
+375 puzzles (-7.2%); tdoku port 170.78M. Per decision the chooser now costs about 1,965
+instructions without GFNI (about 1,300 of them AVX2 operations) against about 4,120 for the
+propagation of one node. Kept.
