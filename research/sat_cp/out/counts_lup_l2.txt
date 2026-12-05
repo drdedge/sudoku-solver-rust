@@ -1,0 +1,25 @@
+1106 limit=2 tdoku_port nodes_props= 41416 82832 
+1106 limit=2 lu1p nodes_props= 32669 73868 [lu1p] lu_tests=6958 lu_hits=392 lu_applied=1180
+1106 limit=2 lu2p nodes_props= 34257 73526 [lu2p] lu_tests=3880 lu_hits=291 lu_applied=841
+1106 limit=2 lu3p nodes_props= 35601 74444 [lu3p] lu_tests=2334 lu_hits=235 lu_applied=673
+1106 limit=2 lu1p_d3 nodes_props= 32669 73777 [lu1p_d3] lu_tests=6868 lu_hits=391 lu_applied=1180
+1905 limit=2 tdoku_port nodes_props= 186409 372818 
+1905 limit=2 lu1p nodes_props= 167996 387649 [lu1p] lu_tests=43837 lu_hits=2529 lu_applied=5291
+1905 limit=2 lu2p nodes_props= 175490 375374 [lu2p] lu_tests=20512 lu_hits=1314 lu_applied=2568
+1905 limit=2 lu3p nodes_props= 179570 371666 [lu3p] lu_tests=10252 lu_hits=753 lu_applied=1521
+1905 limit=2 lu1p_d3 nodes_props= 168021 386474 [lu1p_d3] lu_tests=42664 lu_hits=2492 lu_applied=5276
+magic limit=2 tdoku_port nodes_props= 13104 26208 
+magic limit=2 lu1p nodes_props= 10971 28065 [lu1p] lu_tests=3857 lu_hits=1337 lu_applied=929
+magic limit=2 lu2p nodes_props= 11950 25736 [lu2p] lu_tests=1106 lu_hits=389 lu_applied=341
+magic limit=2 lu3p nodes_props= 12319 25330 [lu3p] lu_tests=380 lu_hits=132 lu_applied=180
+magic limit=2 lu1p_d3 nodes_props= 11215 26318 [lu1p_d3] lu_tests=2463 lu_hits=695 lu_applied=730
+17 limit=2 tdoku_port nodes_props= 2706 5412 
+17 limit=2 lu1p nodes_props= 2301 5640 [lu1p] lu_tests=562 lu_hits=323 lu_applied=153
+17 limit=2 lu2p nodes_props= 2486 5247 [lu2p] lu_tests=145 lu_hits=84 lu_applied=46
+17 limit=2 lu3p nodes_props= 2564 5222 [lu3p] lu_tests=47 lu_hits=23 lu_applied=24
+17 limit=2 lu1p_d3 nodes_props= 2379 5104 [lu1p_d3] lu_tests=182 lu_hits=74 lu_applied=90
+serg limit=2 tdoku_port nodes_props= 70449 83336 
+serg limit=2 lu1p nodes_props= 70428 85664 [lu1p] lu_tests=2273 lu_hits=73 lu_applied=22
+serg limit=2 lu2p nodes_props= 70445 83683 [lu2p] lu_tests=334 lu_hits=17 lu_applied=2
+serg limit=2 lu3p nodes_props= 70449 83355 [lu3p] lu_tests=17 lu_hits=2
+serg limit=2 lu1p_d3 nodes_props= 70449 85008 [lu1p_d3] lu_tests=1658 lu_hits=14

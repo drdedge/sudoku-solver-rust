@@ -1,0 +1,6 @@
+1106 limit=2 gf2 nodes_props= 39187 78374 [gf2] extra_restricts=2226 extra_fail=1599 cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=2 gf2 nodes_props= 11850 23700 [gf2] extra_restricts=1163 extra_fail=535 cs_hist=[0, 0, 0, 0, 0, 0]
+
+real	0m2.840s
+user	0m2.789s
+sys	0m0.003s

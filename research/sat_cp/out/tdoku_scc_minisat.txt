@@ -1,0 +1,61 @@
+
+|third_party/tdoku/data/puzzles2_17_clue |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|_tdev_dpll_triad           S/shrc+./m.|     14009.6 |        71.4 |      76.9% |           0.87 |
+|_tdev_dpll_triad_scc_i     S/shrc++/m.|     10978.4 |        91.1 |      88.0% |           0.24 |
+|_tdev_dpll_triad_scc_h     S/shrc+./m+|     12660.5 |        79.0 |      76.9% |           0.29 |
+|_tdev_dpll_triad_scc_ih    S/shrc++/m+|     11774.1 |        84.9 |      88.0% |           0.14 |
+|minisat_minimal            S/s...+./m+|       250.2 |      3996.6 |       0.0% |         648.39 |
+|minisat_natural            S/s...+./m+|       278.4 |      3591.5 |       0.0% |         591.89 |
+|minisat_complete           S/sh..+./m+|      5894.3 |       169.7 |      43.5% |           5.08 |
+|minisat_augmented          S/shrc+./m+|      5106.9 |       195.8 |      74.2% |           1.15 |
+|tdoku                      T/shrc+./m+|    369288.7 |         2.7 |      76.9% |           0.69 |
+
+|third_party/tdoku/data/puzzles3_magictour_top1465 |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|_tdev_dpll_triad           S/shrc+./m.|      5509.4 |       181.5 |       8.0% |          12.88 |
+|_tdev_dpll_triad_scc_i     S/shrc++/m.|      2513.0 |       397.9 |      14.9% |           5.44 |
+|_tdev_dpll_triad_scc_h     S/shrc+./m+|      3458.9 |       289.1 |       8.0% |           4.25 |
+|_tdev_dpll_triad_scc_ih    S/shrc++/m+|      3456.4 |       289.3 |      14.9% |           2.82 |
+|minisat_minimal            S/s...+./m+|       566.9 |      1763.8 |       0.0% |         281.00 |
+|minisat_natural            S/s...+./m+|       543.9 |      1838.6 |       0.0% |         252.44 |
+|minisat_complete           S/sh..+./m+|      1991.4 |       502.2 |       0.0% |          38.25 |
+|minisat_augmented          S/shrc+./m+|      1908.8 |       523.9 |       4.2% |          18.83 |
+|tdoku                      T/shrc+./m+|    149046.5 |         6.7 |       8.0% |           8.92 |
+
+|third_party/tdoku/data/puzzles5_forum_hardest_1905_11+ |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|_tdev_dpll_triad           S/shrc+./m.|       773.9 |      1292.2 |       0.0% |         126.37 |
+|_tdev_dpll_triad_scc_i     S/shrc++/m.|       288.1 |      3471.4 |       0.0% |          52.55 |
+|_tdev_dpll_triad_scc_h     S/shrc+./m+|       385.4 |      2594.6 |       0.0% |          50.05 |
+|_tdev_dpll_triad_scc_ih    S/shrc++/m+|       439.7 |      2274.1 |       0.0% |          33.10 |
+|minisat_minimal            S/s...+./m+|       118.7 |      8423.0 |       0.0% |         808.39 |
+|minisat_natural            S/s...+./m+|       108.4 |      9229.0 |       0.0% |         771.61 |
+|minisat_complete           S/sh..+./m+|       586.5 |      1705.0 |       0.0% |         130.95 |
+|minisat_augmented          S/shrc+./m+|       515.4 |      1940.4 |       0.0% |          96.85 |
+|tdoku                      T/shrc+./m+|     22486.4 |        44.5 |       0.0% |          61.17 |
+
+|third_party/tdoku/data/puzzles6_forum_hardest_1106 |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|_tdev_dpll_triad           S/shrc+./m.|       391.0 |      2557.6 |       0.0% |         259.33 |
+|_tdev_dpll_triad_scc_i     S/shrc++/m.|       187.5 |      5332.8 |       0.0% |          88.06 |
+|_tdev_dpll_triad_scc_h     S/shrc+./m+|       184.8 |      5411.0 |       0.0% |         103.03 |
+|_tdev_dpll_triad_scc_ih    S/shrc++/m+|       228.7 |      4371.6 |       0.0% |          67.48 |
+|minisat_minimal            S/s...+./m+|        86.0 |     11631.3 |       0.0% |        1094.88 |
+|minisat_natural            S/s...+./m+|        74.8 |     13370.6 |       0.0% |        1047.89 |
+|minisat_complete           S/sh..+./m+|       444.3 |      2250.7 |       0.2% |         180.61 |
+|minisat_augmented          S/shrc+./m+|       428.9 |      2331.6 |       0.2% |         123.93 |
+|tdoku                      T/shrc+./m+|     16615.1 |        60.2 |       0.0% |         110.50 |
+
+|third_party/tdoku/data/puzzles7_serg_benchmark |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|_tdev_dpll_triad           S/shrc+./m.|     15754.9 |        63.5 |       0.0% |           6.59 |
+|_tdev_dpll_triad_scc_i     S/shrc++/m.|      4830.8 |       207.0 |       0.0% |           6.44 |
+|_tdev_dpll_triad_scc_h     S/shrc+./m+|      4015.9 |       249.0 |       0.0% |           8.48 |
+|_tdev_dpll_triad_scc_ih    S/shrc++/m+|      3088.8 |       323.7 |       0.0% |           8.45 |
+|minisat_minimal            S/s...+./m+|      5400.0 |       185.2 |       0.0% |          22.67 |
+|minisat_natural            S/s...+./m+|      4361.9 |       229.3 |       0.0% |          20.38 |
+|minisat_complete           S/sh..+./m+|      4162.8 |       240.2 |       0.0% |          16.77 |
+|minisat_augmented          S/shrc+./m+|      3030.3 |       330.0 |       0.0% |          15.46 |
+|tdoku                      T/shrc+./m+|    514898.1 |         1.9 |       0.0% |           7.05 |
+done

@@ -1,0 +1,12 @@
+1106 limit=1 tdoku_port nodes_props= 22410 43536 
+1106 limit=1 lu1 nodes_props= 18789 46177 [lu1] lu_tests=8819 lu_hits=270 lu_applied=767
+1106 limit=1 lu2 nodes_props= 19682 42964 [lu2] lu_tests=4191 lu_hits=176 lu_applied=501
+1106 limit=1 lu3 nodes_props= 20337 42126 [lu3] lu_tests=2244 lu_hits=130 lu_applied=349
+1905 limit=1 tdoku_port nodes_props= 102715 195694 
+1905 limit=1 lu1 nodes_props= 95136 236575 [lu1] lu_tests=51427 lu_hits=1544 lu_applied=2922
+1905 limit=1 lu2 nodes_props= 98426 208862 [lu2] lu_tests=19691 lu_hits=691 lu_applied=1296
+1905 limit=1 lu3 nodes_props= 100100 200187 [lu3] lu_tests=8564 lu_hits=365 lu_applied=735
+magic limit=1 tdoku_port nodes_props= 8896 15482 
+magic limit=1 lu1 nodes_props= 7474 18955 [lu1] lu_tests=4195 lu_hits=1217 lu_applied=728
+magic limit=1 lu2 nodes_props= 8146 15473 [lu2] lu_tests=931 lu_hits=264 lu_applied=239
+magic limit=1 lu3 nodes_props= 8367 14938 [lu3] lu_tests=295 lu_hits=85 lu_applied=112

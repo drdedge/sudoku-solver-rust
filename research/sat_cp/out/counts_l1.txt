@@ -1,0 +1,21 @@
+1106 limit=1 tdoku_port nodes_props= 22410 43536 
+1106 limit=1 rand nodes_props= 22902 44414 [rand] cs_hist=[0, 0, 0, 0, 0, 0]
+1106 limit=1 rr8 nodes_props= 42128 76776 [rr8] restarts=1447 cs_hist=[0, 0, 0, 0, 0, 0]
+1106 limit=1 rr32 nodes_props= 35190 67046 [rr32] restarts=490 cs_hist=[0, 0, 0, 0, 0, 0]
+1106 limit=1 cbj nodes_props= 19303 34701 [cbj] conflicts=15398 cs_size_sum=59292 cs_depth_sum=119940 backjumps=2621 replays=119940 cs_hist=[676, 1180, 4130, 4996, 2992, 1424]
+1106 limit=1 learn nodes_props= 14289 25453 [learn] conflicts=11164 cs_size_sum=29751 cs_depth_sum=81288 backjumps=1940 nogoods=11164 db_units=2576 puzzles_with_hit=332 replays=81288 cs_hist=[1100, 3905, 4157, 1672, 300, 30]
+1106 limit=1 wdeg nodes_props= 22349 43504 [wdeg] cs_hist=[0, 0, 0, 0, 0, 0]
+1905 limit=1 tdoku_port nodes_props= 102715 195694 
+1905 limit=1 rand nodes_props= 105717 201363 [rand] cs_hist=[0, 0, 0, 0, 0, 0]
+1905 limit=1 rr8 nodes_props= 182975 326611 [rr8] restarts=8043 cs_hist=[0, 0, 0, 0, 0, 0]
+1905 limit=1 rr32 nodes_props= 145237 273700 [rr32] restarts=1916 cs_hist=[0, 0, 0, 0, 0, 0]
+1905 limit=1 cbj nodes_props= 94634 169408 [cbj] conflicts=74774 cs_size_sum=264429 cs_depth_sum=519168 backjumps=10124 replays=519168 cs_hist=[2434, 10559, 25191, 22450, 10284, 3856]
+1905 limit=1 learn nodes_props= 78635 139072 [learn] conflicts=60437 cs_size_sum=147272 cs_depth_sum=398952 backjumps=8825 nogoods=60439 db_units=11717 puzzles_with_hit=2327 replays=398955 cs_hist=[7551, 25995, 20645, 5491, 699, 56]
+1905 limit=1 wdeg nodes_props= 115588 221990 [wdeg] cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=1 tdoku_port nodes_props= 8896 15482 
+magic limit=1 rand nodes_props= 8631 14830 [rand] cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=1 rr8 nodes_props= 11574 19595 [rr8] restarts=443 cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=1 rr32 nodes_props= 9337 16248 [rr32] restarts=25 cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=1 cbj nodes_props= 7971 12970 [cbj] conflicts=4999 cs_size_sum=10289 cs_depth_sum=21881 backjumps=662 replays=21881 cs_hist=[1573, 2047, 999, 295, 68, 17]
+magic limit=1 learn nodes_props= 7185 11564 [learn] conflicts=4379 cs_size_sum=6910 cs_depth_sum=17805 backjumps=571 nogoods=4379 db_conflicts=1 db_units=568 puzzles_with_hit=327 replays=17805 cs_hist=[2304, 1663, 370, 40, 2, 0]
+magic limit=1 wdeg nodes_props= 7996 13734 [wdeg] cs_hist=[0, 0, 0, 0, 0, 0]

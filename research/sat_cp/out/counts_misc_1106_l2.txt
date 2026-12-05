@@ -1,0 +1,13 @@
+1106 limit=2 pr1_pass_pick_m6 nodes_props= 22256 89454 [pr1_pass_pick_m6] failed_lits=16842
+1106 limit=2 pr1_pass_pick_m8 nodes_props= 32041 84482 [pr1_pass_pick_m8] failed_lits=8597
+1106 limit=2 pr1_pass_pick_m10 nodes_props= 38828 83036 [pr1_pass_pick_m10] failed_lits=2410
+1106 limit=2 pr1_pass_m6 nodes_props= 22277 90644 [pr1_pass_m6] failed_lits=16849
+1106 limit=2 pr1_first_m6 nodes_props= 25458 89252 [pr1_first_m6] failed_lits=14146
+1106 limit=2 wdeg_tie nodes_props= 42984 85968 [wdeg_tie] puzzles=375
+1106 limit=2 cbj_vs_tie nodes_props= 39137 72899 [cbj_vs_tie] conflicts=33762 cs_size_sum=138889 cs_depth_sum=278037 backjumps=5375 replays=278037
+1106 limit=2 learn_vs_tie nodes_props= 27260 50502 [learn_vs_tie] conflicts=23242 cs_size_sum=63976 cs_depth_sum=174430 backjumps=4018 nogoods=23243 db_units=6694 puzzles_with_hit=374 replays=174433
+1106 limit=2 learn_nobj nodes_props= 23587 47174 [learn_nobj] conflicts=23587 cs_size_sum=57823 cs_depth_sum=167327 nogoods=23587 db_conflicts=3 db_units=7172 puzzles_with_hit=375 replays=167327
+1106 limit=2 hall_pairs nodes_props= 34327 68654 [hall_pairs] extra_restricts=37916 extra_fail=2368
+1106 limit=2 hall_trip nodes_props= 32945 65890 [hall_trip] extra_restricts=44124 extra_fail=2455
+1106 limit=2 hall_gac nodes_props= 32850 65700 [hall_gac] extra_restricts=44701 extra_fail=2435
+1106 limit=2 hall_gac_pr2 nodes_props= 2719 233518 [hall_gac_pr2] failed_lits=12749 extra_restricts=5072 extra_fail=226

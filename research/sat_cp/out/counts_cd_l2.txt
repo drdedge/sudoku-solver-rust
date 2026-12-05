@@ -1,0 +1,12 @@
+1905 limit=2 tdoku_port nodes_props= 186409 372818 
+1905 limit=2 cbj nodes_props= 168962 317609 [cbj] puzzles=3000 conflicts=148647 cs_size_sum=532405 cs_depth_sum=1037065 backjumps=20315 replays=1037065
+1905 limit=2 learn nodes_props= 132052 247605 [learn] puzzles=3000 conflicts=115553 cs_size_sum=270863 cs_depth_sum=758297 backjumps=16499 nogoods=115556 db_conflicts=2 db_units=24269 puzzles_with_hit=2957 replays=758302
+magic limit=2 tdoku_port nodes_props= 13104 26208 
+magic limit=2 cbj nodes_props= 11488 21669 [cbj] puzzles=1465 conflicts=10181 cs_size_sum=21391 cs_depth_sum=44234 backjumps=1307 replays=44234
+magic limit=2 learn nodes_props= 9108 17320 [learn] puzzles=1465 conflicts=8212 cs_size_sum=12714 cs_depth_sum=31747 backjumps=896 nogoods=8212 db_conflicts=1 db_units=1471 puzzles_with_hit=658 replays=31747
+17 limit=2 tdoku_port nodes_props= 2706 5412 
+17 limit=2 cbj nodes_props= 2447 4744 [cbj] puzzles=5000 conflicts=2297 cs_size_sum=3236 cs_depth_sum=5831 backjumps=150 replays=5831
+17 limit=2 learn nodes_props= 2127 4146 [learn] puzzles=5000 conflicts=2019 cs_size_sum=2344 cs_depth_sum=4342 backjumps=108 nogoods=2019 db_conflicts=2 db_units=189 puzzles_with_hit=124 replays=4342
+serg limit=2 tdoku_port nodes_props= 70449 83336 
+serg limit=2 cbj nodes_props= 70430 83275 [cbj] puzzles=10000 conflicts=2845 cs_size_sum=8436 cs_depth_sum=13097 backjumps=23 replays=13097
+serg limit=2 learn nodes_props= 70085 82596 [learn] puzzles=10000 conflicts=2511 cs_size_sum=7470 cs_depth_sum=11576 backjumps=19 nogoods=2511 db_units=361 puzzles_with_hit=347 replays=11576

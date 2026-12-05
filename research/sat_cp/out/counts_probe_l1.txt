@@ -1,0 +1,8 @@
+1106 limit=1 pr1_pass_pick nodes_props= 8234 63079 [pr1_pass_pick] failed_lits=11130 cs_hist=[0, 0, 0, 0, 0, 0]
+1106 limit=1 pr1_pass_pick_m4 nodes_props= 9419 52544 [pr1_pass_pick_m4] failed_lits=11356 cs_hist=[0, 0, 0, 0, 0, 0]
+1106 limit=1 fp nodes_props= 18783 36364 [fp] extra_restricts=17055 extra_fail=1206 cs_hist=[0, 0, 0, 0, 0, 0]
+1106 limit=1 hall_gac nodes_props= 18007 34827 [hall_gac] extra_restricts=22883 extra_fail=1238 cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=1 pr1_pass_pick nodes_props= 3186 26058 [pr1_pass_pick] failed_lits=5457 cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=1 pr1_pass_pick_m4 nodes_props= 6626 16515 [pr1_pass_pick_m4] failed_lits=2160 cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=1 fp nodes_props= 5437 9096 [fp] extra_restricts=6727 extra_fail=182 cs_hist=[0, 0, 0, 0, 0, 0]
+magic limit=1 hall_gac nodes_props= 5202 8678 [hall_gac] extra_restricts=11220 extra_fail=169 cs_hist=[0, 0, 0, 0, 0, 0]
