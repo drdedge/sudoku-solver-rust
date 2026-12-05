@@ -91,6 +91,12 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_cheap_o81_m0_b1000000",
         "apex_w100",
         "apex_a100n8",
+        // re-propagated injection; root template elimination always / gated / with stage 2 off
+        "apex_rw120_rp",
+        "apex_rw120_te1",
+        "apex_rw120_te150",
+        "apex_vol_nob_rp_te1",
+        "apex_cheap_te1",
         #[cfg(target_arch = "x86_64")]
         "apex_rw120_x1",
         #[cfg(target_arch = "x86_64")]
