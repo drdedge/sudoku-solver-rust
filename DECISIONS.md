@@ -378,3 +378,70 @@ the search it saves costs about 1,500 per serg puzzle: serg +13.8% instructions,
 +2.6% (callgrind, portable, limit 2). Not kept. A test under about 300 instructions might
 pay; none is known. Clue-only pre-checks were not attempted (0 hits on 2,000 serg puzzles in
 the advisor's measurement, `research/advisor/PHASE1.md`).
+
+## D25. Root template elimination in stage 3: default since 280a05e (gate: root weight ≥ 150, clues ≥ 21)
+
+What: one fixpoint pass at the root of the triad search. Per digit it enumerates the 216
+row-permutation triples, removes every band configuration that lies on no live single-digit
+template, then propagates with tdoku's rules. Run only if the injected root weight is ≥ 150
+and the puzzle has ≥ 21 clues. Source: `research/combinatorics` idea 1 in band-level form,
+root-only use proposed in `research/equivalents/REPORT.md`. Code: `engine/src/tdoku/template.rs`
+(own scalar kernel; AVX2 kernel re-implemented after Sudoku Race's column-triple
+factorisation, MIT + BSD-2 notices kept, `engine/LICENSE-sudoku-race`). Variant tokens
+`_te<w>`, `_tu<u>`, `_tc<c>`, `_ts` (scalar kernel), `_tk` (both kernels, compared).
+
+Measured (tuned, floor of 3 invocations, candidate ÷ engine without the step, limit 1 / 2):
+forum_hardest_1106 0.724 / 0.714 (14.73 / 28.95 µs vs 20.34 / 40.56), forum_hardest_1905
+0.801 / 0.730, magictour 1.029 / 0.981, 17_clue 1.007 / 0.992, gen_puzzles 1.001 / 1.027,
+props (many-solution property-test corpus) 1.024 / 1.015. Nodes per puzzle at limit 2: 1106
+54.61 → 38.62, 1905 26.38 → 17.05, 1905_11+ 33.97 → 23.72. Kernel cost per call, portable:
+15.6K instructions (scalar) → 7.3K (AVX2). Wasm in Node, indicative: hard sets 15% to 31%
+faster. Correctness: 88 + 44 differential runs, 0 not ok; `template_kernels_agree` test.
+
+Known weaknesses, recorded so nobody has to find them: (a) the two thresholds were chosen on
+the benchmark datasets (in-sample): 17_clue has exactly 17 clues, the hard sets 21 to 27;
+(b) gen_puzzles limit 2 at +2.7% misses the under-2% cost target (per-invocation ratios
+1.033, 1.025, 1.006); (c) on props the step runs on 259 many-solution puzzles that no weight
+or clue gate separates from the hard sets. Report: `research/round2/PRUNE.md`.
+
+## D26. Template-step gate alternatives: rejected
+
+No clue gate (`te150`): magictour +5% to 8%, gen +11% to 12%, 17_clue +3%. Lower weight
+(`te140`): magictour +17% to 18%. Upper weight cap (`_tu170`): gen +5% / 0%, magictour +4%.
+Clue gate 22: 1106 limit-2 nodes 38.62 → 40.44. Weight 155: 1905 limit-2 nodes 17.05 → 19.75.
+Gate on the number of cyclic digits (≥ 7): loses 15% of 1905's calls. Restart gate (run the
+step only after K nodes, then restart): 1905 limit 1 12.80 µs (K = 4) and 13.84 (K = 8)
+against 11.80 without the step and 11.24 with it at the root.
+
+## D27. Re-propagation of the injected state before stage 3 (`_rp`): rejected as default
+
+Reproduces PR #14's node count exactly (magictour limit 2 5.0471 nodes). Costs 1.9K
+instructions per stage-3 entry; magictour −1% (noise), 17_clue and unbiased ±1%, serg +7%.
+
+## D28. Reusing the parent's runner-up choice in the negation arm, top-K choosers: rejected
+
+56% of nodes have an assertion arm that fails at once, but the negation arm picks the
+parent's (band, digit) only 6% of the time. Reuse: 1106 limit-2 nodes +1.1% to +3.6%,
+instructions −1.9% to −4.0%, time 21.36 vs 20.76 µs (limit 1). Top-K (3, 4, 8): up to +11%
+nodes. The chooser is 14% of time on 1106 and 10% on magictour, which caps this line.
+
+## D29. Propagation without the box or band early exit: rejected
+
+Removing the `subset_of` exit of `box_restrict`: 1106 limit 2 44.51 vs 41.74 µs (+6.6%),
+magictour +1% to 2%. Removing the band exit is slower still. The real branch predictor
+handles these exits better than cachegrind's model suggested.
+
+## D30. Branch-free chooser tail and inline 32-byte state copy: not adopted, unresolved
+
+Identical nodes; both within ±2% of the engine on 1106 over 3 invocations (branch-free tail
+40.42 vs 40.58 µs at limit 2). Instructions +1.2% and −0.3%.
+
+## D31. Closed without engine work
+
+Configurations with no support visible to the chooser: 0 in 27,842 chooser calls
+(propagation already removes them). "Second solution must differ from the first" as a
+limit-2 constraint: vacuous, the open siblings already exclude the first solution.
+
+Numbering note: `research/round2/SERG.md` and `research/round2/PRUNE.md` carry their
+engineers' own draft numbers (D20 to D24, D-P1 to D-P7). The numbers in this file are the
+record.
