@@ -1,7 +1,8 @@
 # Round 2, track "avx2": front end on AVX2-only builds (engineer hand-back, 2026-12-05)
 
 Numbering note: the D20 to D26 below are the engineer's draft numbers; `DECISIONS.md` is the record.
- (branch `wt-avx2`, worktree /home/user/wt-avx2)
+
+Branch `wt-avx2`, worktree /home/user/wt-avx2.
 
 All timings were taken with AVX2 flags (`-C target-cpu=x86-64-v3`) on the AVX-512 Xeon. No AVX2-only CPU was available. Every change is also backed by callgrind instruction counts.
 
