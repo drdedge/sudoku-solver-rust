@@ -1,0 +1,2087 @@
+{
+ "schema": 1,
+ "kind": "sudoku-node-bench",
+ "runtime": {
+  "name": "node",
+  "version": "v22.23.5",
+  "v8": "12.4.254.21-node.57",
+  "execPath": "/opt/node22/bin/node",
+  "execArgv": [],
+  "nodeOptions": "--use-openssl-ca --max-old-space-size=8192"
+ },
+ "host": {
+  "lscpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "lscpuCpus": "4",
+  "lscpuMHz": "4600.00",
+  "lscpuL2": "8 MiB (4 instances)",
+  "lscpuL3": "504 MiB (1 instance)",
+  "hypervisor": "KVM",
+  "cpusAllowedList": "3",
+  "kernel": "6.18.44-fc-v1252",
+  "os": "Ubuntu 24.04.5 LTS",
+  "node": "v22.23.5",
+  "loadavg": [
+   1.01,
+   1.19,
+   1.54
+  ],
+  "totalMemGiB": 15.7
+ },
+ "project": {
+  "repoHead": "e712e1874852cf4a35c1ffeba7c40fefe58ad7ad",
+  "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
+  "emsdkVersion": "7.0.3",
+  "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
+  "wasmManifest": {
+   "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
+   "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
+   "clang": "clang version 24.0.0git (https://github.com/llvm/llvm-project 3a13d53cbb69e6ed4b1c6ddc1eb0d335f6c9add4)",
+   "commonFlags": "-O3 -std=c++17 -DNDEBUG",
+   "linkFlags": "--no-entry -sSTANDALONE_WASM=1 -sEXPORTED_FUNCTIONS=_tdoku_solve,_tdoku_solve_batch,_malloc,_free -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432",
+   "shimSha256": "026b64c81becb81407cafa591dfbf652e7f646e819b66b30ea74734a2ad3dabb",
+   "patchSha256": "a242bea8878a30d55ddce213e226ff4595f5a18d5a95b3345d33bd4fc58b5767",
+   "builds": [
+    {
+     "file": "tdoku_sse2.wasm",
+     "variant": "sse2",
+     "flavour": "pristine",
+     "built": true,
+     "archFlags": "-msimd128 -msse2",
+     "bytes": 54773,
+     "gzipBytes": 11362,
+     "sha256": "76569c06f0ffcc0aa2ab01c46972bb12ab5aafa5935944afc396453cdc2eec5c"
+    },
+    {
+     "file": "tdoku_sse2_firstsol.wasm",
+     "variant": "sse2",
+     "flavour": "firstsol",
+     "built": true,
+     "archFlags": "-msimd128 -msse2",
+     "bytes": 54765,
+     "gzipBytes": 11367,
+     "sha256": "c3b4bce25d4ce81636af1ad23d6c5deff7f3d9010fade7698d7b74052759cd46"
+    },
+    {
+     "file": "tdoku_ssse3.wasm",
+     "variant": "ssse3",
+     "flavour": "pristine",
+     "built": true,
+     "archFlags": "-msimd128 -mssse3",
+     "bytes": 43935,
+     "gzipBytes": 10116,
+     "sha256": "59e4a2fa5fa469665248c46690e58c4111da10eeeb7eb254422f3c6a673300b2"
+    },
+    {
+     "file": "tdoku_ssse3_firstsol.wasm",
+     "variant": "ssse3",
+     "flavour": "firstsol",
+     "built": true,
+     "archFlags": "-msimd128 -mssse3",
+     "bytes": 43927,
+     "gzipBytes": 10123,
+     "sha256": "c5670a887dd2bb0f7a6010cdf1d8cf381409efc952688e0b2778310e8ebef930"
+    },
+    {
+     "file": "tdoku_sse41.wasm",
+     "variant": "sse41",
+     "flavour": "pristine",
+     "built": true,
+     "archFlags": "-msimd128 -msse4.1",
+     "bytes": 43121,
+     "gzipBytes": 10031,
+     "sha256": "9cce5c6a0e11a002b8b6a226d2f945d301b03238e42d2f8b3b3bbf7c5365c26b"
+    },
+    {
+     "file": "tdoku_sse41_firstsol.wasm",
+     "variant": "sse41",
+     "flavour": "firstsol",
+     "built": true,
+     "archFlags": "-msimd128 -msse4.1",
+     "bytes": 43113,
+     "gzipBytes": 10037,
+     "sha256": "b9b9d49aa0403bae26d547dc6bb75cae8002570c225d8f5ddfc2ac350907fca5"
+    },
+    {
+     "file": "tdoku_sse42.wasm",
+     "variant": "sse42",
+     "flavour": "pristine",
+     "built": true,
+     "archFlags": "-msimd128 -msse4.2",
+     "bytes": 43017,
+     "gzipBytes": 10020,
+     "sha256": "d94da9ade79c74888257466b3f5688d84ef845fa47b41ac167c76b652fa73590"
+    },
+    {
+     "file": "tdoku_sse42_firstsol.wasm",
+     "variant": "sse42",
+     "flavour": "firstsol",
+     "built": true,
+     "archFlags": "-msimd128 -msse4.2",
+     "bytes": 43009,
+     "gzipBytes": 10024,
+     "sha256": "7961d59a43ffdcd4adf882c42685b3869cbec0e837836356b2a522925972b321"
+    },
+    {
+     "file": "tdoku_avx.wasm",
+     "variant": "avx",
+     "flavour": "pristine",
+     "built": true,
+     "archFlags": "-msimd128 -mavx",
+     "bytes": 43017,
+     "gzipBytes": 10018,
+     "sha256": "d94da9ade79c74888257466b3f5688d84ef845fa47b41ac167c76b652fa73590"
+    },
+    {
+     "file": "tdoku_avx_firstsol.wasm",
+     "variant": "avx",
+     "flavour": "firstsol",
+     "built": true,
+     "archFlags": "-msimd128 -mavx",
+     "bytes": 43009,
+     "gzipBytes": 10022,
+     "sha256": "7961d59a43ffdcd4adf882c42685b3869cbec0e837836356b2a522925972b321"
+    },
+    {
+     "file": "tdoku_avx2.wasm",
+     "variant": "avx2",
+     "flavour": "pristine",
+     "built": true,
+     "archFlags": "-msimd128 -mavx2",
+     "bytes": 39461,
+     "gzipBytes": 10225,
+     "sha256": "a5f084c30fd69c55afb753ca4053d87d643c3a64c44e9bbf206a32e683f4a2d6"
+    },
+    {
+     "file": "tdoku_avx2_firstsol.wasm",
+     "variant": "avx2",
+     "flavour": "firstsol",
+     "built": true,
+     "archFlags": "-msimd128 -mavx2",
+     "bytes": 39453,
+     "gzipBytes": 10233,
+     "sha256": "7ecc6dd9c28633e68fcbcba7e5d2e7f8e2e73a4a05adc21a135685189f32c7fb"
+    }
+   ]
+  },
+  "engineJsSha256": "442ccebd1c81c9801da0f597455edf02be4b7ff6e4bdab7bba0c4a008bdf879c",
+  "refSha256": [
+   "f9b8ed0ffb9b9cd44055ac4d431a4bce84698c7306fce71c86f2050934e752fb  puzzles0_kaggle.sol",
+   "d47f40fb265632b3eb6ba0fbd82c5261c0a228e275d5747d520acda5de76c1cf  puzzles2_17_clue.sol",
+   "755e70e620fb276bbbcf229d5ec20b04af5126ffa7d399cd1fffde46036e83f6  puzzles3_magictour_top1465.sol",
+   "e475757bd01ea19b2ee6812a5cc3c7844d100cce5180e8f0fb585ec9ccec1972  puzzles5_forum_hardest_1905_11+.sol",
+   "9f456753bdc309eaba536de05634e59d7487103e7372a188261e61fdf8b012de  puzzles6_forum_hardest_1106.sol"
+  ],
+  "harnessSha256": {
+   "index.html": "37657ce910412a8a1173a88e56b58d0e163cd641916778e6164443270b32357e",
+   "main.js": "bb9e4f8fa91cb7d45625849586cf371851b7c0611dd5942ef695abcc113a9b02",
+   "worker.js": "166abb7da7b7a65ea79db1109a5cd7a1bcbbcd65823b15973197549c79d14cd0",
+   "lib/passes.js": "c68cb9a614246f3053cce2a81202aef82cdd3e91c599a11fc86515788d70700a",
+   "lib/units.js": "67479d8c2dc6274b2a27a2e5cfc14f466ca06ce8ea877bbcf31d95ffd5a9d9e6",
+   "run.mjs": "6f72fbf6f3f1fd033c6fc3f563ee7c865bd6c7d6d0456af1788eec9ac25ad559",
+   "run_matrix.mjs": "5131dfc1e6c83ea3be7e690772bf1028905e5429b65679333395fd3b55730a94",
+   "adapters/_competitor.js": "99d182a7e06ada9c56e2f7afaf40df4a57a1c71ad8476b6a24a19ff353b97e43",
+   "adapters/_rivalwasm.js": "c2026ce199c024152b93b24ab038c5ec541b8838cf60db631989e57c1f0abb67",
+   "adapters/_rustwasm.js": "110244c31dc83a8bce09adfba150729cd4173c66762988550b92680f886b90b7",
+   "adapters/_tdoku.js": "56b74cb02c49c40390735fa4189ed238c7d5ed50d346e5bb942c038fbc0ba9a8",
+   "adapters/algorithm-ts-sudoku.js": "a5de4e7e2dece04222826ed7f2c7c8349b0e6bb8c99556eea9e3ba34ca17d3eb",
+   "adapters/cedwards036-sudoku-solver.js": "2beb3af9bf9c676e25da4ccbbfa77829bc23f500a083aa40d232dfd37efc9534",
+   "adapters/chamodanethra-sudoku-solver-wasm.js": "0463b354c9cfd2030b338333d82c862be8bcaaf762c308b49d65f592e282eef0",
+   "adapters/edracoon-sudoku-solver-wasm.js": "3a589b07eb4d4015630fe1987af91ecb66d72ea54cb37e7b5bd2602dd117f97b",
+   "adapters/engine-js.js": "aeaed8699a2e16b8c33cb2cbe4e49e8ddd6fce2f829c1bb56c070d107bade14a",
+   "adapters/fast-sudoku-solver.js": "ef53e768b345637a388601eaeef36c83c9bb42e6e332ca7d01167c7135736101",
+   "adapters/forfuns-sudoku.js": "8712c744350152e1c83582a08804f51c53d3ee390a6b55ea2640eb5004783d52",
+   "adapters/index.js": "e70b29b2b8c8a3632cb0ad29ca6da3112e49bdf636f8bc0ece37ea7e16e96c10",
+   "adapters/jons-sudoku-solver.js": "7ff82edd04fb083918f5f553a9ceb59ebc383ffabed2bcb4a05d09ea2acb8850",
+   "adapters/js-sudoku-solver.js": "8aa068d96ca5d3a790f229eb15fed2176e786ad9e764209de42a91894b2ab4e6",
+   "adapters/lisudoku-solver.js": "7ba4c23143d0f766cd163c2551e5eaad82ea43f463da33904d1b272449acd6c6",
+   "adapters/lulek1410-sudokudlx.js": "97d9257903131753b2729fbb226828b27d60eadc69ebff7b0da210839b17a497",
+   "adapters/mattflow-sudoku-solver.js": "cc672af4fd03472626f2c75fbffdff6625df5bac83c5edccc293b9f1304dec7e",
+   "adapters/openzeloku.js": "596e2d09af1cab1c45b59287d4bad7f8476ceed3d4416f09ea1768228f70b4e1",
+   "adapters/pyroth-sodo.js": "e1ed62db63d8b927854aead27b4100ab0035963fbf3ca48cefbc7d4275b2c58e",
+   "adapters/qqwing.js": "f8dbd8215adf3ac35ca92698894fdbbf1f78ccb05716f045a04d61b2dff742ee",
+   "adapters/rival-fastdoku-wasm.js": "a2737a3f7fc150bb14f545e8e542e82735ba91f95cf908041a5481a30bf8b906",
+   "adapters/rival-hydrosudoku-wasm.js": "0e53c8d9c5dcb2ff8c3858e72224978e036b7e488ce545c85dcb962912db42ef",
+   "adapters/rust-sudoku-solver.js": "49e3f93563890c396b1b024eec87ad426018efff89a34b33e7e5a4f0e2e7bbde",
+   "adapters/rust-wasm-apex-simd.js": "97528557de4ca61abf25f1f568309fb248d258b0921ada91e5f6d6c692ff3843",
+   "adapters/rust-wasm-faithful-nosimd.js": "ea9f5cb893ef5c9e5ec3f1a88e42eebc2543e3c191052ac2b7d283bb8ca53d64",
+   "adapters/rust-wasm-faithful-simd.js": "d156cba5f02ada7b44f354cf3d79d2acba9a1c4b084e824c0a26e896475cedaa",
+   "adapters/rust-wasm-tdoku-port-nosimd.js": "85bb779550a42c2271e1717fdf037a2eba126f2350ece689283736fbfa8e6fb9",
+   "adapters/rust-wasm-tdoku-port-simd.js": "46d1ca6235a151d7d441996e7584de8c93b733fddc1d9ea2e498e8e83ca5e74d",
+   "adapters/rustoku-wasm.js": "89ede7b72039c42f1281d11d170b5d3dedb3ddc66b69dda222d1ed3f4306c91e",
+   "adapters/sudogame.js": "fbf034acc975539428a831f82107dc2720a2ff5b4ff1df6318e6f7efcb7f7663",
+   "adapters/sudoku-core-solve.js": "e3852e88e602da7edd6ff6eea391060845be2177ba0ebedf32824f623a408f99",
+   "adapters/sudoku-core.js": "2530d283ed411f197a4d68b794a718b04d60eabe84e76078c9415cf73add7ec9",
+   "adapters/sudoku-dlx.js": "8f27c3a23c944826db6f023c3872b198dd791bb799e4d63b66cf4d76dbbf631b",
+   "adapters/sudoku-multi-solver.js": "27095c4bf9ec3b090eb5bb21fabb14332de4078f574eeedc4f3279bed024cf6d",
+   "adapters/sudoku-rust.js": "bb79c7b4e7616b6889559d822c25fb74ea59bbbc85fa2a94e236e7e012978c78",
+   "adapters/sudoku-umd.js": "aa29919f208c84b5e566bc753463b1e35ad17b493cf952a11b69e0c632d397e4",
+   "adapters/sudoku-vision-solver.js": "8420c6d3d99949a2bd9fb9ac794626f07262ba48952c863b8599703770f44620",
+   "adapters/sudoku.js": "1df96aaa44cd31099eb45296138fb9f28438d01044982d05f87990d71a65469a",
+   "adapters/sudokublitz.js": "7a3a50696c1d50ed01e6ed442c89f568bf6596ca822b413b88639c56bc7e27a6",
+   "adapters/tdoku-avx-firstsol.js": "fcdc9daa0f08d6af586efde4fb7802a0afbde95b3aa32b2df33096606afd07a2",
+   "adapters/tdoku-avx.js": "c21ec852cf3e3e3be849f789b84b48cd5f129d741e613ba8c3f8edef53eaf7e5",
+   "adapters/tdoku-avx2-firstsol.js": "db288d331e219eeafbfdef32d167a453f8069503a697b719bc169885a02a2096",
+   "adapters/tdoku-avx2.js": "666d97406a12ad71ddcce19f886539413744b916998964b75fcc507af4ac0a7b",
+   "adapters/tdoku-sse2-firstsol.js": "a594e10ed1a8300379037a4ec60de55ad4af171aea320dd59d68f8b7eab4febc",
+   "adapters/tdoku-sse2.js": "5fee35cd5ea498da19391db15932055f192edaccb41f5427e5f31c452d1792a9",
+   "adapters/tdoku-sse41-firstsol.js": "a317722c686cd9884d5a26c921dadfadb7c0de4a2000a656a40aae2dba939ce8",
+   "adapters/tdoku-sse41.js": "4069ce0bd656d11a11d52fa61c31ea6c138953c0ff0441db52ff3f6513db1e95",
+   "adapters/tdoku-sse42-firstsol.js": "d27365b7f5235e7cdd066cadefa0a94194bb0516cb5cd777dd94593726decdf5",
+   "adapters/tdoku-sse42.js": "1510462db68fa13fbf25a5446de80d8e4bcc5277279c4d380fc7e296eb853c3d",
+   "adapters/tdoku-ssse3-firstsol.js": "6be6e4b675b206541967d83211f992eb5f77fa3285a38a43d77a65b705f3f708",
+   "adapters/tdoku-ssse3.js": "be16b7520baf5964f3e21f68dc4a8ed34bc7a27a9e9d4a45df46ad800acf5d6a",
+   "adapters/your-own-sudoku-engine.js": "42622bd17e73b2106ce5350454b30e19ad06e93ea70e5fb919f1e5e4d59d815c"
+  }
+ },
+ "runs": [
+  {
+   "startedAt": "2026-12-05T16:04:22.690Z",
+   "finishedAt": "2026-12-05T16:05:12.275Z",
+   "wallSeconds": 49.585,
+   "argv": [
+    "--datasets",
+    "puzzles0_kaggle,puzzles2_17_clue,puzzles3_magictour_top1465,puzzles5_forum_hardest_1905_11+,puzzles6_forum_hardest_1106",
+    "--n",
+    "2000",
+    "--warmup",
+    "3",
+    "--passes",
+    "10",
+    "--min-warmup-ms",
+    "1200",
+    "--max-warmup-ms",
+    "3000",
+    "--pass-budget-ms",
+    "5000",
+    "--cell-budget-ms",
+    "10000"
+   ],
+   "config": {
+    "datasets": [
+     "puzzles0_kaggle",
+     "puzzles2_17_clue",
+     "puzzles3_magictour_top1465",
+     "puzzles5_forum_hardest_1905_11+",
+     "puzzles6_forum_hardest_1106"
+    ],
+    "nList": [
+     2000
+    ],
+    "limits": [
+     1,
+     2
+    ],
+    "warmup": 3,
+    "passes": 10,
+    "minPassMs": 50,
+    "minWarmupMs": 1200,
+    "maxWarmupMs": 3000,
+    "passBudgetMs": 5000,
+    "cellBudgetMs": 10000,
+    "probeMs": 250,
+    "pauseMs": 5
+   },
+   "loadavgAtEnd": [
+    1.12,
+    1.2,
+    1.52
+   ],
+   "note": "single process, no Worker, no watchdog; JIT state carries over between cells"
+  }
+ ],
+ "results": [
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles0_kaggle",
+   "datasetTotal": 100000,
+   "mode": "limit1",
+   "status": "ok",
+   "n": 2000,
+   "limit": 1,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 32,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 4,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 20.557962000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 93.51459300000002,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 89.709113,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.85409099999998,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 93.59130000000005,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 100.59991100000002,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.69492200000002,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.979916,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.07369800000004,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 90.91365000000008,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 94.0871410000002,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.96088200000008,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 91.83311500000013,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.61902699999996,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 92.48313699999994,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 101.30225600000017,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.861314,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.49382199999991,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 83.81608800000004,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.09509599999978,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.71539100000018,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 106.06787800000029,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 106.18422800000008,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 108.7236969999999,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 99.99843199999987,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 101.20173400000022,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 99.46557600000006,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 108.59316499999977,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 108.36844999999994,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 107.95486299999993,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 108.42526700000008,
+     "reps": 4
+    },
+    {
+     "phase": "warmup",
+     "ms": 109.03206600000021,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 95.53615500000024,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 70.95221500000025,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 71.75968000000012,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 74.75479399999995,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 75.86643600000025,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 81.16847000000007,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 82.33703999999989,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 82.87646100000029,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 105.99967199999992,
+     "reps": 4
+    },
+    {
+     "phase": "timed",
+     "ms": 108.60611400000016,
+     "reps": 4
+    }
+   ],
+   "probe": {
+    "puzzles": 2000,
+    "ms": 33.988348
+   },
+   "validation": {
+    "passesValidated": 42,
+    "checkedPerPass": 2000,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 2953.771781000001,
+   "warmupConverged": true,
+   "cellMs": 4203.041166999999,
+   "medianUsPerPuzzle": 10.219094374999997,
+   "bestUsPerPuzzle": 8.869026875000033,
+   "worstUsPerPuzzle": 13.57576425000002,
+   "puzzlesPerSecMedian": 97856.02943900792,
+   "puzzlesPerSecBest": 112751.94157081594,
+   "timedSpread": 0.4605826311296776,
+   "repsFinal": 4,
+   "timedPassMsMedian": 81.75275499999998,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 32,
+   "warmupSolvesNeeded": 252000,
+   "warmupMsNeeded": 2987.7601290000007,
+   "firstPassOverMedian": 1.0058602673390034,
+   "lastWarmupOverMedian": 1.3336806325364845,
+   "timerResolutionUs": 0.14800000008108327,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles0_kaggle",
+   "datasetTotal": 100000,
+   "mode": "limit2",
+   "status": "ok",
+   "n": 2000,
+   "limit": 2,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 31,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 31.36961599999995,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 55.59692300000006,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 54.28487899999982,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 45.21038899999985,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 45.28459500000008,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 36.63538299999982,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 37.37709900000027,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 38.18521099999998,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 37.00609500000064,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 39.00063399999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 38.35537699999986,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 57.66346499999963,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 56.381720000000314,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 56.13595299999997,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 58.566539000000375,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 59.23458399999981,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 57.59918999999991,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 56.16511999999966,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 57.093996000000516,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 56.60550299999977,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 57.50133300000016,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 56.75240500000018,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 56.42056599999978,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.424307000000226,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.636961000000156,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 55.31973000000016,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 57.27451199999996,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 57.438632000000325,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 58.47264499999983,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 59.27025000000049,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 58.55804900000021,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 60.335895000000164,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 58.87710700000025,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 61.787852999999814,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 62.386773000000176,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 61.71575899999971,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 61.48037999999997,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 62.02900800000043,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 61.99113700000089,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 60.93134100000043,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 61.11168699999962,
+     "reps": 2
+    }
+   ],
+   "probe": {
+    "puzzles": 2000,
+    "ms": 24.28680499999973
+   },
+   "validation": {
+    "passesValidated": 41,
+    "checkedPerPass": 2000,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1591.8216610000018,
+   "warmupConverged": true,
+   "cellMs": 2614.3464270000004,
+   "medianUsPerPuzzle": 15.39951737499996,
+   "bestUsPerPuzzle": 14.719276750000063,
+   "worstUsPerPuzzle": 15.596693250000044,
+   "puzzlesPerSecMedian": 64937.100017396006,
+   "puzzlesPerSecBest": 67938.12066887021,
+   "timedSpread": 0.05697688301741232,
+   "repsFinal": 2,
+   "timedPassMsMedian": 61.59806949999984,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 2000,
+   "warmupMsNeeded": 24.28680499999973,
+   "firstPassOverMedian": 1.0185259458496514,
+   "lastWarmupOverMedian": 0.9506474711841475,
+   "timerResolutionUs": 0.14099999953032238,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit1",
+   "status": "ok",
+   "n": 2000,
+   "limit": 1,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 13,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 61.44269399999939,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 45.129743999999846,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.89704600000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.69783000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 98.22946499999944,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 98.83327499999996,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 102.671652,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 104.80314399999952,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 104.48767600000065,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 105.10019700000066,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.10746799999924,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 106.23070800000096,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.04025600000023,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 104.49716700000135,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 104.60937399999966,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 103.05936099999963,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 105.08046300000024,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 102.75281899999936,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 101.77407299999868,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 104.39440000000104,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 81.6067890000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 89.00869100000091,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 93.80903900000158,
+     "reps": 2
+    }
+   ],
+   "probe": {
+    "puzzles": 2000,
+    "ms": 81.27497099999982
+   },
+   "validation": {
+    "passesValidated": 23,
+    "checkedPerPass": 2000,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1227.671155,
+   "warmupConverged": true,
+   "cellMs": 2508.0907320000006,
+   "medianUsPerPuzzle": 25.726522499999874,
+   "bestUsPerPuzzle": 20.401697250000325,
+   "worstUsPerPuzzle": 26.27011575000006,
+   "puzzlesPerSecMedian": 38870.39144136192,
+   "puzzlesPerSecBest": 49015.52982313685,
+   "timedSpread": 0.22810772423671963,
+   "repsFinal": 2,
+   "timedPassMsMedian": 102.9060899999995,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 1,
+   "warmupSolvesNeeded": 4000,
+   "warmupMsNeeded": 142.71766499999922,
+   "firstPassOverMedian": 1.194150783495898,
+   "lastWarmupOverMedian": 1.0013037712345376,
+   "timerResolutionUs": 0.13899999976274557,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles2_17_clue",
+   "datasetTotal": 49158,
+   "mode": "limit2",
+   "status": "ok",
+   "n": 2000,
+   "limit": 2,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 31,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 47.48976700000094,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.63119000000006,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 73.95270999999957,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 72.73647700000038,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.43976699999985,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.76856200000111,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.91972700000042,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.56699100000151,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.66749700000037,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.35689900000034,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.09699600000022,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.3029060000008,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 73.67041199999949,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.28988000000027,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.19512399999985,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 72.6187200000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 104.14687099999901,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 99.040312000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 92.435191999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.5580829999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 66.32794099999956,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.2602650000008,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 102.08476300000075,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 102.20853400000124,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 73.70374400000037,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.18146100000013,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 105.07869800000117,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 105.75877099999889,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 104.48782299999948,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 102.99323100000038,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.78996000000006,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 103.0025659999992,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 103.11050100000102,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 103.69332600000052,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 80.7545310000005,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 71.71186200000011,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 69.18173800000113,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 70.80001599999923,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 71.71744900000158,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 65.75346900000113,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 72.4530450000002,
+     "reps": 2
+    }
+   ],
+   "probe": {
+    "puzzles": 2000,
+    "ms": 56.262383999999656
+   },
+   "validation": {
+    "passesValidated": 41,
+    "checkedPerPass": 2000,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 2602.7592740000073,
+   "warmupConverged": true,
+   "cellMs": 3820.3269629999995,
+   "medianUsPerPuzzle": 18.021311750000223,
+   "bestUsPerPuzzle": 16.438367250000283,
+   "worstUsPerPuzzle": 25.92333150000013,
+   "puzzlesPerSecMedian": 55489.85633634509,
+   "puzzlesPerSecBest": 60833.29230888079,
+   "timedSpread": 0.5263193035878607,
+   "repsFinal": 2,
+   "timedPassMsMedian": 72.08524700000089,
+   "firstPassWithin10pct": 2,
+   "warmupPassesNeeded": 31,
+   "warmupSolvesNeeded": 124000,
+   "warmupMsNeeded": 2659.021658000007,
+   "firstPassOverMedian": 1.317600174138277,
+   "lastWarmupOverMedian": 1.4398224923887517,
+   "timerResolutionUs": 0.10599999950500205,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles3_magictour_top1465",
+   "datasetTotal": 1465,
+   "mode": "limit1",
+   "status": "ok",
+   "n": 1465,
+   "limit": 1,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 15,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 115.53914099999929,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 112.79724600000009,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 94.09269200000017,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.70227999999952,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 106.75025199999982,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.86834100000124,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.6292570000005,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.85572700000012,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.02088000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.90289400000074,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.89980300000025,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.7829929999989,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.31792300000052,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.60000599999876,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.611769000001,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 74.76707700000043,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 83.47251999999935,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 100.59447399999954,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 84.7221929999996,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 84.4002789999995,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 78.77008899999964,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 95.98180000000139,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 104.44808300000113,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 105.336107000001,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 104.40351499999997,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 1465,
+    "ms": 75.5830819999992
+   },
+   "validation": {
+    "passesValidated": 25,
+    "checkedPerPass": 1465,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1270.371204000001,
+   "warmupConverged": true,
+   "cellMs": 2447.155386999999,
+   "medianUsPerPuzzle": 61.67371774744061,
+   "bestUsPerPuzzle": 51.03554744027333,
+   "worstUsPerPuzzle": 71.90177952218498,
+   "puzzlesPerSecMedian": 16214.362236035282,
+   "puzzlesPerSecBest": 19594.185820585066,
+   "timedSpread": 0.3383326454772962,
+   "repsFinal": 1,
+   "timedPassMsMedian": 90.3519965000005,
+   "firstPassWithin10pct": 2,
+   "warmupPassesNeeded": 5,
+   "warmupSolvesNeeded": 8790,
+   "warmupMsNeeded": 584.4646929999981,
+   "firstPassOverMedian": 1.2787668836957982,
+   "lastWarmupOverMedian": 0.8257899314931086,
+   "timerResolutionUs": 0.11199999971722718,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles3_magictour_top1465",
+   "datasetTotal": 1465,
+   "mode": "limit2",
+   "status": "ok",
+   "n": 1465,
+   "limit": 2,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 12,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 160.9965859999993,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 132.09565699999985,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 128.3014579999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 174.50536700000157,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 176.7032419999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 171.05159599999752,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 169.6673219999975,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 175.59691700000258,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 179.1927880000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 174.066608000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 175.7985149999986,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 173.64316999999937,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 169.43602399999872,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 165.5452600000026,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 169.60160099999848,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 130.82168300000194,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 124.54304399999819,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 118.62661599999774,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 134.73577400000067,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 166.78911400000288,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 167.83263699999952,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 171.36758700000064,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 1465,
+    "ms": 160.64897199999905
+   },
+   "validation": {
+    "passesValidated": 22,
+    "checkedPerPass": 1465,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1991.619225999997,
+   "warmupConverged": true,
+   "cellMs": 3847.599154999998,
+   "medianUsPerPuzzle": 113.42470102389265,
+   "bestUsPerPuzzle": 80.9737993174046,
+   "worstUsPerPuzzle": 116.9744621160414,
+   "puzzlesPerSecMedian": 8816.421740352238,
+   "puzzlesPerSecBest": 12349.673702232456,
+   "timedSpread": 0.3173970261649915,
+   "repsFinal": 1,
+   "timedPassMsMedian": 166.16718700000274,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 1465,
+   "warmupMsNeeded": 160.64897199999905,
+   "firstPassOverMedian": 0.9688831405685207,
+   "lastWarmupOverMedian": 1.0449907297281051,
+   "timerResolutionUs": 0.12000000060652383,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles5_forum_hardest_1905_11+",
+   "datasetTotal": 48766,
+   "mode": "limit1",
+   "status": "ok",
+   "n": 2000,
+   "limit": 1,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 6,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 605.7978140000014,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 626.6004059999977,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 460.8837999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 460.8011379999989,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 520.3631459999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 503.059702999999,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 485.9003580000026,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 443.6325109999998,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 470.1579049999964,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 518.2589740000003,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 440.2552080000023,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 429.83252899999934,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 433.00060099999973,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 504.65857099999994,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 444.102855000001,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 476.46441699999923,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 752,
+    "ms": 250.90655799999877,
+    "predictedPassMs": 647.3539166666645
+   },
+   "validation": {
+    "passesValidated": 16,
+    "checkedPerPass": 2000,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 3177.5060069999963,
+   "warmupConverged": false,
+   "cellMs": 8214.942908,
+   "medianUsPerPuzzle": 228.56518999999938,
+   "bestUsPerPuzzle": 214.91626449999967,
+   "worstUsPerPuzzle": 259.12948700000015,
+   "puzzlesPerSecMedian": 4375.119413415502,
+   "puzzlesPerSecBest": 4652.9749729574405,
+   "timedSpread": 0.1934381280894112,
+   "repsFinal": 1,
+   "timedPassMsMedian": 457.1303799999987,
+   "firstPassWithin10pct": 2,
+   "warmupPassesNeeded": 6,
+   "warmupSolvesNeeded": 12752,
+   "warmupMsNeeded": 3428.412564999995,
+   "firstPassOverMedian": 1.3252188883180396,
+   "lastWarmupOverMedian": 1.1004731363511662,
+   "timerResolutionUs": 0.09499999941908754,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles5_forum_hardest_1905_11+",
+   "datasetTotal": 48766,
+   "mode": "limit2",
+   "status": "ok",
+   "n": 2000,
+   "limit": 2,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 3,
+   "passes": 7,
+   "reducedPasses": true,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 943.900321000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 1096.9106360000005,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 1007.3901560000013,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 1128.5601029999998,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 1143.599135000004,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 1145.5783970000048,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 1152.6206590000002,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 1169.771762000004,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 1156.438844999997,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 1147.217091999999,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 504,
+    "ms": 252.17662399999972,
+    "predictedPassMs": 934.4118749999967
+   },
+   "validation": {
+    "passesValidated": 10,
+    "checkedPerPass": 2000,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 3048.201113000003,
+   "warmupConverged": null,
+   "cellMs": 11440.385599000001,
+   "medianUsPerPuzzle": 573.6085459999995,
+   "bestUsPerPuzzle": 564.2800514999999,
+   "worstUsPerPuzzle": 584.8858810000019,
+   "puzzlesPerSecMedian": 1743.349200379593,
+   "puzzlesPerSecBest": 1772.1696830177598,
+   "timedSpread": 0.03592315638198664,
+   "repsFinal": 1,
+   "timedPassMsMedian": 1147.217091999999,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 504,
+   "warmupMsNeeded": 252.17662399999972,
+   "firstPassOverMedian": 0.8227739349266963,
+   "lastWarmupOverMedian": 0.8781164114664379,
+   "timerResolutionUs": 0.1320000010309741,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "status": "ok",
+   "n": 375,
+   "limit": 1,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 6,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 194.31489800000418,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 209.38145899999654,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 202.9420769999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 202.25131899999542,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 203.8939720000053,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 207.0008700000035,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 207.41449499999726,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 191.11577599999873,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 200.0011599999998,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 195.62754199999472,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 189.90355599999748,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 201.67027300000336,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 174.395835000003,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 142.93676799999957,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 152.94380000000092,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 155.98307200000272,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 193.68718700000318
+   },
+   "validation": {
+    "passesValidated": 16,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1219.7845950000046,
+   "warmupConverged": true,
+   "cellMs": 3321.8276239999977,
+   "medianUsPerPuzzle": 508.02577599999495,
+   "bestUsPerPuzzle": 381.16471466666553,
+   "worstUsPerPuzzle": 553.1053199999927,
+   "puzzlesPerSecMedian": 1968.4040598759107,
+   "puzzlesPerSecBest": 2623.537703049233,
+   "timedSpread": 0.3384485855956429,
+   "repsFinal": 1,
+   "timedPassMsMedian": 190.5096659999981,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 375,
+   "warmupMsNeeded": 193.68718700000318,
+   "firstPassOverMedian": 1.0199739576468845,
+   "lastWarmupOverMedian": 1.0865636077489398,
+   "timerResolutionUs": 0.05699999746866524,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  },
+  {
+   "solver": "engine-js",
+   "group": "own",
+   "label": "engine.js (ours, baseline JS)",
+   "kind": "js",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "status": "ok",
+   "n": 375,
+   "limit": 2,
+   "boundary": "api",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 8,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 389.0635120000006,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 359.62354900000355,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 346.79196200000297,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 330.5592949999991,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 371.95919599999615,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 399.3878330000007,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 404.6136340000012,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 444.9810010000001,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 331.19716300000437,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 327.83291000000463,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 405.03467499999533,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 421.2319800000041,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 369.7556259999983,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 323.9877489999999,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 321.17043399999966,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 337.8389580000003,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 332.6188350000011,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 346.96349600000394,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 256,
+    "ms": 256.0347019999972,
+    "predictedPassMs": 401.60302812498685
+   },
+   "validation": {
+    "passesValidated": 18,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 3046.9799820000044,
+   "warmupConverged": false,
+   "cellMs": 6926.783781999999,
+   "medianUsPerPuzzle": 893.9437240000018,
+   "bestUsPerPuzzle": 856.4544906666657,
+   "worstUsPerPuzzle": 1123.285280000011,
+   "puzzlesPerSecMedian": 1118.6386493385103,
+   "puzzlesPerSecBest": 1167.604362984422,
+   "timedSpread": 0.2984872337817819,
+   "repsFinal": 1,
+   "timedPassMsMedian": 335.2288965000007,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 8,
+   "warmupSolvesNeeded": 3256,
+   "warmupMsNeeded": 3303.0146840000016,
+   "firstPassOverMedian": 1.1605906175215412,
+   "lastWarmupOverMedian": 1.3273945225065023,
+   "timerResolutionUs": 0.04499999340623617,
+   "run": 0,
+   "date": "2026-12-05T16:04:22.690Z"
+  }
+ ]
+}

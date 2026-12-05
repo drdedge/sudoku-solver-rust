@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460" role="img" aria-label="Time per puzzle by dataset, uniqueness proof (limit 2)" class="viz">
+<style>
+  .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+         --s1:#257de0; --s2:#f47230; --s3:#00b894; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+           --s1:#338ced; --s2:#e76624; --s3:#00a888; }
+  }
+  .viz text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink2); font-size: 12px; }
+  .viz .title { fill: var(--ink); font-size: 15px; font-weight: 600; }
+  .viz .name { fill: var(--ink); font-size: 12.5px; }
+  .viz .val { fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .viz .tick { font-variant-numeric: tabular-nums; }
+  .viz .grid { stroke: var(--grid); stroke-width: 1; }
+  .viz .axis { stroke: var(--axis); stroke-width: 1; }
+  .viz .dot { stroke: var(--surface); stroke-width: 2; }
+  .viz .s1 { fill: var(--s1); } .viz .s2 { fill: var(--s2); } .viz .s3 { fill: var(--s3); }
+</style>
+<rect width="800" height="460" fill="var(--surface)"/>
+<text x="16" y="26" class="title">Time per puzzle by dataset difficulty: uniqueness proof (limit 2)</text>
+<text x="16" y="45">µs per puzzle, log scale; datasets ordered by tdoku's guesses per puzzle (in brackets). Lower is faster.</text>
+<circle cx="21" cy="64" r="5" class="s1"/><text x="31" y="68">apex (ours)</text>
+<circle cx="130.6" cy="64" r="5" class="s2"/><text x="140.6" y="68">fastest rival on that dataset</text>
+<circle cx="359.0" cy="64" r="5" class="s3"/><text x="369.0" y="68">tdoku (upstream C++)</text>
+<text x="784" y="82" text-anchor="end">apex ÷ rival</text>
+<line x1="190.0" y1="92" x2="190.0" y2="398" class="grid"/>
+<text x="190.0" y="416" text-anchor="middle" class="tick">0.1</text>
+<line x1="361.3" y1="92" x2="361.3" y2="398" class="grid"/>
+<text x="361.3" y="416" text-anchor="middle" class="tick">1</text>
+<line x1="532.7" y1="92" x2="532.7" y2="398" class="grid"/>
+<text x="532.7" y="416" text-anchor="middle" class="tick">10</text>
+<line x1="704.0" y1="92" x2="704.0" y2="398" class="grid"/>
+<text x="704.0" y="416" text-anchor="middle" class="tick">100</text>
+<text x="447.0" y="436" text-anchor="middle">µs per puzzle</text>
+<text x="178" y="113.0" text-anchor="end" class="name">kaggle <tspan fill="var(--ink2)">(0.00)</tspan></text>
+<line x1="240.9" y1="109.0" x2="342.4" y2="109.0" class="axis"/>
+<circle cx="342.4" cy="109.0" r="6" class="dot s3"><title>tdoku, kaggle: 0.775 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="306.7" cy="109.0" r="6" class="dot s2"><title>fastdoku (fastest rival), kaggle: 0.480 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="240.9" cy="109.0" r="6" class="dot s1"><title>apex, kaggle: 0.198 µs/puzzle</title></circle>
+<text x="784" y="113.0" text-anchor="end" class="val">0.41</text>
+<text x="178" y="147.0" text-anchor="end" class="name">gen_puzzles <tspan fill="var(--ink2)">(0.26)</tspan></text>
+<line x1="230.1" y1="143.0" x2="254.5" y2="143.0" class="axis"/>
+<circle cx="254.5" cy="143.0" r="6" class="dot s3"><title>tdoku, gen_puzzles: 0.238 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="235.0" cy="143.0" r="6" class="dot s2"><title>hydrosudoku (fastest rival), gen_puzzles: 0.183 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="230.1" cy="143.0" r="6" class="dot s1"><title>apex, gen_puzzles: 0.171 µs/puzzle</title></circle>
+<text x="784" y="147.0" text-anchor="end" class="val">0.94</text>
+<text x="178" y="181.0" text-anchor="end" class="name">17_clue <tspan fill="var(--ink2)">(0.55)</tspan></text>
+<line x1="377.8" y1="177.0" x2="428.7" y2="177.0" class="axis"/>
+<circle cx="428.7" cy="177.0" r="6" class="dot s3"><title>tdoku, 17_clue: 2.474 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="399.1" cy="177.0" r="6" class="dot s2"><title>hydrosudoku (fastest rival), 17_clue: 1.661 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="377.8" cy="177.0" r="6" class="dot s1"><title>apex, 17_clue: 1.247 µs/puzzle</title></circle>
+<text x="784" y="181.0" text-anchor="end" class="val">0.75</text>
+<text x="178" y="215.0" text-anchor="end" class="name">unbiased <tspan fill="var(--ink2)">(1.11)</tspan></text>
+<line x1="388.7" y1="211.0" x2="422.8" y2="211.0" class="axis"/>
+<circle cx="422.8" cy="211.0" r="6" class="dot s3"><title>tdoku, unbiased: 2.283 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="401.0" cy="211.0" r="6" class="dot s2"><title>fastdoku (fastest rival), unbiased: 1.703 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="388.7" cy="211.0" r="6" class="dot s1"><title>apex, unbiased: 1.444 µs/puzzle</title></circle>
+<text x="784" y="215.0" text-anchor="end" class="val">0.85</text>
+<text x="178" y="249.0" text-anchor="end" class="name">serg <tspan fill="var(--ink2)">(7.04)</tspan></text>
+<line x1="392.7" y1="245.0" x2="400.3" y2="245.0" class="axis"/>
+<circle cx="400.3" cy="245.0" r="6" class="dot s1"><title>apex, serg: 1.689 µs/puzzle</title></circle>
+<circle cx="394.5" cy="245.0" r="6" class="dot s3"><title>tdoku, serg: 1.562 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="392.7" cy="245.0" r="6" class="dot s2"><title>hydrosudoku (fastest rival), serg: 1.524 µs/puzzle (returns no solution grid)</title></circle>
+<text x="784" y="249.0" text-anchor="end" class="val">1.11</text>
+<text x="178" y="283.0" text-anchor="end" class="name">magictour <tspan fill="var(--ink2)">(8.94)</tspan></text>
+<line x1="488.7" y1="279.0" x2="501.9" y2="279.0" class="axis"/>
+<circle cx="501.9" cy="279.0" r="6" class="dot s2"><title>tdoku (fastest rival), magictour: 6.613 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="501.9" cy="279.0" r="6" class="dot s3"><title>tdoku, magictour: 6.613 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="488.7" cy="279.0" r="6" class="dot s1"><title>apex, magictour: 5.539 µs/puzzle</title></circle>
+<text x="784" y="283.0" text-anchor="end" class="val">0.84</text>
+<text x="178" y="317.0" text-anchor="end" class="name">hardest_1905 <tspan fill="var(--ink2)">(53.00)</tspan></text>
+<line x1="586.2" y1="313.0" x2="617.4" y2="313.0" class="axis"/>
+<circle cx="617.4" cy="313.0" r="6" class="dot s3"><title>tdoku, hardest_1905: 31.24 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="589.4" cy="313.0" r="6" class="dot s1"><title>apex, hardest_1905: 21.43 µs/puzzle</title></circle>
+<circle cx="586.2" cy="313.0" r="6" class="dot s2"><title>tdoku_pr14 (fastest rival), hardest_1905: 20.54 µs/puzzle (returns no solution grid)</title></circle>
+<text x="784" y="317.0" text-anchor="end" class="val">1.04</text>
+<text x="178" y="351.0" text-anchor="end" class="name">1905_11+ <tspan fill="var(--ink2)">(61.60)</tspan></text>
+<line x1="607.0" y1="347.0" x2="632.3" y2="347.0" class="axis"/>
+<circle cx="632.3" cy="347.0" r="6" class="dot s3"><title>tdoku, 1905_11+: 38.16 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="625.2" cy="347.0" r="6" class="dot s1"><title>apex, 1905_11+: 34.67 µs/puzzle</title></circle>
+<circle cx="607.0" cy="347.0" r="6" class="dot s2"><title>tdoku_pr14_fs (fastest rival), 1905_11+: 27.14 µs/puzzle</title></circle>
+<text x="784" y="351.0" text-anchor="end" class="val">1.28</text>
+<text x="178" y="385.0" text-anchor="end" class="name">hardest_1106 <tspan fill="var(--ink2)">(110.44)</tspan></text>
+<line x1="636.9" y1="381.0" x2="664.6" y2="381.0" class="axis"/>
+<circle cx="664.6" cy="381.0" r="6" class="dot s3"><title>tdoku, hardest_1106: 58.87 µs/puzzle (returns no solution grid)</title></circle>
+<circle cx="638.1" cy="381.0" r="6" class="dot s1"><title>apex, hardest_1106: 41.26 µs/puzzle</title></circle>
+<circle cx="636.9" cy="381.0" r="6" class="dot s2"><title>tdoku_pr14_fs (fastest rival), hardest_1106: 40.57 µs/puzzle</title></circle>
+<text x="784" y="385.0" text-anchor="end" class="val">1.02</text>
+<text x="16" y="450">tuned build (-C target-cpu=native), Intel Xeon, AVX-512 (KVM guest, 4 vCPU), one pinned core; floor over all passes; commit e712e18748</text>
+</svg>
