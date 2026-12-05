@@ -125,6 +125,12 @@ Scores on the page, as pasted on 2026-12-05 (13 answers):
   instruction sets. Multi-threaded ranking depends on the core count of the machine and is
   open: about 10 ms of our run is start-up and file I/O that threads do not shorten, and
   Schoku's stated 0.021 s on 8 threads is below our 4-thread time on this 4-vCPU machine.
+- **A faster solver exists that is not on the page.** Sudoku Race (commit `aeb16ba`,
+  published 2026-12-05) solves the 17-clue set faster than our engine in the in-memory
+  benchmark: 0.937 vs 1.087 µs per puzzle with AVX-512 flags and 1.157 vs 1.494 µs with
+  AVX2 flags (first solution, 20,000-puzzle sample, `bench/results/native_sudoku_race_*.jsonl`).
+  It has not been run under the challenge's whole-process protocol here. If its author
+  entered it, our entry would probably not be first single-threaded.
 - The tdoku answer names the Rust `sudoku` crate (a JCZSolve derivative) as possibly 5 to
   25% faster than tdoku on 17-clue puzzles. That crate is in our in-memory benchmark as a
   black box; see the `17_clue` rows of `RESULTS.md` (a different protocol from this page).
