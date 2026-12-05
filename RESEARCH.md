@@ -243,3 +243,44 @@ checked whether the floor statistic favours `apex`: by floor the tuned win/tie/l
 
 The claim wording that survives, the caveats and the list of what would upgrade each
 statement are in [`CLAIM.md`](CLAIM.md).
+
+## 10. Round 2 (2026-12-05): serg, AVX2-only builds, earlier pruning, a new rival
+
+Goal set by the repository owner: win serg and the AVX2 build, find a better way to cut
+search trees early, and place the engine on the Code Golf Stack Exchange challenge. Method:
+an advisor critiqued the option lists before work started ([`research/advisor/PHASE1.md`](research/advisor/PHASE1.md)),
+two literature scouts ran in parallel, an analyst dissected the new rival, then four
+engineers worked in separate worktrees. Decisions: `DECISIONS.md` D20 to D37. All timing
+figures below are floors in µs per puzzle from the reports named, on the shared 4-vCPU
+Xeon; the regenerated tables of `RESULTS.md` are the reference.
+
+| track | idea | measured | verdict |
+|---|---|---|---|
+| scout: sorting and selection ([`research/sorting/REPORT.md`](research/sorting/REPORT.md)) | sorting networks, AlphaDev, vqsort, learned sorts, heap results applied to the chooser | selection is about 70 of the chooser's 1,840 instructions per decision (4%) | KILL: nothing to sort |
+| | branch-free chooser tail | simulated mispredicts 2.16 → 0.43 per decision; 0% to 2.7% time, inside code-layout noise | not adopted (D30) |
+| | reorder puzzles inside a batch; secondary tie-break keys | ±1.5% of a random shuffle; nodes −0.6% to +1.0% | KILL |
+| scout: equivalent problems ([`research/equivalents/REPORT.md`](research/equivalents/REPORT.md)) | remove band configurations on no single-digit template, at the root only | nodes on forum_hardest_1106 0.708x (limit 2) under the PR #14 rule; deeper application costs 3x to 36x more calls for at most 4% more | BUILT (D25) |
+| | dancing links / cells, ZDD, DSATUR, restarts, backbones, vivification, lookahead, Régin, IP, GPU, FPGA | previously measured or ruled out for 9x9 | KILL |
+| | discovery: Sudoku Race, published the same day | faster than the round 1 engine on 5 of 9 datasets at limit 1 | added to the field (D20) |
+| analyst ([`research/round2/SUDOKU_RACE_DISSECTION.md`](research/round2/SUDOKU_RACE_DISSECTION.md)) | where the rival's speed comes from | a cell-major front end with naked-single sweeps (higher instructions per cycle, not fewer instructions) and a scalar band engine entered for 255 instructions against our 1,575; its routing trees are worth at most 3.3% | port the two kernels, not the routing |
+| serg ([`research/round2/SERG.md`](research/round2/SERG.md)) | band-word search (port of hydrosudoku's, BSD-2) as stage 2, started from the stuck front-end state | serg 0.74 / 0.74 of the old time (AVX-512 flags), 0.69 / 0.67 (AVX2 flags); unbiased 0.88 / 0.85 | BUILT, default (D21) |
+| | wider gate; old stage 2 for some puzzles; second solution by digit-pair swap | hard sets +10% to +27%; slower; +13.8% instructions | rejected (D22 to D24) |
+| prune ([`research/round2/PRUNE.md`](research/round2/PRUNE.md)) | root template elimination with gates (root weight ≥ 150, ≥ 21 clues) and an AVX2 kernel | forum_hardest_1106 0.724 / 0.714, forum_hardest_1905 0.801 / 0.730 of the time without it; easy sets within 3% | BUILT, default (D25) |
+| | other gates, restart gate, re-propagation, runner-up reuse, top-K, no early exits | see D26 to D31 | rejected |
+| avx2 ([`research/round2/AVX2.md`](research/round2/AVX2.md)) | packed 4-register front end, root empty-cell test, cheaper "exactly one of three" | AVX2 flags: kaggle 0.236 → 0.173, unbiased 1.223 → 1.015, 17_clue 1.353 → 1.042 (limit 1) | BUILT, default (D32, D33) |
+| | skip stable registers, non-ternary closures, duplicate-clue exit | see D34 | rejected |
+| front ([`research/round2/FRONT.md`](research/round2/FRONT.md)) | naked singles first inside the round front end | kaggle −23%, little elsewhere | superseded (D35) |
+| | cell-major front end ported from Sudoku Race (MIT) | kaggle −18% to −23% against the packed front end; unbiased, 17_clue, serg +1% to +6% | BUILT (D36), used for puzzles with ≥ 30 clues (D37) |
+| coordinator | hybrid: cell-major sweeps to the first stall, then packed rounds | equal on kaggle, worse than both elsewhere | rejected (D36a) |
+| | clue-count switch between the two front ends | kaggle −19% to −22%; serg +3% to +6%; gen_puzzles +12% with AVX2 flags; property corpus +1% to +4% | default, with those costs (D37) |
+
+What did not transfer, in one line each: recent sorting and selection results target sizes
+this engine does not have; exact-cover and decision-diagram methods lose to bitboard
+propagation at 9x9; inference deeper than the root costs more than it saves; a cheap
+"second solution" shortcut for many-solution puzzles was not found.
+
+Three thresholds in the engine were chosen on the benchmark datasets (root weight 150 and 21
+clues for the template step, 30 clues for the front-end switch). The only out-of-sample
+checks so far are the mixed and property corpora (`bench/data`).
+
+Code Golf placement: [`bench/CODEGOLF.md`](bench/CODEGOLF.md).
