@@ -16,6 +16,9 @@
 //! family's idea; the round-based evaluation and the code are ours.
 
 pub mod front;
+pub mod naked;
+#[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+pub mod cells;
 
 use crate::tdoku::search::{Policy, Search};
 use crate::{Solver, Stats};
@@ -47,10 +50,15 @@ pub struct Config {
     pub policy: Policy,
     /// Stage 3: assert the smaller-volume configuration first on two-configuration digits.
     pub smaller_first: bool,
+    /// Stage 1: 0 = rounds (`Node::run`), 1 = naked rounds first (`naked::run`), 2 = cell-major
+    /// front end (`cells`, x86-64 AVX2 + BMI2 only; elsewhere it falls back to 0).
+    pub front: u8,
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 6, policy: Policy::VolumeIfRootWeight(120), smaller_first: true };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 6, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, front: 0 };
+    /// `policy_by_name` spelling of `DEFAULT.policy`.
+    pub const DEFAULT_RULE: &'static str = "rw120";
 }
 
 pub struct ApexWith<R: Reg, const NR: usize> {
@@ -175,9 +183,13 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
     #[inline]
     fn solve(&mut self, puzzle: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
         unsafe {
+            #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+            if self.cfg.front == 2 {
+                return cells::solve(self, puzzle, limit, solution);
+            }
             let s = front::slices(puzzle);
             let mut node = Node::<R, NR>::root(&s);
-            let (outcome, ones, _) = node.run();
+            let (outcome, ones, _) = if self.cfg.front == 1 { naked::run(&mut node) } else { node.run() };
             match outcome {
                 Outcome::Solved => {
                     let mut state = Boards([[0; 4]; 12]);
@@ -229,14 +241,19 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_ns` runs naked rounds first, `_cm` the cell-major front end (`apex_ns`, `apex_cm`: default rule); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
-    let mut parts = name.strip_prefix("apex_")?.split('_');
+    let rest = name.strip_prefix("apex_")?;
+    // `apex_ns...` / `apex_cm...`: the default rule with another front end
+    let rest = if rest.starts_with("ns") || rest.starts_with("cm") { [Config::DEFAULT_RULE, rest].join("_") } else { rest.to_string() };
+    let mut parts = rest.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
     let mut cfg = Config { policy, ..Config::DEFAULT };
     let mut reg = "";
     for p in parts {
         match p {
+            "ns" => cfg.front = 1,
+            "cm" => cfg.front = 2,
             "nob" => cfg.budget = 0,
             "nosf" => cfg.smaller_first = false,
             _ if p.len() > 1 && p[1..].bytes().all(|c| c.is_ascii_digit()) && matches!(p.as_bytes()[0], b'b' | b'o' | b'm') => {
