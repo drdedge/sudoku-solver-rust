@@ -30,16 +30,16 @@
 <text x="426.4" y="118" class="val">1.92M</text>
 <text x="238" y="144" text-anchor="end" class="name">gen_puzzles</text>
 <text x="238" y="159" text-anchor="end">vs hydrosudoku</text>
-<path d="M250,135 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, gen_puzzles: 6,017,933 puzzles/s</title></path>
-<text x="710.0" y="145" class="val">6.02M</text>
-<path d="M250,148 h410.4 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-410.4 z" class="s2"><title>hydrosudoku, gen_puzzles: 5,492,744 puzzles/s</title></path>
-<text x="670.4" y="158" class="val">5.49M</text>
+<path d="M250,135 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, gen_puzzles: 6,085,609 puzzles/s</title></path>
+<text x="710.0" y="145" class="val">6.09M</text>
+<path d="M250,148 h405.8 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-405.8 z" class="s2"><title>hydrosudoku, gen_puzzles: 5,492,744 puzzles/s</title></path>
+<text x="665.8" y="158" class="val">5.49M</text>
 <text x="238" y="184" text-anchor="end" class="name">17_clue</text>
-<text x="238" y="199" text-anchor="end">vs hydrosudoku</text>
-<path d="M250,175 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, 17_clue: 880,415 puzzles/s</title></path>
-<text x="710.0" y="185" class="val">880K</text>
-<path d="M250,188 h255.3 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-255.3 z" class="s2"><title>hydrosudoku, 17_clue: 502,751 puzzles/s</title></path>
-<text x="515.3" y="198" class="val">503K</text>
+<text x="238" y="199" text-anchor="end">vs fastdoku</text>
+<path d="M250,175 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, 17_clue: 891,216 puzzles/s</title></path>
+<text x="710.0" y="185" class="val">891K</text>
+<path d="M250,188 h337.3 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-337.3 z" class="s2"><title>fastdoku, 17_clue: 670,030 puzzles/s</title></path>
+<text x="597.3" y="198" class="val">670K</text>
 <text x="238" y="224" text-anchor="end" class="name">unbiased</text>
 <text x="238" y="239" text-anchor="end">vs fastdoku</text>
 <path d="M250,215 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, unbiased: 882,540 puzzles/s</title></path>
@@ -48,33 +48,33 @@
 <text x="612.0" y="238" class="val">692K</text>
 <text x="238" y="264" text-anchor="end" class="name">magictour</text>
 <text x="238" y="279" text-anchor="end">vs tdoku_pr14_fs</text>
-<path d="M250,255 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, magictour: 260,764 puzzles/s</title></path>
+<path d="M250,255 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, magictour: 261,391 puzzles/s</title></path>
 <text x="710.0" y="265" class="val">261K</text>
-<path d="M250,268 h431.1 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-431.1 z" class="s2"><title>tdoku_pr14_fs, magictour: 249,890 puzzles/s</title></path>
-<text x="691.1" y="278" class="val">250K</text>
+<path d="M250,268 h432.3 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-432.3 z" class="s2"><title>tdoku_pr14_fs, magictour: 251,208 puzzles/s</title></path>
+<text x="692.3" y="278" class="val">251K</text>
 <text x="238" y="304" text-anchor="end" class="name">serg</text>
 <text x="238" y="319" text-anchor="end">vs fastdoku</text>
-<path d="M250,295 h412.4 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-412.4 z" class="s1"><title>apex, serg: 687,114 puzzles/s</title></path>
-<text x="672.4" y="305" class="val">687K</text>
-<path d="M250,308 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s2"><title>fastdoku, serg: 749,192 puzzles/s</title></path>
-<text x="710.0" y="318" class="val">749K</text>
+<path d="M250,295 h415.7 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-415.7 z" class="s1"><title>apex, serg: 693,906 puzzles/s</title></path>
+<text x="675.7" y="305" class="val">694K</text>
+<path d="M250,308 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s2"><title>fastdoku, serg: 750,670 puzzles/s</title></path>
+<text x="710.0" y="318" class="val">751K</text>
 <text x="238" y="344" text-anchor="end" class="name">hardest_1905</text>
-<text x="238" y="359" text-anchor="end">vs tdoku_pr14</text>
+<text x="238" y="359" text-anchor="end">vs tdoku_pr14_fs</text>
 <path d="M250,335 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, hardest_1905: 86,097 puzzles/s</title></path>
 <text x="710.0" y="345" class="val">86K</text>
-<path d="M250,348 h436.8 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-436.8 z" class="s2"><title>tdoku_pr14, hardest_1905: 83,590 puzzles/s</title></path>
-<text x="696.8" y="358" class="val">84K</text>
+<path d="M250,348 h437.9 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-437.9 z" class="s2"><title>tdoku_pr14_fs, hardest_1905: 83,796 puzzles/s</title></path>
+<text x="697.9" y="358" class="val">84K</text>
 <text x="238" y="384" text-anchor="end" class="name">1905_11+</text>
 <text x="238" y="399" text-anchor="end">vs tdoku_pr14_fs</text>
 <path d="M250,375 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, 1905_11+: 69,244 puzzles/s</title></path>
 <text x="710.0" y="385" class="val">69K</text>
-<path d="M250,388 h424.5 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-424.5 z" class="s2"><title>tdoku_pr14_fs, 1905_11+: 65,349 puzzles/s</title></path>
-<text x="684.5" y="398" class="val">65K</text>
+<path d="M250,388 h428.7 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-428.7 z" class="s2"><title>tdoku_pr14_fs, 1905_11+: 65,994 puzzles/s</title></path>
+<text x="688.7" y="398" class="val">66K</text>
 <text x="238" y="424" text-anchor="end" class="name">hardest_1106</text>
-<text x="238" y="439" text-anchor="end">vs tdoku_pr14</text>
+<text x="238" y="439" text-anchor="end">vs tdoku_pr14_fs</text>
 <path d="M250,415 h450.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-450.0 z" class="s1"><title>apex, hardest_1106: 48,478 puzzles/s</title></path>
 <text x="710.0" y="425" class="val">48K</text>
-<path d="M250,428 h419.5 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-419.5 z" class="s2"><title>tdoku_pr14, hardest_1106: 45,226 puzzles/s</title></path>
-<text x="679.5" y="438" class="val">45K</text>
-<text x="16" y="478">tuned build (-C target-cpu=native), Intel Xeon, AVX-512 (KVM guest, 4 vCPU), one pinned core; floor over all passes; commit e712e18748</text>
+<path d="M250,428 h435.0 a4,4 0 0 1 4,4 v3 a4,4 0 0 1 -4,4 h-435.0 z" class="s2"><title>tdoku_pr14_fs, hardest_1106: 46,878 puzzles/s</title></path>
+<text x="695.0" y="438" class="val">47K</text>
+<text x="16" y="478">tuned build (-C target-cpu=native), Intel Xeon, AVX-512 (KVM guest, 4 vCPU), one pinned core; floor over all passes; commit 96c8210fc5</text>
 </svg>
