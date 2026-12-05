@@ -21,18 +21,14 @@ use crate::tdoku::search::{Policy, Search};
 use crate::{Solver, Stats};
 use front::{Boards, Node, Outcome, Reg};
 
-/// Registers of the front end: 5 x 256-bit on x86-64 (also in AVX-512 builds: a 512-bit
+/// Registers of the front end: 4 x 256-bit on x86-64 (also in AVX-512 builds: a 512-bit
 /// front end is 8-12% faster on puzzles it finishes alone, but the 256-bit search behind it
-/// then ran 6-24% slower on this CPU; research/simd/REPORT.md section 1.8), 9 x 128-bit in
-/// WebAssembly.
-#[cfg(all(target_arch = "x86_64", target_feature = "avx512vl"))]
-pub type DefaultReg = front::Y2;
-#[cfg(all(target_arch = "x86_64", target_feature = "avx512vl"))]
-pub const DEFAULT_NR: usize = 5;
-/// AVX2 without AVX-512VL: digit 8 packed into the pad words, 4 registers (`front::Y2P`).
-#[cfg(all(target_arch = "x86_64", not(target_feature = "avx512vl")))]
+/// then ran 6-24% slower on this CPU; research/simd/REPORT.md section 1.8), with digit 8 in
+/// the pad words (`front::Y2P`; the 5-register layout `front::Y2` is the variant `_y2`),
+/// 9 x 128-bit in WebAssembly.
+#[cfg(target_arch = "x86_64")]
 pub type DefaultReg = front::Y2P;
-#[cfg(all(target_arch = "x86_64", not(target_feature = "avx512vl")))]
+#[cfg(target_arch = "x86_64")]
 pub const DEFAULT_NR: usize = 4;
 #[cfg(target_arch = "wasm32")]
 pub type DefaultReg = front::W1;

@@ -551,7 +551,8 @@ impl Reg for Y2 {
 /// of the same digit" (`rr_pair`), the broadcast of per-band words (`bcast_r`) and the folds
 /// across digits (`digit8`), which correct for the moved digit. One register-round fewer
 /// costs about 20 extra operations: AVX2 builds have no ternary logic, so a register-round
-/// is about 140 instructions there (DECISIONS.md, avx2 track).
+/// is about 140 instructions there (DECISIONS.md, avx2 track). It is the default in AVX-512
+/// builds too, where it measured 5-17% faster than `Y2` on the front-end-bound datasets.
 #[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
 #[derive(Clone, Copy)]
 pub struct Y2P(pub __m256i);
