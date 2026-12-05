@@ -1,0 +1,77 @@
+# engine — Sudoku solvers in Rust, native and WebAssembly
+
+One trait, four engines (`src/lib.rs`):
+
+| name | what | where it is built |
+|---|---|---|
+| `apex` | the fastest engine: SIMD front end (singles and locked candidates on band bitboards), a short search on that state, then tdoku-style triad search started from the front end's candidates, with a gated branch-volume rule | x86-64 with AVX2, wasm32 with simd128 |
+| `tdoku_volume` | `tdoku_port` with the branching rule of tdoku PR #14 | same |
+| `tdoku_port` | Rust port of tdoku (`solver_dpll_triad_simd`), SSE2/SSSE3/AVX2/AVX-512, wasm simd128 and scalar paths | everywhere |
+| `faithful` | port of the app's `engine.js` solver, kept as the baseline | everywhere |
+
+Measured results are in [`RESULTS.md`](../RESULTS.md); what may be claimed from them is in
+[`CLAIM.md`](../CLAIM.md); why the engine is built this way is in
+[`DECISIONS.md`](../DECISIONS.md).
+
+## Rust API
+
+```rust
+use sudoku_engine::{by_name, solve_batch, Solver, BEST};
+
+let mut solver = by_name(BEST).unwrap();        // "apex" where the SIMD tier exists
+let puzzle: &[u8; 81] = b"..............3.85..1.2.......5.7.....4...1...9.......5......73..2.1........4...9";
+let mut solution = [0u8; 81];
+let count = solver.solve(puzzle, 2, &mut solution);   // limit 2 = uniqueness proof
+assert_eq!(count, 1);                                  // solution holds 81 ASCII digits
+
+// batch: n puzzles back to back, n*81 solution bytes and n counts out
+let mut out = vec![0u8; 81];
+let mut counts = vec![0u8; 1];
+solve_batch(solver.as_mut(), puzzle, 1, &mut out, &mut counts);
+```
+
+- Input: 81 bytes; `b'1'..=b'9'` are clues, any other byte is a blank.
+- `limit`: stop after this many solutions. `1` = first solution, `2` = uniqueness proof.
+- The first solution is always written when the count is at least 1, in both modes.
+- No heap allocation in `solve`, no state carried from one puzzle to the next.
+- `stats()` gives the search effort two ways: `branch_nodes` (tdoku's "guesses") and
+  `candidates_tried` (engine.js's "guesses").
+
+## Build
+
+```bash
+cargo build --release -p sudoku-engine                          # baseline x86-64: tdoku_port, faithful
+RUSTFLAGS="-C target-cpu=x86-64-v3" cargo build --release ...   # portable AVX2 build: adds apex, tdoku_volume
+RUSTFLAGS="-C target-cpu=native"    cargo build --release ...   # tuned build
+engine/build_wasm.sh                                            # engine/npm/*.wasm (simd128 and scalar)
+```
+
+`build.rs` sets `cfg(wide_simd)` when the target has AVX2 or wasm simd128; the SIMD paths
+use `std::arch` only. The workspace release profile is `opt-level=3`, fat LTO, one codegen
+unit, `panic=abort`.
+
+## Tests
+
+```bash
+RUSTFLAGS="-C target-cpu=x86-64-v3" cargo test --release -p sudoku-engine   # golden, property, hand-over tests
+cd engine/npm && node test.mjs                                               # both wasm builds against the golden files
+cargo run --release -p sudoku-engine --example solve -- <81 characters> [limit]
+```
+
+Golden files: `bench/golden/` (10,502 generated property puzzles and 11,840 benchmark
+puzzles, both modes). The differential test over every benchmark puzzle is
+`bench/scripts/differential_apex.sh`.
+
+## JavaScript package
+
+[`npm/`](npm/): `solve(puzzle81, {limit}) -> {solution, count, nodes}`; see
+[`npm/README.md`](npm/README.md).
+
+## Licence and attribution
+
+`src/tdoku/` is a translation of tdoku (Copyright (c) 2019 Tom Dillon, BSD-2-Clause) and,
+in `volume.rs`, of the branch-volume heuristic of tdoku pull request #14 (TonyCongqianWang,
+BSD-2-Clause). The licence text is in [`LICENSE-tdoku`](LICENSE-tdoku) and must accompany
+source and binary distributions, including the `.wasm` files. The crate manifests name MIT
+for the remaining code; no MIT licence text is committed yet, and that choice is the
+repository owner's to confirm before anything is published.
