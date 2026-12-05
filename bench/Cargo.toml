@@ -1,0 +1,14 @@
+[package]
+name = "sbench"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Benchmark harness: one timing boundary for every Sudoku solver (Rust engines and C/C++ solvers via FFI)."
+build = "build.rs"
+
+[dependencies]
+sudoku-engine = { path = "../engine" }
+
+[features]
+# Link the C/C++ comparison solvers built by bench/scripts/build_tdoku.sh.
+ffi = []

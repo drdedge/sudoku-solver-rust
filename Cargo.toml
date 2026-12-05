@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["engine", "bench"]
+
+# One profile for every measured binary. Flags beyond this (target-cpu, PGO) are
+# passed via RUSTFLAGS by bench/scripts and are recorded in every result row.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+
+[profile.profiling]
+inherits = "release"
+debug = true

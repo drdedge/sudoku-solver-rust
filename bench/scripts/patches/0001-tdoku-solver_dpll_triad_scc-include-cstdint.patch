@@ -1,0 +1,12 @@
+diff --git a/src/solver_dpll_triad_scc.cc b/src/solver_dpll_triad_scc.cc
+index d60a65b..fa6376b 100644
+--- a/src/solver_dpll_triad_scc.cc
++++ b/src/solver_dpll_triad_scc.cc
+@@ -3,6 +3,7 @@
+ #include <bitset>
+ #include <cassert>
+ #include <climits>
++#include <cstdint>
+ #include <cstring>
+ #include <iostream>
+ #include <map>

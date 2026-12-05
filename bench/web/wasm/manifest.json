@@ -1,0 +1,23 @@
+{
+ "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
+ "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
+ "clang": "clang version 24.0.0git (https://github.com/llvm/llvm-project 3a13d53cbb69e6ed4b1c6ddc1eb0d335f6c9add4)",
+ "commonFlags": "-O3 -std=c++17 -DNDEBUG",
+ "linkFlags": "--no-entry -sSTANDALONE_WASM=1 -sEXPORTED_FUNCTIONS=_tdoku_solve,_tdoku_solve_batch,_malloc,_free -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432",
+ "shimSha256": "026b64c81becb81407cafa591dfbf652e7f646e819b66b30ea74734a2ad3dabb",
+ "patchSha256": "a242bea8878a30d55ddce213e226ff4595f5a18d5a95b3345d33bd4fc58b5767",
+ "builds": [
+  {"file":"tdoku_sse2.wasm","variant":"sse2","flavour":"pristine","built":true,"archFlags":"-msimd128 -msse2","bytes":54773,"gzipBytes":11362,"sha256":"76569c06f0ffcc0aa2ab01c46972bb12ab5aafa5935944afc396453cdc2eec5c"},
+  {"file":"tdoku_sse2_firstsol.wasm","variant":"sse2","flavour":"firstsol","built":true,"archFlags":"-msimd128 -msse2","bytes":54765,"gzipBytes":11367,"sha256":"c3b4bce25d4ce81636af1ad23d6c5deff7f3d9010fade7698d7b74052759cd46"},
+  {"file":"tdoku_ssse3.wasm","variant":"ssse3","flavour":"pristine","built":true,"archFlags":"-msimd128 -mssse3","bytes":43935,"gzipBytes":10116,"sha256":"59e4a2fa5fa469665248c46690e58c4111da10eeeb7eb254422f3c6a673300b2"},
+  {"file":"tdoku_ssse3_firstsol.wasm","variant":"ssse3","flavour":"firstsol","built":true,"archFlags":"-msimd128 -mssse3","bytes":43927,"gzipBytes":10123,"sha256":"c5670a887dd2bb0f7a6010cdf1d8cf381409efc952688e0b2778310e8ebef930"},
+  {"file":"tdoku_sse41.wasm","variant":"sse41","flavour":"pristine","built":true,"archFlags":"-msimd128 -msse4.1","bytes":43121,"gzipBytes":10031,"sha256":"9cce5c6a0e11a002b8b6a226d2f945d301b03238e42d2f8b3b3bbf7c5365c26b"},
+  {"file":"tdoku_sse41_firstsol.wasm","variant":"sse41","flavour":"firstsol","built":true,"archFlags":"-msimd128 -msse4.1","bytes":43113,"gzipBytes":10037,"sha256":"b9b9d49aa0403bae26d547dc6bb75cae8002570c225d8f5ddfc2ac350907fca5"},
+  {"file":"tdoku_sse42.wasm","variant":"sse42","flavour":"pristine","built":true,"archFlags":"-msimd128 -msse4.2","bytes":43017,"gzipBytes":10020,"sha256":"d94da9ade79c74888257466b3f5688d84ef845fa47b41ac167c76b652fa73590"},
+  {"file":"tdoku_sse42_firstsol.wasm","variant":"sse42","flavour":"firstsol","built":true,"archFlags":"-msimd128 -msse4.2","bytes":43009,"gzipBytes":10024,"sha256":"7961d59a43ffdcd4adf882c42685b3869cbec0e837836356b2a522925972b321"},
+  {"file":"tdoku_avx.wasm","variant":"avx","flavour":"pristine","built":true,"archFlags":"-msimd128 -mavx","bytes":43017,"gzipBytes":10018,"sha256":"d94da9ade79c74888257466b3f5688d84ef845fa47b41ac167c76b652fa73590"},
+  {"file":"tdoku_avx_firstsol.wasm","variant":"avx","flavour":"firstsol","built":true,"archFlags":"-msimd128 -mavx","bytes":43009,"gzipBytes":10022,"sha256":"7961d59a43ffdcd4adf882c42685b3869cbec0e837836356b2a522925972b321"},
+  {"file":"tdoku_avx2.wasm","variant":"avx2","flavour":"pristine","built":true,"archFlags":"-msimd128 -mavx2","bytes":39461,"gzipBytes":10225,"sha256":"a5f084c30fd69c55afb753ca4053d87d643c3a64c44e9bbf206a32e683f4a2d6"},
+  {"file":"tdoku_avx2_firstsol.wasm","variant":"avx2","flavour":"firstsol","built":true,"archFlags":"-msimd128 -mavx2","bytes":39453,"gzipBytes":10233,"sha256":"7ecc6dd9c28633e68fcbcba7e5d2e7f8e2e73a4a05adc21a135685189f32c7fb"}
+ ]
+}

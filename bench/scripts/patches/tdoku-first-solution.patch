@@ -1,0 +1,25 @@
+tdoku (https://github.com/t-dillon/tdoku, BSD 2-Clause, Copyright (c) 2019 Tom Dillon), commit
+af426180dc53aef89b82868e7b3fdfcf42165654.
+
+Benchmark-only patch, applied to a COPY of the sources (third_party/tdoku/build_wasm/src_firstsol/),
+never to third_party/tdoku itself. It is used only by the "*_firstsol" wasm builds.
+
+Why: upstream stores a solution only when the number of solutions found reaches `limit`
+(`num_solutions_ == limit_`). With limit == 2 on a puzzle that has exactly one solution the counter
+stops at 1, nothing is stored, and the caller gets no solution (configuration == 0) or a stale one
+from an earlier call (configuration > 0). An application that wants "the solution AND a proof that it
+is unique" from one call therefore cannot get it from upstream tdoku. This patch makes the
+"return last" solver (selected with configuration > 0) store the FIRST solution found, for any limit.
+With limit == 1 the behaviour is identical to upstream (first == limit-th).
+
+--- a/src/solver_dpll_triad_simd.cc
++++ b/src/solver_dpll_triad_simd.cc
+@@ -565,7 +565,7 @@
+         auto band_and_value = ChooseBandAndValueToBranch(state);
+         if (band_and_value.first == NONE) {
+             num_solutions_++;
+-            if (solution_mode == 1 && num_solutions_ == limit_) solution_ = state;
++            if (solution_mode == 1 && num_solutions_ == 1) solution_ = state;
+             if (solution_mode == 2) ReportSolution(state);
+         } else {
+             if (band_and_value.first < 3) {

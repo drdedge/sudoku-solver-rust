@@ -1,0 +1,46 @@
+//! Sudoku engines behind one trait.
+//!
+//! Every engine takes an 81-byte puzzle (`b'1'..=b'9'` are clues, any other byte is a
+//! blank), counts solutions up to `limit`, and writes the first solution it finds.
+//! `limit = 1` is "first solution" mode; `limit = 2` is "uniqueness proof" mode. The two
+//! modes are different workloads and must never be compared against each other.
+
+pub mod faithful;
+pub mod grid;
+
+/// Search-effort counters, cumulative since the last [`Solver::reset_stats`].
+///
+/// Two definitions of "guess" are in circulation and differ by roughly 2x:
+/// * `branch_nodes`: number of search nodes at which the solver had to branch
+///   (tdoku's `num_guesses` definition: one per binary decision).
+/// * `candidates_tried`: number of branch alternatives actually explored
+///   (engine.js's `guesses` definition).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Stats {
+    pub branch_nodes: u64,
+    pub candidates_tried: u64,
+}
+
+pub trait Solver {
+    /// Stable identifier used in result tables.
+    fn name(&self) -> &'static str;
+
+    /// Count solutions of `puzzle` up to `limit` (>= 1). If the return value is >= 1,
+    /// `solution` holds the first solution found as ASCII digits. If it is 0 the
+    /// contents of `solution` are unspecified.
+    fn solve(&mut self, puzzle: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32;
+
+    fn stats(&self) -> Stats;
+    fn reset_stats(&mut self);
+}
+
+/// Names accepted by [`by_name`].
+pub const ENGINES: &[&str] = &["faithful"];
+
+/// Construct an engine by name, so harnesses can swap engines without code changes.
+pub fn by_name(name: &str) -> Option<Box<dyn Solver>> {
+    match name {
+        "faithful" => Some(Box::new(faithful::Faithful::new())),
+        _ => None,
+    }
+}

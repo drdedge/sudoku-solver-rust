@@ -1,0 +1,8 @@
+/target/
+/third_party/
+/bench/web/vendor/node_modules/
+/bench/data/full/
+/bench/golden/full/
+*.profraw
+*.profdata
+node_modules/

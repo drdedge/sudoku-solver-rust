@@ -1,0 +1,5 @@
+#!/bin/sh
+# Thin alias for clang. tdoku's CMakeLists.txt picks the rust_sudoku library from
+# other/module_rust_sudoku/$(basename $CC)/libsudoku.so, so the portable (x86-64-v3)
+# build uses CC=<this file> to select other/module_rust_sudoku/clang-v3/libsudoku.so.
+exec clang "$@"
