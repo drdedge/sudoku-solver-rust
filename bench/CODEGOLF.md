@@ -1,6 +1,7 @@
 # Code Golf Stack Exchange: "The Fastest Sudoku Solver" (question 190727)
 
-Status 2026-12-05, engine sources at commit `8143eb1`. This is a different protocol from the
+Status 2026-12-05, engine sources at commit `7944d92` (round 2 engine; the four-thread rows are
+still from `8143eb1`). This is a different protocol from the
 rest of this repository's benchmark: the whole process is timed (start-up, reading the file,
 solving, writing the output), one file, first solution only, threads allowed by the entries'
 own reading of the rules. Its numbers must not be mixed with the in-memory tables of
@@ -58,6 +59,9 @@ target/release/examples/codegolf 4 all_17_clue_sudokus.txt out.txt        # file
 sha256sum out.txt
 ```
 
+`bench/scripts/codegolf_rivals.sh` builds this entry in both flavours together with the two
+rival programs timed below, downloads the input, runs each once and checks the hashes.
+
 The output matches the published MD5 and SHA-256 with one thread, with several threads,
 with `-C target-cpu=native` and with `-C target-cpu=x86-64-v3`. On `hard_sudokus.txt` the
 output is byte-identical to the published `hard_sudokus_solved.txt` (MD5 as published) in
@@ -67,19 +71,21 @@ both builds.
 
 4-vCPU KVM guest, Intel Xeon family 6 model 173 (AVX-512), Linux; wall time of the whole
 process measured from outside (`bench/scripts/codegolf_time.py`), output to a RAM file, 15
-interleaved runs per program; single-thread runs pinned to one core under the benchmark
-lock. The four-thread runs were taken while other jobs used three of the four cores, so
-they are upper bounds on time.
+interleaved runs per program, two such sets for the single-thread rows (the lower minimum
+and the lower median are shown); single-thread runs pinned to one core under the benchmark
+lock, while an untimed test ran on another core. The four-thread rows were measured on the
+previous engine (`8143eb1`) while other jobs used three of the four cores, so they are upper
+bounds on time and are not comparable with the single-thread rows.
 
 | program | build | threads | min ms | median ms |
 |---|---|---:|---:|---:|
-| ours (`apex`) | rustc 1.97.0, `-C target-cpu=native` | 1 | 64.0 | 65.8 |
-| ours (`apex`) | rustc 1.97.0, `-C target-cpu=x86-64-v3` | 1 | 82.2 | 84.8 |
-| Schoku v1.0.2 (`speed` branch), `-t1` | g++ 13.3, flags of its answer (`-O3 -mavx2 -mbmi -mbmi2 -mlzcnt -fopenmp`) | 1 | 110.6 | 112.8 |
-| tdoku `example/solve.c`, as in its answer (`./solve 1`) | clang 18.1.3 `-O3 -march=native` | 1 | 125.8 | 128.0 |
-| tdoku `example/solve.c` | clang 18.1.3 `-O3 -march=x86-64-v3` | 1 | 140.3 | 142.7 |
-| ours (`apex`) | `-C target-cpu=native` | 4 | 35.1 | 38.8 |
-| ours (`apex`) | `-C target-cpu=x86-64-v3` | 4 | 38.4 | 48.2 |
+| ours (`apex`) | rustc 1.97.0, `-C target-cpu=native` | 1 | 55.8 | 56.1 |
+| ours (`apex`) | rustc 1.97.0, `-C target-cpu=x86-64-v3` | 1 | 62.2 | 63.2 |
+| Schoku v1.0.2 (`speed` branch), `-t1` | g++ 13.3, flags of its answer (`-O3 -mavx2 -mbmi -mbmi2 -mlzcnt -fopenmp`) | 1 | 111.4 | 112.1 |
+| tdoku `example/solve.c`, as in its answer (`./solve 1`) | clang 18.1.3 `-O3 -march=native` | 1 | 125.2 | 125.7 |
+| tdoku `example/solve.c` | clang 18.1.3 `-O3 -march=x86-64-v3` | 1 | 139.4 | 140.1 |
+| ours (`apex`, `8143eb1`) | `-C target-cpu=native` | 4 | 35.1 | 38.8 |
+| ours (`apex`, `8143eb1`) | `-C target-cpu=x86-64-v3` | 4 | 38.4 | 48.2 |
 | Schoku v1.0.2, `-t4` | as above | 4 | 48.0 | 58.2 |
 
 Notes: Schoku writes the same solution lines as ours but no count line. Schoku is GPL-3.0
@@ -107,17 +113,17 @@ Scores on the page, as pasted on 2026-12-05 (13 answers):
 | Ruben Artmann (TypeScript) | 22 min 12 s | unofficial |
 
 - **Against the official list:** the official machine has no AVX-512, so the AVX2 rows
-  apply. On our machine, under the challenge's protocol, our entry takes 0.59x of tdoku's
-  time (82.2 vs 140.3 ms, both built for `x86-64-v3`, one thread). If the official machine
-  scaled the same way, tdoku's 0.201 s would correspond to about 0.12 s for our entry,
+  apply. On our machine, under the challenge's protocol, our entry takes 0.45x of tdoku's
+  time (62.2 vs 139.4 ms, both built for `x86-64-v3`, one thread). If the official machine
+  scaled the same way, tdoku's 0.201 s would correspond to about 0.09 s for our entry,
   single-threaded. That is an estimate, not a score. It would be first on the official
   list by more than the 2% draw margin, but only the question's author can produce an
   official time, and he has not timed any entry since 2020.
 - **Against the unofficial entries we could run:** Schoku is the only one. Built with the
-  flags of its answer (AVX2) and run side by side here, one thread: ours 82.2 ms with AVX2
-  flags and 64.0 ms with AVX-512, Schoku 110.6 ms, i.e. ours takes 0.74x and 0.58x of
-  Schoku's time. On four threads ours 38.4 ms (AVX2) vs Schoku 48.0 ms, taken on a busy
-  machine, so that comparison is weak.
+  flags of its answer (AVX2) and run side by side here, one thread: ours 62.2 ms with AVX2
+  flags and 55.8 ms with AVX-512, Schoku 111.4 ms, i.e. ours takes 0.56x and 0.50x of
+  Schoku's time. On four threads (previous engine) ours 38.4 ms (AVX2) vs Schoku 48.0 ms,
+  taken on a busy machine, so that comparison is weak.
 - **Not compared:** Mirage's C entry and Dokumacı's Zig entry were not built here. Their
   stated times come from machines with more cores than ours (12 and an unstated number of
   threads) and include no single-thread figure, so they cannot be set against our numbers.
@@ -125,12 +131,14 @@ Scores on the page, as pasted on 2026-12-05 (13 answers):
   instruction sets. Multi-threaded ranking depends on the core count of the machine and is
   open: about 10 ms of our run is start-up and file I/O that threads do not shorten, and
   Schoku's stated 0.021 s on 8 threads is below our 4-thread time on this 4-vCPU machine.
-- **A faster solver exists that is not on the page.** Sudoku Race (commit `aeb16ba`,
-  published 2026-12-05) solves the 17-clue set faster than our engine in the in-memory
-  benchmark: 0.937 vs 1.087 µs per puzzle with AVX-512 flags and 1.157 vs 1.494 µs with
-  AVX2 flags (first solution, 20,000-puzzle sample, `bench/results/native_sudoku_race_*.jsonl`).
-  It has not been run under the challenge's whole-process protocol here. If its author
-  entered it, our entry would probably not be first single-threaded.
+- **A close rival that is not on the page.** Sudoku Race (commit `aeb16ba`, published
+  2026-12-05) was faster than our previous engine on the 17-clue set in the in-memory
+  benchmark (0.937 vs 1.087 µs per puzzle with AVX-512 flags, 1.157 vs 1.494 µs with AVX2
+  flags, `bench/results/native_sudoku_race_*.jsonl`). Against the round 2 engine it is behind
+  with AVX2 flags (1.150 vs 1.020 µs, one invocation) and level with AVX-512 flags (0.936 vs
+  0.906 µs, inside the 4% tie band); see the `17_clue` rows of `RESULTS.md` once regenerated.
+  It has not been run under the challenge's whole-process protocol here, and its two-core
+  race mode was not measured at all.
 - The tdoku answer names the Rust `sudoku` crate (a JCZSolve derivative) as possibly 5 to
   25% faster than tdoku on 17-clue puzzles. That crate is in our in-memory benchmark as a
   black box; see the `17_clue` rows of `RESULTS.md` (a different protocol from this page).
