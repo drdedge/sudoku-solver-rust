@@ -1,0 +1,40 @@
+puzzles6_forum_hardest_1106 limit=2 tdoku_port instr/puzzle = 451782  (n=375)
+puzzles6_forum_hardest_1106 limit=2 vu_td instr/puzzle = 454619  (n=375)
+puzzles6_forum_hardest_1106 limit=2 vu_td_ur1 instr/puzzle = 693486  (n=375)
+./icount.sh: line 11:  8390 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8394 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles6_forum_hardest_1106 limit=2 vu_vol instr/puzzle = 0  (n=375)
+./icount.sh: line 11:  8401 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8418 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles6_forum_hardest_1106 limit=2 vu_vol_ur1 instr/puzzle = -0  (n=375)
+puzzles3_magictour_top1465 limit=2 tdoku_port instr/puzzle = 50421  (n=1466)
+puzzles3_magictour_top1465 limit=2 vu_td instr/puzzle = 50652  (n=1466)
+puzzles3_magictour_top1465 limit=2 vu_td_ur1 instr/puzzle = 99189  (n=1466)
+./icount.sh: line 11:  8510 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8516 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles3_magictour_top1465 limit=2 vu_vol instr/puzzle = 0  (n=1466)
+./icount.sh: line 11:  8523 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8527 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles3_magictour_top1465 limit=2 vu_vol_ur1 instr/puzzle = 0  (n=1466)
+puzzles7_serg_benchmark limit=2 tdoku_port instr/puzzle = 16992  (n=3000)
+./icount.sh: line 11:  8557 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8571 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles7_serg_benchmark limit=2 vu_vol instr/puzzle = 0  (n=3000)
+./icount.sh: line 11:  8577 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8581 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles7_serg_benchmark limit=2 vu_vol_ur1 instr/puzzle = 0  (n=3000)
+puzzles2_17_clue limit=2 tdoku_port instr/puzzle = 19250  (n=3000)
+./icount.sh: line 11:  8614 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8643 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles2_17_clue limit=2 vu_vol instr/puzzle = 0  (n=3000)
+./icount.sh: line 11:  8700 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8707 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles2_17_clue limit=2 vu_vol_ur1 instr/puzzle = 0  (n=3000)
+puzzles6_forum_hardest_1106 limit=1 tdoku_port instr/puzzle = 243017  (n=375)
+./icount.sh: line 11:  8739 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8747 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles6_forum_hardest_1106 limit=1 vu_vol instr/puzzle = 0  (n=375)
+./icount.sh: line 11:  8754 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+./icount.sh: line 11:  8758 Illegal instruction     taskset -c 0-2 valgrind --tool=callgrind --callgrind-out-file=$S/cgm.$$.out $B solve --solver $s --dataset "$F" --limit $L --quiet --n $N --reps $r 2> $S/cgm.$$.err
+puzzles6_forum_hardest_1106 limit=1 vu_vol_ur1 instr/puzzle = -0  (n=375)
+finished

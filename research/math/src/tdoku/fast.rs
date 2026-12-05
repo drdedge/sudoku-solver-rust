@@ -894,3 +894,19 @@ pub mod z {
         choose_vol512(t, state, true)
     }
 }
+
+// research/math: the only change to this vendored file. Builds without AVX-512 (the x86-64-v3
+// build used for callgrind) get the AVX2 chooser under the AVX-512 names, so the file compiles.
+#[cfg(not(all(target_feature = "avx512bw", target_feature = "avx512bitalg", target_feature = "gfni")))]
+pub mod z {
+    use super::*;
+    pub fn choose_vol512(t: &VolTables, state: &State, smaller_first: bool) -> Option<(usize, usize, usize)> {
+        choose_vol(t, state, smaller_first)
+    }
+    pub fn choose_vol512_noinline(t: &VolTables, state: &State) -> Option<(usize, usize, usize)> {
+        choose_vol_noinline(t, state)
+    }
+    pub fn choose_vol512_sf_noinline(t: &VolTables, state: &State) -> Option<(usize, usize, usize)> {
+        choose_vol_sf_noinline(t, state)
+    }
+}

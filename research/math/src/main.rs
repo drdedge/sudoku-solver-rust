@@ -410,10 +410,12 @@ struct BandEnum<'a> {
     col: [u16; 9],
     count: u64,
     cap: u64,
+    steps: u64, // search steps (calls of `go`): a floor for the work of any enumeration in this cell order
     sigs: HashSet<u128>,
 }
 impl BandEnum<'_> {
     fn go(&mut self, i: usize) {
+        self.steps += 1;
         if self.count >= self.cap {
             return;
         }
@@ -450,36 +452,45 @@ fn bands_main(args: &[String]) {
     let mut per_sig: Vec<u64> = Vec::new();
     let mut best_two: Vec<u64> = Vec::new(); // per puzzle: min over orientation of the sum of the two smallest bands (completions)
     let mut best_two_sig: Vec<u64> = Vec::new();
+    let mut two_steps: Vec<u64> = Vec::new(); // search steps to enumerate those two bands (row-major cell order)
     let mut capped = 0u64;
     for p in &puzzles {
         let Some(s) = LabState::from_puzzle(p) else { continue };
         let cells = s.cells();
         let mut best = u64::MAX;
         let mut best_s = u64::MAX;
+        let mut best_steps = 0u64;
         for t in 0..2 {
             let mut cnt = [0u64; 3];
             let mut sg = [0u64; 3];
+            let mut stp = [(0u64, 0u64); 3];
             for b in 0..3 {
                 let m: [u16; 27] = std::array::from_fn(|i| {
                     let (r, c) = (b * 3 + i / 9, i % 9);
                     cells[if t == 0 { r * 9 + c } else { c * 9 + r }]
                 });
-                let mut e = BandEnum { m: &m, line: [0; 3], boxm: [0; 3], col: [0; 9], count: 0, cap, sigs: HashSet::new() };
+                let mut e = BandEnum { m: &m, line: [0; 3], boxm: [0; 3], col: [0; 9], count: 0, cap, steps: 0, sigs: HashSet::new() };
                 e.go(0);
                 if e.count >= cap {
                     capped += 1;
                 }
                 cnt[b] = e.count;
                 sg[b] = e.sigs.len() as u64;
+                stp[b] = (e.count, e.steps);
                 per_band.push(e.count);
                 per_sig.push(e.sigs.len() as u64);
             }
             cnt.sort_unstable();
             sg.sort_unstable();
+            stp.sort_unstable();
+            if cnt[0] + cnt[1] < best {
+                best_steps = stp[0].1 + stp[1].1;
+            }
             best = best.min(cnt[0] + cnt[1]);
             best_s = best_s.min(sg[0] + sg[1]);
         }
         best_two.push(best);
+        two_steps.push(best_steps);
         best_two_sig.push(best_s);
     }
     let q = |v: &mut Vec<u64>| -> String {
@@ -496,6 +507,8 @@ fn bands_main(args: &[String]) {
     println!("  distinct interface states per band:        {}", q(&mut per_sig));
     println!("  per puzzle, two smallest bands of the better orientation, completions: {}", q(&mut best_two));
     println!("  per puzzle, two smallest bands of the better orientation, states:      {}", q(&mut best_two_sig));
+    let mean = two_steps.iter().sum::<u64>() as f64 / two_steps.len().max(1) as f64;
+    println!("  per puzzle, search steps to enumerate those two bands (row-major order): mean {:.0}; {}", mean, q(&mut two_steps));
 }
 
 fn main() {

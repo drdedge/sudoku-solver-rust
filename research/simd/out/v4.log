@@ -82,3 +82,18 @@ fei_y2                     puzzles3_magictour_top1465         limit=2 status="ok
 feid_y2                    puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.6293 best_us=6.6053 guesses=9.1686
 fesd_y2                    puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.8340 best_us=6.8166 guesses=9.7235
 fesd_z4                    puzzles3_magictour_top1465         limit=2 status="ok" median_us=7.2620 best_us=7.2444 guesses=9.7235
+tdoku_port                 props                              limit=2 status="ok" median_us=1.2410 best_us=1.2348 guesses=2.7591
+hydrosudoku                props                              limit=2 status="ok" median_us=1.1435 best_us=1.0693 guesses=0.0000
+fes_y2                     props                              limit=2 status="ok" median_us=1.3367 best_us=1.2474 guesses=2.8140
+fei_y2                     props                              limit=2 status="ok" median_us=0.9661 best_us=0.9221 guesses=2.7616
+feid_y2                    props                              limit=2 status="ok" median_us=1.0947 best_us=0.9608 guesses=2.7739
+fesd_y2                    props                              limit=2 status="ok" median_us=1.1023 best_us=1.0225 guesses=2.8188
+fesd_z4                    props                              limit=2 status="ok" median_us=0.9890 best_us=0.9321 guesses=2.8188
+tdoku_port                 props                              limit=1 status="ok" median_us=1.1897 best_us=1.1775 guesses=2.6032
+hydrosudoku                props                              limit=1 status="ok" median_us=1.1417 best_us=1.0219 guesses=0.0000
+fes_y2                     props                              limit=1 status="ok" median_us=0.8827 best_us=0.8717 guesses=2.6381
+fei_y2                     props                              limit=1 status="ok" median_us=0.8603 best_us=0.8575 guesses=2.6066
+feid_y2                    props                              limit=1 status="ok" median_us=0.8176 best_us=0.8126 guesses=2.6178
+fesd_y2                    props                              limit=1 status="ok" median_us=0.8435 best_us=0.8198 guesses=2.6424
+fesd_z4                    props                              limit=1 status="ok" median_us=0.8780 best_us=0.8384 guesses=2.6424
+SERIES-DONE
