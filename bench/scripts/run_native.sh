@@ -11,7 +11,7 @@
 # Solver sets:
 #   top   our engines + every solver that has ever led a dataset (default)
 #   rest  the remaining tdoku comparison solvers (slow ones; capped n)
-#   ours  our engines + upstream tdoku + the three 2026 rivals
+#   ours  our engines + upstream tdoku + the four 2026 rivals
 # Environment: PERMUTE=<seed> adds --permute (validity-preserving random transform per puzzle),
 #              LIMITS=1,2  OUT=<file>  EXTRA="--timeout-ms 5000"
 set -euo pipefail
@@ -24,8 +24,8 @@ ALL="puzzles0_kaggle puzzles1_unbiased puzzles2_17_clue puzzles3_magictour_top14
 datasets="${*:-$ALL}"
 OURS="$("$BIN" solvers | grep -E '^(faithful|tdoku_port|apex.*)$' | paste -sd, -)"
 case "$set_" in
-  top)  solvers="$OURS,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku,rust_sudoku,fsss2,fsss2_locked,sk_bforce2,jczsolve";;
-  ours) solvers="$OURS,tdoku,tdoku_pr14,hydrosudoku,fastdoku";;
+  top)  solvers="$OURS,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku,sudoku_race,rust_sudoku,fsss2,fsss2_locked,sk_bforce2,jczsolve";;
+  ours) solvers="$OURS,tdoku,tdoku_pr14,hydrosudoku,fastdoku,sudoku_race";;
   rest) solvers="jsolve,fsss,bb_sudoku,kudoku,fast_solv_9r2,zerodoku,norvig,lhl_sudoku,minisat_minimal,minisat_natural,minisat_complete,minisat_augmented,tdev_dpll_triad,tdev_dpll_triad_scc_i,tdev_dpll_triad_scc_h,tdev_dpll_triad_scc_ih";;
   *)    solvers="$set_";;
 esac
