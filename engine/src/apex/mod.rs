@@ -27,14 +27,15 @@ use crate::tdoku::search::{Policy, Search};
 use crate::{Solver, Stats};
 use front::{Boards, Node, Outcome, Reg};
 
-/// Registers of the front end: 5 x 256-bit on x86-64 (also in AVX-512 builds: a 512-bit
+/// Registers of the front end: 4 x 256-bit on x86-64 (also in AVX-512 builds: a 512-bit
 /// front end is 8-12% faster on puzzles it finishes alone, but the 256-bit search behind it
-/// then ran 6-24% slower on this CPU; research/simd/REPORT.md section 1.8), 9 x 128-bit in
-/// WebAssembly.
+/// then ran 6-24% slower on this CPU; research/simd/REPORT.md section 1.8), with digit 8 in
+/// the pad words (`front::Y2P`; the 5-register layout `front::Y2` is the variant `_y2`),
+/// 9 x 128-bit in WebAssembly.
 #[cfg(target_arch = "x86_64")]
-pub type DefaultReg = front::Y2;
+pub type DefaultReg = front::Y2P;
 #[cfg(target_arch = "x86_64")]
-pub const DEFAULT_NR: usize = 5;
+pub const DEFAULT_NR: usize = 4;
 #[cfg(target_arch = "wasm32")]
 pub type DefaultReg = front::W1;
 #[cfg(target_arch = "wasm32")]
@@ -230,7 +231,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
         unsafe {
             let s = front::slices(puzzle);
             let mut node = Node::<R, NR>::root(&s);
-            let (outcome, ones, _) = node.run();
+            let (outcome, ones, _) = node.run_root();
             match outcome {
                 Outcome::Solved => {
                     let mut state = Boards([[0; 4]; 12]);
@@ -297,7 +298,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let mut parts = name.strip_prefix("apex_")?.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
@@ -324,7 +325,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
                     _ => cfg.min_new = v,
                 }
             }
-            "y2" | "x1" | "z4" => reg = p,
+            "y2" | "x1" | "z4" | "p4" => reg = p,
             _ => return None,
         }
     }
@@ -334,6 +335,8 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
         "y2" => Box::new(ApexWith::<front::Y2, 5>::with_config(name, cfg)),
         #[cfg(all(target_arch = "x86_64", target_feature = "avx512f", target_feature = "avx512bw", target_feature = "avx512vl"))]
         "z4" => Box::new(ApexWith::<front::Z4, 3>::with_config(name, cfg)),
+        #[cfg(target_arch = "x86_64")]
+        "p4" => Box::new(ApexWith::<front::Y2P, 4>::with_config(name, cfg)),
         #[cfg(target_arch = "x86_64")]
         "x1" => Box::new(ApexWith::<front::X1, 9>::with_config(name, cfg)),
         "" => Box::new(Apex::with_config(name, cfg)),
