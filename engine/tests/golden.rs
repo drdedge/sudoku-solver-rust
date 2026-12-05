@@ -90,3 +90,32 @@ fn blank_bytes_are_interchangeable() {
         }
     }
 }
+
+#[test]
+fn batch_api_matches_single_calls() {
+    let corpus = load("data/props", "golden/props.sol");
+    let flat: Vec<u8> = corpus.iter().flat_map(|(p, _, _)| p.iter().copied()).collect();
+    for name in ENGINES {
+        let mut s = by_name(name).unwrap();
+        for limit in [1u32, 2] {
+            let mut sols = vec![0u8; flat.len()];
+            let mut counts = vec![0u8; corpus.len()];
+            let total = sudoku_engine::solve_batch(s.as_mut(), &flat, limit, &mut sols, &mut counts);
+            let mut expect_total = 0u64;
+            for (i, (p, sol, count)) in corpus.iter().enumerate() {
+                let expect = (*count as u32).min(limit);
+                expect_total += expect as u64;
+                assert_eq!(counts[i] as u32, expect, "{name} batch puzzle {i} limit {limit}");
+                let out: &[u8; 81] = sols[i * 81..i * 81 + 81].try_into().unwrap();
+                if *count == 1 {
+                    assert_eq!(out, sol, "{name} batch puzzle {i}");
+                } else if expect >= 1 {
+                    assert!(grid::solves(p, out), "{name} batch puzzle {i}");
+                } else {
+                    assert!(out.iter().all(|&b| b == b'0'), "{name} batch puzzle {i}");
+                }
+            }
+            assert_eq!(total, expect_total);
+        }
+    }
+}
