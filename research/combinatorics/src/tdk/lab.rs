@@ -28,6 +28,11 @@ impl LabState {
         let mut s = State::new();
         init_vanilla_by_band(puzzle, &mut s).then_some(LabState(s))
     }
+    /// PR #14's choice through the vendored port (`volume.rs`): (band, digit, configuration).
+    #[inline(always)]
+    pub fn volume_choice(&self) -> Option<(usize, usize, usize)> {
+        super::volume::choose(&self.0)
+    }
     /// tdoku's own branching choice: (band 0..6 [0-2 horizontal, 3-5 vertical], digit bit).
     /// `None` means every band is fixed, i.e. the state is a solution.
     pub fn default_choice(&self) -> Option<(usize, u16)> {

@@ -13,6 +13,8 @@
 //!   vol/volt   PR #14's branching rule in f64 (node counts only), without / with the template closure
 //!   volx/volxe PR #14's rule with exact template counts in place of its local estimate (src/vx.rs; node counts)
 //!   tmple      tdoku branching + elimination of band configurations with no live template (src/te.rs)
+//!   volr0/tmplevr  the vendored SIMD port of PR #14 (src/tdk/volume.rs) without / with tmple's elimination (timed)
+//!   tdk_volume the vendored port itself, unchanged search
 //!   tevol0/tmplev  PR #14's rule (f64, out of line) without / with tmple's elimination (cost estimate)
 //!   xc         plain exact cover with the MRV rule over all 324 items (idea 2; node counts)
 //!   la1/la2    lookahead branching (as the engine's lab_la1a / lab_la2a); la1t/la2t add the template closure
@@ -142,6 +144,9 @@ fn main() {
             ("volxe", || Box::new(vx::Vx::new("volxe", true))),
             ("vole", || Box::new(vx::Vx::with_pr_score("vole"))),
             ("tmple", || Box::new(te::Te::new())),
+            ("volr0", || Box::new(te::Te::real_volume("volr0", false))),
+            ("tmplevr", || Box::new(te::Te::real_volume("tmplevr", true))),
+            ("tdk_volume", || Box::new(tdk::volume::Volume::new())),
             ("tevol0", || Box::new(te::Te::variant("tevol0", true, false))),
             ("tmplev", || Box::new(te::Te::variant("tmplev", true, true))),
             ("xc", || Box::new(xc::Xc::new())),

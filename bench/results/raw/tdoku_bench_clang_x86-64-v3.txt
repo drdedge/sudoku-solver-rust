@@ -106,3 +106,30 @@ Vulnerability Vmscape:                   Not affected
 |fsss2                      D/sh..../m.|     13213.3 |        75.7 |       0.0% |         117.97 |
 |fsss2_locked               D/shrc../m.|      9500.9 |       105.3 |       0.0% |          97.49 |
 |rust_sudoku                B/shr.../m.|     18230.4 |        54.9 |       0.0% |         133.53 |
+
+|data/puzzles5_forum_hardest_1905_11+  |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     22445.3 |        44.6 |       0.0% |          64.98 |
+|jczsolve                   B/shr.../m.|     12438.9 |        80.4 |       0.0% |         171.04 |
+|sk_bforce2                 B/shrc-./m+|     13201.3 |        75.8 |       0.0% |         122.76 |
+|fsss2                      D/sh..../m.|     10708.5 |        93.4 |       0.0% |         139.17 |
+|fsss2_locked               D/shrc../m.|      8074.7 |       123.8 |       0.0% |         112.91 |
+|rust_sudoku                B/shr.../m.|     14311.4 |        69.9 |       0.0% |         161.98 |
+
+|data/puzzles6_forum_hardest_1106      |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     13997.0 |        71.4 |       0.0% |         113.16 |
+|jczsolve                   B/shr.../m.|      6311.1 |       158.5 |       0.0% |         366.37 |
+|sk_bforce2                 B/shrc-./m+|      6585.4 |       151.9 |       0.0% |         271.27 |
+|fsss2                      D/sh..../m.|      5538.7 |       180.5 |       0.0% |         281.34 |
+|fsss2_locked               D/shrc../m.|      4068.2 |       245.8 |       0.0% |         223.11 |
+|rust_sudoku                B/shr.../m.|      7580.7 |       131.9 |       0.0% |         326.31 |
+
+|data/puzzles7_serg_benchmark          |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    495320.8 |         2.0 |       0.0% |           7.13 |
+|jczsolve                   B/shr.../m.|    308889.1 |         3.2 |       0.0% |           7.09 |
+|sk_bforce2                 B/shrc-./m+|    355820.2 |         2.8 |       0.0% |           7.07 |
+|fsss2                      D/sh..../m.|    353761.4 |         2.8 |       0.0% |           7.75 |
+|fsss2_locked               D/shrc../m.|    184366.9 |         5.4 |       0.0% |           7.60 |
+|rust_sudoku                B/shr.../m.|    478578.1 |         2.1 |       0.0% |           7.09 |

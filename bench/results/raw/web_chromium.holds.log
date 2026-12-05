@@ -4,3 +4,6 @@
 2026-12-05 13:48:28Z chromium main: exit 0; 13 of 58 pending units done; waited 184 s for the lock, held it 71 s
 2026-12-05 13:53:11Z chromium main: exit 0; 12 of 45 pending units done; waited 212 s for the lock, held it 70 s
 2026-12-05 13:57:51Z chromium main: exit 0; 7 of 33 pending units done; waited 214 s for the lock, held it 66 s
+2026-12-05 14:02:51Z chromium main: exit 0; 11 of 26 pending units done; waited 228 s for the lock, held it 71 s
+2026-12-05 14:07:27Z chromium main: exit 0; 13 of 15 pending units done; waited 202 s for the lock, held it 75 s
+2026-12-05 14:10:18Z chromium main: exit 0; 2 of 2 pending units done; waited 155 s for the lock, held it 16 s

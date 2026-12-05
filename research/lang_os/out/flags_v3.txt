@@ -1,0 +1,74 @@
+VARIANT base profile=release flags='' size=863816
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39048345 Bc=1728831 Bcm=139827 Bi=15000 Bim=0 Ir/puzzle=7809.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94827891 Bc=4358558 Bcm=503054 Bi=17706 Bim=0 Ir/puzzle=18965.6
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416765 Bc=7527344 Bcm=1028842 Bi=42541 Bim=0 Ir/puzzle=451778.0
+VARIANT alignloops64 profile=release flags='-C llvm-args=-align-loops=64' size=897448
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39283326 Bc=1728829 Bcm=139027 Bi=15000 Bim=0 Ir/puzzle=7856.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=95490479 Bc=4358558 Bcm=503861 Bi=17706 Bim=0 Ir/puzzle=19098.1
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=170621427 Bc=7527349 Bcm=1041904 Bi=42542 Bim=1 Ir/puzzle=454990.5
+VARIANT alignloops32 profile=release flags='-C llvm-args=-align-loops=32' size=874664
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39048326 Bc=1728829 Bcm=141140 Bi=15000 Bim=0 Ir/puzzle=7809.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94827891 Bc=4358558 Bcm=508940 Bi=17706 Bim=0 Ir/puzzle=18965.6
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416771 Bc=7527344 Bcm=1029175 Bi=42541 Bim=0 Ir/puzzle=451778.1
+VARIANT alignfn64 profile=release flags='-C llvm-args=-align-all-functions=6' size=882664
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39048301 Bc=1728827 Bcm=139826 Bi=15000 Bim=0 Ir/puzzle=7809.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94827891 Bc=4358558 Bcm=503050 Bi=17706 Bim=0 Ir/puzzle=18965.6
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416759 Bc=7527344 Bcm=1028846 Bi=42541 Bim=0 Ir/puzzle=451778.0
+VARIANT alignblocks32 profile=release flags='-C llvm-args=-align-all-nofallthru-blocks=5' size=952872
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39048301 Bc=1728827 Bcm=138106 Bi=15000 Bim=0 Ir/puzzle=7809.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94827891 Bc=4358558 Bcm=503834 Bi=17706 Bim=0 Ir/puzzle=18965.6
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416771 Bc=7527344 Bcm=1023354 Bi=42541 Bim=0 Ir/puzzle=451778.1
+VARIANT relocstatic profile=release flags='-C relocation-model=static' size=851632
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=37844040 Bc=1728825 Bcm=168222 Bi=15000 Bim=0 Ir/puzzle=7568.8
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=92550887 Bc=4358558 Bcm=553899 Bi=17706 Bim=0 Ir/puzzle=18510.2
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=165665638 Bc=7527344 Bcm=1104445 Bi=42541 Bim=0 Ir/puzzle=441775.0
+VARIANT crtstatic profile=release flags='-C target-feature=+crt-static' size=1942880
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=0 Bc=0 Bcm=0 Bi=0 Bim=0 Ir/puzzle=0.0
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=0 Bc=0 Bcm=0 Bi=0 Bim=0 Ir/puzzle=0.0
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=0 Bc=0 Bcm=0 Bi=0 Bim=0 Ir/puzzle=0.0
+VARIANT crtstatic_relocstatic profile=release flags='-C target-feature=+crt-static -C relocation-model=static' size=1891288
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=0 Bc=0 Bcm=0 Bi=0 Bim=0 Ir/puzzle=0.0
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=0 Bc=0 Bcm=0 Bi=0 Bim=0 Ir/puzzle=0.0
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=0 Bc=0 Bcm=0 Bi=0 Bim=0 Ir/puzzle=0.0
+VARIANT opts profile=opts flags='' size=803448
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=47417667 Bc=2527337 Bcm=217504 Bi=25000 Bim=0 Ir/puzzle=9483.5
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=108183801 Bc=5261574 Bcm=582497 Bi=27706 Bim=0 Ir/puzzle=21636.8
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=184806106 Bc=8160156 Bcm=989806 Bi=43291 Bim=0 Ir/puzzle=492816.3
+VARIANT opt2 profile=opt2 flags='' size=849608
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=44981778 Bc=2267337 Bcm=157501 Bi=15000 Bim=0 Ir/puzzle=8996.4
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=104801123 Bc=5001576 Bcm=529455 Bi=17706 Bim=0 Ir/puzzle=20960.2
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=182252219 Bc=8140656 Bcm=984775 Bi=42541 Bim=0 Ir/puzzle=486005.9
+VARIANT thinlto profile=thinlto flags='' size=927248
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39048301 Bc=1728827 Bcm=145030 Bi=15000 Bim=0 Ir/puzzle=7809.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94827873 Bc=4358558 Bcm=509451 Bi=17706 Bim=0 Ir/puzzle=18965.6
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416738 Bc=7527344 Bcm=1029819 Bi=42541 Bim=0 Ir/puzzle=451778.0
+VARIANT nolto profile=nolto flags='' size=929536
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=41481775 Bc=1782336 Bcm=151659 Bi=15000 Bim=0 Ir/puzzle=8296.4
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=101095353 Bc=4504868 Bcm=524742 Bi=17706 Bim=0 Ir/puzzle=20219.1
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=178803031 Bc=7926180 Bcm=992239 Bi=42541 Bim=0 Ir/puzzle=476808.1
+VARIANT cgu16 profile=cgu16 flags='' size=865424
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39038273 Bc=1728825 Bcm=139826 Bi=15000 Bim=0 Ir/puzzle=7807.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94819229 Bc=4358558 Bcm=507808 Bi=17706 Bim=0 Ir/puzzle=18963.8
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416585 Bc=7527344 Bcm=1046894 Bi=42541 Bim=0 Ir/puzzle=451777.6
+VARIANT unwind profile=unwind flags='' size=895792
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39038333 Bc=1728829 Bcm=139827 Bi=15000 Bim=0 Ir/puzzle=7807.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94819224 Bc=4358558 Bcm=505021 Bi=17706 Bim=0 Ir/puzzle=18963.8
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416561 Bc=7527342 Bcm=1028872 Bi=42541 Bim=0 Ir/puzzle=451777.5
+
+  note: for more information about Rust's stability policy, see <https://doc.rust-lang.org/book/appendix-07-nightly-rust.html#unstable-features>
+
+  error: 1 nightly option were parsed
+
+VARIANT nopltno BUILD FAILED
+VARIANT inline500 profile=release flags='-C llvm-args=-inline-threshold=500' size=987144
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=40483753 Bc=1721130 Bcm=154626 Bi=15000 Bim=0 Ir/puzzle=8096.8
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=97802464 Bc=4321196 Bcm=524157 Bi=17704 Bim=-1 Ir/puzzle=19560.5
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=173276969 Bc=7479429 Bcm=958773 Bi=42541 Bim=0 Ir/puzzle=462071.9
+VARIANT noframe profile=release flags='-C force-frame-pointers=no' size=863848
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39048301 Bc=1728827 Bcm=139823 Bi=15000 Bim=0 Ir/puzzle=7809.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94827872 Bc=4358556 Bcm=503021 Bi=17706 Bim=0 Ir/puzzle=18965.6
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416765 Bc=7527344 Bcm=1029365 Bi=42541 Bim=0 Ir/puzzle=451778.0
+VARIANT fp profile=release flags='-C force-frame-pointers=yes' size=863592
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39386065 Bc=1728823 Bcm=138322 Bi=15000 Bim=0 Ir/puzzle=7877.2
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=95870362 Bc=4358558 Bcm=502048 Bi=17706 Bim=0 Ir/puzzle=19174.1
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=171087534 Bc=7527344 Bcm=1017627 Bi=42541 Bim=0 Ir/puzzle=456233.4

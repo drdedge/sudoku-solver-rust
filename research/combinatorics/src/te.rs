@@ -59,6 +59,8 @@ pub struct Te {
     /// 0 tdoku's rule; 1 PR #14's rule (f64, kept out of line so that callgrind can subtract it)
     vol: bool,
     elim: bool,
+    /// with `vol`: use the vendored SIMD port of PR #14 instead of the f64 evaluation
+    real: bool,
 }
 
 /// PR #14's choice, deliberately not inlined: its inclusive cost is read off callgrind and
@@ -72,6 +74,11 @@ impl Te {
     pub fn new() -> Self {
         Self::variant("tmple", false, true)
     }
+    pub fn real_volume(name: &'static str, elim: bool) -> Self {
+        let mut t = Self::variant(name, true, elim);
+        t.real = true;
+        t
+    }
     pub fn variant(name: &'static str, vol: bool, elim: bool) -> Self {
         let mut dead_cfg = [0u8; 64];
         for alive in 0..64usize {
@@ -82,7 +89,7 @@ impl Te {
                 }
             }
         }
-        Te { t: tables(), dead_cfg, stats: Stats::default(), limit: 1, count: 0, first: None, work: Work::default(), name, vol, elim }
+        Te { t: tables(), dead_cfg, stats: Stats::default(), limit: 1, count: 0, first: None, work: Work::default(), name, vol, elim, real: false }
     }
 
     /// Returns (consistent, changed). `known[d]` = candidate cells of digit d when it was last
@@ -204,7 +211,7 @@ impl Te {
                 return;
             }
         }
-        let Some((band, d, c)) = vol_pick(s) else {
+        let Some((band, d, c)) = (if self.real { s.volume_choice() } else { vol_pick(s) }) else {
             self.count += 1;
             if self.first.is_none() {
                 self.first = Some(*s);

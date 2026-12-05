@@ -59,6 +59,9 @@ macro_rules! cnt {
 }
 
 pub mod lab;
+#[path = "wide_x86.rs"]
+mod wide;
+pub mod volume;
 
 /// Which vector backend this build of the port uses.
 pub const BACKEND: &str = if cfg!(all(target_arch = "x86_64", target_feature = "avx512bitalg", target_feature = "avx512vl")) {

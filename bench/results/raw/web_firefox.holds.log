@@ -4,3 +4,5 @@
 2026-12-05 13:50:27Z firefox main: exit 0; 12 of 63 pending units done; waited 200 s for the lock, held it 77 s
 2026-12-05 13:54:55Z firefox main: exit 0; 11 of 51 pending units done; waited 194 s for the lock, held it 74 s
 2026-12-05 13:59:41Z firefox main: exit 0; 10 of 40 pending units done; waited 218 s for the lock, held it 68 s
+2026-12-05 14:04:38Z firefox main: exit 0; 6 of 30 pending units done; waited 232 s for the lock, held it 65 s
+2026-12-05 14:09:09Z firefox main: exit 0; 10 of 24 pending units done; waited 202 s for the lock, held it 69 s

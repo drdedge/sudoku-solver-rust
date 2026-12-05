@@ -1,0 +1,1030 @@
+   9c770:	lea    0x8(%rsp),%r10
+   9c775:	and    $0xffffffffffffffe0,%rsp
+   9c779:	vpxor  %xmm0,%xmm0,%xmm0
+   9c77d:	push   -0x8(%r10)
+   9c781:	push   %rbp
+   9c782:	mov    %rsp,%rbp
+   9c785:	push   %r15
+   9c787:	push   %r14
+   9c789:	mov    %rcx,%r14
+   9c78c:	push   %r13
+   9c78e:	push   %r12
+   9c790:	mov    %rsi,%r12
+   9c793:	push   %r10
+   9c795:	push   %rbx
+   9c796:	mov    %rdx,%rbx
+   9c799:	sub    $0x420,%rsp
+   9c7a0:	vmovdqa -0x964c8(%rip),%xmm1        # 62e0 <__abi_tag+0x5fe4>
+   9c7a8:	mov    %fs:0x28,%rax
+   9c7b1:	mov    %rax,-0x38(%rbp)
+   9c7b5:	xor    %eax,%eax
+   9c7b7:	mov    %rsi,0x1a922(%rip)        # b70e0 <(anonymous namespace)::solver_last+0x1e0>
+   9c7be:	movabs $0x1ff01ff01ff01ff,%rax
+   9c7c8:	vmovdqa %xmm0,-0x400(%rbp)
+   9c7d0:	vmovdqa %xmm0,-0x3e0(%rbp)
+   9c7d8:	vmovdqa %xmm0,-0x3c0(%rbp)
+   9c7e0:	movq   $0x0,0x1a8fd(%rip)        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9c7eb:	movq   $0x0,0x1a8fa(%rip)        # b70f0 <(anonymous namespace)::solver_last+0x1f0>
+   9c7f6:	vmovdqa %xmm1,-0x410(%rbp)
+   9c7fe:	vmovdqa %xmm1,-0x3f0(%rbp)
+   9c806:	vmovdqa %xmm1,-0x3d0(%rbp)
+   9c80e:	vmovdqa %xmm1,-0x3b0(%rbp)
+   9c816:	cmpb   $0x2d,0x51(%rdi)
+   9c81a:	vmovdqa %xmm0,-0x3a0(%rbp)
+   9c822:	vmovdqa %xmm0,-0x380(%rbp)
+   9c82a:	vmovdqa %xmm0,-0x360(%rbp)
+   9c832:	vmovq  %rax,%xmm0
+   9c837:	lea    -0x410(%rbp),%rax
+   9c83e:	vpbroadcastq %xmm0,%ymm0
+   9c843:	mov    %rax,-0x418(%rbp)
+   9c84a:	mov    %rax,%rsi
+   9c84d:	vmovdqa %xmm1,-0x390(%rbp)
+   9c855:	vmovdqa %xmm1,-0x370(%rbp)
+   9c85d:	vmovdqa %ymm0,-0x350(%rbp)
+   9c865:	vmovdqa %ymm0,-0x330(%rbp)
+   9c86d:	vmovdqa %ymm0,-0x310(%rbp)
+   9c875:	vmovdqa %ymm0,-0x2f0(%rbp)
+   9c87d:	vmovdqa %ymm0,-0x2d0(%rbp)
+   9c885:	vmovdqa %ymm0,-0x2b0(%rbp)
+   9c88d:	vmovdqa %ymm0,-0x290(%rbp)
+   9c895:	vmovdqa %ymm0,-0x270(%rbp)
+   9c89d:	vmovdqa %ymm0,-0x250(%rbp)
+   9c8a5:	jle    9c8f0 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x180>
+   9c8a7:	vzeroupper
+   9c8aa:	call   977f0 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitPencilmarkByBox(char const*, (anonymous namespace)::State&)>
+   9c8af:	xor    %edx,%edx
+   9c8b1:	test   %al,%al
+   9c8b3:	jne    9c8fe <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x18e>
+   9c8b5:	mov    %rdx,(%r14)
+   9c8b8:	mov    0x1a829(%rip),%rax        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9c8bf:	mov    -0x38(%rbp),%rdx
+   9c8c3:	sub    %fs:0x28,%rdx
+   9c8cc:	jne    9ddf0 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x1680>
+   9c8d2:	add    $0x420,%rsp
+   9c8d9:	pop    %rbx
+   9c8da:	pop    %r10
+   9c8dc:	pop    %r12
+   9c8de:	pop    %r13
+   9c8e0:	pop    %r14
+   9c8e2:	pop    %r15
+   9c8e4:	pop    %rbp
+   9c8e5:	lea    -0x8(%r10),%rsp
+   9c8e9:	ret
+   9c8ea:	nopw   0x0(%rax,%rax,1)
+   9c8f0:	vzeroupper
+   9c8f3:	call   9baa0 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)>
+   9c8f8:	xor    %edx,%edx
+   9c8fa:	test   %al,%al
+   9c8fc:	je     9c8b5 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x145>
+   9c8fe:	vmovdqa -0x410(%rbp),%xmm7
+   9c906:	vmovdqa -0x3f0(%rbp),%xmm6
+   9c90e:	vmovdqa -0x3d0(%rbp),%xmm5
+   9c916:	vmovdqa -0x3b0(%rbp),%xmm4
+   9c91e:	vmovq  %xmm7,%r15
+   9c923:	vpextrq $0x1,%xmm7,%r8
+   9c929:	vmovq  %xmm6,%rax
+   9c92e:	vmovdqa -0x390(%rbp),%xmm3
+   9c936:	popcnt %r15,%r15
+   9c93b:	popcnt %rax,%rax
+   9c940:	popcnt %r8,%r8
+   9c945:	add    %r15d,%r8d
+   9c948:	mov    %rax,-0x420(%rbp)
+   9c94f:	vmovq  %xmm5,%r13
+   9c954:	vmovd  %r8d,%xmm0
+   9c959:	mov    -0x420(%rbp),%r15d
+   9c960:	vpextrq $0x1,%xmm6,%rax
+   9c966:	vpextrq $0x1,%xmm5,%rdi
+   9c96c:	vmovq  %xmm4,%r11
+   9c971:	vmovdqa -0x370(%rbp),%xmm2
+   9c979:	vpextrq $0x1,%xmm4,%rcx
+   9c97f:	vmovq  %xmm3,%r10
+   9c984:	vpextrq $0x1,%xmm3,%rsi
+   9c98a:	popcnt %rax,%rax
+   9c98f:	popcnt %r13,%r13
+   9c994:	add    %r15d,%eax
+   9c997:	popcnt %rdi,%rdi
+   9c99c:	add    %r13d,%edi
+   9c99f:	vpinsrw $0x1,%eax,%xmm0,%xmm1
+   9c9a4:	vmovq  %xmm2,%r9
+   9c9a9:	vmovd  %edi,%xmm0
+   9c9ad:	popcnt %r11,%r11
+   9c9b2:	vpextrq $0x1,%xmm2,%rdx
+   9c9b8:	popcnt %rcx,%rcx
+   9c9bd:	popcnt %r10,%r10
+   9c9c2:	add    %r11d,%ecx
+   9c9c5:	popcnt %rsi,%rsi
+   9c9ca:	add    %r10d,%esi
+   9c9cd:	vpinsrw $0x1,%ecx,%xmm0,%xmm8
+   9c9d2:	mov    $0xffffffff,%eax
+   9c9d7:	vmovd  %esi,%xmm9
+   9c9db:	popcnt %r9,%r9
+   9c9e0:	popcnt %rdx,%rdx
+   9c9e5:	add    %r9d,%edx
+   9c9e8:	vpunpckldq %xmm8,%xmm1,%xmm1
+   9c9ed:	vpinsrw $0x1,%edx,%xmm9,%xmm0
+   9c9f2:	vmovd  %eax,%xmm8
+   9c9f6:	mov    $0xfffffff6,%eax
+   9c9fb:	vpunpckldq %xmm8,%xmm0,%xmm0
+   9ca00:	vpunpcklqdq %xmm0,%xmm1,%xmm1
+   9ca04:	vmovd  %eax,%xmm0
+   9ca08:	vpbroadcastw %xmm0,%xmm0
+   9ca0d:	vpaddw %xmm1,%xmm0,%xmm0
+   9ca11:	vphminposuw %xmm0,%xmm0
+   9ca16:	vmovd  %xmm0,%eax
+   9ca1a:	test   $0xff,%ah
+   9ca1d:	jne    9cf30 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x7c0>
+   9ca23:	shr    $0x10,%eax
+   9ca26:	lea    0x1eb53(%rip),%rsi        # bb580 <(anonymous namespace)::tables>
+   9ca2d:	vmovdqa -0x96945(%rip),%xmm8        # 60f0 <__abi_tag+0x5df4>
+   9ca35:	mov    %eax,%edx
+   9ca37:	movslq 0x18dc(%rsi,%rdx,4),%r15
+   9ca3f:	movslq 0x18b8(%rsi,%rdx,4),%rdx
+   9ca47:	lea    (%rdx,%rdx,2),%rdx
+   9ca4b:	mov    %r15d,-0x420(%rbp)
+   9ca52:	add    %r15,%rdx
+   9ca55:	shl    $0x5,%rdx
+   9ca59:	vmovdqa -0x410(%rbp,%rdx,1),%xmm0
+   9ca62:	vpshufb %xmm8,%xmm0,%xmm1
+   9ca67:	vpand  %xmm1,%xmm0,%xmm11
+   9ca6b:	vpor   %xmm1,%xmm0,%xmm0
+   9ca6f:	vpshufb %xmm8,%xmm1,%xmm1
+   9ca74:	vpand  %xmm1,%xmm11,%xmm9
+   9ca78:	vpand  %xmm1,%xmm0,%xmm10
+   9ca7c:	vpor   %xmm1,%xmm0,%xmm0
+   9ca80:	vpshufb %xmm8,%xmm1,%xmm1
+   9ca85:	vpor   %xmm11,%xmm10,%xmm10
+   9ca8a:	vpand  %xmm1,%xmm0,%xmm11
+   9ca8e:	vpshufb %xmm8,%xmm1,%xmm12
+   9ca93:	vpand  %xmm1,%xmm10,%xmm14
+   9ca97:	vpor   %xmm10,%xmm11,%xmm11
+   9ca9c:	vpor   %xmm1,%xmm0,%xmm0
+   9caa0:	vpor   %xmm9,%xmm14,%xmm14
+   9caa5:	vpand  %xmm12,%xmm11,%xmm13
+   9caaa:	vpand  %xmm12,%xmm0,%xmm10
+   9caaf:	vpand  %xmm1,%xmm9,%xmm1
+   9cab3:	vpor   %xmm14,%xmm13,%xmm13
+   9cab8:	vpor   %xmm11,%xmm10,%xmm10
+   9cabd:	vpand  %xmm12,%xmm14,%xmm14
+   9cac2:	vpshufb %xmm8,%xmm12,%xmm11
+   9cac7:	vpor   %xmm14,%xmm1,%xmm1
+   9cacc:	vpor   %xmm12,%xmm0,%xmm0
+   9cad1:	vpand  %xmm11,%xmm13,%xmm9
+   9cad6:	vpand  %xmm11,%xmm0,%xmm0
+   9cadb:	vpor   %xmm9,%xmm1,%xmm1
+   9cae0:	vpand  %xmm11,%xmm10,%xmm9
+   9cae5:	vpor   %xmm10,%xmm0,%xmm0
+   9caea:	vpor   %xmm13,%xmm9,%xmm9
+   9caef:	vpandn %xmm0,%xmm9,%xmm0
+   9caf3:	vptest %xmm0,%xmm0
+   9caf8:	jne    9cb0a <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x39a>
+   9cafa:	vpandn %xmm9,%xmm1,%xmm0
+   9caff:	vptest %xmm0,%xmm0
+   9cb04:	je     9dd8c <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x161c>
+   9cb0a:	vpcmpeqd %xmm1,%xmm1,%xmm1
+   9cb0e:	vpsignw %xmm1,%xmm0,%xmm1
+   9cb13:	vpand  %xmm1,%xmm0,%xmm1
+   9cb17:	cmp    $0x2,%eax
+   9cb1a:	ja     9d168 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x9f8>
+   9cb20:	vmovdqa %xmm5,-0x1f0(%rbp)
+   9cb28:	mov    %r15,%rax
+   9cb2b:	vmovdqa -0x3c0(%rbp),%xmm5
+   9cb33:	vpxor  %xmm0,%xmm0,%xmm0
+   9cb37:	vmovdqa %xmm4,-0x1d0(%rbp)
+   9cb3f:	shl    $0x5,%rax
+   9cb43:	xor    %edx,%edx
+   9cb45:	vmovdqa -0x3a0(%rbp),%xmm4
+   9cb4d:	vmovdqa %xmm6,-0x210(%rbp)
+   9cb55:	lea    -0x230(%rbp),%r13
+   9cb5c:	vmovdqa -0x3e0(%rbp),%xmm6
+   9cb64:	vpand  -0x410(%rbp,%rax,1),%xmm1,%xmm1
+   9cb6d:	vmovdqa %xmm5,-0x1e0(%rbp)
+   9cb75:	vmovdqa -0x350(%rbp),%ymm5
+   9cb7d:	mov    %r13,%rdi
+   9cb80:	vmovdqa %xmm4,-0x1c0(%rbp)
+   9cb88:	vmovdqa -0x380(%rbp),%xmm4
+   9cb90:	vpcmpgtq %xmm0,%xmm1,%xmm0
+   9cb95:	vmovdqa %xmm3,-0x1b0(%rbp)
+   9cb9d:	vmovdqa -0x360(%rbp),%xmm3
+   9cba5:	vmovdqa %xmm7,-0x230(%rbp)
+   9cbad:	vmovdqa -0x400(%rbp),%xmm7
+   9cbb5:	vmovdqa %xmm6,-0x200(%rbp)
+   9cbbd:	vmovdqa -0x310(%rbp),%ymm6
+   9cbc5:	vmovdqa %xmm4,-0x1a0(%rbp)
+   9cbcd:	vmovdqa -0x330(%rbp),%ymm4
+   9cbd5:	vmovdqa %xmm2,-0x190(%rbp)
+   9cbdd:	vmovdqa -0x2b0(%rbp),%ymm2
+   9cbe5:	vmovdqa %xmm3,-0x180(%rbp)
+   9cbed:	vmovdqa -0x2f0(%rbp),%ymm3
+   9cbf5:	vmovdqa %ymm5,-0x170(%rbp)
+   9cbfd:	vmovdqa -0x2d0(%rbp),%ymm5
+   9cc05:	vmovdqa %xmm7,-0x220(%rbp)
+   9cc0d:	vmovdqa %ymm5,-0xf0(%rbp)
+   9cc15:	vmovdqa %ymm6,-0x130(%rbp)
+   9cc1d:	vmovdqa %ymm3,-0x110(%rbp)
+   9cc25:	vmovdqa %ymm2,-0xd0(%rbp)
+   9cc2d:	vpslldq $0x1,%xmm0,%xmm2
+   9cc32:	movq   $0x1,0x1a4b3(%rip)        # b70f0 <(anonymous namespace)::solver_last+0x1f0>
+   9cc3d:	vmovdqa %ymm4,-0x150(%rbp)
+   9cc45:	vmovdqa -0x290(%rbp),%ymm4
+   9cc4d:	vmovdqa -0x250(%rbp),%ymm3
+   9cc55:	vmovdqa -0x270(%rbp),%ymm6
+   9cc5d:	mov    -0x420(%rbp),%esi
+   9cc63:	vmovdqa %xmm1,-0x440(%rbp)
+   9cc6b:	vmovdqa %ymm3,-0x70(%rbp)
+   9cc70:	vpsrlq $0x3f,%xmm0,%xmm3
+   9cc75:	vpandn %xmm3,%xmm2,%xmm2
+   9cc79:	vmovdqa %ymm4,-0xb0(%rbp)
+   9cc81:	vpsubq %xmm2,%xmm1,%xmm2
+   9cc85:	vmovdqa %ymm6,-0x90(%rbp)
+   9cc8d:	vpand  %xmm1,%xmm2,%xmm2
+   9cc91:	vpor   -0x220(%rbp,%rax,1),%xmm2,%xmm0
+   9cc9a:	vmovdqa %xmm2,-0x430(%rbp)
+   9cca2:	vmovdqa %xmm0,-0x220(%rbp,%rax,1)
+   9ccab:	vzeroupper
+   9ccae:	call   96580 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<0>((anonymous namespace)::State&, int, int)>
+   9ccb3:	vmovdqa -0x430(%rbp),%xmm2
+   9ccbb:	vmovdqa -0x440(%rbp),%xmm1
+   9ccc3:	test   %al,%al
+   9ccc5:	vmovdqa -0x96bdd(%rip),%xmm8        # 60f0 <__abi_tag+0x5df4>
+   9cccd:	je     9d56d <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0xdfd>
+   9ccd3:	mov    -0x1f0(%rbp),%rdx
+   9ccda:	xor    %ecx,%ecx
+   9ccdc:	xor    %r9d,%r9d
+   9ccdf:	xor    %r11d,%r11d
+   9cce2:	mov    -0x210(%rbp),%rdi
+   9cce9:	mov    -0x208(%rbp),%rax
+   9ccf0:	xor    %r10d,%r10d
+   9ccf3:	popcnt %rdx,%rcx
+   9ccf8:	mov    -0x1e8(%rbp),%rdx
+   9ccff:	mov    %rcx,-0x430(%rbp)
+   9cd06:	xor    %ecx,%ecx
+   9cd08:	popcnt %rdi,%rdi
+   9cd0d:	mov    -0x230(%rbp),%r8
+   9cd14:	popcnt %rax,%rax
+   9cd19:	mov    -0x228(%rbp),%rsi
+   9cd20:	popcnt %rdx,%r9
+   9cd25:	mov    -0x1d0(%rbp),%rdx
+   9cd2c:	add    %edi,%eax
+   9cd2e:	mov    -0x430(%rbp),%edi
+   9cd34:	popcnt %r8,%r8
+   9cd39:	popcnt %rsi,%rsi
+   9cd3e:	add    %r8d,%esi
+   9cd41:	popcnt %rdx,%rdx
+   9cd46:	mov    %rdx,-0x440(%rbp)
+   9cd4d:	add    %edi,%r9d
+   9cd50:	mov    -0x1c8(%rbp),%rdx
+   9cd57:	mov    -0x440(%rbp),%r8d
+   9cd5e:	vmovd  %esi,%xmm0
+   9cd62:	popcnt %rdx,%r11
+   9cd67:	mov    -0x1b0(%rbp),%rdx
+   9cd6e:	mov    %r11,-0x448(%rbp)
+   9cd75:	xor    %r11d,%r11d
+   9cd78:	mov    -0x448(%rbp),%edi
+   9cd7e:	vpinsrw $0x1,%eax,%xmm0,%xmm3
+   9cd83:	vmovd  %r9d,%xmm0
+   9cd88:	mov    $0xffffffff,%eax
+   9cd8d:	popcnt %rdx,%rcx
+   9cd92:	mov    -0x1a8(%rbp),%rdx
+   9cd99:	add    %r8d,%edi
+   9cd9c:	popcnt %rdx,%r11
+   9cda1:	mov    -0x190(%rbp),%rdx
+   9cda8:	lea    (%r11,%rcx,1),%r8d
+   9cdac:	vpinsrw $0x1,%edi,%xmm0,%xmm4
+   9cdb1:	vmovd  %r8d,%xmm5
+   9cdb6:	vpunpckldq %xmm4,%xmm3,%xmm3
+   9cdba:	vmovd  %eax,%xmm4
+   9cdbe:	mov    $0xfffffff6,%eax
+   9cdc3:	popcnt %rdx,%r10
+   9cdc8:	mov    -0x188(%rbp),%rdx
+   9cdcf:	popcnt %rdx,%rdx
+   9cdd4:	add    %r10d,%edx
+   9cdd7:	vpinsrw $0x1,%edx,%xmm5,%xmm0
+   9cddc:	vpunpckldq %xmm4,%xmm0,%xmm0
+   9cde0:	vpunpcklqdq %xmm0,%xmm3,%xmm3
+   9cde4:	vmovd  %eax,%xmm0
+   9cde8:	vpbroadcastw %xmm0,%xmm0
+   9cded:	vpaddw %xmm3,%xmm0,%xmm0
+   9cdf1:	vphminposuw %xmm0,%xmm0
+   9cdf6:	vmovd  %xmm0,%eax
+   9cdfa:	test   $0xff,%ah
+   9cdfd:	jne    9db33 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x13c3>
+   9ce03:	shr    $0x10,%eax
+   9ce06:	lea    0x1e773(%rip),%rcx        # bb580 <(anonymous namespace)::tables>
+   9ce0d:	mov    %eax,%edx
+   9ce0f:	movslq 0x18dc(%rcx,%rdx,4),%rsi
+   9ce17:	movslq 0x18b8(%rcx,%rdx,4),%rdx
+   9ce1f:	lea    (%rdx,%rdx,2),%rdx
+   9ce23:	mov    %rsi,%rdi
+   9ce26:	add    %rsi,%rdx
+   9ce29:	shl    $0x5,%rdx
+   9ce2d:	vmovdqa -0x230(%rbp,%rdx,1),%xmm0
+   9ce36:	vpshufb %xmm8,%xmm0,%xmm3
+   9ce3b:	vpand  %xmm3,%xmm0,%xmm4
+   9ce3f:	vpor   %xmm3,%xmm0,%xmm5
+   9ce43:	vpshufb %xmm8,%xmm3,%xmm0
+   9ce48:	vpand  %xmm0,%xmm4,%xmm3
+   9ce4c:	vpand  %xmm0,%xmm5,%xmm6
+   9ce50:	vpor   %xmm0,%xmm5,%xmm5
+   9ce54:	vpshufb %xmm8,%xmm0,%xmm0
+   9ce59:	vpor   %xmm4,%xmm6,%xmm6
+   9ce5d:	vpand  %xmm0,%xmm5,%xmm7
+   9ce61:	vpshufb %xmm8,%xmm0,%xmm9
+   9ce66:	vpand  %xmm0,%xmm6,%xmm4
+   9ce6a:	vpor   %xmm6,%xmm7,%xmm7
+   9ce6e:	vpor   %xmm0,%xmm5,%xmm5
+   9ce72:	vpor   %xmm3,%xmm4,%xmm4
+   9ce76:	vpand  %xmm9,%xmm7,%xmm10
+   9ce7b:	vpand  %xmm9,%xmm5,%xmm6
+   9ce80:	vpand  %xmm0,%xmm3,%xmm3
+   9ce84:	vpor   %xmm4,%xmm10,%xmm10
+   9ce88:	vpor   %xmm7,%xmm6,%xmm6
+   9ce8c:	vpand  %xmm9,%xmm4,%xmm4
+   9ce91:	vpshufb %xmm8,%xmm9,%xmm7
+   9ce96:	vpor   %xmm4,%xmm3,%xmm0
+   9ce9a:	vpand  %xmm7,%xmm10,%xmm3
+   9ce9e:	vpand  %xmm7,%xmm6,%xmm4
+   9cea2:	vpor   %xmm3,%xmm0,%xmm3
+   9cea6:	vpor   %xmm9,%xmm5,%xmm0
+   9ceab:	vpor   %xmm10,%xmm4,%xmm4
+   9ceb0:	vpand  %xmm7,%xmm0,%xmm0
+   9ceb4:	vpor   %xmm6,%xmm0,%xmm0
+   9ceb8:	vpandn %xmm0,%xmm4,%xmm0
+   9cebc:	vptest %xmm0,%xmm0
+   9cec1:	jne    9dd9e <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x162e>
+   9cec7:	vpandn %xmm4,%xmm3,%xmm4
+   9cecb:	vpcmpeqd %xmm0,%xmm0,%xmm0
+   9cecf:	vptest %xmm4,%xmm4
+   9ced4:	je     9dde2 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x1672>
+   9ceda:	vpsignw %xmm0,%xmm4,%xmm0
+   9cedf:	vpand  %xmm0,%xmm4,%xmm0
+   9cee3:	vmovdqa %xmm2,-0x440(%rbp)
+   9ceeb:	mov    %r13,%rsi
+   9ceee:	vmovdqa %xmm1,-0x430(%rbp)
+   9cef6:	cmp    $0x2,%eax
+   9cef9:	ja     9dd64 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x15f4>
+   9ceff:	call   988c0 <void (anonymous namespace)::SolverDpllTriadSimd<1>::BranchOnBandAndValue<0>(int, Bitvec08x16 const&, (anonymous namespace)::State&) [clone .constprop.0] [clone .isra.0]>
+   9cf04:	mov    0x1a1dd(%rip),%r13        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9cf0b:	mov    0x1a1ce(%rip),%r12        # b70e0 <(anonymous namespace)::solver_last+0x1e0>
+   9cf12:	vmovdqa -0x430(%rbp),%xmm1
+   9cf1a:	vmovdqa -0x440(%rbp),%xmm2
+   9cf22:	jmp    9dc31 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x14c1>
+   9cf27:	nopw   0x0(%rax,%rax,1)
+   9cf30:	vmovdqa -0x410(%rbp),%ymm6
+   9cf38:	vmovdqa -0x3f0(%rbp),%ymm5
+   9cf40:	movq   $0x1,0x1a19d(%rip)        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9cf4b:	vmovdqa -0x330(%rbp),%ymm4
+   9cf53:	vmovdqa -0x2d0(%rbp),%ymm3
+   9cf5b:	vmovdqa %ymm6,0x19f9d(%rip)        # b6f00 <(anonymous namespace)::solver_last>
+   9cf63:	vmovdqa -0x3d0(%rbp),%ymm6
+   9cf6b:	vmovdqa %ymm5,0x19fad(%rip)        # b6f20 <(anonymous namespace)::solver_last+0x20>
+   9cf73:	vmovdqa -0x3b0(%rbp),%ymm5
+   9cf7b:	vmovdqa %ymm6,0x19fbd(%rip)        # b6f40 <(anonymous namespace)::solver_last+0x40>
+   9cf83:	vmovdqa -0x390(%rbp),%ymm6
+   9cf8b:	vmovdqa %ymm5,0x19fcd(%rip)        # b6f60 <(anonymous namespace)::solver_last+0x60>
+   9cf93:	vmovdqa -0x370(%rbp),%ymm5
+   9cf9b:	vmovdqa %ymm6,0x19fdd(%rip)        # b6f80 <(anonymous namespace)::solver_last+0x80>
+   9cfa3:	vmovdqa -0x350(%rbp),%ymm6
+   9cfab:	vmovdqa %ymm5,0x19fed(%rip)        # b6fa0 <(anonymous namespace)::solver_last+0xa0>
+   9cfb3:	vmovdqa -0x310(%rbp),%ymm5
+   9cfbb:	vmovdqa %ymm6,0x19ffd(%rip)        # b6fc0 <(anonymous namespace)::solver_last+0xc0>
+   9cfc3:	vmovdqa -0x2f0(%rbp),%ymm6
+   9cfcb:	vmovdqa %ymm4,0x1a00d(%rip)        # b6fe0 <(anonymous namespace)::solver_last+0xe0>
+   9cfd3:	vmovdqa -0x2b0(%rbp),%ymm4
+   9cfdb:	vmovdqa %ymm5,0x1a01d(%rip)        # b7000 <(anonymous namespace)::solver_last+0x100>
+   9cfe3:	vmovdqa -0x290(%rbp),%ymm5
+   9cfeb:	vmovdqa %ymm6,0x1a02d(%rip)        # b7020 <(anonymous namespace)::solver_last+0x120>
+   9cff3:	vmovdqa -0x270(%rbp),%ymm6
+   9cffb:	vmovdqa %ymm3,0x1a03d(%rip)        # b7040 <(anonymous namespace)::solver_last+0x140>
+   9d003:	vmovdqa -0x250(%rbp),%ymm3
+   9d00b:	vmovdqa %ymm4,0x1a04d(%rip)        # b7060 <(anonymous namespace)::solver_last+0x160>
+   9d013:	vmovdqa %ymm5,0x1a065(%rip)        # b7080 <(anonymous namespace)::solver_last+0x180>
+   9d01b:	vmovdqa %ymm6,0x1a07d(%rip)        # b70a0 <(anonymous namespace)::solver_last+0x1a0>
+   9d023:	vmovdqa %ymm3,0x1a095(%rip)        # b70c0 <(anonymous namespace)::solver_last+0x1c0>
+   9d02b:	lea    0x19f8e(%rip),%rdi        # b6fc0 <(anonymous namespace)::solver_last+0xc0>
+   9d032:	lea    0x1fe23(%rip),%rsi        # bce5c <(anonymous namespace)::tables+0x18dc>
+   9d039:	mov    $0xffffffff,%ecx
+   9d03e:	lea    0x120(%rdi),%r8
+   9d045:	nopl   (%rax)
+   9d048:	mov    -0x24(%rsi),%r10d
+   9d04c:	vmovdqa (%rdi),%xmm0
+   9d050:	xor    %r12d,%r12d
+   9d053:	mov    (%rsi),%r11d
+   9d056:	vmovdqa (%rdi),%ymm7
+   9d05a:	lea    (%r10,%r10,2),%r10d
+   9d05e:	vmovq  %xmm0,%rdx
+   9d063:	vpextrq $0x1,%xmm0,%rax
+   9d069:	lea    (%r11,%r11,2),%r11d
+   9d06d:	lea    (%r10,%r10,8),%r10d
+   9d071:	vextracti128 $0x1,%ymm7,%xmm0
+   9d077:	add    %r11d,%r10d
+   9d07a:	tzcnt  %edx,%r12d
+   9d07f:	vmovq  %xmm0,%r9
+   9d084:	cmovb  %ecx,%r12d
+   9d088:	movslq %r10d,%r11
+   9d08b:	add    $0x31,%r12d
+   9d08f:	mov    %r12b,(%rbx,%r11,1)
+   9d093:	mov    %rdx,%r12
+   9d096:	shr    $0x10,%r12
+   9d09a:	tzcnt  %r12d,%r12d
+   9d09f:	cmovb  %ecx,%r12d
+   9d0a3:	shr    $0x20,%rdx
+   9d0a7:	add    $0x31,%r12d
+   9d0ab:	tzcnt  %edx,%edx
+   9d0af:	cmovb  %ecx,%edx
+   9d0b2:	mov    %r12b,0x1(%rbx,%r11,1)
+   9d0b7:	add    $0x31,%edx
+   9d0ba:	mov    %dl,0x2(%rbx,%r11,1)
+   9d0bf:	xor    %edx,%edx
+   9d0c1:	lea    0x9(%r10),%r11d
+   9d0c5:	tzcnt  %eax,%edx
+   9d0c9:	movslq %r11d,%r11
+   9d0cc:	cmovb  %ecx,%edx
+   9d0cf:	add    $0x31,%edx
+   9d0d2:	mov    %dl,(%rbx,%r11,1)
+   9d0d6:	mov    %rax,%rdx
+   9d0d9:	shr    $0x10,%rdx
+   9d0dd:	tzcnt  %edx,%edx
+   9d0e1:	cmovb  %ecx,%edx
+   9d0e4:	shr    $0x20,%rax
+   9d0e8:	add    $0x31,%edx
+   9d0eb:	mov    %dl,0x1(%rbx,%r11,1)
+   9d0f0:	xor    %edx,%edx
+   9d0f2:	tzcnt  %eax,%edx
+   9d0f6:	cmovb  %ecx,%edx
+   9d0f9:	xor    %eax,%eax
+   9d0fb:	add    $0x31,%edx
+   9d0fe:	tzcnt  %r9d,%eax
+   9d103:	cmovb  %ecx,%eax
+   9d106:	add    $0x12,%r10d
+   9d10a:	mov    %dl,0x2(%rbx,%r11,1)
+   9d10f:	movslq %r10d,%r10
+   9d112:	add    $0x31,%eax
+   9d115:	mov    %al,(%rbx,%r10,1)
+   9d119:	mov    %r9,%rax
+   9d11c:	shr    $0x10,%rax
+   9d120:	tzcnt  %eax,%eax
+   9d124:	cmovb  %ecx,%eax
+   9d127:	add    $0x31,%eax
+   9d12a:	mov    %al,0x1(%rbx,%r10,1)
+   9d12f:	mov    %r9,%rax
+   9d132:	shr    $0x20,%rax
+   9d136:	tzcnt  %eax,%eax
+   9d13a:	cmovb  %ecx,%eax
+   9d13d:	add    $0x20,%rdi
+   9d141:	add    $0x4,%rsi
+   9d145:	add    $0x31,%eax
+   9d148:	mov    %al,0x2(%rbx,%r10,1)
+   9d14d:	cmp    %rdi,%r8
+   9d150:	jne    9d048 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8d8>
+   9d156:	mov    0x19f93(%rip),%rdx        # b70f0 <(anonymous namespace)::solver_last+0x1f0>
+   9d15d:	vzeroupper
+   9d160:	jmp    9c8b5 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x145>
+   9d165:	nopl   (%rax)
+   9d168:	vmovdqa %xmm5,-0x1f0(%rbp)
+   9d170:	lea    0x3(%r15),%rax
+   9d174:	vmovdqa -0x3c0(%rbp),%xmm5
+   9d17c:	vpxor  %xmm0,%xmm0,%xmm0
+   9d180:	shl    $0x5,%rax
+   9d184:	vmovdqa %xmm6,-0x210(%rbp)
+   9d18c:	vmovdqa -0x3e0(%rbp),%xmm6
+   9d194:	lea    -0x230(%rbp),%r13
+   9d19b:	vmovdqa %xmm5,-0x1e0(%rbp)
+   9d1a3:	xor    %edx,%edx
+   9d1a5:	mov    %r13,%rdi
+   9d1a8:	vmovdqa -0x350(%rbp),%ymm5
+   9d1b0:	vmovdqa %xmm4,-0x1d0(%rbp)
+   9d1b8:	vmovdqa -0x3a0(%rbp),%xmm4
+   9d1c0:	vpand  -0x410(%rbp,%rax,1),%xmm1,%xmm1
+   9d1c9:	vmovdqa %xmm3,-0x1b0(%rbp)
+   9d1d1:	vmovdqa -0x380(%rbp),%xmm3
+   9d1d9:	vmovdqa %xmm2,-0x190(%rbp)
+   9d1e1:	vmovdqa -0x360(%rbp),%xmm2
+   9d1e9:	vpcmpgtq %xmm0,%xmm1,%xmm0
+   9d1ee:	vmovdqa %xmm7,-0x230(%rbp)
+   9d1f6:	vmovdqa -0x400(%rbp),%xmm7
+   9d1fe:	vmovdqa %xmm6,-0x200(%rbp)
+   9d206:	vmovdqa -0x2f0(%rbp),%ymm6
+   9d20e:	vmovdqa %xmm4,-0x1c0(%rbp)
+   9d216:	vmovdqa -0x310(%rbp),%ymm4
+   9d21e:	vmovdqa %xmm3,-0x1a0(%rbp)
+   9d226:	vmovdqa -0x2d0(%rbp),%ymm3
+   9d22e:	vmovdqa %xmm2,-0x180(%rbp)
+   9d236:	vmovdqa -0x330(%rbp),%ymm2
+   9d23e:	vmovdqa %ymm5,-0x170(%rbp)
+   9d246:	vmovdqa -0x2b0(%rbp),%ymm5
+   9d24e:	vmovdqa %xmm7,-0x220(%rbp)
+   9d256:	vmovdqa %ymm5,-0xd0(%rbp)
+   9d25e:	vmovdqa %ymm4,-0x130(%rbp)
+   9d266:	vmovdqa %ymm6,-0x110(%rbp)
+   9d26e:	vmovdqa %ymm3,-0xf0(%rbp)
+   9d276:	vpsrlq $0x3f,%xmm0,%xmm3
+   9d27b:	movq   $0x1,0x19e6a(%rip)        # b70f0 <(anonymous namespace)::solver_last+0x1f0>
+   9d286:	vmovdqa %ymm2,-0x150(%rbp)
+   9d28e:	vmovdqa -0x290(%rbp),%ymm2
+   9d296:	vmovdqa -0x270(%rbp),%ymm4
+   9d29e:	vmovdqa -0x250(%rbp),%ymm6
+   9d2a6:	mov    -0x420(%rbp),%esi
+   9d2ac:	vmovdqa %xmm1,-0x440(%rbp)
+   9d2b4:	vmovdqa %ymm2,-0xb0(%rbp)
+   9d2bc:	vpslldq $0x1,%xmm0,%xmm2
+   9d2c1:	vpandn %xmm3,%xmm2,%xmm2
+   9d2c5:	vmovdqa %ymm4,-0x90(%rbp)
+   9d2cd:	vpsubq %xmm2,%xmm1,%xmm2
+   9d2d1:	vmovdqa %ymm6,-0x70(%rbp)
+   9d2d6:	vpand  %xmm1,%xmm2,%xmm2
+   9d2da:	vpor   -0x220(%rbp,%rax,1),%xmm2,%xmm0
+   9d2e3:	vmovdqa %xmm2,-0x430(%rbp)
+   9d2eb:	vmovdqa %xmm0,-0x220(%rbp,%rax,1)
+   9d2f4:	vzeroupper
+   9d2f7:	call   96ad0 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<1>((anonymous namespace)::State&, int, int)>
+   9d2fc:	vmovdqa -0x430(%rbp),%xmm2
+   9d304:	vmovdqa -0x440(%rbp),%xmm1
+   9d30c:	test   %al,%al
+   9d30e:	vmovdqa -0x97226(%rip),%xmm8        # 60f0 <__abi_tag+0x5df4>
+   9d316:	je     9d7c8 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x1058>
+   9d31c:	mov    -0x1f0(%rbp),%rdx
+   9d323:	xor    %ecx,%ecx
+   9d325:	xor    %r9d,%r9d
+   9d328:	xor    %r11d,%r11d
+   9d32b:	mov    -0x210(%rbp),%rdi
+   9d332:	mov    -0x208(%rbp),%rax
+   9d339:	xor    %r10d,%r10d
+   9d33c:	popcnt %rdx,%rcx
+   9d341:	mov    -0x1e8(%rbp),%rdx
+   9d348:	mov    %rcx,-0x430(%rbp)
+   9d34f:	xor    %ecx,%ecx
+   9d351:	popcnt %rdi,%rdi
+   9d356:	mov    -0x230(%rbp),%r8
+   9d35d:	popcnt %rax,%rax
+   9d362:	mov    -0x228(%rbp),%rsi
+   9d369:	popcnt %rdx,%r9
+   9d36e:	mov    -0x1d0(%rbp),%rdx
+   9d375:	add    %edi,%eax
+   9d377:	mov    -0x430(%rbp),%edi
+   9d37d:	popcnt %r8,%r8
+   9d382:	popcnt %rsi,%rsi
+   9d387:	add    %r8d,%esi
+   9d38a:	popcnt %rdx,%rdx
+   9d38f:	mov    %rdx,-0x440(%rbp)
+   9d396:	add    %edi,%r9d
+   9d399:	mov    -0x1c8(%rbp),%rdx
+   9d3a0:	mov    -0x440(%rbp),%r8d
+   9d3a7:	vmovd  %esi,%xmm0
+   9d3ab:	popcnt %rdx,%r11
+   9d3b0:	mov    -0x1b0(%rbp),%rdx
+   9d3b7:	mov    %r11,-0x448(%rbp)
+   9d3be:	xor    %r11d,%r11d
+   9d3c1:	mov    -0x448(%rbp),%edi
+   9d3c7:	vpinsrw $0x1,%eax,%xmm0,%xmm3
+   9d3cc:	vmovd  %r9d,%xmm0
+   9d3d1:	mov    $0xffffffff,%eax
+   9d3d6:	popcnt %rdx,%rcx
+   9d3db:	mov    -0x1a8(%rbp),%rdx
+   9d3e2:	add    %r8d,%edi
+   9d3e5:	popcnt %rdx,%r11
+   9d3ea:	mov    -0x190(%rbp),%rdx
+   9d3f1:	lea    (%r11,%rcx,1),%r8d
+   9d3f5:	vpinsrw $0x1,%edi,%xmm0,%xmm4
+   9d3fa:	vmovd  %r8d,%xmm5
+   9d3ff:	vpunpckldq %xmm4,%xmm3,%xmm3
+   9d403:	vmovd  %eax,%xmm4
+   9d407:	mov    $0xfffffff6,%eax
+   9d40c:	popcnt %rdx,%r10
+   9d411:	mov    -0x188(%rbp),%rdx
+   9d418:	popcnt %rdx,%rdx
+   9d41d:	add    %r10d,%edx
+   9d420:	vpinsrw $0x1,%edx,%xmm5,%xmm0
+   9d425:	vpunpckldq %xmm4,%xmm0,%xmm0
+   9d429:	vpunpcklqdq %xmm0,%xmm3,%xmm3
+   9d42d:	vmovd  %eax,%xmm0
+   9d431:	vpbroadcastw %xmm0,%xmm0
+   9d436:	vpaddw %xmm3,%xmm0,%xmm0
+   9d43a:	vphminposuw %xmm0,%xmm0
+   9d43f:	vmovd  %xmm0,%eax
+   9d443:	test   $0xff,%ah
+   9d446:	jne    9da24 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x12b4>
+   9d44c:	shr    $0x10,%eax
+   9d44f:	lea    0x1e12a(%rip),%rcx        # bb580 <(anonymous namespace)::tables>
+   9d456:	mov    %eax,%edx
+   9d458:	movslq 0x18dc(%rcx,%rdx,4),%rsi
+   9d460:	movslq 0x18b8(%rcx,%rdx,4),%rdx
+   9d468:	lea    (%rdx,%rdx,2),%rdx
+   9d46c:	mov    %rsi,%rdi
+   9d46f:	add    %rsi,%rdx
+   9d472:	shl    $0x5,%rdx
+   9d476:	vmovdqa -0x230(%rbp,%rdx,1),%xmm0
+   9d47f:	vpshufb %xmm8,%xmm0,%xmm4
+   9d484:	vpand  %xmm4,%xmm0,%xmm5
+   9d488:	vpor   %xmm4,%xmm0,%xmm0
+   9d48c:	vpshufb %xmm8,%xmm4,%xmm4
+   9d491:	vpand  %xmm4,%xmm5,%xmm3
+   9d495:	vpand  %xmm4,%xmm0,%xmm6
+   9d499:	vpor   %xmm4,%xmm0,%xmm0
+   9d49d:	vpshufb %xmm8,%xmm4,%xmm4
+   9d4a2:	vpor   %xmm5,%xmm6,%xmm6
+   9d4a6:	vpand  %xmm4,%xmm0,%xmm5
+   9d4aa:	vpand  %xmm4,%xmm6,%xmm10
+   9d4ae:	vpor   %xmm4,%xmm0,%xmm0
+   9d4b2:	vpor   %xmm6,%xmm5,%xmm5
+   9d4b6:	vpshufb %xmm8,%xmm4,%xmm6
+   9d4bb:	vpor   %xmm3,%xmm10,%xmm10
+   9d4bf:	vpand  %xmm6,%xmm0,%xmm7
+   9d4c3:	vpand  %xmm6,%xmm5,%xmm9
+   9d4c7:	vpand  %xmm4,%xmm3,%xmm3
+   9d4cb:	vpor   %xmm5,%xmm7,%xmm5
+   9d4cf:	vpor   %xmm10,%xmm9,%xmm9
+   9d4d4:	vpshufb %xmm8,%xmm6,%xmm7
+   9d4d9:	vpand  %xmm6,%xmm10,%xmm4
+   9d4dd:	vpor   %xmm6,%xmm0,%xmm0
+   9d4e1:	vpor   %xmm4,%xmm3,%xmm3
+   9d4e5:	vpand  %xmm7,%xmm9,%xmm4
+   9d4e9:	vpand  %xmm7,%xmm0,%xmm0
+   9d4ed:	vpor   %xmm4,%xmm3,%xmm3
+   9d4f1:	vpand  %xmm7,%xmm5,%xmm4
+   9d4f5:	vpor   %xmm5,%xmm0,%xmm0
+   9d4f9:	vpor   %xmm9,%xmm4,%xmm4
+   9d4fe:	vpandn %xmm0,%xmm4,%xmm0
+   9d502:	vptest %xmm0,%xmm0
+   9d507:	jne    9ddc2 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x1652>
+   9d50d:	vpandn %xmm4,%xmm3,%xmm4
+   9d511:	vpcmpeqd %xmm0,%xmm0,%xmm0
+   9d515:	vptest %xmm4,%xmm4
+   9d51a:	je     9ddd4 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x1664>
+   9d520:	vpsignw %xmm0,%xmm4,%xmm0
+   9d525:	vpand  %xmm0,%xmm4,%xmm0
+   9d529:	vmovdqa %xmm2,-0x440(%rbp)
+   9d531:	mov    %r13,%rsi
+   9d534:	vmovdqa %xmm1,-0x430(%rbp)
+   9d53c:	cmp    $0x2,%eax
+   9d53f:	ja     9dd3c <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x15cc>
+   9d545:	call   988c0 <void (anonymous namespace)::SolverDpllTriadSimd<1>::BranchOnBandAndValue<0>(int, Bitvec08x16 const&, (anonymous namespace)::State&) [clone .constprop.0] [clone .isra.0]>
+   9d54a:	mov    0x19b97(%rip),%r13        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9d551:	mov    0x19b88(%rip),%r12        # b70e0 <(anonymous namespace)::solver_last+0x1e0>
+   9d558:	vmovdqa -0x430(%rbp),%xmm1
+   9d560:	vmovdqa -0x440(%rbp),%xmm2
+   9d568:	jmp    9db22 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x13b2>
+   9d56d:	xor    %r13d,%r13d
+   9d570:	shl    $0x5,%r15
+   9d574:	vpxor  %xmm2,%xmm1,%xmm0
+   9d578:	mov    -0x420(%rbp),%esi
+   9d57e:	xor    %edx,%edx
+   9d580:	vpor   -0x400(%rbp,%r15,1),%xmm0,%xmm0
+   9d58a:	mov    -0x418(%rbp),%rdi
+   9d591:	vmovdqa %xmm0,-0x400(%rbp,%r15,1)
+   9d59b:	call   96580 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<0>((anonymous namespace)::State&, int, int)>
+   9d5a0:	vmovdqa -0x974b8(%rip),%xmm8        # 60f0 <__abi_tag+0x5df4>
+   9d5a8:	test   %al,%al
+   9d5aa:	je     9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9d5b0:	mov    -0x390(%rbp),%rdx
+   9d5b7:	xor    %r15d,%r15d
+   9d5ba:	xor    %r12d,%r12d
+   9d5bd:	mov    -0x410(%rbp),%r11
+   9d5c4:	mov    -0x408(%rbp),%rdi
+   9d5cb:	mov    -0x3f0(%rbp),%r10
+   9d5d2:	popcnt %rdx,%r15
+   9d5d7:	mov    -0x388(%rbp),%rdx
+   9d5de:	mov    -0x3e8(%rbp),%rax
+   9d5e5:	popcnt %r11,%r11
+   9d5ea:	mov    -0x3d0(%rbp),%r9
+   9d5f1:	mov    -0x3c8(%rbp),%rsi
+   9d5f8:	popcnt %rdi,%rdi
+   9d5fd:	add    %r11d,%edi
+   9d600:	popcnt %rdx,%r12
+   9d605:	add    %r15d,%r12d
+   9d608:	vmovd  %edi,%xmm0
+   9d60c:	popcnt %r10,%r10
+   9d611:	mov    -0x370(%rbp),%rdx
+   9d618:	mov    -0x3b0(%rbp),%r8
+   9d61f:	popcnt %rax,%rax
+   9d624:	popcnt %r9,%r9
+   9d629:	mov    -0x3a8(%rbp),%rcx
+   9d630:	add    %r10d,%eax
+   9d633:	popcnt %rsi,%rsi
+   9d638:	add    %r9d,%esi
+   9d63b:	popcnt %rdx,%rdx
+   9d640:	mov    %rdx,-0x420(%rbp)
+   9d647:	vpinsrw $0x1,%eax,%xmm0,%xmm1
+   9d64c:	mov    -0x368(%rbp),%rdx
+   9d653:	mov    -0x420(%rbp),%r15d
+   9d65a:	vmovd  %esi,%xmm0
+   9d65e:	vmovd  %r12d,%xmm2
+   9d663:	mov    $0xffffffff,%eax
+   9d668:	popcnt %r8,%r8
+   9d66d:	popcnt %rcx,%rcx
+   9d672:	popcnt %rdx,%rdx
+   9d677:	add    %r8d,%ecx
+   9d67a:	add    %r15d,%edx
+   9d67d:	vpinsrw $0x1,%ecx,%xmm0,%xmm3
+   9d682:	vpinsrw $0x1,%edx,%xmm2,%xmm0
+   9d687:	vmovd  %eax,%xmm2
+   9d68b:	vpunpckldq %xmm3,%xmm1,%xmm1
+   9d68f:	mov    $0xfffffff6,%eax
+   9d694:	vpunpckldq %xmm2,%xmm0,%xmm0
+   9d698:	vpunpcklqdq %xmm0,%xmm1,%xmm1
+   9d69c:	vmovd  %eax,%xmm0
+   9d6a0:	vpbroadcastw %xmm0,%xmm0
+   9d6a5:	vpaddw %xmm1,%xmm0,%xmm0
+   9d6a9:	vphminposuw %xmm0,%xmm0
+   9d6ae:	vmovd  %xmm0,%eax
+   9d6b2:	test   $0xff,%ah
+   9d6b5:	je     9dc42 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x14d2>
+   9d6bb:	add    $0x1,%r13
+   9d6bf:	mov    %r13,0x19a22(%rip)        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9d6c6:	cmp    $0x1,%r13
+   9d6ca:	jne    9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9d6d0:	vmovdqa -0x410(%rbp),%ymm2
+   9d6d8:	vmovdqa -0x270(%rbp),%ymm6
+   9d6e0:	vmovdqa %ymm2,0x19818(%rip)        # b6f00 <(anonymous namespace)::solver_last>
+   9d6e8:	vmovdqa -0x3f0(%rbp),%ymm2
+   9d6f0:	vmovdqa %ymm6,0x199a8(%rip)        # b70a0 <(anonymous namespace)::solver_last+0x1a0>
+   9d6f8:	vmovdqa %ymm2,0x19820(%rip)        # b6f20 <(anonymous namespace)::solver_last+0x20>
+   9d700:	vmovdqa -0x3d0(%rbp),%ymm2
+   9d708:	vmovdqa %ymm2,0x19830(%rip)        # b6f40 <(anonymous namespace)::solver_last+0x40>
+   9d710:	vmovdqa -0x3b0(%rbp),%ymm2
+   9d718:	vmovdqa %ymm2,0x19840(%rip)        # b6f60 <(anonymous namespace)::solver_last+0x60>
+   9d720:	vmovdqa -0x390(%rbp),%ymm2
+   9d728:	vmovdqa %ymm2,0x19850(%rip)        # b6f80 <(anonymous namespace)::solver_last+0x80>
+   9d730:	vmovdqa -0x370(%rbp),%ymm2
+   9d738:	vmovdqa %ymm2,0x19860(%rip)        # b6fa0 <(anonymous namespace)::solver_last+0xa0>
+   9d740:	vmovdqa -0x350(%rbp),%ymm2
+   9d748:	vmovdqa %ymm2,0x19870(%rip)        # b6fc0 <(anonymous namespace)::solver_last+0xc0>
+   9d750:	vmovdqa -0x330(%rbp),%ymm2
+   9d758:	vmovdqa %ymm2,0x19880(%rip)        # b6fe0 <(anonymous namespace)::solver_last+0xe0>
+   9d760:	vmovdqa -0x310(%rbp),%ymm2
+   9d768:	vmovdqa %ymm2,0x19890(%rip)        # b7000 <(anonymous namespace)::solver_last+0x100>
+   9d770:	vmovdqa -0x2f0(%rbp),%ymm2
+   9d778:	vmovdqa %ymm2,0x198a0(%rip)        # b7020 <(anonymous namespace)::solver_last+0x120>
+   9d780:	vmovdqa -0x2d0(%rbp),%ymm2
+   9d788:	vmovdqa %ymm2,0x198b0(%rip)        # b7040 <(anonymous namespace)::solver_last+0x140>
+   9d790:	vmovdqa -0x2b0(%rbp),%ymm2
+   9d798:	vmovdqa %ymm2,0x198c0(%rip)        # b7060 <(anonymous namespace)::solver_last+0x160>
+   9d7a0:	vmovdqa -0x290(%rbp),%ymm2
+   9d7a8:	vmovdqa %ymm2,0x198d0(%rip)        # b7080 <(anonymous namespace)::solver_last+0x180>
+   9d7b0:	vmovdqa -0x250(%rbp),%ymm2
+   9d7b8:	vmovdqa %ymm2,0x19900(%rip)        # b70c0 <(anonymous namespace)::solver_last+0x1c0>
+   9d7c0:	jmp    9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9d7c5:	nopl   (%rax)
+   9d7c8:	xor    %r13d,%r13d
+   9d7cb:	add    $0x3,%r15
+   9d7cf:	vpxor  %xmm2,%xmm1,%xmm0
+   9d7d3:	mov    -0x420(%rbp),%esi
+   9d7d9:	xor    %edx,%edx
+   9d7db:	shl    $0x5,%r15
+   9d7df:	mov    -0x418(%rbp),%rdi
+   9d7e6:	vpor   -0x400(%rbp,%r15,1),%xmm0,%xmm0
+   9d7f0:	vmovdqa %xmm0,-0x400(%rbp,%r15,1)
+   9d7fa:	call   96ad0 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<1>((anonymous namespace)::State&, int, int)>
+   9d7ff:	vmovdqa -0x97717(%rip),%xmm8        # 60f0 <__abi_tag+0x5df4>
+   9d807:	test   %al,%al
+   9d809:	je     9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9d80f:	mov    -0x390(%rbp),%rdx
+   9d816:	xor    %r15d,%r15d
+   9d819:	xor    %r12d,%r12d
+   9d81c:	mov    -0x410(%rbp),%r11
+   9d823:	mov    -0x408(%rbp),%rdi
+   9d82a:	mov    -0x3f0(%rbp),%r10
+   9d831:	popcnt %rdx,%r15
+   9d836:	mov    -0x388(%rbp),%rdx
+   9d83d:	mov    -0x3e8(%rbp),%rax
+   9d844:	popcnt %r11,%r11
+   9d849:	mov    -0x3d0(%rbp),%r9
+   9d850:	mov    -0x3c8(%rbp),%rsi
+   9d857:	popcnt %rdi,%rdi
+   9d85c:	add    %r11d,%edi
+   9d85f:	popcnt %rdx,%r12
+   9d864:	add    %r15d,%r12d
+   9d867:	vmovd  %edi,%xmm0
+   9d86b:	popcnt %r10,%r10
+   9d870:	mov    -0x370(%rbp),%rdx
+   9d877:	mov    -0x3b0(%rbp),%r8
+   9d87e:	popcnt %rax,%rax
+   9d883:	popcnt %r9,%r9
+   9d888:	mov    -0x3a8(%rbp),%rcx
+   9d88f:	add    %r10d,%eax
+   9d892:	popcnt %rsi,%rsi
+   9d897:	add    %r9d,%esi
+   9d89a:	popcnt %rdx,%rdx
+   9d89f:	mov    %rdx,-0x420(%rbp)
+   9d8a6:	vpinsrw $0x1,%eax,%xmm0,%xmm1
+   9d8ab:	mov    -0x368(%rbp),%rdx
+   9d8b2:	mov    -0x420(%rbp),%r15d
+   9d8b9:	vmovd  %esi,%xmm0
+   9d8bd:	vmovd  %r12d,%xmm2
+   9d8c2:	mov    $0xffffffff,%eax
+   9d8c7:	popcnt %r8,%r8
+   9d8cc:	popcnt %rcx,%rcx
+   9d8d1:	popcnt %rdx,%rdx
+   9d8d6:	add    %r8d,%ecx
+   9d8d9:	add    %r15d,%edx
+   9d8dc:	vpinsrw $0x1,%ecx,%xmm0,%xmm3
+   9d8e1:	vpinsrw $0x1,%edx,%xmm2,%xmm0
+   9d8e6:	vmovd  %eax,%xmm2
+   9d8ea:	vpunpckldq %xmm3,%xmm1,%xmm1
+   9d8ee:	mov    $0xfffffff6,%eax
+   9d8f3:	vpunpckldq %xmm2,%xmm0,%xmm0
+   9d8f7:	vpunpcklqdq %xmm0,%xmm1,%xmm1
+   9d8fb:	vmovd  %eax,%xmm0
+   9d8ff:	vpbroadcastw %xmm0,%xmm0
+   9d904:	vpaddw %xmm1,%xmm0,%xmm0
+   9d908:	vphminposuw %xmm0,%xmm0
+   9d90d:	vmovd  %xmm0,%eax
+   9d911:	test   $0xff,%ah
+   9d914:	je     9dc42 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x14d2>
+   9d91a:	add    $0x1,%r13
+   9d91e:	mov    %r13,0x197c3(%rip)        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9d925:	cmp    $0x1,%r13
+   9d929:	jne    9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9d92f:	vmovdqa -0x410(%rbp),%ymm3
+   9d937:	vmovdqa -0x3f0(%rbp),%ymm5
+   9d93f:	vmovdqa -0x3d0(%rbp),%ymm6
+   9d947:	vmovdqa -0x3b0(%rbp),%ymm2
+   9d94f:	vmovdqa %ymm3,0x195a9(%rip)        # b6f00 <(anonymous namespace)::solver_last>
+   9d957:	vmovdqa -0x390(%rbp),%ymm3
+   9d95f:	vmovdqa -0x370(%rbp),%ymm4
+   9d967:	vmovdqa %ymm5,0x195b1(%rip)        # b6f20 <(anonymous namespace)::solver_last+0x20>
+   9d96f:	vmovdqa -0x350(%rbp),%ymm5
+   9d977:	vmovdqa %ymm6,0x195c1(%rip)        # b6f40 <(anonymous namespace)::solver_last+0x40>
+   9d97f:	vmovdqa -0x330(%rbp),%ymm6
+   9d987:	vmovdqa %ymm2,0x195d1(%rip)        # b6f60 <(anonymous namespace)::solver_last+0x60>
+   9d98f:	vmovdqa -0x310(%rbp),%ymm2
+   9d997:	vmovdqa %ymm3,0x195e1(%rip)        # b6f80 <(anonymous namespace)::solver_last+0x80>
+   9d99f:	vmovdqa -0x2f0(%rbp),%ymm3
+   9d9a7:	vmovdqa %ymm4,0x195f1(%rip)        # b6fa0 <(anonymous namespace)::solver_last+0xa0>
+   9d9af:	vmovdqa -0x2d0(%rbp),%ymm4
+   9d9b7:	vmovdqa %ymm5,0x19601(%rip)        # b6fc0 <(anonymous namespace)::solver_last+0xc0>
+   9d9bf:	vmovdqa -0x2b0(%rbp),%ymm5
+   9d9c7:	vmovdqa %ymm6,0x19611(%rip)        # b6fe0 <(anonymous namespace)::solver_last+0xe0>
+   9d9cf:	vmovdqa -0x290(%rbp),%ymm6
+   9d9d7:	vmovdqa %ymm2,0x19621(%rip)        # b7000 <(anonymous namespace)::solver_last+0x100>
+   9d9df:	vmovdqa -0x270(%rbp),%ymm2
+   9d9e7:	vmovdqa %ymm3,0x19631(%rip)        # b7020 <(anonymous namespace)::solver_last+0x120>
+   9d9ef:	vmovdqa -0x250(%rbp),%ymm3
+   9d9f7:	vmovdqa %ymm4,0x19641(%rip)        # b7040 <(anonymous namespace)::solver_last+0x140>
+   9d9ff:	vmovdqa %ymm5,0x19659(%rip)        # b7060 <(anonymous namespace)::solver_last+0x160>
+   9da07:	vmovdqa %ymm6,0x19671(%rip)        # b7080 <(anonymous namespace)::solver_last+0x180>
+   9da0f:	vmovdqa %ymm2,0x19689(%rip)        # b70a0 <(anonymous namespace)::solver_last+0x1a0>
+   9da17:	vmovdqa %ymm3,0x196a1(%rip)        # b70c0 <(anonymous namespace)::solver_last+0x1c0>
+   9da1f:	jmp    9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9da24:	vmovdqa -0x230(%rbp),%ymm3
+   9da2c:	vmovdqa -0x210(%rbp),%ymm5
+   9da34:	movq   $0x1,0x196a9(%rip)        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9da3f:	mov    $0x1,%r13d
+   9da45:	vmovdqa -0x1f0(%rbp),%ymm4
+   9da4d:	vmovdqa -0x1d0(%rbp),%ymm6
+   9da55:	vmovdqa %ymm3,0x194a3(%rip)        # b6f00 <(anonymous namespace)::solver_last>
+   9da5d:	vmovdqa -0x1b0(%rbp),%ymm3
+   9da65:	vmovdqa %ymm5,0x194b3(%rip)        # b6f20 <(anonymous namespace)::solver_last+0x20>
+   9da6d:	vmovdqa -0x190(%rbp),%ymm5
+   9da75:	vmovdqa %ymm4,0x194c3(%rip)        # b6f40 <(anonymous namespace)::solver_last+0x40>
+   9da7d:	vmovdqa -0x170(%rbp),%ymm4
+   9da85:	vmovdqa %ymm6,0x194d3(%rip)        # b6f60 <(anonymous namespace)::solver_last+0x60>
+   9da8d:	vmovdqa -0x150(%rbp),%ymm6
+   9da95:	vmovdqa %ymm3,0x194e3(%rip)        # b6f80 <(anonymous namespace)::solver_last+0x80>
+   9da9d:	vmovdqa -0x130(%rbp),%ymm3
+   9daa5:	vmovdqa %ymm5,0x194f3(%rip)        # b6fa0 <(anonymous namespace)::solver_last+0xa0>
+   9daad:	vmovdqa -0x110(%rbp),%ymm5
+   9dab5:	vmovdqa %ymm4,0x19503(%rip)        # b6fc0 <(anonymous namespace)::solver_last+0xc0>
+   9dabd:	vmovdqa -0xf0(%rbp),%ymm4
+   9dac5:	vmovdqa %ymm6,0x19513(%rip)        # b6fe0 <(anonymous namespace)::solver_last+0xe0>
+   9dacd:	vmovdqa -0xd0(%rbp),%ymm6
+   9dad5:	vmovdqa %ymm3,0x19523(%rip)        # b7000 <(anonymous namespace)::solver_last+0x100>
+   9dadd:	vmovdqa -0xb0(%rbp),%ymm3
+   9dae5:	vmovdqa %ymm5,0x19533(%rip)        # b7020 <(anonymous namespace)::solver_last+0x120>
+   9daed:	vmovdqa -0x90(%rbp),%ymm5
+   9daf5:	vmovdqa %ymm4,0x19543(%rip)        # b7040 <(anonymous namespace)::solver_last+0x140>
+   9dafd:	vmovdqa -0x70(%rbp),%ymm4
+   9db02:	vmovdqa %ymm6,0x19556(%rip)        # b7060 <(anonymous namespace)::solver_last+0x160>
+   9db0a:	vmovdqa %ymm3,0x1956e(%rip)        # b7080 <(anonymous namespace)::solver_last+0x180>
+   9db12:	vmovdqa %ymm5,0x19586(%rip)        # b70a0 <(anonymous namespace)::solver_last+0x1a0>
+   9db1a:	vmovdqa %ymm4,0x1959e(%rip)        # b70c0 <(anonymous namespace)::solver_last+0x1c0>
+   9db22:	cmp    %r13,%r12
+   9db25:	je     9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9db2b:	vzeroupper
+   9db2e:	jmp    9d7cb <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x105b>
+   9db33:	vmovdqa -0x230(%rbp),%ymm3
+   9db3b:	vmovdqa -0x210(%rbp),%ymm5
+   9db43:	movq   $0x1,0x1959a(%rip)        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9db4e:	mov    $0x1,%r13d
+   9db54:	vmovdqa -0x170(%rbp),%ymm4
+   9db5c:	vmovdqa -0xf0(%rbp),%ymm6
+   9db64:	vmovdqa %ymm3,0x19394(%rip)        # b6f00 <(anonymous namespace)::solver_last>
+   9db6c:	vmovdqa -0x1f0(%rbp),%ymm3
+   9db74:	vmovdqa %ymm5,0x193a4(%rip)        # b6f20 <(anonymous namespace)::solver_last+0x20>
+   9db7c:	vmovdqa -0x1d0(%rbp),%ymm5
+   9db84:	vmovdqa %ymm3,0x193b4(%rip)        # b6f40 <(anonymous namespace)::solver_last+0x40>
+   9db8c:	vmovdqa -0x1b0(%rbp),%ymm3
+   9db94:	vmovdqa %ymm5,0x193c4(%rip)        # b6f60 <(anonymous namespace)::solver_last+0x60>
+   9db9c:	vmovdqa -0x190(%rbp),%ymm5
+   9dba4:	vmovdqa %ymm3,0x193d4(%rip)        # b6f80 <(anonymous namespace)::solver_last+0x80>
+   9dbac:	vmovdqa -0x150(%rbp),%ymm3
+   9dbb4:	vmovdqa %ymm5,0x193e4(%rip)        # b6fa0 <(anonymous namespace)::solver_last+0xa0>
+   9dbbc:	vmovdqa -0x130(%rbp),%ymm5
+   9dbc4:	vmovdqa %ymm4,0x193f4(%rip)        # b6fc0 <(anonymous namespace)::solver_last+0xc0>
+   9dbcc:	vmovdqa -0x110(%rbp),%ymm4
+   9dbd4:	vmovdqa %ymm3,0x19404(%rip)        # b6fe0 <(anonymous namespace)::solver_last+0xe0>
+   9dbdc:	vmovdqa -0xd0(%rbp),%ymm3
+   9dbe4:	vmovdqa %ymm5,0x19414(%rip)        # b7000 <(anonymous namespace)::solver_last+0x100>
+   9dbec:	vmovdqa -0xb0(%rbp),%ymm5
+   9dbf4:	vmovdqa %ymm4,0x19424(%rip)        # b7020 <(anonymous namespace)::solver_last+0x120>
+   9dbfc:	vmovdqa -0x90(%rbp),%ymm4
+   9dc04:	vmovdqa %ymm6,0x19434(%rip)        # b7040 <(anonymous namespace)::solver_last+0x140>
+   9dc0c:	vmovdqa -0x70(%rbp),%ymm6
+   9dc11:	vmovdqa %ymm3,0x19447(%rip)        # b7060 <(anonymous namespace)::solver_last+0x160>
+   9dc19:	vmovdqa %ymm5,0x1945f(%rip)        # b7080 <(anonymous namespace)::solver_last+0x180>
+   9dc21:	vmovdqa %ymm4,0x19477(%rip)        # b70a0 <(anonymous namespace)::solver_last+0x1a0>
+   9dc29:	vmovdqa %ymm6,0x1948f(%rip)        # b70c0 <(anonymous namespace)::solver_last+0x1c0>
+   9dc31:	cmp    %r13,%r12
+   9dc34:	je     9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9dc3a:	vzeroupper
+   9dc3d:	jmp    9d570 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0xe00>
+   9dc42:	shr    $0x10,%eax
+   9dc45:	lea    0x1d934(%rip),%rsi        # bb580 <(anonymous namespace)::tables>
+   9dc4c:	mov    %eax,%edx
+   9dc4e:	movslq 0x18dc(%rsi,%rdx,4),%rcx
+   9dc56:	movslq 0x18b8(%rsi,%rdx,4),%rdx
+   9dc5e:	lea    (%rdx,%rdx,2),%rdx
+   9dc62:	mov    %rcx,%rdi
+   9dc65:	add    %rcx,%rdx
+   9dc68:	shl    $0x5,%rdx
+   9dc6c:	vmovdqa -0x410(%rbp,%rdx,1),%xmm0
+   9dc75:	vpshufb %xmm8,%xmm0,%xmm1
+   9dc7a:	vpand  %xmm1,%xmm0,%xmm2
+   9dc7e:	vpor   %xmm1,%xmm0,%xmm3
+   9dc82:	vpshufb %xmm8,%xmm1,%xmm1
+   9dc87:	vpand  %xmm1,%xmm2,%xmm0
+   9dc8b:	vpand  %xmm1,%xmm3,%xmm4
+   9dc8f:	vpor   %xmm1,%xmm3,%xmm3
+   9dc93:	vpshufb %xmm8,%xmm1,%xmm1
+   9dc98:	vpor   %xmm2,%xmm4,%xmm4
+   9dc9c:	vpand  %xmm1,%xmm3,%xmm7
+   9dca0:	vpand  %xmm1,%xmm4,%xmm2
+   9dca4:	vpor   %xmm1,%xmm3,%xmm3
+   9dca8:	vpor   %xmm4,%xmm7,%xmm7
+   9dcac:	vpshufb %xmm8,%xmm1,%xmm4
+   9dcb1:	vpor   %xmm0,%xmm2,%xmm2
+   9dcb5:	vpand  %xmm4,%xmm7,%xmm6
+   9dcb9:	vpshufb %xmm8,%xmm4,%xmm8
+   9dcbe:	vpand  %xmm1,%xmm0,%xmm0
+   9dcc2:	vpor   %xmm2,%xmm6,%xmm6
+   9dcc6:	vpand  %xmm4,%xmm2,%xmm2
+   9dcca:	vpand  %xmm4,%xmm3,%xmm5
+   9dcce:	vpor   %xmm2,%xmm0,%xmm0
+   9dcd2:	vpand  %xmm8,%xmm6,%xmm1
+   9dcd7:	vpor   %xmm7,%xmm5,%xmm5
+   9dcdb:	vpor   %xmm1,%xmm0,%xmm0
+   9dcdf:	vpor   %xmm4,%xmm3,%xmm1
+   9dce3:	vpand  %xmm8,%xmm5,%xmm2
+   9dce8:	vpand  %xmm8,%xmm1,%xmm1
+   9dced:	vpor   %xmm6,%xmm2,%xmm2
+   9dcf1:	vpor   %xmm5,%xmm1,%xmm1
+   9dcf5:	vpandn %xmm1,%xmm2,%xmm1
+   9dcf9:	vptest %xmm1,%xmm1
+   9dcfe:	jne    9dd0f <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x159f>
+   9dd00:	vpandn %xmm2,%xmm0,%xmm1
+   9dd04:	vptest %xmm1,%xmm1
+   9dd09:	je     9ddb0 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x1640>
+   9dd0f:	vpcmpeqd %xmm0,%xmm0,%xmm0
+   9dd13:	vpsignw %xmm0,%xmm1,%xmm0
+   9dd18:	vpand  %xmm0,%xmm1,%xmm0
+   9dd1c:	mov    -0x418(%rbp),%rsi
+   9dd23:	cmp    $0x2,%eax
+   9dd26:	ja     9dd32 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x15c2>
+   9dd28:	call   988c0 <void (anonymous namespace)::SolverDpllTriadSimd<1>::BranchOnBandAndValue<0>(int, Bitvec08x16 const&, (anonymous namespace)::State&) [clone .constprop.0] [clone .isra.0]>
+   9dd2d:	jmp    9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9dd32:	call   9a070 <void (anonymous namespace)::SolverDpllTriadSimd<1>::BranchOnBandAndValue<1>(int, Bitvec08x16 const&, (anonymous namespace)::State&) [clone .constprop.0] [clone .isra.0]>
+   9dd37:	jmp    9d02b <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x8bb>
+   9dd3c:	call   9a070 <void (anonymous namespace)::SolverDpllTriadSimd<1>::BranchOnBandAndValue<1>(int, Bitvec08x16 const&, (anonymous namespace)::State&) [clone .constprop.0] [clone .isra.0]>
+   9dd41:	mov    0x193a0(%rip),%r13        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9dd48:	mov    0x19391(%rip),%r12        # b70e0 <(anonymous namespace)::solver_last+0x1e0>
+   9dd4f:	vmovdqa -0x440(%rbp),%xmm2
+   9dd57:	vmovdqa -0x430(%rbp),%xmm1
+   9dd5f:	jmp    9db22 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x13b2>
+   9dd64:	call   9a070 <void (anonymous namespace)::SolverDpllTriadSimd<1>::BranchOnBandAndValue<1>(int, Bitvec08x16 const&, (anonymous namespace)::State&) [clone .constprop.0] [clone .isra.0]>
+   9dd69:	mov    0x19378(%rip),%r13        # b70e8 <(anonymous namespace)::solver_last+0x1e8>
+   9dd70:	mov    0x19369(%rip),%r12        # b70e0 <(anonymous namespace)::solver_last+0x1e0>
+   9dd77:	vmovdqa -0x440(%rbp),%xmm2
+   9dd7f:	vmovdqa -0x430(%rbp),%xmm1
+   9dd87:	jmp    9dc31 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x14c1>
+   9dd8c:	vpcmpeqd %xmm0,%xmm0,%xmm0
+   9dd90:	vpsignw %xmm0,%xmm1,%xmm0
+   9dd95:	vpand  %xmm0,%xmm1,%xmm1
+   9dd99:	jmp    9cb17 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x3a7>
+   9dd9e:	vpcmpeqd %xmm3,%xmm3,%xmm3
+   9dda2:	vpsignw %xmm3,%xmm0,%xmm3
+   9dda7:	vpand  %xmm3,%xmm0,%xmm0
+   9ddab:	jmp    9cee3 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x773>
+   9ddb0:	vpcmpeqd %xmm1,%xmm1,%xmm1
+   9ddb4:	vpsignw %xmm1,%xmm0,%xmm1
+   9ddb9:	vpand  %xmm1,%xmm0,%xmm0
+   9ddbd:	jmp    9dd1c <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x15ac>
+   9ddc2:	vpcmpeqd %xmm3,%xmm3,%xmm3
+   9ddc6:	vpsignw %xmm3,%xmm0,%xmm3
+   9ddcb:	vpand  %xmm3,%xmm0,%xmm0
+   9ddcf:	jmp    9d529 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0xdb9>
+   9ddd4:	vpsignw %xmm0,%xmm3,%xmm0
+   9ddd9:	vpand  %xmm0,%xmm3,%xmm0
+   9dddd:	jmp    9d529 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0xdb9>
+   9dde2:	vpsignw %xmm0,%xmm3,%xmm0
+   9dde7:	vpand  %xmm0,%xmm3,%xmm0
+   9ddeb:	jmp    9cee3 <(anonymous namespace)::SolverDpllTriadSimd<1>::SolveSudoku(char const*, unsigned long, char*, unsigned long*) [clone .constprop.0]+0x773>
+   9ddf0:	call   aed10 <__stack_chk_fail@plt>

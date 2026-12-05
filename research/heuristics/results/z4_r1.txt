@@ -33,3 +33,4 @@ f_pr                       puzzles0_kaggle                    limit=2 status="ok
 f_pz                       puzzles0_kaggle                    limit=2 status="ok" median_us=0.8180 best_us=0.8037 guesses=0.0000
 f_pz2                      puzzles0_kaggle                    limit=2 status="ok" median_us=0.8302 best_us=0.8028 guesses=0.0000
 f_pz2_fail1                puzzles0_kaggle                    limit=2 status="ok" median_us=0.9079 best_us=0.8208 guesses=0.0000
+f_pz2_w120f                puzzles0_kaggle                    limit=2 status="ok" median_us=0.8183 best_us=0.8106 guesses=0.0000

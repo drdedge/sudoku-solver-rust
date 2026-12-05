@@ -1,0 +1,338 @@
+   87600:	push   %rbp
+   87601:	push   %r15
+   87603:	push   %r14
+   87605:	push   %r13
+   87607:	push   %r12
+   87609:	push   %rbx
+   8760a:	sub    $0x38,%rsp
+   8760e:	cmp    $0x8,%rsi
+   87612:	ja     87c7a <sudoku_engine::tdoku::box_restrict::<1>+0x67a>
+   87618:	mov    %rsi,%rcx
+   8761b:	shl    $0x5,%rcx
+   8761f:	vmovdqa 0xc0(%rdi,%rcx,1),%ymm1
+   87628:	mov    $0x1,%al
+   8762a:	vptest %ymm1,%ymm0
+   8762f:	jb     87c68 <sudoku_engine::tdoku::box_restrict::<1>+0x668>
+   87635:	lea    (%rdi,%rcx,1),%rdx
+   87639:	add    $0xc0,%rdx
+   87640:	vpandn %ymm1,%ymm0,%ymm2
+   87644:	lea    -0x784fb(%rip),%rcx        # f150 <core::unicode::unicode_data::white_space::WHITESPACE_MAP+0x682>
+   8764b:	mov    (%rcx,%rsi,8),%r15
+   8764f:	lea    -0x784be(%rip),%rbx        # f198 <core::unicode::unicode_data::white_space::WHITESPACE_MAP+0x6ca>
+   87656:	mov    (%rbx,%rsi,8),%r12
+   8765a:	mov    %r15,%rsi
+   8765d:	shl    $0x5,%rsi
+   87661:	lea    (%rdi,%rsi,1),%rcx
+   87665:	vmovdqa 0x10(%rdi,%rsi,1),%xmm3
+   8766b:	mov    %r12,%rbp
+   8766e:	shl    $0x5,%rbp
+   87672:	lea    (%rdi,%rbp,1),%rsi
+   87676:	vmovdqa 0x70(%rdi,%rbp,1),%xmm0
+   8767c:	lea    (%r12,%r12,2),%r13
+   87680:	lea    (%r15,%r13,1),%r11
+   87684:	shl    $0x5,%r11
+   87688:	lea    -0x7702f(%rip),%r8        # 10660 <sudoku_engine::tdoku::CELL_ASSIGNMENT_ELIMS+0x1200>
+   8768f:	add    %r11,%r8
+   87692:	lea    -0x76f19(%rip),%r9        # 10780 <sudoku_engine::tdoku::CELL_ASSIGNMENT_ELIMS+0x1320>
+   87699:	add    %r11,%r9
+   8769c:	lea    -0x76e03(%rip),%r10        # 108a0 <sudoku_engine::tdoku::CELL_ASSIGNMENT_ELIMS+0x1440>
+   876a3:	add    %r11,%r10
+   876a6:	vmovdqa -0x7ff6e(%rip),%ymm7        # 7740 <__abi_tag+0x7444>
+   876ae:	vmovdqa -0x80b36(%rip),%ymm9        # 6b80 <__abi_tag+0x6884>
+   876b6:	vmovdqa -0x7ff5e(%rip),%ymm10        # 7760 <__abi_tag+0x7464>
+   876be:	vmovdqa -0x80a26(%rip),%ymm11        # 6ca0 <__abi_tag+0x69a4>
+   876c6:	vpxor  %xmm12,%xmm12,%xmm12
+   876cb:	vmovdqa -0x80a13(%rip),%ymm13        # 6cc0 <__abi_tag+0x69c4>
+   876d3:	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   876e0:	vpandn %ymm1,%ymm2,%ymm1
+   876e4:	vpand  -0x7fbec(%rip),%ymm1,%ymm14        # 7b00 <__abi_tag+0x7804>
+   876ec:	vbroadcasti128 -0x81555(%rip),%ymm4        # 61a0 <__abi_tag+0x5ea4>
+   876f5:	vpshufb %ymm14,%ymm4,%ymm14
+   876fa:	vpsrlw $0x4,%ymm1,%ymm15
+   876ff:	vpshufb %ymm15,%ymm4,%ymm15
+   87704:	vpsrlw $0x8,%ymm1,%ymm6
+   87709:	vpaddw %ymm6,%ymm15,%ymm6
+   8770d:	vpaddw %ymm6,%ymm14,%ymm14
+   87711:	vpcmpgtw -0x801d9(%rip),%ymm14,%ymm6        # 7540 <__abi_tag+0x7244>
+   87719:	vpmovmskb %ymm6,%r11d
+   8771d:	cmp    $0xffffffff,%r11d
+   87721:	jne    87c66 <sudoku_engine::tdoku::box_restrict::<1>+0x666>
+   87727:	vpcmpeqw -0x8000f(%rip),%ymm14,%ymm6        # 7720 <__abi_tag+0x7424>
+   8772f:	vpshufb %ymm7,%ymm1,%ymm14
+   87734:	vpand  %ymm1,%ymm14,%ymm15
+   87738:	vpor   %ymm1,%ymm14,%ymm14
+   8773c:	vpshufd $0xb1,%ymm1,%ymm4
+   87741:	vpand  %ymm4,%ymm14,%ymm8
+   87745:	vpor   %ymm15,%ymm8,%ymm8
+   8774a:	vpor   %ymm4,%ymm14,%ymm4
+   8774e:	vpshufb -0x80b17(%rip),%ymm1,%ymm14        # 6c40 <__abi_tag+0x6944>
+   87757:	vpand  %ymm4,%ymm14,%ymm4
+   8775b:	vpor   %ymm4,%ymm8,%ymm4
+   8775f:	vpermq $0x39,%ymm1,%ymm8
+   87765:	vpand  %ymm1,%ymm8,%ymm14
+   87769:	vpor   %ymm1,%ymm8,%ymm8
+   8776d:	vpermq $0x4e,%ymm1,%ymm15
+   87773:	vpand  %ymm8,%ymm15,%ymm5
+   87778:	vpor   %ymm5,%ymm14,%ymm5
+   8777c:	vpor   %ymm8,%ymm15,%ymm8
+   87781:	vpermq $0x93,%ymm1,%ymm14
+   87787:	vpand  %ymm8,%ymm14,%ymm8
+   8778c:	vpor   %ymm5,%ymm8,%ymm5
+   87790:	vpand  %ymm4,%ymm5,%ymm4
+   87794:	vpandn %ymm4,%ymm6,%ymm4
+   87798:	vpandn %ymm1,%ymm4,%ymm4
+   8779c:	vpand  %ymm4,%ymm9,%ymm5
+   877a0:	vpshufb %ymm7,%ymm5,%ymm6
+   877a5:	vpor   %ymm5,%ymm6,%ymm6
+   877a9:	vpshufd $0xb1,%ymm6,%ymm8
+   877ae:	vpermq $0x39,%ymm5,%ymm14
+   877b4:	vpor   %ymm5,%ymm14,%ymm14
+   877b8:	vpermq $0x4e,%ymm14,%ymm15
+   877be:	vpor   %ymm14,%ymm15,%ymm14
+   877c3:	vpcmpgtw %ymm12,%ymm5,%ymm15
+   877c8:	vpor   %ymm8,%ymm15,%ymm8
+   877cd:	vpshufb %ymm10,%ymm14,%ymm15
+   877d2:	vpor   %ymm14,%ymm8,%ymm8
+   877d7:	vpor   %ymm15,%ymm8,%ymm8
+   877dc:	vpshufb %ymm11,%ymm14,%ymm14
+   877e1:	vpor   %ymm6,%ymm14,%ymm6
+   877e5:	vpor   %ymm6,%ymm8,%ymm6
+   877e9:	vpshufb %ymm13,%ymm4,%ymm8
+   877ee:	vextracti128 $0x1,%ymm8,%xmm14
+   877f4:	vpor   %xmm8,%xmm14,%xmm8
+   877f9:	vextracti128 $0x1,%ymm4,%xmm4
+   877ff:	vinserti128 $0x1,%xmm4,%ymm8,%ymm4
+   87805:	vpshufb %ymm13,%ymm6,%ymm8
+   8780a:	vextracti128 $0x1,%ymm8,%xmm14
+   87810:	vpor   %xmm8,%xmm14,%xmm8
+   87815:	vpxor  %ymm6,%ymm5,%ymm5
+   87819:	vextracti128 $0x1,%ymm6,%xmm6
+   8781f:	vinserti128 $0x1,%xmm6,%ymm8,%ymm6
+   87825:	vpshufb (%r8),%ymm4,%ymm4
+   8782a:	vpshufb (%r9),%ymm6,%ymm8
+   8782f:	vpshufb (%r10),%ymm6,%ymm6
+   87834:	vpor   %ymm4,%ymm8,%ymm4
+   87838:	vpor   %ymm6,%ymm4,%ymm4
+   8783c:	vpor   %xmm3,%xmm4,%xmm3
+   87840:	vextracti128 $0x1,%ymm4,%xmm4
+   87846:	vpor   %xmm0,%xmm4,%xmm0
+   8784a:	vpor   %ymm2,%ymm5,%ymm2
+   8784e:	vptest %ymm1,%ymm5
+   87853:	jne    876e0 <sudoku_engine::tdoku::box_restrict::<1>+0xe0>
+   87859:	vmovdqa %ymm1,(%rdx)
+   8785d:	vmovdqa %xmm3,0x10(%rcx)
+   87862:	vmovdqa %xmm0,0x70(%rsi)
+   87867:	vmovdqa (%rcx),%xmm1
+   8786b:	vmovdqa 0x10(%rcx),%xmm2
+   87870:	vptest %xmm1,%xmm2
+   87875:	je     87a7b <sudoku_engine::tdoku::box_restrict::<1>+0x47b>
+   8787b:	mov    %r13,0x30(%rsp)
+   87880:	vpandn %xmm1,%xmm2,%xmm1
+   87884:	vinserti128 $0x1,%xmm1,%ymm1,%ymm3
+   8788a:	vmovdqa -0x7ffb2(%rip),%ymm0        # 78e0 <__abi_tag+0x75e4>
+   87892:	vpshufb %ymm0,%ymm3,%ymm4
+   87897:	vmovdqa -0x7fa7f(%rip),%ymm2        # 7e20 <__abi_tag+0x7b24>
+   8789f:	vpshufb %ymm2,%ymm3,%ymm3
+   878a4:	vpor   %ymm4,%ymm3,%ymm3
+   878a8:	vpand  -0x7fbb0(%rip),%ymm3,%ymm4        # 7d00 <__abi_tag+0x7a04>
+   878b0:	vbroadcasti128 -0x81719(%rip),%ymm6        # 61a0 <__abi_tag+0x5ea4>
+   878b9:	vpshufb %ymm4,%ymm6,%ymm4
+   878be:	vpsrlw $0x4,%ymm3,%ymm5
+   878c3:	vpshufb %ymm5,%ymm6,%ymm5
+   878c8:	vpsrlw $0x8,%ymm3,%ymm6
+   878cd:	vpaddw %ymm5,%ymm6,%ymm5
+   878d1:	vpaddw %ymm4,%ymm5,%ymm4
+   878d5:	vpcmpeqw -0x805dd(%rip),%ymm4,%ymm4        # 7300 <__abi_tag+0x7004>
+   878dd:	vpand  %ymm3,%ymm4,%ymm3
+   878e1:	vextracti128 $0x1,%ymm3,%xmm4
+   878e7:	vpshufb -0x81360(%rip),%xmm3,%xmm5        # 6590 <__abi_tag+0x6294>
+   878f0:	vpshufb -0x81729(%rip),%xmm3,%xmm6        # 61d0 <__abi_tag+0x5ed4>
+   878f9:	vpor   %xmm6,%xmm5,%xmm5
+   878fd:	vpshufd $0xee,%xmm3,%xmm3
+   87902:	vpshufb -0x817bb(%rip),%xmm3,%xmm6        # 6150 <__abi_tag+0x5e54>
+   8790b:	vpbroadcastq %xmm4,%xmm4
+   87910:	vpshufb -0x817b9(%rip),%xmm3,%xmm3        # 6160 <__abi_tag+0x5e64>
+   87919:	vpor   %xmm6,%xmm3,%xmm3
+   8791d:	vpor   %xmm5,%xmm3,%xmm3
+   87921:	vpshufb -0x8155a(%rip),%xmm4,%xmm5        # 63d0 <__abi_tag+0x60d4>
+   8792a:	vpor   %xmm5,%xmm3,%xmm3
+   8792e:	vpshufb -0x81907(%rip),%xmm4,%xmm4        # 6030 <__abi_tag+0x5d34>
+   87937:	vpor   %xmm4,%xmm3,%xmm3
+   8793b:	vpandn %xmm1,%xmm3,%xmm1
+   8793f:	vmovdqa %xmm1,(%rcx)
+   87943:	vinserti128 $0x1,%xmm1,%ymm1,%ymm1
+   87949:	vpshufb %ymm0,%ymm1,%ymm0
+   8794e:	vpshufb %ymm2,%ymm1,%ymm1
+   87953:	vpor   %ymm0,%ymm1,%ymm0
+   87957:	mov    0x8(%rbx,%r12,8),%rax
+   8795c:	vpshufd $0x4e,%xmm0,%xmm1
+   87961:	vmovdqa %xmm0,(%rsp)
+   87966:	vmovdqa %xmm1,0x10(%rsp)
+   8796c:	mov    0x10(%rbx,%r12,8),%r14
+   87971:	vextracti128 $0x1,%ymm0,0x20(%rsp)
+   87979:	cmp    $0x2,%rax
+   8797d:	ja     87c91 <sudoku_engine::tdoku::box_restrict::<1>+0x691>
+   87983:	lea    (%r15,%r15,2),%rcx
+   87987:	lea    -0x787ae(%rip),%rdx        # f1e0 <core::unicode::unicode_data::white_space::WHITESPACE_MAP+0x712>
+   8798e:	lea    (%rdx,%rcx,8),%r13
+   87992:	mov    0x0(%r13,%rax,8),%rsi
+   87997:	shl    $0x4,%rax
+   8799b:	vmovdqa (%rsp,%rax,1),%xmm0
+   879a0:	vpor   -0x81318(%rip),%xmm0,%xmm0        # 6690 <__abi_tag+0x6394>
+   879a8:	vpermq $0x44,%ymm0,%ymm0
+   879ae:	vpshufb -0x803d7(%rip),%ymm0,%ymm1        # 75e0 <__abi_tag+0x72e4>
+   879b7:	vpshufb -0x7fe00(%rip),%ymm0,%ymm0        # 7bc0 <__abi_tag+0x78c4>
+   879c0:	vpor   %ymm1,%ymm0,%ymm0
+   879c4:	mov    %rdi,%rbx
+   879c7:	call   86f40 <sudoku_engine::tdoku::box_restrict::<0>>
+   879cc:	test   %al,%al
+   879ce:	je     87c66 <sudoku_engine::tdoku::box_restrict::<1>+0x666>
+   879d4:	cmp    $0x2,%r14
+   879d8:	ja     87ca8 <sudoku_engine::tdoku::box_restrict::<1>+0x6a8>
+   879de:	mov    0x0(%r13,%r14,8),%rsi
+   879e3:	shl    $0x4,%r14
+   879e7:	vmovdqa (%rsp,%r14,1),%xmm0
+   879ed:	vpor   -0x81365(%rip),%xmm0,%xmm0        # 6690 <__abi_tag+0x6394>
+   879f5:	vpermq $0x44,%ymm0,%ymm0
+   879fb:	vpshufb -0x80424(%rip),%ymm0,%ymm1        # 75e0 <__abi_tag+0x72e4>
+   87a04:	vpshufb -0x7fe4d(%rip),%ymm0,%ymm0        # 7bc0 <__abi_tag+0x78c4>
+   87a0d:	vpor   %ymm1,%ymm0,%ymm0
+   87a11:	mov    %rbx,%rdi
+   87a14:	call   86f40 <sudoku_engine::tdoku::box_restrict::<0>>
+   87a19:	test   %al,%al
+   87a1b:	je     87c66 <sudoku_engine::tdoku::box_restrict::<1>+0x666>
+   87a21:	mov    0x0(%r13,%r12,8),%rsi
+   87a26:	shl    $0x4,%r12
+   87a2a:	vmovdqa (%rsp,%r12,1),%xmm0
+   87a30:	vpor   -0x813a8(%rip),%xmm0,%xmm0        # 6690 <__abi_tag+0x6394>
+   87a38:	vpermq $0x44,%ymm0,%ymm0
+   87a3e:	vpshufb -0x80467(%rip),%ymm0,%ymm1        # 75e0 <__abi_tag+0x72e4>
+   87a47:	vpshufb -0x7fe90(%rip),%ymm0,%ymm0        # 7bc0 <__abi_tag+0x78c4>
+   87a50:	vpor   %ymm1,%ymm0,%ymm0
+   87a54:	mov    %rbx,%rdi
+   87a57:	call   86f40 <sudoku_engine::tdoku::box_restrict::<0>>
+   87a5c:	test   %al,%al
+   87a5e:	je     87c66 <sudoku_engine::tdoku::box_restrict::<1>+0x666>
+   87a64:	mov    %rbx,%rdi
+   87a67:	vmovdqa 0x70(%rbx,%rbp,1),%xmm0
+   87a6d:	mov    $0x1,%al
+   87a6f:	lea    -0x788de(%rip),%rbx        # f198 <core::unicode::unicode_data::white_space::WHITESPACE_MAP+0x6ca>
+   87a76:	mov    0x30(%rsp),%r13
+   87a7b:	vmovdqa 0x60(%rdi,%rbp,1),%xmm1
+   87a81:	vptest %xmm1,%xmm0
+   87a86:	je     87c68 <sudoku_engine::tdoku::box_restrict::<1>+0x668>
+   87a8c:	lea    (%rdi,%rbp,1),%rax
+   87a90:	add    $0x60,%rax
+   87a94:	vpandn %xmm1,%xmm0,%xmm1
+   87a98:	vinserti128 $0x1,%xmm1,%ymm1,%ymm3
+   87a9e:	vmovdqa -0x801c6(%rip),%ymm0        # 78e0 <__abi_tag+0x75e4>
+   87aa6:	vpshufb %ymm0,%ymm3,%ymm4
+   87aab:	vmovdqa -0x7fc93(%rip),%ymm2        # 7e20 <__abi_tag+0x7b24>
+   87ab3:	vpshufb %ymm2,%ymm3,%ymm3
+   87ab8:	vpor   %ymm4,%ymm3,%ymm3
+   87abc:	vpand  -0x7fdc4(%rip),%ymm3,%ymm4        # 7d00 <__abi_tag+0x7a04>
+   87ac4:	vbroadcasti128 -0x8192d(%rip),%ymm6        # 61a0 <__abi_tag+0x5ea4>
+   87acd:	vpshufb %ymm4,%ymm6,%ymm4
+   87ad2:	vpsrlw $0x4,%ymm3,%ymm5
+   87ad7:	vpshufb %ymm5,%ymm6,%ymm5
+   87adc:	vpsrlw $0x8,%ymm3,%ymm6
+   87ae1:	vpaddw %ymm5,%ymm6,%ymm5
+   87ae5:	vpaddw %ymm4,%ymm5,%ymm4
+   87ae9:	vpcmpeqw -0x807f1(%rip),%ymm4,%ymm4        # 7300 <__abi_tag+0x7004>
+   87af1:	vpand  %ymm3,%ymm4,%ymm3
+   87af5:	vextracti128 $0x1,%ymm3,%xmm4
+   87afb:	vpshufb -0x81574(%rip),%xmm3,%xmm5        # 6590 <__abi_tag+0x6294>
+   87b04:	vpshufb -0x8193d(%rip),%xmm3,%xmm6        # 61d0 <__abi_tag+0x5ed4>
+   87b0d:	vpor   %xmm6,%xmm5,%xmm5
+   87b11:	vpshufd $0xee,%xmm3,%xmm3
+   87b16:	vpshufb -0x819cf(%rip),%xmm3,%xmm6        # 6150 <__abi_tag+0x5e54>
+   87b1f:	vpbroadcastq %xmm4,%xmm4
+   87b24:	vpshufb -0x819cd(%rip),%xmm3,%xmm3        # 6160 <__abi_tag+0x5e64>
+   87b2d:	vpor   %xmm6,%xmm3,%xmm3
+   87b31:	vpor   %xmm5,%xmm3,%xmm3
+   87b35:	vpshufb -0x8176e(%rip),%xmm4,%xmm5        # 63d0 <__abi_tag+0x60d4>
+   87b3e:	vpor   %xmm5,%xmm3,%xmm3
+   87b42:	vpshufb -0x81b1b(%rip),%xmm4,%xmm4        # 6030 <__abi_tag+0x5d34>
+   87b4b:	vpor   %xmm4,%xmm3,%xmm3
+   87b4f:	vpandn %xmm1,%xmm3,%xmm1
+   87b53:	vmovdqa %xmm1,(%rax)
+   87b57:	vinserti128 $0x1,%xmm1,%ymm1,%ymm1
+   87b5d:	vpshufb %ymm0,%ymm1,%ymm0
+   87b62:	vpshufb %ymm2,%ymm1,%ymm1
+   87b67:	vpor   %ymm0,%ymm1,%ymm0
+   87b6b:	mov    0x8(%rbx,%r15,8),%rax
+   87b70:	vpshufd $0x4e,%xmm0,%xmm1
+   87b75:	vmovdqa %xmm0,(%rsp)
+   87b7a:	vmovdqa %xmm1,0x10(%rsp)
+   87b80:	mov    0x10(%rbx,%r15,8),%r14
+   87b85:	vextracti128 $0x1,%ymm0,0x20(%rsp)
+   87b8d:	cmp    $0x2,%rax
+   87b91:	ja     87c91 <sudoku_engine::tdoku::box_restrict::<1>+0x691>
+   87b97:	lea    -0x789be(%rip),%rcx        # f1e0 <core::unicode::unicode_data::white_space::WHITESPACE_MAP+0x712>
+   87b9e:	lea    (%rcx,%r13,8),%r12
+   87ba2:	add    $0x48,%r12
+   87ba6:	mov    (%r12,%rax,8),%rsi
+   87baa:	shl    $0x4,%rax
+   87bae:	vpbroadcastq (%rsp,%rax,1),%xmm0
+   87bb4:	vpor   -0x8153c(%rip),%xmm0,%xmm0        # 6680 <__abi_tag+0x6384>
+   87bbc:	vpshufhw $0xc9,%xmm0,%xmm1
+   87bc1:	vpermq $0x40,%ymm1,%ymm1
+   87bc7:	vpshufhw $0xd2,%xmm0,%xmm0
+   87bcc:	vpermq $0x40,%ymm0,%ymm0
+   87bd2:	vpor   %ymm1,%ymm0,%ymm0
+   87bd6:	mov    %rdi,%rbx
+   87bd9:	call   87600 <sudoku_engine::tdoku::box_restrict::<1>>
+   87bde:	test   %al,%al
+   87be0:	je     87c66 <sudoku_engine::tdoku::box_restrict::<1>+0x666>
+   87be6:	cmp    $0x2,%r14
+   87bea:	ja     87ca8 <sudoku_engine::tdoku::box_restrict::<1>+0x6a8>
+   87bf0:	mov    (%r12,%r14,8),%rsi
+   87bf4:	shl    $0x4,%r14
+   87bf8:	vpbroadcastq (%rsp,%r14,1),%xmm0
+   87bfe:	vpor   -0x81586(%rip),%xmm0,%xmm0        # 6680 <__abi_tag+0x6384>
+   87c06:	vpshufhw $0xc9,%xmm0,%xmm1
+   87c0b:	vpermq $0x40,%ymm1,%ymm1
+   87c11:	vpshufhw $0xd2,%xmm0,%xmm0
+   87c16:	vpermq $0x40,%ymm0,%ymm0
+   87c1c:	vpor   %ymm1,%ymm0,%ymm0
+   87c20:	mov    %rbx,%rdi
+   87c23:	call   87600 <sudoku_engine::tdoku::box_restrict::<1>>
+   87c28:	test   %al,%al
+   87c2a:	je     87c66 <sudoku_engine::tdoku::box_restrict::<1>+0x666>
+   87c2c:	mov    (%r12,%r15,8),%rsi
+   87c30:	shl    $0x4,%r15
+   87c34:	vpbroadcastq (%rsp,%r15,1),%xmm0
+   87c3a:	vpor   -0x815c2(%rip),%xmm0,%xmm0        # 6680 <__abi_tag+0x6384>
+   87c42:	vpshufhw $0xc9,%xmm0,%xmm1
+   87c47:	vpermq $0x40,%ymm1,%ymm1
+   87c4d:	vpshufhw $0xd2,%xmm0,%xmm0
+   87c52:	vpermq $0x40,%ymm0,%ymm0
+   87c58:	vpor   %ymm1,%ymm0,%ymm0
+   87c5c:	mov    %rbx,%rdi
+   87c5f:	call   87600 <sudoku_engine::tdoku::box_restrict::<1>>
+   87c64:	jmp    87c68 <sudoku_engine::tdoku::box_restrict::<1>+0x668>
+   87c66:	xor    %eax,%eax
+   87c68:	add    $0x38,%rsp
+   87c6c:	pop    %rbx
+   87c6d:	pop    %r12
+   87c6f:	pop    %r13
+   87c71:	pop    %r14
+   87c73:	pop    %r15
+   87c75:	pop    %rbp
+   87c76:	vzeroupper
+   87c79:	ret
+   87c7a:	lea    0x2ab77(%rip),%rdx        # b27f8 <__frame_dummy_init_array_entry+0x2a98>
+   87c81:	mov    %rsi,%rdi
+   87c84:	mov    $0x9,%esi
+   87c89:	vzeroupper
+   87c8c:	call   2044b <core::panicking::panic_bounds_check>
+   87c91:	lea    0x2ab78(%rip),%rdx        # b2810 <__frame_dummy_init_array_entry+0x2ab0>
+   87c98:	mov    $0x3,%esi
+   87c9d:	mov    %rax,%rdi
+   87ca0:	vzeroupper
+   87ca3:	call   2044b <core::panicking::panic_bounds_check>
+   87ca8:	lea    0x2ab79(%rip),%rdx        # b2828 <__frame_dummy_init_array_entry+0x2ac8>
+   87caf:	mov    $0x3,%esi
+   87cb4:	mov    %r14,%rdi
+   87cb7:	vzeroupper
+   87cba:	call   2044b <core::panicking::panic_bounds_check>
