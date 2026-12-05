@@ -23,7 +23,7 @@ python3 bench/scripts/report.py bench/results/native_full_tuned.jsonl   # markdo
 ```
 
 Everything under `third_party/` is fetched, never committed. The comparison archives contain
-GPL, AGPL, non-commercial and unlicensed code (`third_party/LICENSES.md`): they are linked
+GPL, AGPL, non-commercial and unlicensed code (`bench/LICENSES.md`): they are linked
 into local benchmark binaries only.
 
 ## What is measured
