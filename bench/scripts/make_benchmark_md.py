@@ -31,18 +31,31 @@ def rows_of(*names):
     return report.load(ps) if ps else []
 
 
+def ffi_text(e):
+    fl = e.get('ffi_flavour')
+    if not fl:
+        return 'not linked'
+    import subprocess
+    try:
+        cv = subprocess.run(['clang', '--version'], capture_output=True, text=True).stdout.split('\n')[0].strip()
+    except OSError:
+        cv = 'clang'
+    return f"{cv}, `-O3 -march={'x86-64-v3' if fl == 'v3' else 'native'}` (`bench/scripts/build_tdoku.sh`)"
+
+
 def env_lines(rows):
     seen, out = set(), []
     for r in rows:
         e = r.get('env') or {}
-        k = (e.get('build_tag'), e.get('rustflags'), e.get('ffi_build'))
-        if k in seen:
+        k = (e.get('build_tag'), e.get('rustflags'))
+        if k in seen or not e.get('ffi_flavour'):
             continue
         seen.add(k)
-        commits = sorted({(x.get('env') or {}).get('commit', '?')[:10] + ('+dirty' if (x.get('env') or {}).get('dirty') else '')
-                          for x in rows if (x.get('env') or {}).get('build_tag') == e.get('build_tag')})
+        commits = sorted({c[:10] for x in rows if (x.get('env') or {}).get('build_tag') == e.get('build_tag')
+                          for c in (x.get('commits') or [(x.get('env') or {}).get('commit', '?')])})
         out.append(f"- build `{e.get('build_tag')}`: {e.get('rustc')}, RUSTFLAGS=`{e.get('rustflags')}`, profile `{e.get('profile')}`; "
-                   f"C/C++ solvers: {e.get('ffi_build') or 'not linked'}; repository commit(s) at run time: {', '.join(commits)}")
+                   f"C/C++ solvers: {ffi_text(e)}; repository `HEAD` while its rows were measured: {', '.join(commits)} "
+                   f"(sources of everything timed are identical in all of them: see `RESULTS.md`, Environment)")
     e = (rows[0].get('env') or {}) if rows else {}
     head = (f"- CPU: {e.get('cpu')} ({e.get('cpu_model_id')}), {e.get('nproc')} vCPU, KVM guest; ISA extensions used: {e.get('isa')}\n"
             f"- kernel {e.get('kernel')}; every timed process pinned to core {rows[0].get('cpu') if rows else '?'}; one timing job at a time (`flock /tmp/sudoku-bench.lock`)")
@@ -235,6 +248,11 @@ if rest:
     print(report.matrix(rest, None, None, None))
 
 print('\n## Correctness: differential test\n')
+if os.path.exists(f'{R}/differential_wasm.jsonl'):
+    wr = [json.loads(l) for l in open(f'{R}/differential_wasm.jsonl') if l.startswith('{')]
+    print(f"The shipped WebAssembly package was put through the same test in Node (`bench/scripts/differential_wasm.mjs`): "
+          f"{len(wr)} runs, **{sum(1 for r in wr if r.get('status') != 'ok')} not ok**, {sum(r.get('n', 0) for r in wr if r.get('status') == 'ok'):,} validated solves "
+          f"(table in `RESULTS.md` section 7).\n")
 print('Every puzzle of all nine datasets, `mixed` and `props`, in both modes, compared with the golden answers '
       '(count, and the grid where one is returned); `bench/scripts/differential.sh`.\n')
 print(differential())

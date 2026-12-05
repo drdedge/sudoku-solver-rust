@@ -55,10 +55,11 @@ def env_lines(rows):
         k = (e.get('build_tag'), e.get('rustflags'))
         if k in seen and e.get('ffi_flavour') and not seen[k][0].get('ffi_flavour'):
             seen[k] = (e, seen[k][1])
-        seen.setdefault(k, (e, set()))[1].add((e.get('commit') or '?')[:10] + ('+dirty' if e.get('dirty') else ''))
+        for c in r.get('commits') or [e.get('commit') or '?']:
+            seen.setdefault(k, (e, set()))[1].add(c[:10])
     for (tag, flags), (e, commits) in seen.items():
         out.append(f"- build `{tag}`: {e.get('rustc')}, RUSTFLAGS=`{flags}`, profile `{e.get('profile')}`; C/C++ solvers: {ffi_text(e)}; "
-                   f"repository commit(s) at run time: {', '.join(sorted(commits))}")
+                   f"repository `HEAD` while its rows were measured: {', '.join(sorted(commits))}")
     out.append(source_note(rows))
     return '\n'.join(out)
 
@@ -70,7 +71,7 @@ def source_note(rows):
     """The commit in a row is HEAD when the row was measured. Check with git that the sources
     of everything that is timed are the same in all of them."""
     import subprocess
-    commits = sorted({(r.get('env') or {}).get('commit') for r in rows if (r.get('env') or {}).get('commit')})
+    commits = sorted({c for r in rows for c in (r.get('commits') or [(r.get('env') or {}).get('commit')]) if c and c != '?'})
     if not commits:
         return ''
     try:
@@ -82,7 +83,8 @@ def source_note(rows):
         return f"- **sources differ between the commits of these rows** (first vs {', '.join(differing)}): paths {', '.join(SRC)}"
     return (f"- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in "
             f"progress. The generator checked with `git diff` that the sources of everything timed ({', '.join('`' + x + '`' for x in SRC)}) are identical "
-            f"in all {len(commits)} commits named above. `+dirty` = uncommitted result files in the tree at that moment.")
+            f"in all {len(commits)} commits named above. Every row also carries `dirty: true` (result files being written were uncommitted), "
+            f"so that flag says nothing by itself; the `git diff` check is the evidence.")
 
 
 def headline(rows, title):
@@ -96,7 +98,7 @@ def headline(rows, title):
         if not any(r['solver'] == OURS for r in rs):
             continue
         out.append(f'\n**{title}: {mode}**\n')
-        h = f'| dataset (puzzles timed) | {OURS} µs: floor / median | fastest rival | rival µs: floor / median | {OURS} ÷ rival: by floor / by median |'
+        h = f'| dataset (puzzles timed) | {OURS} µs: floor / median | fastest rival by floor | its µs: floor / median | {OURS} ÷ rival: floor ÷ best rival floor / median ÷ best rival median |'
         a = '|---|---:|---|---:|---:|'
         if limit == 2:
             h += ' fastest rival that returns the solution | its µs: floor | ' + OURS + ' ÷ it (floor) |'
@@ -120,8 +122,11 @@ def headline(rows, title):
             ties += 0.96 <= ratio <= 1.04
             behind += ratio > 1.04
             star = '' if lead.get('returns_solution') else '*'
+            mlead = min(riv.values(), key=lambda r: r['median_us'])     # the rival with the best median may be another one
+            mnote = '' if mlead is lead else f" ({mlead['solver']}{'' if mlead.get('returns_solution') else '*'} {sig(mlead['median_us'])})"
+            few = '' if min(a_.get('rounds', 1), lead.get('rounds', 1)) >= 3 else ' †'
             line = (f"| {short(ds)} ({a_['n']:,}) | {sig(a_['best_us'])} / {sig(a_['median_us'])} | {lead['solver']}{star} | {sig(lead['best_us'])} / {sig(lead['median_us'])} | "
-                    f"**{ratio:.2f}** / {a_['median_us'] / lead['median_us']:.2f} |")
+                    f"**{ratio:.2f}**{few} / {a_['median_us'] / mlead['median_us']:.2f}{mnote} |")
             if limit == 2:
                 full = {k: v for k, v in riv.items() if v.get('returns_solution')}
                 if full:
@@ -130,7 +135,9 @@ def headline(rows, title):
                 else:
                     line += ' — | — | — |'
             out.append(line + f" {a_.get('rounds', 1)} / {lead.get('rounds', 1)} |")
-        out.append(f'\nBy floor against the fastest rival: {OURS} ahead by more than 4% on {wins} dataset(s), within 4% (tie) on {ties}, behind by more than 4% on {behind}.')
+        out.append(f'\nBy floor against the fastest rival: {OURS} ahead by more than 4% on {wins} dataset(s), within 4% (tie) on {ties}, behind by more than 4% on {behind}. '
+                   'Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. '
+                   '† = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.')
     return '\n'.join(out)
 
 
@@ -179,6 +186,24 @@ def differential():
         names = {'tuned': 'tuned (AVX-512)', 'portable': 'portable (x86-64-v3)', 'permuted': 'tuned, every puzzle randomly transformed (seed 20261205)'}
         out += [f'| {s} | {names.get(f, f)} | {n:,} |' for (s, f), n in per.items()]
         out += [f'- **{b}**' for b in bad]
+    p = f'{R}/differential_wasm.jsonl'
+    if os.path.exists(p):
+        per, bad, runs, node = collections.Counter(), [], 0, set()
+        for line in open(p):
+            if not line.startswith('{'):
+                continue
+            r = json.loads(line)
+            runs += 1
+            node.add(r.get('node'))
+            if r.get('status') != 'ok':
+                bad.append(f"{r.get('build')} / {r.get('solver')} / {r.get('dataset')} / limit {r.get('limit')}: {r.get('status')} {str(r.get('detail', ''))[:160]}")
+            else:
+                per[(r['solver'], r['build'], r['wasm_sha256'][:16])] += r.get('n', 0)
+        out.append(f'\nShipped WebAssembly package in Node {", ".join(sorted(x for x in node if x))}, through its public JS API '
+                   f'(`bench/results/differential_wasm.jsonl`, `bench/scripts/differential_wasm.mjs`): {runs} runs, **{len(bad)} not ok**.\n')
+        out += ['| engine | wasm build (sha256) | puzzle-solves validated (both modes) |', '|---|---|---:|']
+        out += [f'| {s_} | {b} (`{h}…`) | {n:,} |' for (s_, b, h), n in per.items()]
+        out += [f'- **{b}**' for b in bad]
     p = f'{R}/differential.jsonl'
     if os.path.exists(p):
         per, bad, runs = collections.Counter(), [], 0
@@ -210,7 +235,7 @@ def include(path):
 tuned = load(f'native_{profile}_tuned.jsonl', f'native_{profile}_tuned_r2.jsonl', f'native_{profile}_tuned_r3.jsonl')
 permuted = load(f'native_{profile}_tuned_permuted.jsonl', f'native_{profile}_tuned_permuted_r2.jsonl', f'native_{profile}_tuned_permuted_r3.jsonl')
 portable = load(f'native_{profile}_portable.jsonl', f'native_{profile}_portable_r2.jsonl', f'native_{profile}_portable_r3.jsonl')
-full = load('native_full_tuned.jsonl') if profile != 'full' else []
+full = load('native_full_tuned.jsonl', 'native_full_tuned_r2.jsonl', 'native_full_tuned_r3.jsonl') if profile != 'full' else []
 rest = load(f'native_{profile}_tuned_rest.jsonl')
 rounds = max((r.get('rounds', 1) for r in tuned if r['solver'] == OURS), default=0)
 
@@ -249,7 +274,7 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
 
 ## Environment
 
-{env_lines(tuned + portable)}
+{env_lines(tuned + permuted + portable + full + rest)}
 - datasets: tdoku commit af42618 `data/puzzles0..8`, unchanged (sha256 in `bench/data/SHA256SUMS`).
 
 ## 1. Native headline: apex against the fastest rival
@@ -266,7 +291,8 @@ if portable:
     print('\nThe same on the portable build: no AVX-512, no GFNI.')
     print(headline(portable, 'Portable build (`-C target-cpu=x86-64-v3`, AVX2)'))
 if full:
-    print('\nThe same on larger samples (up to 250,000 puzzles per dataset, at least 9 passes, one round).')
+    fr = max((r.get('rounds', 1) for r in full if r['solver'] == OURS), default=1)
+    print(f'\nThe same on larger samples (up to 250,000 puzzles per dataset: whole files except unbiased, forum_hardest_1905 and gen_puzzles; at least 9 passes; {fr} round(s)).')
     print(headline(full, 'Tuned build, full profile'))
 
 charts = sorted(f for f in os.listdir(f'{R}/charts')) if os.path.isdir(f'{R}/charts') else []

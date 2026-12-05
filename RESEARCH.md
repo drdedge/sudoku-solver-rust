@@ -217,5 +217,29 @@ Two findings shape the benchmark protocol rather than the engine:
 
 ## 9. Red-team audit
 
-The auditor ran last and independently of the tracks above; its findings and the claim
-wording it accepts are in [`CLAIM.md`](CLAIM.md).
+Ran last, independently, on the published tables and raw files (2026-12-05, HEAD c7ab8a5);
+full report: [`research/red_team/REPORT.md`](research/red_team/REPORT.md). It recomputed all
+72 native headline cells from the raw rows with its own scripts (0 arithmetic
+disagreements) and reached these verdicts:
+
+| statement | verdict | deciding evidence |
+|---|---|---|
+| "fastest Sudoku solver in the world" | not supported | behind on serg in both modes (1.08, 1.10); behind on 4 datasets with AVX2 flags; one machine; no ARM back end; Schoku and others outside the harness |
+| "fastest Sudoku solver on the web" | not supported | on magictour the wasm build is level with tdoku's and 6-18% slower than our own tdoku port; 5 of 9 datasets; no Safari, ARM or mobile; rival wasm builds are ours |
+| "fastest or tied on N of 9 datasets, against the solvers in our harness" | supported with limits | AVX-512: 8 (limit 1), 6 (limit 2); AVX2 flags: 7 and 5 |
+| versus `engine.js` | supported with limits | browser: 4.4x to 12.4x by median |
+| versus npm packages | supported with limits | 26 packages; fastest correct one 10x to 31x slower by median |
+
+Findings that changed files: the "by median" column of the headline divided by the wrong
+rival (fixed); a one-round artefact in the larger-sample table (rounds added, thin cells
+marked); the commit list of the environment section was incomplete (fixed); the README
+overstated how rivals are run (fixed); the wasm package had no full differential (added:
+`bench/scripts/differential_wasm.mjs`). Findings that stay as caveats: one shared VM,
+in-sample tuning, rivals built by us without PGO and with a string conversion their own
+benchmarks do not pay, hard-set parity with tdoku PR #14 by construction. The audit also
+checked whether the floor statistic favours `apex`: by floor the tuned win/tie/loss count is
+5/3/1 (limit 1) and 4/2/3 (limit 2); by median 6/2/1 and 4/3/2; by 25th percentile 7/1/1 and
+4/4/1. The floor is the least favourable of the three on the tuned build.
+
+The claim wording that survives, the caveats and the list of what would upgrade each
+statement are in [`CLAIM.md`](CLAIM.md).

@@ -41,6 +41,7 @@ def load(paths):
         r['best_us'], r['median_us'] = srt[0] / n / 1000, med / n / 1000
         r['best_pps'], r['median_pps'] = n * 1e9 / srt[0], n * 1e9 / med
         r['round_best_us'] = [q['best_us'] for q in rs]
+        r['commits'] = sorted({(q.get('env') or {}).get('commit') or '?' for q in rs})
         out.append(r)
     return out
 

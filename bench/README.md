@@ -55,7 +55,11 @@ into local benchmark binaries only.
   mode.
 - **"Returns solution"** is recorded per row. Upstream tdoku, hydrosudoku and fastdoku return
   no grid at limit 2 for a puzzle with exactly one solution; our engines always return the
-  first solution. Rivals are run the way their own benchmark binaries run them.
+  first solution. Rivals are called through their public solve entry points, with one difference from their
+  own benchmark programs: hydrosudoku's and fastdoku's programs time pre-parsed digit arrays,
+  while here, as for every solver, the conversion from and to the 81-character string is
+  inside the timed region (`research/competitors/src/main.rs`). They are built with plain
+  release flags, without the profile-guided step fastdoku's author uses.
 - **Metrics**: µs/puzzle and puzzles/s from whole passes over the puzzle list: median and
   best of N timed passes after a qualification pass and warm-up passes (harness default: 3
   warm-up, 15 timed, at least 1 s; `quick` profile: 2 warm-up, at least 5 timed and 250 ms;
