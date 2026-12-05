@@ -2,7 +2,9 @@
 """Turn sbench JSON lines into markdown tables. One table per (dataset, mode, n, permute):
 modes are never mixed, and rows measured on different puzzle sets never share a table.
 
-usage: report.py [--out FILE] [--solvers a,b] [--tags tuned,portable] file.jsonl [...]
+usage: report.py [--out FILE] [--solvers a,b] [--tags tuned,portable] [--matrix 1] [--ours name] file.jsonl [...]
+--matrix 1 prints one compact standings table per (mode, build, permutation): datasets down,
+solvers across, median µs/puzzle, fastest in bold, plus leader and our ratio to the leader.
 The last row wins when (solver, build tag, dataset, mode, n, permute) repeats.
 """
 import json, sys, collections
@@ -48,6 +50,46 @@ def tables(rows, solvers=None, tags=None):
             out.append(f"| {r['solver']} | {r.get('env', {}).get('build_tag') or '-'} | — | — | — | — | — | — | **{r['status']}**: {r.get('detail', '')[:160]} |")
     return '\n'.join(out)
 
+def sig(x):
+    return '—' if x is None else (f'{x:.3f}' if x < 10 else f'{x:.2f}' if x < 100 else f'{x:.1f}')
+
+def matrix(rows, solvers=None, tags=None, ours=None):
+    """Compact standings. A cell is the median µs/puzzle; a status other than ok is printed
+    instead of a number. '*' marks rows where the solver returns no solution grid (count only)."""
+    out = []
+    groups = collections.OrderedDict()
+    for r in rows:
+        tag = r.get('env', {}).get('build_tag', '')
+        if tags and tag not in tags: continue
+        if solvers and r['solver'] not in solvers: continue
+        groups.setdefault((r.get('limit'), tag, r.get('permute', 0)), []).append(r)
+    for (limit, tag, permute), rs in sorted(groups.items(), key=lambda kv: (kv[0][1], kv[0][0] or 0, kv[0][2])):
+        mode = 'first solution (limit 1)' if limit == 1 else 'uniqueness proof (limit 2)'
+        cols = solvers or sorted({r['solver'] for r in rs})
+        cols = [c for c in cols if any(r['solver'] == c for r in rs)]
+        dsets = list(collections.OrderedDict(((r['dataset'], r.get('n')), None) for r in rs))
+        out.append(f"\n#### {mode} — build `{tag or '-'}`" + (f' — permuted (seed {permute})' if permute else ' — file order, original orientation') + ' — median µs/puzzle\n')
+        out.append('| dataset (puzzles timed) | ' + ' | '.join(cols) + ' | leader | ' + (f'{ours} ÷ leader |' if ours else ''))
+        out.append('|---|' + '---:|' * len(cols) + '---|' + ('---:|' if ours else ''))
+        for ds, n in dsets:
+            cell = {r['solver']: r for r in rs if r['dataset'] == ds and r.get('n') == n}
+            ok = {k: v for k, v in cell.items() if v['status'] == 'ok'}
+            if not cell: continue
+            lead = min(ok, key=lambda k: ok[k]['median_us']) if ok else None
+            line = f'| {ds} ({n:,}) |' if n else f'| {ds} |'
+            for c in cols:
+                r = cell.get(c)
+                if r is None: line += ' |'
+                elif r['status'] != 'ok': line += f" {r['status']} |"
+                else:
+                    t = sig(r['median_us']) + ('' if r.get('returns_solution') else '*')
+                    line += f' **{t}** |' if c == lead else f' {t} |'
+            line += f' {lead} |' if lead else ' — |'
+            if ours:
+                line += f" {ok[ours]['median_us'] / ok[lead]['median_us']:.2f} |" if ours in ok and lead else ' — |'
+            out.append(line)
+    return '\n'.join(out)
+
 def env_block(rows):
     seen, out = set(), []
     for r in rows:
@@ -67,6 +109,11 @@ if __name__ == '__main__':
     while a and a[0].startswith('--'):
         opt[a[0][2:]] = a[1]; a = a[2:]
     rows = load(a)
-    text = '### Measurement environment\n\n' + env_block(rows) + '\n' + tables(rows, opt.get('solvers', '').split(',') if opt.get('solvers') else None, opt.get('tags', '').split(',') if opt.get('tags') else None) + '\n'
+    sel = opt.get('solvers', '').split(',') if opt.get('solvers') else None
+    tg = opt.get('tags', '').split(',') if opt.get('tags') else None
+    if opt.get('matrix'):
+        text = matrix(rows, sel, tg, opt.get('ours')) + '\n'
+    else:
+        text = '### Measurement environment\n\n' + env_block(rows) + '\n' + tables(rows, sel, tg) + '\n'
     if 'out' in opt: open(opt['out'], 'w').write(text)
     else: sys.stdout.write(text)
