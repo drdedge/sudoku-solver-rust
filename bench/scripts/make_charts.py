@@ -166,7 +166,26 @@ def chart_time(limit):
 
 
 # label positions for the datasets whose points sit close together: (dx, dy, anchor)
-PLACE = {'hardest_1905': (10, 18, 'start'), '1905_11+': (-10, -8, 'end'), 'serg': (10, 18, 'start'), 'unbiased': (10, 18, 'start')}
+CANDIDATES = [(10, -8, 'start'), (10, 18, 'start'), (-10, -8, 'end'), (-10, 18, 'end'), (0, -14, 'middle'), (0, 26, 'middle'), (14, 5, 'start'), (-14, 5, 'end')]
+
+
+def place_label(px, py, text, dots, boxes, xmax):
+    """First label position around (px, py) whose box touches no dot and no earlier label."""
+    w, h = 6.4 * len(text) + 4, 14
+    best = None
+    for dx, dy, anchor in CANDIDATES:
+        x = px + dx
+        bx0 = x if anchor == 'start' else x - w if anchor == 'end' else x - w / 2
+        box = (bx0, py + dy - h + 3, bx0 + w, py + dy + 3)
+        hits = sum(1 for cx, cy in dots if box[0] - 7 < cx < box[2] + 7 and box[1] - 7 < cy < box[3] + 7)
+        hits += sum(2 for o in boxes if box[0] < o[2] and o[0] < box[2] and box[1] < o[3] and o[1] < box[3])
+        hits += 4 * (box[2] > xmax)
+        if best is None or hits < best[0]:
+            best = (hits, x, py + dy, anchor, box)
+        if hits == 0:
+            break
+    boxes.append(best[4])
+    return best[1], best[2], best[3]
 
 
 def chart_guesses(limit):
@@ -201,11 +220,14 @@ def chart_guesses(limit):
     b.append(f'<text x="{(x0 + x1) / 2:.1f}" y="{y0 + 38}" text-anchor="middle">guesses per puzzle</text>')
     b.append(f'<text x="16" y="{top - 8}">µs per puzzle</text>')
     # one name per dataset, beside its tdoku point (the reference series)
+    dots = [(fx(r['guesses_per_puzzle']), fy(r['best_us'])) for _, _, _, r in pts]
+    boxes = []
     for ds, c in by.items():
         r = c.get('tdoku') or c.get(OURS)
         if r:
-            dx, dy, anchor = PLACE.get(SHORT.get(ds, ds), (10, -8, 'start'))
-            b.append(f'<text x="{fx(r["guesses_per_puzzle"]) + dx:.1f}" y="{fy(r["best_us"]) + dy:.1f}" text-anchor="{anchor}" class="name">{esc(SHORT.get(ds, ds))}</text>')
+            name = SHORT.get(ds, ds)
+            lx, ly, anchor = place_label(fx(r['guesses_per_puzzle']), fy(r['best_us']), name, dots, boxes, W - 8)
+            b.append(f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" class="name">{esc(name)}</text>')
     for ds, s, cls, r in sorted(pts, key=lambda p: p[1] == OURS):
         b.append(f'<circle cx="{fx(r["guesses_per_puzzle"]):.1f}" cy="{fy(r["best_us"]):.1f}" r="5.5" class="dot {cls}">'
                  f'<title>{esc(s)}, {esc(SHORT.get(ds, ds))}: {r["guesses_per_puzzle"]:.2f} guesses, {sig(r["best_us"])} µs/puzzle</title></circle>')

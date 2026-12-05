@@ -59,7 +59,30 @@ def env_lines(rows):
     for (tag, flags), (e, commits) in seen.items():
         out.append(f"- build `{tag}`: {e.get('rustc')}, RUSTFLAGS=`{flags}`, profile `{e.get('profile')}`; C/C++ solvers: {ffi_text(e)}; "
                    f"repository commit(s) at run time: {', '.join(sorted(commits))}")
+    out.append(source_note(rows))
     return '\n'.join(out)
+
+
+SRC = ['engine/src', 'engine/build.rs', 'engine/Cargo.toml', 'Cargo.toml', 'Cargo.lock', 'bench/src', 'bench/build.rs', 'bench/ffi', 'research/competitors']
+
+
+def source_note(rows):
+    """The commit in a row is HEAD when the row was measured. Check with git that the sources
+    of everything that is timed are the same in all of them."""
+    import subprocess
+    commits = sorted({(r.get('env') or {}).get('commit') for r in rows if (r.get('env') or {}).get('commit')})
+    if not commits:
+        return ''
+    try:
+        differing = [c[:10] for c in commits for d in commits[:1]
+                     if subprocess.run(['git', 'diff', '--quiet', d, c, '--'] + SRC).returncode != 0]
+    except OSError:
+        return ''
+    if differing:
+        return f"- **sources differ between the commits of these rows** (first vs {', '.join(differing)}): paths {', '.join(SRC)}"
+    return (f"- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in "
+            f"progress. The generator checked with `git diff` that the sources of everything timed ({', '.join('`' + x + '`' for x in SRC)}) are identical "
+            f"in all {len(commits)} commits named above. `+dirty` = uncommitted result files in the tree at that moment.")
 
 
 def headline(rows, title):
