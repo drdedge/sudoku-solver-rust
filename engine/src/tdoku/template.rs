@@ -31,6 +31,12 @@
 //!   permutation sets are produced (no cell domains).
 //! The `_ts` variant forces the scalar kernel, `_tk` runs both and panics on any difference.
 //!
+//! The `avx2` module follows Sudoku Race's design closely enough that its notices apply
+//! (full texts in `engine/LICENSE-sudoku-race`):
+//! - Sudoku Race original contributions: MIT License, Copyright (c) 2026 Jaykob Detar.
+//! - fastdoku- and Tdoku-derived parts of Sudoku Race: BSD 2-Clause License,
+//!   Copyright (c) 2019, Tom Dillon; Copyright (c) 2026, rocketbombs.
+//!
 //! Origin: our own code (research/combinatorics idea 1, band-level form; root-only use and
 //! measurements by the round-2 literature scout, `research/equivalents/REPORT.md`; the vector
 //! factorisation credited above).
