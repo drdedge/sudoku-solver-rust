@@ -95,6 +95,7 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_rw120_rp",
         "apex_rw120_te1",
         "apex_rw120_te150",
+        "apex_rw120_te150_tc21",
         "apex_vol_nob_rp_te1",
         "apex_cheap_te1",
         #[cfg(target_arch = "x86_64")]
