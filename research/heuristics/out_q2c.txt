@@ -1,0 +1,57 @@
+# limit 2 permute 0; nodes/puzzle; sets: 1106(n=375) 1905(n=3000) magic(n=1465) 17(n=5000) serg(n=10000) gen(n=50000)
+spec                              1106      1905     magic        17      serg       gen
+td                             110.443    62.136     8.945     0.541     7.045     0.298
+    1106   sols 375 tried/p 220.885 a_calls 41791 b_calls 0
+    magic  sols 1465 tried/p 17.889 a_calls 14569 b_calls 0
+    serg   sols 20000 tried/p 8.334 a_calls 90449 b_calls 0
+    gen    sols 2764 tried/p 0.329 a_calls 17686 b_calls 0
+pr                              54.555    33.672     5.047     0.331     6.454     0.242
+    1106   sols 375 tried/p 109.109 a_calls 20833 b_calls 0
+    magic  sols 1465 tried/p 10.094 a_calls 8859 b_calls 0
+    serg   sols 20000 tried/p 7.811 a_calls 84541 b_calls 0
+    gen    sols 2764 tried/p 0.277 a_calls 14861 b_calls 0
+fail1                           63.925    39.046     6.549     0.434     7.034     0.297
+    1106   sols 375 tried/p 127.851 a_calls 22123 b_calls 2224
+    magic  sols 1465 tried/p 13.099 a_calls 7151 b_calls 3909
+    serg   sols 20000 tried/p 8.364 a_calls 9629 b_calls 80713
+    gen    sols 2764 tried/p 0.329 a_calls 825 b_calls 16805
+root 1 nodes + fail1            59.965    37.125     5.783     0.351     7.088     0.294
+    1106   sols 375 tried/p 119.931 a_calls 21064 b_calls 1798
+    magic  sols 1465 tried/p 11.566 a_calls 7675 b_calls 2262
+    serg   sols 20000 tried/p 8.364 a_calls 18909 b_calls 71968
+    gen    sols 2764 tried/p 0.326 a_calls 2296 b_calls 15166
+root 2 nodes + fail1            57.344    35.451     5.315     0.336     6.933     0.291
+    1106   sols 375 tried/p 114.688 a_calls 20583 b_calls 1296
+    magic  sols 1465 tried/p 10.629 a_calls 8342 b_calls 909
+    serg   sols 20000 tried/p 8.178 a_calls 28265 b_calls 61068
+    gen    sols 2764 tried/p 0.322 a_calls 3624 b_calls 13682
+root 3 nodes + fail1            55.883    34.500     5.104     0.330     6.725     0.288
+    1106   sols 375 tried/p 111.765 a_calls 20517 b_calls 814
+    magic  sols 1465 tried/p 10.208 a_calls 8675 b_calls 267
+    serg   sols 20000 tried/p 7.976 a_calls 38591 b_calls 48658
+    gen    sols 2764 tried/p 0.319 a_calls 5038 b_calls 12107
+root 4 nodes + fail1            55.195    33.958     5.059     0.330     6.551     0.283
+    1106   sols 375 tried/p 110.389 a_calls 20644 b_calls 429
+    magic  sols 1465 tried/p 10.119 a_calls 8803 b_calls 74
+    serg   sols 20000 tried/p 7.813 a_calls 48724 b_calls 36785
+    gen    sols 2764 tried/p 0.315 a_calls 6287 b_calls 10624
+rootw>=120 or fail1             54.555    33.672     5.271     0.405     7.034     0.248
+    1106   sols 375 tried/p 109.109 a_calls 20833 b_calls 0
+    magic  sols 1465 tried/p 10.542 a_calls 8488 b_calls 699
+    serg   sols 20000 tried/p 8.364 a_calls 9629 b_calls 80713
+    gen    sols 2764 tried/p 0.282 a_calls 11419 b_calls 3726
+rootw>=130 or fail1             54.555    33.672     5.775     0.418     7.034     0.250
+    1106   sols 375 tried/p 109.109 a_calls 20833 b_calls 0
+    magic  sols 1465 tried/p 11.551 a_calls 8144 b_calls 1782
+    serg   sols 20000 tried/p 8.364 a_calls 9629 b_calls 80713
+    gen    sols 2764 tried/p 0.284 a_calls 10582 b_calls 4658
+rootw>=140 or fail1             54.555    33.672     6.173     0.423     7.034     0.253
+    1106   sols 375 tried/p 109.109 a_calls 20833 b_calls 0
+    magic  sols 1465 tried/p 12.345 a_calls 7478 b_calls 3030
+    serg   sols 20000 tried/p 8.364 a_calls 9629 b_calls 80713
+    gen    sols 2764 tried/p 0.287 a_calls 9531 b_calls 5898
+rootw>=150 or fail1             54.555    33.830     6.410     0.427     7.034     0.257
+    1106   sols 375 tried/p 109.109 a_calls 20833 b_calls 0
+    magic  sols 1465 tried/p 12.820 a_calls 7263 b_calls 3593
+    serg   sols 20000 tried/p 8.364 a_calls 9629 b_calls 80713
+    gen    sols 2764 tried/p 0.291 a_calls 8417 b_calls 7204

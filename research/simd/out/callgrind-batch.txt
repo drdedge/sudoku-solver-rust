@@ -1,0 +1,2 @@
+puzzles0_kaggle limit 2 batch width 1 (AVX2 build): instr/puzzle 3845  mispredicts/puzzle 3.07
+puzzles0_kaggle limit 2 batch width 2 (AVX2 build): instr/puzzle 2283  mispredicts/puzzle 2.82

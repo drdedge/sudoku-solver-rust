@@ -1,0 +1,12 @@
+tdoku_port                 puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=20.4203 best_us=20.3116 guesses=34.2383
+f_pr                       puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=15.1038 best_us=15.0051 guesses=19.5113
+f_pz                       puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=15.5584 best_us=15.2499 guesses=19.5113
+f_pz2                      puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=14.5920 best_us=14.5748 guesses=18.5077
+f_pz2_fail1                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=17.3517 best_us=17.3187 guesses=23.1010
+f_pz2_w120f                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=14.5579 best_us=14.5490 guesses=18.5077
+tdoku_port                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=38.4564 best_us=37.8029 guesses=62.1363
+f_pr                       puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=30.1491 best_us=27.6087 guesses=33.6717
+f_pz                       puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=27.3377 best_us=27.2954 guesses=33.6717
+f_pz2                      puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=30.2873 best_us=27.9393 guesses=33.6717
+f_pz2_fail1                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=35.6386 best_us=31.5279 guesses=39.0460
+f_pz2_w120f                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=27.4912 best_us=27.4862 guesses=33.6717

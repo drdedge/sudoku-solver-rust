@@ -1,0 +1,17 @@
+tdoku_port                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=85.9701 best_us=67.3103 guesses=110.4427
+tq_base                    puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=81.2807 best_us=74.3232 guesses=110.4427
+tmplq                      puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=109.2100 best_us=100.5876 guesses=48.2507
+tmplq120                   puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=96.1916 best_us=79.4873 guesses=70.1040
+tdoku_port                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=54.9154 best_us=48.7943 guesses=62.1363
+tq_base                    puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=49.2773 best_us=39.2723 guesses=62.1363
+tmplq                      puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=51.4410 best_us=50.9798 guesses=31.2470
+tmplq120                   puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=43.9281 best_us=43.8633 guesses=44.7897
+tdoku_port                 puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.7642 best_us=6.7284 guesses=8.9447
+tq_base                    puzzles3_magictour_top1465         limit=2 status="ok" median_us=7.4752 best_us=6.8826 guesses=8.9447
+tmplq                      puzzles3_magictour_top1465         limit=2 status="ok" median_us=11.8241 best_us=11.7592 guesses=7.5829
+tmplq120                   puzzles3_magictour_top1465         limit=2 status="ok" median_us=8.9480 best_us=8.9061 guesses=8.2027
+tdoku_port                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.5314 best_us=2.4381 guesses=0.6557
+tq_base                    puzzles2_17_clue                   limit=2 status="ok" median_us=2.5138 best_us=2.4960 guesses=0.6557
+tmplq                      puzzles2_17_clue                   limit=2 status="ok" median_us=3.0451 best_us=2.9138 guesses=0.5237
+tmplq120                   puzzles2_17_clue                   limit=2 status="ok" median_us=3.3223 best_us=3.1597 guesses=0.6377
+Sat Dec  5 13:30:52 UTC 2026

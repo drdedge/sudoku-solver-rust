@@ -1,0 +1,8 @@
+puzzles2_17_clue limit 2 fei_y2: instr/puzzle 13188  mispredicts/puzzle 33.35
+puzzles2_17_clue limit 2 feid_y2: instr/puzzle 13018  mispredicts/puzzle 30.94
+puzzles1_unbiased limit 2 fei_y2: instr/puzzle 15328  mispredicts/puzzle 70.33
+puzzles1_unbiased limit 2 feid_y2: instr/puzzle 14715  mispredicts/puzzle 61.95
+puzzles7_serg_benchmark limit 2 fei_y2: instr/puzzle 20119  mispredicts/puzzle 109.00
+puzzles7_serg_benchmark limit 2 feid_y2: instr/puzzle 18784  mispredicts/puzzle 95.38
+puzzles6_forum_hardest_1106 limit 2 fei_y2: instr/puzzle 469435  mispredicts/puzzle 2864.77
+puzzles6_forum_hardest_1106 limit 2 feid_y2: instr/puzzle 468105  mispredicts/puzzle 2848.32

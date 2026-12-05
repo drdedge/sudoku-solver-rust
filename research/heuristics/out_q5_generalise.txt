@@ -1,0 +1,32 @@
+# limit 2 permute 7; nodes/puzzle; sets: 1106(n=375) 1905(n=3000) magic(n=1465) 17(n=5000) serg(n=10000) gen(n=50000)
+spec                              1106      1905     magic        17      serg       gen
+td                             113.589    65.687     9.100     0.577     7.118     0.298
+pr (fitted consts)              54.925    33.765     5.054     0.335     6.503     0.242
+al=1 only (no fitted consts)    54.579    34.286     5.278     0.341     6.293     0.219
+W fast                          59.171    37.662     5.541     0.344     6.133     0.234
+pr after fail1                  63.843    40.186     6.619     0.444     7.091     0.296
+rootw>=120 or fail1             54.925    33.765     5.252     0.405     7.091     0.249
+# limit 2 permute 20261205; nodes/puzzle; sets: 1106(n=375) 1905(n=3000) magic(n=1465) 17(n=5000) serg(n=10000) gen(n=50000)
+spec                              1106      1905     magic        17      serg       gen
+td                             116.187    65.232     9.201     0.565     7.109     0.299
+pr (fitted consts)              54.947    33.666     5.045     0.337     6.475     0.240
+al=1 only (no fitted consts)    54.520    34.206     5.384     0.353     6.277     0.219
+W fast                          59.381    37.480     5.682     0.347     6.147     0.234
+pr after fail1                  65.632    40.125     6.737     0.446     7.074     0.298
+rootw>=120 or fail1             54.947    33.666     5.253     0.406     7.074     0.247
+# limit 2 permute 0; nodes/puzzle; sets: h1905(n=3000) mixed(n=11840) unb(n=20000) kaggle(n=20000)
+spec                             h1905     mixed       unb    kaggle
+td                              52.612    24.196     1.113     0.000
+pr (fitted consts)              26.304    12.774     0.870     0.000
+al=1 only (no fitted consts)    26.385    12.843     0.866     0.000
+W fast                          29.375    14.121     0.911     0.000
+pr after fail1                  31.571    15.105     1.047     0.000
+rootw>=120 or fail1             26.304    12.838     1.025     0.000
+# limit 2 permute 7; nodes/puzzle; sets: h1905(n=3000) mixed(n=11840) unb(n=20000)
+spec                             h1905     mixed       unb
+td                              54.962    25.286     1.112
+pr (fitted consts)              26.292    12.772     0.868
+al=1 only (no fitted consts)    26.381    12.895     0.866
+W fast                          29.349    14.126     0.908
+pr after fail1                  32.272    15.412     1.053
+rootw>=120 or fail1             26.292    12.828     1.030

@@ -1,0 +1,27 @@
+== 1106
+20000 states
+tdoku rule                      66.1 tsc cycles/call    28.8 ns/call (sink 7102440)
+PR14 volume rule (SIMD)        288.2 tsc cycles/call   125.3 ns/call (sink 86559705)
+front end only (shared)         59.5 tsc cycles/call    25.9 ns/call (sink 14461047702073460158)
+PR14 rule, smaller-first       289.5 tsc cycles/call   125.9 ns/call (sink 86783550)
+W rule (SIMD)                  197.6 tsc cycles/call    86.0 ns/call (sink 81474660)
+W rule n2 (SIMD)               206.8 tsc cycles/call    90.0 ns/call (sink 81803010)
+PR14 scalar replica           4427.6 tsc cycles/call  1925.1 ns/call (sink 732345)
+== serg
+20000 states
+tdoku rule                      62.5 tsc cycles/call    27.2 ns/call (sink 2158860)
+PR14 volume rule (SIMD)        265.2 tsc cycles/call   115.3 ns/call (sink 54598365)
+front end only (shared)         57.1 tsc cycles/call    24.9 ns/call (sink 8248599513307414785)
+PR14 rule, smaller-first       239.3 tsc cycles/call   104.1 ns/call (sink 54652275)
+W rule (SIMD)                  205.4 tsc cycles/call    89.3 ns/call (sink 51002490)
+W rule n2 (SIMD)               179.8 tsc cycles/call    78.2 ns/call (sink 50417340)
+PR14 scalar replica           2799.2 tsc cycles/call  1217.1 ns/call (sink 505590)
+== magic
+13104 states
+tdoku rule                      62.1 tsc cycles/call    27.0 ns/call (sink 3708360)
+PR14 volume rule (SIMD)        278.7 tsc cycles/call   121.3 ns/call (sink 56053680)
+front end only (shared)         55.7 tsc cycles/call    24.3 ns/call (sink 178821086808665240)
+PR14 rule, smaller-first       292.0 tsc cycles/call   127.1 ns/call (sink 56201505)
+W rule (SIMD)                  199.8 tsc cycles/call    86.9 ns/call (sink 50943090)
+W rule n2 (SIMD)               200.5 tsc cycles/call    87.3 ns/call (sink 50817930)
+PR14 scalar replica           7051.9 tsc cycles/call  3066.2 ns/call (sink 474690)

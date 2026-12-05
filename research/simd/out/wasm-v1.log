@@ -1,0 +1,29 @@
+puzzles0_kaggle limit 2 n 50000  tdoku_port        1398.5 ns/puzzle  x1.000 vs tdoku_port  solutions 50000
+puzzles0_kaggle limit 2 n 50000  fe_w1              478.2 ns/puzzle  x0.342 vs tdoku_port  solutions 50000  differing solution bytes vs tdoku_port 0
+puzzles0_kaggle limit 2 n 50000  fes_w1             478.8 ns/puzzle  x0.342 vs tdoku_port  solutions 50000  differing solution bytes vs tdoku_port 0
+puzzles0_kaggle limit 2 n 50000  hydro_subband      807.7 ns/puzzle  x0.578 vs tdoku_port  solutions 50000
+puzzles0_kaggle limit 1 n 50000  tdoku_port        1399.8 ns/puzzle  x1.000 vs tdoku_port  solutions 50000
+puzzles0_kaggle limit 1 n 50000  fe_w1              474.7 ns/puzzle  x0.339 vs tdoku_port  solutions 50000  differing solution bytes vs tdoku_port 0
+puzzles0_kaggle limit 1 n 50000  fes_w1             476.8 ns/puzzle  x0.341 vs tdoku_port  solutions 50000  differing solution bytes vs tdoku_port 0
+puzzles0_kaggle limit 1 n 50000  hydro_subband      858.4 ns/puzzle  x0.613 vs tdoku_port  solutions 50000
+puzzles2_17_clue limit 2 n 49158  tdoku_port        3849.6 ns/puzzle  x1.000 vs tdoku_port  solutions 49158
+puzzles2_17_clue limit 2 n 49158  fe_w1             2816.0 ns/puzzle  x0.731 vs tdoku_port  solutions 49158  differing solution bytes vs tdoku_port 0
+puzzles2_17_clue limit 2 n 49158  fes_w1            2994.9 ns/puzzle  x0.778 vs tdoku_port  solutions 49158  differing solution bytes vs tdoku_port 0
+puzzles2_17_clue limit 2 n 49158  hydro_subband     2808.7 ns/puzzle  x0.730 vs tdoku_port  solutions 49158
+puzzles1_unbiased limit 2 n 50000  tdoku_port        5071.3 ns/puzzle  x1.000 vs tdoku_port  solutions 50000
+puzzles1_unbiased limit 2 n 50000  fe_w1             3788.2 ns/puzzle  x0.747 vs tdoku_port  solutions 50000  differing solution bytes vs tdoku_port 0
+puzzles1_unbiased limit 2 n 50000  fes_w1            3507.9 ns/puzzle  x0.692 vs tdoku_port  solutions 50000  differing solution bytes vs tdoku_port 0
+puzzles1_unbiased limit 2 n 50000  hydro_subband     3646.0 ns/puzzle  x0.719 vs tdoku_port  solutions 50000
+puzzles8_gen_puzzles limit 2 n 50000  tdoku_port         396.1 ns/puzzle  x1.000 vs tdoku_port  solutions 2764
+puzzles8_gen_puzzles limit 2 n 50000  fe_w1              335.8 ns/puzzle  x0.848 vs tdoku_port  solutions 2764  differing solution bytes vs tdoku_port 385
+puzzles8_gen_puzzles limit 2 n 50000  fes_w1             346.1 ns/puzzle  x0.874 vs tdoku_port  solutions 2764  differing solution bytes vs tdoku_port 11302
+puzzles8_gen_puzzles limit 2 n 50000  hydro_subband      333.2 ns/puzzle  x0.841 vs tdoku_port  solutions 2764
+puzzles7_serg_benchmark limit 2 n 10000  tdoku_port        2802.1 ns/puzzle  x1.000 vs tdoku_port  solutions 20000
+puzzles7_serg_benchmark limit 2 n 10000  fe_w1             3251.4 ns/puzzle  x1.160 vs tdoku_port  solutions 20000  differing solution bytes vs tdoku_port 0
+puzzles7_serg_benchmark limit 2 n 10000  fes_w1            3379.6 ns/puzzle  x1.206 vs tdoku_port  solutions 20000  differing solution bytes vs tdoku_port 17350
+puzzles7_serg_benchmark limit 2 n 10000  hydro_subband     2314.5 ns/puzzle  x0.826 vs tdoku_port  solutions 20000
+puzzles6_forum_hardest_1106 limit 2 n 375  tdoku_port       92729.7 ns/puzzle  x1.000 vs tdoku_port  solutions 375
+puzzles6_forum_hardest_1106 limit 2 n 375  fe_w1            93153.7 ns/puzzle  x1.005 vs tdoku_port  solutions 375  differing solution bytes vs tdoku_port 0
+puzzles6_forum_hardest_1106 limit 2 n 375  fes_w1           93070.7 ns/puzzle  x1.004 vs tdoku_port  solutions 375  differing solution bytes vs tdoku_port 0
+puzzles6_forum_hardest_1106 limit 2 n 375  hydro_subband   147352.0 ns/puzzle  x1.589 vs tdoku_port  solutions 375
+WASM-DONE

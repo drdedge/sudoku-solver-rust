@@ -1,0 +1,16 @@
+f_pr2                      props                              limit=1 status="ok" median_us=1.3046 best_us=1.2927 guesses=1.9033
+f_pr2_w120f                props                              limit=1 status="ok" median_us=1.6326 best_us=1.5694 guesses=2.0532
+f_pr2_fail1                props                              limit=1 status="ok" median_us=1.2045 best_us=1.1892 guesses=2.5822
+f_pr_r1f                   props                              limit=1 status="ok" median_us=1.2932 best_us=1.2474 guesses=2.5328
+f_pr_first8                props                              limit=1 status="ok" median_us=1.2257 best_us=1.2228 guesses=2.3857
+f_pr_fail2                 props                              limit=1 status="ok" median_us=1.1808 best_us=1.1787 guesses=2.6008
+f_w2                       props                              limit=1 status="ok" median_us=1.3403 best_us=1.3170 guesses=2.0422
+f_w_w120f                  props                              limit=1 status="ok" median_us=1.2829 best_us=1.2751 guesses=2.1384
+f_pr2                      props                              limit=2 status="ok" median_us=1.3765 best_us=1.3710 guesses=2.0931
+f_pr2_w120f                props                              limit=2 status="ok" median_us=1.3539 best_us=1.3446 guesses=2.2270
+f_pr2_fail1                props                              limit=2 status="ok" median_us=1.2543 best_us=1.2510 guesses=2.7358
+f_pr_r1f                   props                              limit=2 status="ok" median_us=1.2868 best_us=1.2787 guesses=2.6882
+f_pr_first8                props                              limit=2 status="ok" median_us=1.3055 best_us=1.2995 guesses=2.5592
+f_pr_fail2                 props                              limit=2 status="ok" median_us=1.2606 best_us=1.2475 guesses=2.7556
+f_w2                       props                              limit=2 status="ok" median_us=1.3821 best_us=1.3786 guesses=2.2090
+f_w_w120f                  props                              limit=2 status="ok" median_us=1.3481 best_us=1.3435 guesses=2.2948

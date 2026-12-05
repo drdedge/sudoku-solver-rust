@@ -1,0 +1,21 @@
+== puzzles0_kaggle limit 2 n 100000 (tuned build, core 3, lock held)
+batch width 1: n 100000 mismatches vs fe_y2 0; rounds/batch 2.078
+batch width 2: n 100000 mismatches vs fe_y2 0; rounds/batch 2.154
+batch width 4: n 100000 mismatches vs fe_y2 0; rounds/batch 2.284
+            tdoku_port     790.4 ns/puzzle  x1.000 vs tdoku_port
+                 fe_y2     195.8 ns/puzzle  x0.248 vs tdoku_port
+                 fe_z4     174.6 ns/puzzle  x0.221 vs tdoku_port
+         batch width 1     305.4 ns/puzzle  x0.386 vs tdoku_port
+         batch width 2     176.1 ns/puzzle  x0.223 vs tdoku_port
+         batch width 4     142.2 ns/puzzle  x0.180 vs tdoku_port
+== puzzles8_gen_puzzles limit 2 n 100000 (tuned build, core 3, lock held)
+batch width 1: n 100000 mismatches vs fe_y2 0; rounds/batch 1.110
+batch width 2: n 100000 mismatches vs fe_y2 0; rounds/batch 1.206
+batch width 4: n 100000 mismatches vs fe_y2 0; rounds/batch 1.391
+            tdoku_port     257.5 ns/puzzle  x1.000 vs tdoku_port
+                 fe_y2     167.7 ns/puzzle  x0.651 vs tdoku_port
+                 fe_z4     157.6 ns/puzzle  x0.612 vs tdoku_port
+         batch width 1     235.8 ns/puzzle  x0.916 vs tdoku_port
+         batch width 2     171.2 ns/puzzle  x0.665 vs tdoku_port
+         batch width 4     172.0 ns/puzzle  x0.668 vs tdoku_port
+== puzzles2_17_clue limit 2 n 100000 (tuned build, core 3, lock held)

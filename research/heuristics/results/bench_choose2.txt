@@ -1,0 +1,20 @@
+== 1106
+20000 states
+tdoku rule                      54.2 tsc cycles/call    23.6 ns/call (sink 7102440)
+PR14 volume rule (SIMD)        267.0 tsc cycles/call   116.1 ns/call (sink 86559705)
+front end only (shared)         57.7 tsc cycles/call    25.1 ns/call (sink 14461047702073460158)
+PR14 rule, smaller-first       279.0 tsc cycles/call   121.3 ns/call (sink 86783550)
+PR14 rule, AVX-512 back end    245.7 tsc cycles/call   106.9 ns/call (sink 86559705)
+W rule (SIMD)                  191.9 tsc cycles/call    83.5 ns/call (sink 81474660)
+W rule n2 (SIMD)               196.0 tsc cycles/call    85.3 ns/call (sink 81803010)
+PR14 scalar replica           4386.1 tsc cycles/call  1907.1 ns/call (sink 732345)
+== serg
+20000 states
+tdoku rule                      59.3 tsc cycles/call    25.8 ns/call (sink 2158860)
+PR14 volume rule (SIMD)        177.8 tsc cycles/call    77.4 ns/call (sink 54598365)
+front end only (shared)         52.2 tsc cycles/call    22.7 ns/call (sink 8248599513307414785)
+PR14 rule, smaller-first       202.2 tsc cycles/call    88.0 ns/call (sink 54652275)
+PR14 rule, AVX-512 back end    194.7 tsc cycles/call    84.7 ns/call (sink 54598365)
+W rule (SIMD)                  157.8 tsc cycles/call    68.6 ns/call (sink 51002490)
+W rule n2 (SIMD)               170.6 tsc cycles/call    74.2 ns/call (sink 50417340)
+PR14 scalar replica           1855.4 tsc cycles/call   806.8 ns/call (sink 505590)

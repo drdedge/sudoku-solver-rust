@@ -1,0 +1,12 @@
+# limit 1 permute 0; nodes/puzzle; sets: serg(n=10000) gen(n=50000) 1106(n=375) magic(n=1465)
+spec                              serg       gen      1106     magic
+td                               6.403     0.285    59.760     6.072
+    serg   sols 10000 tried/p 6.638 to_first/solved 6.403 (solved 10000) n_hist [63837, 182, 0, 0, 7] same_band 1.000 same_bd 1.000 arm1fail 0.035 arm2fail 0.002 depth_avg 3.01 max 13 a_calls 74026 b_calls 0
+    gen    sols 1422 tried/p 0.289 to_first/solved 10.032 (solved 1422) n_hist [13961, 218, 52, 0, 37] same_band 1.000 same_bd 1.000 arm1fail 0.011 arm2fail 0.001 depth_avg 7.01 max 30 a_calls 15690 b_calls 0
+    1106   sols 375 tried/p 116.096 to_first/solved 59.760 (solved 375) n_hist [22190, 169, 33, 8, 10] same_band 1.000 same_bd 1.000 arm1fail 0.482 arm2fail 0.461 depth_avg 5.90 max 16 a_calls 22785 b_calls 0
+    magic  sols 1465 tried/p 10.568 to_first/solved 6.072 (solved 1465) n_hist [8864, 32, 0, 0, 0] same_band 1.000 same_bd 1.000 arm1fail 0.452 arm2fail 0.288 depth_avg 2.84 max 14 a_calls 10361 b_calls 0
+pr                               5.875     0.227    30.480     3.838
+    serg   sols 10000 tried/p 6.151 to_first/solved 5.875 (solved 10000) n_hist [45528, 6446, 5596, 138, 1038] same_band 0.559 same_bd 0.339 arm1fail 0.046 arm2fail 0.001 depth_avg 2.73 max 16 a_calls 68746 b_calls 0
+    gen    sols 1422 tried/p 0.234 to_first/solved 7.963 (solved 1422) n_hist [7185, 1986, 1660, 30, 465] same_band 0.504 same_bd 0.245 arm1fail 0.031 arm2fail 0.001 depth_avg 5.21 max 23 a_calls 12748 b_calls 0
+    1106   sols 375 tried/p 57.941 to_first/solved 30.480 (solved 375) n_hist [8522, 1960, 943, 1, 4] same_band 0.352 same_bd 0.087 arm1fail 0.498 arm2fail 0.403 depth_avg 4.53 max 13 a_calls 11805 b_calls 0
+    magic  sols 1465 tried/p 6.451 to_first/solved 3.838 (solved 1465) n_hist [4039, 1012, 565, 2, 5] same_band 0.284 same_bd 0.085 arm1fail 0.464 arm2fail 0.217 depth_avg 1.75 max 13 a_calls 7088 b_calls 0

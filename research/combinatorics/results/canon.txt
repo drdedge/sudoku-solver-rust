@@ -1,0 +1,60 @@
+== puzzles6_forum_hardest_1106
+  selftest: canonical form invariant under 4 random transformations for 50 puzzles
+dataset puzzles 375 (unique-solution 375); canonicalisation 194.8 us/puzzle (untuned, one core)
+  literal strings: 375 classes for 375 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids (literal): 325 classes for 375 puzzles (13.33% redundant); puzzles in classes of size >1: 80 (21.33%); largest class 12
+  solution grids up to symmetry: 308 classes for 375 puzzles (17.87% redundant); puzzles in classes of size >1: 108 (28.80%); largest class 12
+  puzzles up to symmetry: 375 classes for 375 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids with a non-trivial automorphism: 0
+== puzzles3_magictour_top1465
+  selftest: canonical form invariant under 4 random transformations for 50 puzzles
+dataset puzzles 1465 (unique-solution 1465); canonicalisation 198.8 us/puzzle (untuned, one core)
+  literal strings: 1465 classes for 1465 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids (literal): 1460 classes for 1465 puzzles (0.34% redundant); puzzles in classes of size >1: 9 (0.61%); largest class 3
+  solution grids up to symmetry: 1423 classes for 1465 puzzles (2.87% redundant); puzzles in classes of size >1: 58 (3.96%); largest class 16
+  puzzles up to symmetry: 1464 classes for 1465 puzzles (0.07% redundant); puzzles in classes of size >1: 2 (0.14%); largest class 2
+  solution grids with a non-trivial automorphism: 0
+== puzzles2_17_clue
+  selftest: canonical form invariant under 4 random transformations for 50 puzzles
+dataset puzzles 49158 (unique-solution 49158); canonicalisation 232.8 us/puzzle (untuned, one core)
+  literal strings: 49158 classes for 49158 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids (literal): 48505 classes for 49158 puzzles (1.33% redundant); puzzles in classes of size >1: 1197 (2.44%); largest class 8
+  solution grids up to symmetry: 46301 classes for 49158 puzzles (5.81% redundant); puzzles in classes of size >1: 5024 (10.22%); largest class 29
+  puzzles up to symmetry: 49158 classes for 49158 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids with a non-trivial automorphism: 6
+== puzzles5_forum_hardest_1905_11+
+  selftest: canonical form invariant under 4 random transformations for 50 puzzles
+dataset puzzles 48766 (unique-solution 48766); canonicalisation 217.4 us/puzzle (untuned, one core)
+  literal strings: 48766 classes for 48766 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids (literal): 47920 classes for 48766 puzzles (1.73% redundant); puzzles in classes of size >1: 1633 (3.35%); largest class 5
+  solution grids up to symmetry: 43881 classes for 48766 puzzles (10.02% redundant); puzzles in classes of size >1: 8759 (17.96%); largest class 12
+  puzzles up to symmetry: 48766 classes for 48766 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids with a non-trivial automorphism: 19
+== puzzles0_kaggle
+  selftest: canonical form invariant under 4 random transformations for 50 puzzles
+dataset puzzles 100000 (unique-solution 100000); canonicalisation 221.0 us/puzzle (untuned, one core)
+  literal strings: 100000 classes for 100000 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids (literal): 100000 classes for 100000 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids up to symmetry: 99999 classes for 100000 puzzles (0.00% redundant); puzzles in classes of size >1: 2 (0.00%); largest class 2
+  puzzles up to symmetry: 100000 classes for 100000 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids with a non-trivial automorphism: 8
+== puzzles1_unbiased
+  selftest: canonical form invariant under 4 random transformations for 50 puzzles
+dataset puzzles 50000 (unique-solution 50000); canonicalisation 242.5 us/puzzle (untuned, one core)
+  literal strings: 50000 classes for 50000 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids (literal): 50000 classes for 50000 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids up to symmetry: 50000 classes for 50000 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  puzzles up to symmetry: 50000 classes for 50000 puzzles (0.00% redundant); puzzles in classes of size >1: 0 (0.00%); largest class 1
+  solution grids with a non-trivial automorphism: 2
+== puzzles7_serg_benchmark
+  selftest: canonical form invariant under 4 random transformations for 0 puzzles
+dataset puzzles 10000 (unique-solution 0); canonicalisation 2058.4 us/puzzle (untuned, one core)
+  literal strings: 9994 classes for 10000 puzzles (0.06% redundant); puzzles in classes of size >1: 12 (0.12%); largest class 2
+== puzzles8_gen_puzzles
+  selftest: canonical form invariant under 4 random transformations for 50 puzzles
+dataset puzzles 500000 (unique-solution 763); canonicalisation 508.2 us/puzzle (untuned, one core)
+  literal strings: 499828 classes for 500000 puzzles (0.03% redundant); puzzles in classes of size >1: 344 (0.07%); largest class 2
+  solution grids (literal): 179 classes for 763 puzzles (76.54% redundant); puzzles in classes of size >1: 763 (100.00%); largest class 15
+  solution grids up to symmetry: 179 classes for 763 puzzles (76.54% redundant); puzzles in classes of size >1: 763 (100.00%); largest class 15
+  puzzles up to symmetry: 591 classes for 763 puzzles (22.54% redundant); puzzles in classes of size >1: 344 (45.09%); largest class 2
+  solution grids with a non-trivial automorphism: 0

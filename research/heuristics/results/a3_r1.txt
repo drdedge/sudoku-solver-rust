@@ -1,0 +1,12 @@
+tdoku_port                 puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.4887 best_us=1.4604 guesses=6.4026
+f_pr                       puzzles7_serg_benchmark            limit=1 status="ok" median_us=2.0840 best_us=1.9021 guesses=5.8746
+f_pr2                      puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.8237 best_us=1.8123 guesses=5.3817
+f_pr_fail1                 puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.5278 best_us=1.4630 guesses=6.4156
+f_pr_w120f                 puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.5788 best_us=1.4759 guesses=6.4156
+f_pr2_w120f                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.4788 best_us=1.4670 guesses=6.4123
+tdoku_port                 puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.0616 best_us=1.6629 guesses=7.0449
+f_pr                       puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.9638 best_us=2.8238 guesses=6.4541
+f_pr2                      puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.9148 best_us=2.8200 guesses=6.0560
+f_pr_fail1                 puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.2366 best_us=1.7034 guesses=7.0342
+f_pr_w120f                 puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.7417 best_us=1.7092 guesses=7.0342
+f_pr2_w120f                puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.4821 best_us=2.2127 guesses=7.0232

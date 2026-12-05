@@ -1,0 +1,4 @@
+puzzles0_kaggle limit 2 fe_y2 FINISH_EARLY=false: instr/puzzle 2419  mispredicts/puzzle 1.00
+puzzles0_kaggle limit 2 fe_x1 FINISH_EARLY=false: instr/puzzle 4176  mispredicts/puzzle 3.37
+puzzles2_17_clue limit 2 fe_y2 FINISH_EARLY=false: instr/puzzle 13504  mispredicts/puzzle 27.87
+puzzles2_17_clue limit 2 fe_x1 FINISH_EARLY=false: instr/puzzle 21084  mispredicts/puzzle 37.71
