@@ -20,12 +20,13 @@ bench/scripts/make_golden.sh           # golden answers for every dataset; verif
 bench/scripts/build_field.sh all       # whole-field binary, tuned and portable flavours
 bench/scripts/differential.sh          # every puzzle, both modes: baselines and rivals vs golden
 bench/scripts/differential_apex.sh     # every puzzle, both modes: final engine, tuned / portable / permuted
+for a in "simd apex" "simd tdoku_port" "nosimd tdoku_port"; do node bench/scripts/differential_wasm.mjs $a; done > bench/results/differential_wasm.jsonl   # the shipped wasm package, in Node
 bench/scripts/run_native.sh quick tuned top                  # round 1, whole top field
 PERMUTE=20261205 OUT=bench/results/native_quick_tuned_permuted.jsonl bench/scripts/run_native.sh quick tuned "$LEAD"
 bench/scripts/run_native.sh quick portable top
 OUT=bench/results/native_quick_tuned_r2.jsonl bench/scripts/run_native.sh quick tuned "$LEAD"   # rounds 2, 3 of the leaders:
 OUT=bench/results/native_quick_tuned_r3.jsonl bench/scripts/run_native.sh quick tuned "$LEAD"   # same for ..._tuned_permuted_r2/_r3 and ..._portable_r2/_r3
-bench/scripts/run_native.sh full tuned "$LEAD"               # up to 250,000 puzzles per dataset
+bench/scripts/run_native.sh full tuned "$LEAD"               # up to 250,000 puzzles per dataset (rounds 2, 3: ..._full_tuned_r2/_r3)
 OUT=bench/results/native_quick_tuned_rest.jsonl bench/scripts/run_native.sh quick tuned rest
 bench/scripts/run_tdoku_bench.sh       # the same solvers in tdoku's own harness, for cross-checking
 python3 bench/scripts/make_charts.py                         # bench/results/charts/*.svg

@@ -222,7 +222,9 @@ Each puzzle is relabelled, its rows/columns permuted within bands/stacks, bands/
 | puzzles3_magictour_top1465 (1,465) | 13.66 | 67.40* | **11.55** | 11.72 | 43.74 | 138.8* | 372.2 | 410.2 | 1182.0 | 1172.5 | 216.9 | 118.0 | 225.9 | 301.0 | 219.1 | 48.50* | fsss |
 | puzzles4_forum_hardest_1905 (5,000) | 64.23 | 177.4* | 60.57 | **57.96** | 151.4 | 179.4* | 995.4 | 1073.9 | 4023.3 | 3966.9 | 467.4 | 535.3 | 1243.0 | 1399.7 | 1109.7 | 157.9* | jsolve |
 | puzzles5_forum_hardest_1905_11+ (5,000) | 76.32 | 204.4* | 72.75 | **69.81** | 186.2 | 224.0* | 1119.6 | 1249.7 | 4658.1 | 4975.2 | 550.3 | 677.0 | 1886.3 | 1830.5 | 1378.3 | 205.2* | jsolve |
-| puzzles6_forum_hardest_1106 (375) | 126.0 | | **102.6** | 113.7 | | | | | | | | | | | | | fsss |
+| puzzles6_forum_hardest_1106 (375) | 126.0 | 462.0* | **102.6** | 113.7 | 379.7 | 521.1* | 1260.5 | 1724.9 | 5603.5 | 5195.9 | 918.4 | 1075.3 | 2732.2 | 2826.7 | 2385.8 | 436.2* | fsss |
+| puzzles7_serg_benchmark (5,000) | 3.713 | 13.59* | 3.120 | 3.331 | 9.109 | **1.996*** | 105.0 | 71.65 | 69.42 | 66.35 | 69.46 | 53.59 | 205.8 | 179.7 | 214.1 | 4.999* | lhl_sudoku |
+| puzzles8_gen_puzzles (5,000) | 1.434 | wrong | **0.580** | 0.681 | 7.864 | 1.947* | 44.00 | 46.44 | 51.48 | 65.61 | 38.18 | 24.99 | 33.54 | 31.61 | 32.74 | wrong | fsss |
 
 #### uniqueness proof (limit 2) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
@@ -234,12 +236,17 @@ Each puzzle is relabelled, its rows/columns permuted within bands/stacks, bands/
 | puzzles3_magictour_top1465 (1,465) | 21.53 | 109.1* | **18.59*** | 18.90 | 85.94 | 235.2* | 461.1* | 382.3* | 1671.7* | 1559.7* | 332.5* | 184.9 | 286.1 | 421.6 | 260.9 | 85.84* | fsss |
 | puzzles4_forum_hardest_1905 (5,000) | 119.7 | 322.4* | 114.1* | **106.7** | 288.5 | 321.8* | 1472.7* | 1285.4* | 6282.3* | 6344.8* | 860.8* | 1029.3 | 1998.2 | 2503.6 | 1723.3 | 309.1* | jsolve |
 | puzzles5_forum_hardest_1905_11+ (5,000) | **148.0** | 424.7* | 150.5* | 178.9 | 376.8 | 450.7* | 1734.7* | 1682.4* | 8369.1* | 8039.6* | 1051.0* | 1193.9 | 2520.3 | 3358.8 | 2304.1 | 407.8* | bb_sudoku |
+| puzzles6_forum_hardest_1106 (375) | 245.9 | 815.3* | **228.8*** | 237.8 | 743.3 | 800.7* | 1930.6* | 1964.9* | 9421.7* | 9587.1* | 2074.1* | 2146.6 | 4689.2 | 5143.5 | 4086.9 | 943.5* | fsss |
+| puzzles7_serg_benchmark (5,000) | 4.192 | 13.95* | 3.441* | 3.863 | 8.302 | **2.291*** | 221.4* | 153.4* | 165.1* | 173.5* | 67.24* | 56.77 | 211.5 | 189.5 | 223.8 | 5.769* | lhl_sudoku |
+| puzzles8_gen_puzzles (5,000) | 1.129 | wrong | **0.608*** | 0.690 | 5.745 | 1.984* | 54.35* | 48.88* | 36.62* | 39.92* | 43.63* | 25.04 | 33.72 | 33.08 | 32.63 | wrong | fsss |
 
 ## Correctness: differential test
 
+The shipped WebAssembly package was put through the same test in Node (`bench/scripts/differential_wasm.mjs`): 66 runs, **0 not ok**, 23,204,862 validated solves (table in `RESULTS.md` section 7).
+
 Every puzzle of all nine datasets, `mixed` and `props`, in both modes, compared with the golden answers (count, and the grid where one is returned); `bench/scripts/differential.sh`.
 
-Final engine (`bench/results/differential_apex.jsonl`, commit 11263caeca, 481a128b1c, 5b40c88328, 8143eb1a93): 154 runs (solver x build x dataset x mode), **0 not ok**.
+Final engine (`bench/results/differential_apex.jsonl`, repository `HEAD` while it ran: 11263caeca, 481a128b1c, 5b40c88328, 8143eb1a93; engine sources identical in all of them): 154 runs (solver x build x dataset x mode), **0 not ok**.
 
 | solver | build | puzzle-solves validated (both modes) |
 |---|---|---:|

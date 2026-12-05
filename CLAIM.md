@@ -105,7 +105,8 @@ solver" without the comparison set, any single µs figure without dataset, mode 
 8. `apex` needs AVX2 or WebAssembly SIMD; there is no ARM back end and no Safari or mobile
    measurement. Without WebAssembly SIMD the package falls back to the tdoku port.
 9. Browser: five of nine datasets, first-n samples, rivals' wasm builds are ours, the whole
-   browser on one core; single cells vary by up to 1.5x between sessions.
+   browser on one core; single cells vary by up to 1.5x between sessions. Correctness of the
+   wasm package itself is covered by a full differential in Node, not in the browsers.
 10. "AVX2" means AVX2-only compiler flags on the AVX-512 machine, not an AVX2-only CPU.
 
 ## 3. Per-dataset standing (native, `apex` ÷ fastest rival, by fastest pass)
@@ -182,7 +183,7 @@ Engineering to win where `apex` is behind or tied:
 | F5 median column divided by the wrong rival | `make_results_md.py` now divides by the rival with the best median and names it when it differs |
 | F6 one-round artefact in the larger-sample table | two more rounds measured and pooled; cells with fewer than three rounds are marked † |
 | F9 README said rivals run as in their own benchmarks | `bench/README.md` now states the string conversion and the missing PGO |
-| F13 wasm correctness thinner than native | full differential of the shipped wasm package in Node added (`bench/scripts/differential_wasm.mjs`, `RESULTS.md` section 7) |
+| F13 wasm correctness thinner than native | full differential of the shipped wasm package in Node added (`bench/scripts/differential_wasm.mjs`): 66 runs, 0 not ok, 7,734,954 validated solves each for `apex` (simd128 build), the tdoku port (simd128 build) and the tdoku port (scalar build); `RESULTS.md` section 7 |
 | F14 commit list incomplete | every commit of every pooled round is listed and checked |
 | F15 BENCHMARK.md printed "not linked" | fixed; `CLAIM.md` (this file) added |
 | F1-F4, F7, F8, F10-F12 | not fixable by editing: they are the caveats of section 2 |

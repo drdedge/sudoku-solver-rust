@@ -181,7 +181,7 @@ def differential():
                 bad.append(f"{r.get('flavour')} / {r.get('solver')} / {r.get('dataset')} / limit {r.get('limit')}: {r.get('status')}")
             else:
                 per[(r['solver'], r.get('flavour'))] += r.get('n', 0)
-        out.append(f'Final engine (`bench/results/differential_apex.jsonl`, engine at commit {", ".join(sorted(commits))}): {runs} runs (solver x build x dataset x mode), **{len(bad)} not ok**.\n')
+        out.append(f'Final engine (`bench/results/differential_apex.jsonl`, repository `HEAD` while it ran: {", ".join(sorted(commits))}; engine sources identical in all of them): {runs} runs (solver x build x dataset x mode), **{len(bad)} not ok**.\n')
         out += ['| solver | build | puzzle-solves validated (both modes) |', '|---|---|---:|']
         names = {'tuned': 'tuned (AVX-512)', 'portable': 'portable (x86-64-v3)', 'permuted': 'tuned, every puzzle randomly transformed (seed 20261205)'}
         out += [f'| {s} | {names.get(f, f)} | {n:,} |' for (s, f), n in per.items()]

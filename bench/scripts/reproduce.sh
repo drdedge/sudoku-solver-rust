@@ -19,8 +19,10 @@ fi
 $S/build_field.sh all
 $S/differential.sh
 $S/differential_apex.sh || { log "differential test failed: no timing"; exit 1; }
+for a in "simd apex" "simd tdoku_port" "nosimd tdoku_port"; do taskset -c 0-2 node $S/differential_wasm.mjs $a; done > $R/differential_wasm.jsonl \
+  || { log "wasm differential test failed: no timing"; exit 1; }
 LEAD="apex,tdoku_port,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku"
-rm -f $R/native_quick_tuned*.jsonl $R/native_quick_portable*.jsonl $R/native_full_tuned.jsonl
+rm -f $R/native_quick_tuned*.jsonl $R/native_quick_portable*.jsonl $R/native_full_tuned*.jsonl
 $S/run_native.sh quick tuned top
 PERMUTE=20261205 OUT=$R/native_quick_tuned_permuted.jsonl $S/run_native.sh quick tuned "$LEAD"
 $S/run_native.sh quick portable top
@@ -30,6 +32,7 @@ for r in 2 3; do                                                            # ro
   OUT=$R/native_quick_portable_r$r.jsonl $S/run_native.sh quick portable "$LEAD"
 done
 $S/run_native.sh full tuned "$LEAD"
+for r in 2 3; do OUT=$R/native_full_tuned_r$r.jsonl $S/run_native.sh full tuned "$LEAD"; done
 OUT=$R/native_quick_tuned_rest.jsonl $S/run_native.sh quick tuned rest
 $S/run_tdoku_bench.sh
 python3 $S/make_charts.py

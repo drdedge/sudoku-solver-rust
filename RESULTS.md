@@ -35,9 +35,9 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
 
 - CPU: Intel(R) Xeon(R) Processor @ 2.30GHz (family 6 model 173 stepping 1), 4 vCPU, KVM guest; ISA extensions: sse4_1 avx2 bmi2 avx512f avx512bw avx512vl avx512_bitalg avx512_vpopcntdq avx512vbmi gfni
 - kernel Linux 6.18.44-fc-v1252; every timed process pinned to core 3; one timing job at a time (`flock /tmp/sudoku-bench.lock`)
-- build `tuned`: rustc 1.97.0 (2d8144b78 2026-07-07), RUSTFLAGS=`-C target-cpu=native`, profile `release lto=fat codegen-units=1 panic=abort`; C/C++ solvers: Ubuntu clang version 18.1.3 (1ubuntu1), `-O3 -march=native` (`bench/scripts/build_tdoku.sh`); repository `HEAD` while its rows were measured: 1ad2e64c3e, 63a7d39e70, 70ae6ec32a, 96c8210fc5, c389c81653, c7ab8a5abe, df55918c7e, e712e18748, edc2b1d18c
+- build `tuned`: rustc 1.97.0 (2d8144b78 2026-07-07), RUSTFLAGS=`-C target-cpu=native`, profile `release lto=fat codegen-units=1 panic=abort`; C/C++ solvers: Ubuntu clang version 18.1.3 (1ubuntu1), `-O3 -march=native` (`bench/scripts/build_tdoku.sh`); repository `HEAD` while its rows were measured: 1ad2e64c3e, 63a7d39e70, 70ae6ec32a, 96c8210fc5, c389c81653, c7ab8a5abe, df55918c7e, e712e18748, edc2b1d18c, f20ab68266
 - build `portable`: rustc 1.97.0 (2d8144b78 2026-07-07), RUSTFLAGS=`-C target-cpu=x86-64-v3`, profile `release lto=fat codegen-units=1 panic=abort`; C/C++ solvers: Ubuntu clang version 18.1.3 (1ubuntu1), `-O3 -march=x86-64-v3` (`bench/scripts/build_tdoku.sh`); repository `HEAD` while its rows were measured: 1549625908, 63a7d39e70, 70ae6ec32a, 96c8210fc5, c389c81653, df55918c7e, edc2b1d18c
-- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in progress. The generator checked with `git diff` that the sources of everything timed (`engine/src`, `engine/build.rs`, `engine/Cargo.toml`, `Cargo.toml`, `Cargo.lock`, `bench/src`, `bench/build.rs`, `bench/ffi`, `research/competitors`) are identical in all 10 commits named above. Every row also carries `dirty: true` (result files being written were uncommitted), so that flag says nothing by itself; the `git diff` check is the evidence.
+- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in progress. The generator checked with `git diff` that the sources of everything timed (`engine/src`, `engine/build.rs`, `engine/Cargo.toml`, `Cargo.toml`, `Cargo.lock`, `bench/src`, `bench/build.rs`, `bench/ffi`, `research/competitors`) are identical in all 11 commits named above. Every row also carries `dirty: true` (result files being written were uncommitted), so that flag says nothing by itself; the `git diff` check is the evidence.
 - datasets: tdoku commit af42618 `data/puzzles0..8`, unchanged (sha256 in `bench/data/SHA256SUMS`).
 
 ## 1. Native headline: apex against the fastest rival
@@ -152,25 +152,25 @@ The same on larger samples (up to 250,000 puzzles per dataset: whole files excep
 | dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | rounds: apex / rival |
 |---|---:|---|---:|---:|---:|
 | kaggle (100,000) | 0.197 / 0.200 | fastdoku | 0.518 / 0.528 | **0.38** † / 0.38 | 2 / 2 |
-| unbiased (250,000) | 1.192 / 1.260 | fastdoku | 1.467 / 1.533 | **0.81** † / 0.82 | 1 / 1 |
-| 17_clue (49,158) | 1.099 / 1.124 | fastdoku | 1.537 / 1.554 | **0.71** † / 0.72 | 1 / 1 |
-| magictour_top1465 (1,465) | 3.810 / 3.871 | tdoku_pr14_fs | 3.981 / 4.011 | **0.96** † / 0.97 | 1 / 1 |
+| unbiased (250,000) | 1.158 / 1.216 | fastdoku | 1.467 / 1.489 | **0.79** † / 0.82 | 2 / 2 |
+| 17_clue (49,158) | 1.099 / 1.125 | hydrosudoku | 1.517 / 1.649 | **0.72** † / 0.70 (fastdoku 1.603) | 2 / 2 |
+| magictour_top1465 (1,465) | 3.810 / 3.867 | tdoku_pr14 | 3.964 / 4.075 | **0.96** † / 0.96 (tdoku_pr14_fs 4.045) | 2 / 2 |
 | forum_hardest_1905 (250,000) | 11.57 / 11.78 | tdoku_pr14_fs | 11.82 / 12.00 | **0.98** † / 0.99 (tdoku_pr14 11.93) | 1 / 1 |
 | forum_hardest_1905_11+ (48,766) | 14.78 / 15.46 | tdoku_pr14 | 15.19 / 15.70 | **0.97** † / 0.98 | 1 / 1 |
 | forum_hardest_1106 (375) | 20.62 / 20.77 | tdoku_pr14_fs | 26.64 / 27.95 | **0.77** † / 0.74 | 1 / 1 |
 | serg_benchmark (10,000) | 1.411 / 1.448 | fastdoku | 1.333 / 1.341 | **1.06** † / 1.08 | 1 / 1 |
 | gen_puzzles (250,000) | 0.171 / 0.172 | hydrosudoku | 0.188 / 0.192 | **0.91** † / 0.90 | 1 / 1 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 6 dataset(s), within 4% (tie) on 2, behind by more than 4% on 1. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 5 dataset(s), within 4% (tie) on 3, behind by more than 4% on 1. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 **Tuned build, full profile: uniqueness proof (limit 2)**
 
 | dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | fastest rival that returns the solution | its µs: floor | apex ÷ it (floor) | rounds: apex / rival |
 |---|---:|---|---:|---:|---|---:|---:|---:|
 | kaggle (100,000) | 0.198 / 0.202 | fastdoku* | 0.492 / 0.510 | **0.40** † / 0.40 | tdoku_cc_fs | 0.825 | 0.24 | 2 / 2 |
-| unbiased (250,000) | 1.451 / 1.455 | fastdoku* | 1.719 / 1.729 | **0.84** † / 0.84 | tdoku_pr14_fs | 2.311 | 0.63 | 1 / 1 |
-| 17_clue (49,158) | 1.245 / 1.281 | hydrosudoku* | 1.635 / 1.645 | **0.76** † / 0.78 | tdoku_pr14_fs | 2.308 | 0.54 | 1 / 1 |
-| magictour_top1465 (1,465) | 5.531 / 5.665 | tdoku_pr14* | 5.139 / 5.368 | **1.08** † / 1.06 | tdoku_pr14_fs | 5.381 | 1.03 | 1 / 1 |
+| unbiased (250,000) | 1.451 / 1.483 | fastdoku* | 1.719 / 1.793 | **0.84** † / 0.83 | tdoku_pr14_fs | 2.311 | 0.63 | 2 / 2 |
+| 17_clue (49,158) | 1.244 / 1.258 | hydrosudoku* | 1.635 / 1.657 | **0.76** † / 0.76 | tdoku_pr14_fs | 2.308 | 0.54 | 2 / 2 |
+| magictour_top1465 (1,465) | 5.527 / 5.674 | tdoku_pr14* | 5.139 / 5.412 | **1.08** † / 1.05 | tdoku_pr14_fs | 5.365 | 1.03 | 2 / 2 |
 | forum_hardest_1905 (250,000) | 21.16 / 21.90 | tdoku_pr14_fs | 20.87 / 21.26 | **1.01** † / 1.03 | tdoku_pr14_fs | 20.87 | 1.01 | 1 / 1 |
 | forum_hardest_1905_11+ (48,766) | 27.29 / 27.54 | tdoku_pr14* | 27.04 / 27.33 | **1.01** † / 1.01 | tdoku_pr14_fs | 27.08 | 1.01 | 1 / 1 |
 | forum_hardest_1106 (375) | 40.18 / 41.26 | tdoku_pr14_fs | 40.50 / 40.93 | **0.99** † / 1.01 | tdoku_pr14_fs | 40.50 | 0.99 | 1 / 1 |
@@ -333,9 +333,9 @@ Every solver that has ever led a dataset in any harness we ran, plus ours. Cells
 | dataset (puzzles timed) | apex | fastdoku | hydrosudoku | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
 | puzzles0_kaggle (100,000) | **0.197** | 0.518 | 0.581 | 0.835 | 0.822 | 0.768 | 0.823 | 0.823 | apex | 1.00 |
-| puzzles1_unbiased (250,000) | **1.192** | 1.467 | 1.478 | 2.142 | 2.135 | 2.046 | 2.152 | 2.149 | apex | 1.00 |
-| puzzles2_17_clue (49,158) | **1.099** | 1.537 | 1.647 | 2.287 | 2.266 | 2.162 | 2.253 | 2.246 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | **3.810** | 4.948 | 4.776 | 4.473 | 4.452 | 4.409 | 4.036 | 3.981 | apex | 1.00 |
+| puzzles1_unbiased (250,000) | **1.158** | 1.467 | 1.470 | 2.142 | 2.135 | 2.046 | 2.146 | 2.149 | apex | 1.00 |
+| puzzles2_17_clue (49,158) | **1.099** | 1.537 | 1.517 | 2.287 | 2.265 | 2.162 | 2.253 | 2.246 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **3.810** | 4.948 | 4.776 | 4.278 | 4.440 | 4.305 | 3.964 | 3.981 | apex | 1.00 |
 | puzzles4_forum_hardest_1905 (250,000) | **11.57** | 17.47 | 17.09 | 17.00 | 16.75 | 16.90 | 11.87 | 11.82 | apex | 1.00 |
 | puzzles5_forum_hardest_1905_11+ (48,766) | **14.78** | 20.29 | 19.89 | 20.13 | 20.01 | 19.90 | 15.19 | 15.22 | apex | 1.00 |
 | puzzles6_forum_hardest_1106 (375) | **20.62** | 29.67 | 29.46 | 32.21 | 38.13 | 31.38 | 26.67 | 26.64 | apex | 1.00 |
@@ -348,8 +348,8 @@ Every solver that has ever led a dataset in any harness we ran, plus ours. Cells
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
 | puzzles0_kaggle (100,000) | **0.198** | 0.492* | 0.558* | 0.781* | 0.825 | 0.769 | 0.777* | 0.829 | apex | 1.00 |
 | puzzles1_unbiased (250,000) | **1.451** | 1.719* | 1.721* | 2.284* | 2.339 | 2.264 | 2.274* | 2.311 | apex | 1.00 |
-| puzzles2_17_clue (49,158) | **1.245** | 1.646* | 1.635* | 2.325* | 2.373 | 2.299 | 2.275* | 2.308 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | 5.531 | 7.224* | 7.088* | 6.613* | 6.662 | 6.622 | **5.139*** | 5.381 | tdoku_pr14 | 1.08 |
+| puzzles2_17_clue (49,158) | **1.244** | 1.642* | 1.635* | 2.313* | 2.353 | 2.299 | 2.268* | 2.308 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | 5.527 | 7.090* | 7.047* | 6.613* | 6.651 | 6.622 | **5.139*** | 5.365 | tdoku_pr14 | 1.08 |
 | puzzles4_forum_hardest_1905 (250,000) | 21.16 | 31.51* | 30.43* | 30.45* | 31.04 | 30.91 | 21.17* | **20.87** | tdoku_pr14_fs | 1.01 |
 | puzzles5_forum_hardest_1905_11+ (48,766) | 27.29 | 38.20* | 36.40* | 36.96* | 36.78 | 38.00 | **27.04*** | 27.08 | tdoku_pr14 | 1.01 |
 | puzzles6_forum_hardest_1106 (375) | **40.18** | 58.99* | 57.27* | 57.57* | 58.32 | 59.17 | 40.74* | 40.50 | apex | 1.00 |
@@ -369,7 +369,9 @@ Every solver that has ever led a dataset in any harness we ran, plus ours. Cells
 | puzzles3_magictour_top1465 (1,465) | 13.66 | 67.40* | **11.55** | 11.72 | 43.74 | 138.8* | 372.2 | 410.2 | 1182.0 | 1172.5 | 216.9 | 118.0 | 225.9 | 301.0 | 219.1 | 48.50* | fsss |
 | puzzles4_forum_hardest_1905 (5,000) | 64.23 | 177.4* | 60.57 | **57.96** | 151.4 | 179.4* | 995.4 | 1073.9 | 4023.3 | 3966.9 | 467.4 | 535.3 | 1243.0 | 1399.7 | 1109.7 | 157.9* | jsolve |
 | puzzles5_forum_hardest_1905_11+ (5,000) | 76.32 | 204.4* | 72.75 | **69.81** | 186.2 | 224.0* | 1119.6 | 1249.7 | 4658.1 | 4975.2 | 550.3 | 677.0 | 1886.3 | 1830.5 | 1378.3 | 205.2* | jsolve |
-| puzzles6_forum_hardest_1106 (375) | 126.0 | | **102.6** | 113.7 | | | | | | | | | | | | | fsss |
+| puzzles6_forum_hardest_1106 (375) | 126.0 | 462.0* | **102.6** | 113.7 | 379.7 | 521.1* | 1260.5 | 1724.9 | 5603.5 | 5195.9 | 918.4 | 1075.3 | 2732.2 | 2826.7 | 2385.8 | 436.2* | fsss |
+| puzzles7_serg_benchmark (5,000) | 3.713 | 13.59* | 3.120 | 3.331 | 9.109 | **1.996*** | 105.0 | 71.65 | 69.42 | 66.35 | 69.46 | 53.59 | 205.8 | 179.7 | 214.1 | 4.999* | lhl_sudoku |
+| puzzles8_gen_puzzles (5,000) | 1.434 | wrong | **0.580** | 0.681 | 7.864 | 1.947* | 44.00 | 46.44 | 51.48 | 65.61 | 38.18 | 24.99 | 33.54 | 31.61 | 32.74 | wrong | fsss |
 
 #### uniqueness proof (limit 2) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
@@ -381,6 +383,9 @@ Every solver that has ever led a dataset in any harness we ran, plus ours. Cells
 | puzzles3_magictour_top1465 (1,465) | 21.53 | 109.1* | **18.59*** | 18.90 | 85.94 | 235.2* | 461.1* | 382.3* | 1671.7* | 1559.7* | 332.5* | 184.9 | 286.1 | 421.6 | 260.9 | 85.84* | fsss |
 | puzzles4_forum_hardest_1905 (5,000) | 119.7 | 322.4* | 114.1* | **106.7** | 288.5 | 321.8* | 1472.7* | 1285.4* | 6282.3* | 6344.8* | 860.8* | 1029.3 | 1998.2 | 2503.6 | 1723.3 | 309.1* | jsolve |
 | puzzles5_forum_hardest_1905_11+ (5,000) | **148.0** | 424.7* | 150.5* | 178.9 | 376.8 | 450.7* | 1734.7* | 1682.4* | 8369.1* | 8039.6* | 1051.0* | 1193.9 | 2520.3 | 3358.8 | 2304.1 | 407.8* | bb_sudoku |
+| puzzles6_forum_hardest_1106 (375) | 245.9 | 815.3* | **228.8*** | 237.8 | 743.3 | 800.7* | 1930.6* | 1964.9* | 9421.7* | 9587.1* | 2074.1* | 2146.6 | 4689.2 | 5143.5 | 4086.9 | 943.5* | fsss |
+| puzzles7_serg_benchmark (5,000) | 4.192 | 13.95* | 3.441* | 3.863 | 8.302 | **2.291*** | 221.4* | 153.4* | 165.1* | 173.5* | 67.24* | 56.77 | 211.5 | 189.5 | 223.8 | 5.769* | lhl_sudoku |
+| puzzles8_gen_puzzles (5,000) | 1.129 | wrong | **0.608*** | 0.690 | 5.745 | 1.984* | 54.35* | 48.88* | 36.62* | 39.92* | 43.63* | 25.04 | 33.72 | 33.08 | 32.63 | wrong | fsss |
 
 ## 4. Per-dataset detail, leaders, tuned build
 
@@ -1138,7 +1143,7 @@ Every table row above was validated on every pass. In addition, every puzzle of 
 datasets, `mixed` and `props` was solved in both modes and compared with the frozen golden
 answers (count, and the grid):
 
-Final engine (`bench/results/differential_apex.jsonl`, engine at commit 11263caeca, 481a128b1c, 5b40c88328, 8143eb1a93): 154 runs (solver x build x dataset x mode), **0 not ok**.
+Final engine (`bench/results/differential_apex.jsonl`, repository `HEAD` while it ran: 11263caeca, 481a128b1c, 5b40c88328, 8143eb1a93; engine sources identical in all of them): 154 runs (solver x build x dataset x mode), **0 not ok**.
 
 | solver | build | puzzle-solves validated (both modes) |
 |---|---|---:|
@@ -1149,6 +1154,14 @@ Final engine (`bench/results/differential_apex.jsonl`, engine at commit 11263cae
 | tdoku_port | portable (x86-64-v3) | 7,734,954 |
 | tdoku_volume | portable (x86-64-v3) | 7,734,954 |
 | apex | tuned, every puzzle randomly transformed (seed 20261205) | 7,734,954 |
+
+Shipped WebAssembly package in Node v22.23.5, through its public JS API (`bench/results/differential_wasm.jsonl`, `bench/scripts/differential_wasm.mjs`): 66 runs, **0 not ok**.
+
+| engine | wasm build (sha256) | puzzle-solves validated (both modes) |
+|---|---|---:|
+| apex | simd (`36b8746000ae688a…`) | 7,734,954 |
+| tdoku_port | simd (`36b8746000ae688a…`) | 7,734,954 |
+| tdoku_port | nosimd (`b6b3bf7e34c052d6…`) | 7,734,954 |
 
 Baselines and rivals (`bench/results/differential.jsonl`, `bench/scripts/differential.sh`): 154 runs, **0 not ok**.
 

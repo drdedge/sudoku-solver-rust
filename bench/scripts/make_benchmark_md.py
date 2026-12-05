@@ -104,7 +104,7 @@ def differential():
             else:
                 per[(r['solver'], r.get('flavour'))] += r.get('n', 0)
         names = {'tuned': 'tuned (AVX-512)', 'portable': 'portable (x86-64-v3)', 'permuted': 'tuned, every puzzle randomly transformed'}
-        out += [f'Final engine (`bench/results/differential_apex.jsonl`, commit {", ".join(sorted(commits))}): {runs} runs (solver x build x dataset x mode), **{len(bad)} not ok**.', '',
+        out += [f'Final engine (`bench/results/differential_apex.jsonl`, repository `HEAD` while it ran: {", ".join(sorted(commits))}; engine sources identical in all of them): {runs} runs (solver x build x dataset x mode), **{len(bad)} not ok**.', '',
                 '| solver | build | puzzle-solves validated (both modes) |', '|---|---|---:|']
         out += [f'| {s} | {names.get(f, f)} | {n:,} |' for (s, f), n in per.items()]
         out += [f'- **{b}**' for b in bad] + ['']
