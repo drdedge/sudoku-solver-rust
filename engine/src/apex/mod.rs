@@ -22,6 +22,9 @@
 
 pub mod front;
 pub mod jcz;
+pub mod naked;
+#[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+pub mod cells;
 
 use crate::tdoku::search::{Policy, Search};
 use crate::{Solver, Stats};
@@ -70,10 +73,16 @@ pub struct Config {
     pub template_clues: u32,
     /// Stage 3: per-digit kernel of the template step (`Search::template_kernel`).
     pub template_kernel: crate::tdoku::TemplateKernel,
+    /// Stage 1: 0 = rounds (`Node::run`), 1 = naked rounds first (`naked::run`), 2 = cell-major
+    /// front end (`cells`, x86-64 AVX2 + BMI2 only; elsewhere it falls back to 0), 3 = the same
+    /// with the duplicate-clue test before the first sweep.
+    pub front: u8,
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0 };
+    /// `policy_by_name` spelling of `DEFAULT.policy`.
+    pub const DEFAULT_RULE: &'static str = "rw120";
 }
 
 pub struct ApexWith<R: Reg, const NR: usize> {
@@ -229,9 +238,13 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
     #[inline]
     fn solve(&mut self, puzzle: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
         unsafe {
+            #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+            if self.cfg.front >= 2 {
+                return cells::solve(self, puzzle, limit, solution);
+            }
             let s = front::slices(puzzle);
             let mut node = Node::<R, NR>::root(&s);
-            let (outcome, ones, _) = node.run_root();
+            let (outcome, ones, _) = if self.cfg.front == 1 { naked::run(&mut node) } else { node.run_root() };
             match outcome {
                 Outcome::Solved => {
                     let mut state = Boards([[0; 4]; 12]);
@@ -298,14 +311,20 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front (`apex_ns`, `apex_cm`, `apex_cmu`: default rule); `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
-    let mut parts = name.strip_prefix("apex_")?.split('_');
+    let rest = name.strip_prefix("apex_")?;
+    // `apex_ns...` / `apex_cm...`: the default rule with another front end
+    let rest = if rest.starts_with("ns") || rest.starts_with("cm") { [Config::DEFAULT_RULE, rest].join("_") } else { rest.to_string() };
+    let mut parts = rest.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
     let mut cfg = Config { policy, ..Config::DEFAULT };
     let mut reg = "";
     for p in parts {
         match p {
+            "ns" => cfg.front = 1,
+            "cm" => cfg.front = 2,
+            "cmu" => cfg.front = 3,
             "nob" => cfg.budget = 0,
             "nosf" => cfg.smaller_first = false,
             "j" => cfg.jcz = true,
@@ -329,6 +348,12 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             _ => return None,
         }
     }
+    // the naked-rounds front end (`naked.rs`) is written for the unpacked layouts
+    if cfg.front == 1 && reg == "p4" {
+        return None;
+    }
+    #[cfg(target_arch = "x86_64")]
+    let reg = if cfg.front == 1 && reg.is_empty() { "y2" } else { reg };
     let name: &'static str = Box::leak(name.to_string().into_boxed_str());
     Some(match reg {
         #[cfg(target_arch = "x86_64")]

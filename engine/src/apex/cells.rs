@@ -1,0 +1,448 @@
+//! Cell-major front end (variant `apex_cm`, x86-64 AVX2 + BMI2): one 9-bit candidate mask per
+//! cell, naked-single sweeps band by band, hidden singles and locked candidates only when a
+//! sweep places nothing. A puzzle it does not finish is converted to the band bitboards
+//! ([`Boards`]) and handed to apex's stages 2 and 3 unchanged.
+//!
+//! Layout: a row is one 256-bit register of 16-bit lanes, three 64-bit groups (one per box)
+//! of three cells plus a zero pad lane, and a fourth all-zero group:
+//! `[c0 c1 c2 0 | c3 c4 c5 0 | c6 c7 c8 0 | 0 0 0 0]`.
+//!
+//! Ported from Sudoku Race (github.com/jaykobdetar/sudoku-race, commit aeb16ba), its own
+//! (MIT-licensed) code: the row layout, `load` / `save` (the 4945 multiply-and-lookup), the
+//! sweep and `logic()` (hidden singles, `transversal` locked candidates) come from
+//! `src/challenger/packed_cells.hpp` and `src/challenger/gridwave_bridge.cpp` (lines 17-100,
+//! 280-298 `fixed_consistent`, 321-364 the sweep loop), rewritten in Rust. Our changes: ASCII
+//! input ('1'..'9' clues, any other byte blank) and ASCII output, no routing, no clue-count
+//! exit, no `restrict_house`, logic run to a fixpoint (no GRID_LIMIT), the consistency test of
+//! the decided cells before the first logic step (so duplicate clues stop early) and before
+//! the hand-over, and the converter to `Boards`.
+//!
+//! MIT License, Copyright (c) 2026 Jaykob Detar (the ported parts):
+//!
+//! Permission is hereby granted, free of charge, to any person obtaining a copy of this
+//! software and associated documentation files (the "Software"), to deal in the Software
+//! without restriction, including without limitation the rights to use, copy, modify, merge,
+//! publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+//! to whom the Software is furnished to do so, subject to the following conditions:
+//!
+//! The above copyright notice and this permission notice shall be included in all copies or
+//! substantial portions of the Software.
+//!
+//! THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+//! INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+//! PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+//! FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+//! OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+//! DEALINGS IN THE SOFTWARE.
+
+#![allow(clippy::needless_range_loop)]
+
+use super::front::{self, Boards, Node, Reg};
+use super::ApexWith;
+use core::arch::x86_64::*;
+
+type V = __m256i;
+
+#[inline(always)]
+unsafe fn zero() -> V {
+    _mm256_setzero_si256()
+}
+#[inline(always)]
+unsafe fn all() -> V {
+    _mm256_setr_epi16(511, 511, 511, 0, 511, 511, 511, 0, 511, 511, 511, 0, 0, 0, 0, 0)
+}
+#[inline(always)]
+unsafe fn and(a: V, b: V) -> V {
+    _mm256_and_si256(a, b)
+}
+#[inline(always)]
+unsafe fn or(a: V, b: V) -> V {
+    _mm256_or_si256(a, b)
+}
+#[inline(always)]
+unsafe fn xor(a: V, b: V) -> V {
+    _mm256_xor_si256(a, b)
+}
+/// a & !b
+#[inline(always)]
+unsafe fn andn(a: V, b: V) -> V {
+    _mm256_andnot_si256(b, a)
+}
+#[inline(always)]
+unsafe fn eq0(a: V) -> V {
+    _mm256_cmpeq_epi16(a, zero())
+}
+#[inline(always)]
+unsafe fn testz(a: V, b: V) -> bool {
+    _mm256_testz_si256(a, b) != 0
+}
+/// Lanes with exactly one candidate (others 0).
+#[inline(always)]
+unsafe fn single(v: V) -> V {
+    let tail = _mm256_sub_epi16(v, _mm256_set1_epi16(1));
+    and(v, eq0(and(v, tail)))
+}
+/// OR of each box group's three lanes, broadcast to the group.
+#[inline(always)]
+unsafe fn triples(x: V) -> V {
+    let low = or(or(x, _mm256_srli_epi64::<16>(x)), _mm256_srli_epi64::<32>(x));
+    let expand = _mm256_setr_epi8(0, 1, 0, 1, 0, 1, 0, 1, 8, 9, 8, 9, 8, 9, 8, 9, 0, 1, 0, 1, 0, 1, 0, 1, 8, 9, 8, 9, 8, 9, 8, 9);
+    _mm256_shuffle_epi8(low, expand)
+}
+/// OR of all lanes, broadcast.
+#[inline(always)]
+unsafe fn whole(x: V) -> V {
+    let mut y = _mm_or_si128(_mm256_castsi256_si128(x), _mm256_extracti128_si256::<1>(x));
+    y = _mm_or_si128(y, _mm_srli_si128::<8>(y));
+    y = _mm_or_si128(y, _mm_srli_si128::<4>(y));
+    y = _mm_or_si128(y, _mm_srli_si128::<2>(y));
+    _mm256_broadcastw_epi16(y)
+}
+/// Digits in at least two cells of each box group's three lanes, broadcast to the group.
+#[inline(always)]
+unsafe fn inner_dup(x: V) -> V {
+    let y = _mm256_srli_epi64::<16>(x);
+    let z = _mm256_srli_epi64::<32>(x);
+    let at = or(and(x, y), and(or(x, y), z));
+    let rep = _mm256_setr_epi8(0, 1, 0, 1, 0, 1, 0, 1, 8, 9, 8, 9, 8, 9, 8, 9, 0, 1, 0, 1, 0, 1, 0, 1, 8, 9, 8, 9, 8, 9, 8, 9);
+    _mm256_shuffle_epi8(at, rep)
+}
+/// Horizontal: group i <- group i+1 (mod 3); vertical: lane j <- lane j+1 (mod 3) in a group.
+#[inline(always)]
+unsafe fn left<const H: bool>(x: V) -> V {
+    if H {
+        _mm256_permute4x64_epi64::<0xC9>(x)
+    } else {
+        let s = _mm256_setr_epi8(2, 3, 4, 5, 0, 1, 6, 7, 10, 11, 12, 13, 8, 9, 14, 15, 2, 3, 4, 5, 0, 1, 6, 7, 10, 11, 12, 13, 8, 9, 14, 15);
+        _mm256_shuffle_epi8(x, s)
+    }
+}
+/// Horizontal: group i <- group i+2 (mod 3); vertical: lane j <- lane j+2 (mod 3).
+#[inline(always)]
+unsafe fn right<const H: bool>(x: V) -> V {
+    if H {
+        _mm256_permute4x64_epi64::<0xD2>(x)
+    } else {
+        let s = _mm256_setr_epi8(4, 5, 0, 1, 2, 3, 6, 7, 12, 13, 8, 9, 10, 11, 14, 15, 4, 5, 0, 1, 2, 3, 6, 7, 12, 13, 8, 9, 10, 11, 14, 15);
+        _mm256_shuffle_epi8(x, s)
+    }
+}
+/// Keep, per digit, the positions of a, b, c that take part in one of the 6 arrangements
+/// (one position per operand, all three distinct): locked candidates.
+#[inline(always)]
+unsafe fn transversal<const H: bool>(a: V, b: V, c: V) -> (V, V, V) {
+    let fwd = and(and(a, left::<H>(b)), right::<H>(c));
+    let back = and(and(a, right::<H>(b)), left::<H>(c));
+    (or(fwd, back), or(right::<H>(fwd), left::<H>(back)), or(left::<H>(fwd), right::<H>(back)))
+}
+
+/// Hidden singles (row, box, column) and locked candidates (rows/boxes, columns/boxes).
+/// Returns -1 on a contradiction, 1 if a cell changed, 0 otherwise.
+#[inline(never)]
+unsafe fn logic(cells: &mut [V; 9]) -> i32 {
+    let mut bands = [zero(); 3];
+    let mut dup = [zero(); 3];
+    let mut box_unique = [zero(); 3];
+    let mut hr = [zero(); 9];
+    let mut mini = [zero(); 9];
+    for b in 0..3 {
+        let (x, y, z) = (cells[3 * b], cells[3 * b + 1], cells[3 * b + 2]);
+        let xy = or(x, y);
+        bands[b] = or(xy, z);
+        dup[b] = or(and(x, y), and(xy, z));
+        box_unique[b] = andn(triples(bands[b]), or(triples(dup[b]), inner_dup(bands[b])));
+        for k in 0..3 {
+            mini[3 * b + k] = triples(cells[3 * b + k]);
+        }
+        (hr[3 * b], hr[3 * b + 1], hr[3 * b + 2]) = transversal::<true>(mini[3 * b], mini[3 * b + 1], mini[3 * b + 2]);
+    }
+    let both = or(or(or(dup[0], dup[1]), dup[2]), or(and(bands[0], bands[1]), and(or(bands[0], bands[1]), bands[2])));
+    let col_unique = andn(or(or(bands[0], bands[1]), bands[2]), both);
+    (bands[0], bands[1], bands[2]) = transversal::<false>(bands[0], bands[1], bands[2]);
+    let ones = _mm256_set1_epi16(-1);
+    let (mut changed, mut bad) = (zero(), zero());
+    for r in 0..9 {
+        let old = cells[r];
+        let local = xor(or(or(inner_dup(old), left::<true>(mini[r])), right::<true>(mini[r])), ones);
+        let assertion = and(old, or(or(col_unique, box_unique[r / 3]), local));
+        let mask = and(and(old, hr[r]), bands[r / 3]);
+        let mask = _mm256_blendv_epi8(mask, and(mask, assertion), xor(eq0(assertion), ones));
+        bad = or(bad, or(eq0(mask), and(assertion, _mm256_sub_epi16(assertion, _mm256_set1_epi16(1)))));
+        changed = or(changed, xor(old, mask));
+        cells[r] = mask;
+    }
+    if !testz(bad, all()) {
+        return -1;
+    }
+    (!testz(changed, changed)) as i32
+}
+
+/// No digit twice among the decided cells of a row, column or box.
+#[inline(never)]
+unsafe fn fixed_consistent(fixed: &[V; 9]) -> bool {
+    let (mut columns, mut conflict) = (zero(), zero());
+    for b in 0..3 {
+        let (a, d, e) = (fixed[3 * b], fixed[3 * b + 1], fixed[3 * b + 2]);
+        let band = or(or(a, d), e);
+        conflict = or(conflict, or(or(and(a, d), and(or(a, d), e)), and(columns, band)));
+        columns = or(columns, band);
+        let next = _mm256_srli_epi64::<16>(band);
+        let last = _mm256_srli_epi64::<32>(band);
+        conflict = or(conflict, or(and(band, next), and(or(band, next), last)));
+        for r in 0..3 {
+            let x = fixed[3 * b + r];
+            let mini = or(or(x, _mm256_srli_epi64::<16>(x)), _mm256_srli_epi64::<32>(x));
+            conflict = or(conflict, and(mini, _mm256_permute4x64_epi64::<0xC9>(mini)));
+        }
+    }
+    testz(conflict, all())
+}
+
+/// ASCII row r -> candidate masks ('1'..'9': that digit; anything else: all nine).
+#[inline(always)]
+unsafe fn load(p: &[u8; 81], r: usize) -> V {
+    let raw = if r == 8 { _mm_srli_si128::<7>(_mm_loadu_si128(p.as_ptr().add(65) as *const __m128i)) } else { _mm_loadu_si128(p.as_ptr().add(9 * r) as *const __m128i) };
+    let x = _mm_shuffle_epi8(raw, _mm_setr_epi8(0, 1, 2, -1, 3, 4, 5, -1, 6, 7, 8, -1, -1, -1, -1, -1));
+    let t = _mm_sub_epi8(x, _mm_set1_epi8(b'1' as i8));
+    let clue = _mm_cmpeq_epi8(_mm_min_epu8(t, _mm_set1_epi8(8)), t);
+    // non-clue bytes index with bit 7 set: the lookups give 0 there
+    let idx = _mm_or_si128(t, _mm_andnot_si128(clue, _mm_set1_epi8(-128)));
+    let lo = _mm_or_si128(_mm_shuffle_epi8(_mm_setr_epi8(1, 2, 4, 8, 16, 32, 64, -128, 0, 0, 0, 0, 0, 0, 0, 0), idx), _mm_andnot_si128(clue, _mm_set1_epi8(-1)));
+    let hi = _mm_or_si128(_mm_shuffle_epi8(_mm_setr_epi8(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0), idx), _mm_andnot_si128(clue, _mm_set1_epi8(1)));
+    and(all(), or(_mm256_cvtepu8_epi16(lo), _mm256_slli_epi16::<8>(_mm256_cvtepu8_epi16(hi))))
+}
+
+/// Decided cells (one-hot masks) -> ASCII digits.
+#[inline(always)]
+unsafe fn save(fixed: &[V; 9], out: &mut [u8; 81]) {
+    // top nibble of the 16-bit product by 4945 is distinct for the nine one-hot masks; entry
+    // 0 must stay 0 (it is also the lookup of every high byte)
+    let lut = _mm256_broadcastsi128_si256(_mm_setr_epi8(0, 49, 50, 53, 51, 57, 54, 0, 0, 52, 56, 0, 0, 55, 0, 0));
+    let sel = _mm_setr_epi8(0, 1, 2, 4, 5, 6, 8, 9, 10, -1, -1, -1, -1, -1, -1, -1);
+    let p = out.as_mut_ptr();
+    for r in 0..9 {
+        let h = _mm256_srli_epi16::<12>(_mm256_mullo_epi16(fixed[r], _mm256_set1_epi16(4945)));
+        let v = _mm256_shuffle_epi8(lut, h);
+        let packed = _mm_packus_epi16(_mm256_castsi256_si128(v), _mm256_extracti128_si256::<1>(v));
+        let bytes = _mm_shuffle_epi8(packed, sel);
+        if r < 8 {
+            _mm_storeu_si128(p.add(9 * r) as *mut __m128i, bytes);
+        } else {
+            _mm_storel_epi64(p.add(72) as *mut __m128i, bytes);
+            *p.add(80) = _mm_extract_epi8::<8>(bytes) as u8;
+        }
+    }
+}
+
+/// 9-bit mask of the cells of a row whose lane has bit 15 set.
+#[inline(always)]
+unsafe fn row_bits(x: V) -> u32 {
+    _pext_u32(_mm256_movemask_epi8(x) as u32, 0x2a2a2a)
+}
+
+/// Two rows as bytes: the low (`HI = false`) or high byte of every lane, row a's 16 lanes
+/// then row b's.
+#[inline(always)]
+unsafe fn pack2<const HI: bool>(a: V, b: V) -> V {
+    let (a, b) = if HI { (_mm256_srli_epi16::<8>(a), _mm256_srli_epi16::<8>(b)) } else { (and(a, _mm256_set1_epi16(0xff)), and(b, _mm256_set1_epi16(0xff))) };
+    _mm256_permute4x64_epi64::<0xD8>(_mm256_packus_epi16(a, b))
+}
+
+/// Bit k of every byte of a `pack2` result -> row a's 9 cells (bits 0..8), row b's (9..17).
+#[inline(always)]
+unsafe fn pair_bits<const K: i32>(p: V) -> u32 {
+    _pext_u32(_mm256_movemask_epi8(_mm256_slli_epi16::<K>(p)) as u32, 0x0777_0777)
+}
+
+/// Cell masks -> per-digit band bitboards (bit 9 * row_in_band + column). Rows go two at a
+/// time through bytes: (0,1), (3,4), (6,7) fill bits 0..17 of their band, (2,5) and (8, -)
+/// the bits 18..26.
+#[inline(never)]
+pub(crate) unsafe fn to_boards(cells: &[V; 9], out: &mut Boards) {
+    out.0 = [[0; 4]; 12];
+    let c = cells;
+    macro_rules! pass {
+        ($hi:literal, $($d:literal => $k:literal),*) => {{
+            let p = [pack2::<$hi>(c[0], c[1]), pack2::<$hi>(c[3], c[4]), pack2::<$hi>(c[6], c[7]), pack2::<$hi>(c[2], c[5]), pack2::<$hi>(c[8], zero())];
+            $(
+                let t = pair_bits::<$k>(p[3]);
+                out.0[$d][0] = pair_bits::<$k>(p[0]) | (t & 0x1ff) << 18;
+                out.0[$d][1] = pair_bits::<$k>(p[1]) | (t >> 9) << 18;
+                out.0[$d][2] = pair_bits::<$k>(p[2]) | (pair_bits::<$k>(p[4]) & 0x1ff) << 18;
+            )*
+        }};
+    }
+    pass!(false, 0 => 7, 1 => 6, 2 => 5, 3 => 4, 4 => 3, 5 => 2, 6 => 1, 7 => 0);
+    pass!(true, 8 => 7);
+}
+
+/// Decided cells as band words [band0, band1, band2, 0], and their number.
+#[inline(always)]
+unsafe fn decided_words(fixed: &[V; 9]) -> ([u32; 4], u32) {
+    let mut w = [0u32; 4];
+    for r in 0..9 {
+        w[r / 3] |= (0x1ff ^ row_bits(eq0(fixed[r]))) << (9 * (r % 3));
+    }
+    (w, w[0].count_ones() + w[1].count_ones() + w[2].count_ones())
+}
+
+#[inline(always)]
+unsafe fn clue_count(p: &[u8; 81]) -> u32 {
+    let mut n = 0;
+    for off in [0usize, 32, 49] {
+        let v = _mm256_loadu_si256(p.as_ptr().add(off) as *const __m256i);
+        let t = _mm256_sub_epi8(v, _mm256_set1_epi8(b'1' as i8));
+        let mut k = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_min_epu8(t, _mm256_set1_epi8(8)), t)) as u32;
+        if off == 49 {
+            k >>= 15; // bytes 49..63 were counted already
+        }
+        n += k.count_ones();
+    }
+    n
+}
+
+pub enum Front {
+    Solved,
+    Contradiction,
+    /// Fixpoint with undecided cells: candidates as band bitboards, decided cells as band
+    /// words, their number.
+    Stuck(Boards, [u32; 4], u32),
+}
+
+/// The cell-major front end on its own: (outcome, sweeps, logic steps). `out` receives the
+/// solution when the outcome is `Solved`. `UPFRONT`: test the clues for duplicates before
+/// the first sweep (variant `cmu`; conflict puzzles -62% instructions, kaggle +5.5%) instead
+/// of at the first stall.
+#[inline(always)]
+pub unsafe fn front<const UPFRONT: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
+    let mut cells = [zero(); 9];
+    let mut fixed = [zero(); 9];
+    for r in 0..9 {
+        cells[r] = load(p, r);
+        fixed[r] = single(cells[r]);
+    }
+    let mut cols: V;
+    let mut boxes = [zero(); 3];
+    macro_rules! refresh {
+        () => {
+            cols = zero();
+            for b in 0..3 {
+                let members = or(or(fixed[3 * b], fixed[3 * b + 1]), fixed[3 * b + 2]);
+                boxes[b] = triples(members);
+                cols = or(cols, members);
+            }
+        };
+    }
+    refresh!();
+    if UPFRONT && !fixed_consistent(&fixed) {
+        return (Front::Contradiction, 0, 0);
+    }
+    let (mut sweeps, mut logical) = (0u32, 0u32);
+    loop {
+        sweeps += 1;
+        let (mut empty, mut holes, mut gains) = (zero(), zero(), zero());
+        for b in 0..3 {
+            let mut band_delta = zero();
+            for k in 0..3 {
+                let r = 3 * b + k;
+                let old = fixed[r];
+                let taken = or(or(whole(old), boxes[b]), cols);
+                let avail = or(old, andn(cells[r], taken));
+                cells[r] = avail;
+                empty = or(empty, eq0(avail));
+                let now = single(avail);
+                let delta = xor(now, old);
+                fixed[r] = now;
+                holes = or(holes, xor(avail, now));
+                gains = or(gains, delta);
+                band_delta = or(band_delta, delta);
+            }
+            cols = or(cols, band_delta);
+            boxes[b] = or(boxes[b], triples(band_delta));
+        }
+        if !testz(empty, all()) {
+            return (Front::Contradiction, sweeps, logical);
+        }
+        if testz(holes, holes) {
+            // every cell decided: valid iff every column, box and row holds all nine digits
+            // (two rows per band suffice once the boxes are complete)
+            let mut common = and(and(cols, boxes[0]), and(boxes[1], boxes[2]));
+            for b in 0..3 {
+                common = and(common, and(whole(fixed[3 * b]), whole(fixed[3 * b + 1])));
+            }
+            if _mm256_testc_si256(common, all()) == 0 {
+                return (Front::Contradiction, sweeps, logical);
+            }
+            save(&fixed, out);
+            return (Front::Solved, sweeps, logical);
+        }
+        if !testz(gains, gains) {
+            continue;
+        }
+        // stall: the sweeps never compare decided cells with each other, so test them
+        // before the first logic step (duplicate clues end here) and before the hand-over
+        // (the final test of a full grid covers the solved case)
+        if !UPFRONT && logical == 0 && !fixed_consistent(&fixed) {
+            return (Front::Contradiction, sweeps, logical);
+        }
+        logical += 1;
+        match logic(&mut cells) {
+            -1 => return (Front::Contradiction, sweeps, logical),
+            0 => break,
+            _ => {}
+        }
+        for r in 0..9 {
+            fixed[r] = single(cells[r]);
+        }
+        refresh!();
+    }
+    if logical > (if UPFRONT { 0 } else { 1 }) && !fixed_consistent(&fixed) {
+        return (Front::Contradiction, sweeps, logical);
+    }
+    let mut b = Boards([[0; 4]; 12]);
+    to_boards(&cells, &mut b);
+    let (w, n) = decided_words(&fixed);
+    (Front::Stuck(b, w, n), sweeps, logical)
+}
+
+/// `apex` with the cell-major front end; stages 2 and 3 as in `ApexWith::solve` (same gates).
+#[inline(always)]
+pub(crate) unsafe fn solve<R: Reg, const NR: usize>(a: &mut ApexWith<R, NR>, p: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
+    let f = if a.cfg.front == 3 { front::<true>(p, solution).0 } else { front::<false>(p, solution).0 };
+    match f {
+        Front::Solved => 1,
+        Front::Contradiction => 0,
+        Front::Stuck(state, words, decided) => {
+            if a.cfg.template_clues > 0 {
+                // read by stage 3's template gate, whichever path reaches it
+                a.back.clues = clue_count(p);
+            }
+            if a.cfg.budget > 0 {
+                let open = 81 - decided;
+                let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || decided - clue_count(p) >= a.cfg.min_new);
+                if (gate2 && a.cfg.jcz) || (!gate2 && open <= a.cfg.jcz_open) {
+                    if let Some(c) = a.run_jcz(&state, limit, solution) {
+                        return c;
+                    }
+                    return a.back.solve_boards(&state.0, limit, solution);
+                }
+                if gate2 {
+                    let solved = front::x_from_words(words);
+                    let mut node = Node::<R, NR> { m: [R::zero(); NR], n: [R::zero(); NR], any: front::xo::zero(), solved };
+                    node.load(&state);
+                    (a.limit, a.count, a.guesses, a.tried, a.aborted) = (limit, 0, 0, 0, false);
+                    a.search(&mut node);
+                    if !a.aborted {
+                        a.stats.branch_nodes += a.guesses as u64;
+                        a.stats.candidates_tried += a.tried as u64;
+                        if a.count > 0 {
+                            front::format(&a.first, front::allx(), b'0', solution);
+                        }
+                        return a.count;
+                    }
+                }
+            }
+            a.back.solve_boards(&state.0, limit, solution)
+        }
+    }
+}

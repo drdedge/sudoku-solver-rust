@@ -42,7 +42,7 @@ pub type X = __m128i;
 pub type X = v128;
 
 #[cfg(target_arch = "x86_64")]
-mod xo {
+pub(crate) mod xo {
     use super::*;
     #[inline(always)]
     pub fn zero() -> X {
@@ -81,7 +81,7 @@ mod xo {
     }
 }
 #[cfg(target_arch = "wasm32")]
-mod xo {
+pub(crate) mod xo {
     use super::*;
     #[inline(always)]
     pub fn zero() -> X {

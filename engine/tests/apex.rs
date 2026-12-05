@@ -77,6 +77,48 @@ fn front_end_outcomes_are_proofs() {
     assert!(solved > 1000 && dead > 1000 && stuck > 1000, "{solved} {dead} {stuck}");
 }
 
+/// The cell-major front end (`apex_cm`): `Solved` only with the unique solution,
+/// `Contradiction` only without a solution; `Stuck` hands over a state that keeps every
+/// solution (the golden one is in it) and whose decided cells are single candidates.
+#[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+#[test]
+fn cell_major_front_end_outcomes_are_proofs() {
+    use sudoku_engine::apex::cells::{front, Front};
+    let (mut solved, mut dead, mut stuck) = (0, 0, 0);
+    for (what, corpus) in corpora() {
+        for (i, (p, sol, count)) in corpus.iter().enumerate() {
+            let mut out = [0u8; 81];
+            let f = if what.contains("transformed") { unsafe { front::<true>(p, &mut out) } } else { unsafe { front::<false>(p, &mut out) } };
+            match f.0 {
+                Front::Solved => {
+                    solved += 1;
+                    assert_eq!(*count, 1, "{what} puzzle {i}: cell-major front end solved a puzzle with {count} solutions");
+                    assert_eq!(&out, sol, "{what} puzzle {i}: cell-major solution");
+                }
+                Front::Contradiction => {
+                    dead += 1;
+                    assert_eq!(*count, 0, "{what} puzzle {i}: cell-major front end refuted a puzzle with {count} solutions");
+                }
+                Front::Stuck(b, words, n) => {
+                    stuck += 1;
+                    assert_eq!(n, words.iter().map(|w| w.count_ones()).sum::<u32>());
+                    for cell in 0..81 {
+                        let (band, bit) = (cell / 27, 1u32 << (cell % 27));
+                        let ds: Vec<usize> = (0..9).filter(|&d| b.0[d][band] & bit != 0).collect();
+                        assert!(!ds.is_empty(), "{what} puzzle {i}: cell {cell} empty");
+                        assert_eq!(words[band] & bit != 0, ds.len() == 1, "{what} puzzle {i}: cell {cell} decided flag");
+                        if *count == 1 {
+                            let g = (sol[cell] - b'1') as usize;
+                            assert!(ds.contains(&g), "{what} puzzle {i}: cell {cell} lost the golden digit");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(solved > 1000 && dead > 1000 && stuck > 1000, "{solved} {dead} {stuck}");
+}
+
 #[test]
 fn every_hand_over_path_agrees_with_golden() {
     let names = [
@@ -111,6 +153,19 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_rw120_te1_ts",
         "apex_vol_nob_rp_te1",
         "apex_cheap_te1",
+        // naked rounds first; the cell-major front end with each stage-2 path
+        "apex_ns",
+        "apex_ns_fr_m6",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        "apex_cm",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        "apex_cm_fr_m6",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        "apex_cm_fr_o81_m0_b1000000",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        "apex_cm_nob",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        "apex_cmu",
         #[cfg(target_arch = "x86_64")]
         "apex_rw120_x1",
         #[cfg(target_arch = "x86_64")]
