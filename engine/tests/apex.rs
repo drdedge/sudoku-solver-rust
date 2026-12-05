@@ -2,7 +2,7 @@
 //!
 //! * The front end alone never claims more than it proved: `Solved` only on puzzles with
 //!   exactly one solution (and with that solution), `Contradiction` only on puzzles with none.
-//! * Every hand-over path gives the golden answer: stage 2 forced on for every stuck puzzle,
+//! * Every hand-over path gives the golden answer: stage 2 (both engines) forced on for every stuck puzzle,
 //!   stage 2 off, each branching rule on the injected state, each register width, and the
 //!   triad search from clues with each rule. This is the test of the direct state injection
 //!   (`tdoku/inject.rs`), which installs the front end's candidates without re-propagating.
@@ -89,6 +89,14 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_rw120_o81_m0_b2",
         "apex_rw120_o81_m0_b1000000",
         "apex_cheap_o81_m0_b1000000",
+        // the round-based stage 2 (the default before round 2) and the band-word search
+        // on every stuck puzzle, with a small and a large budget, and as the extra gate
+        "apex_rw120_fr_m6",
+        "apex_rw120_fr_o81_m0_b2",
+        "apex_rw120_j_o81_m0_b2",
+        "apex_rw120_j_o81_m0_b1000000",
+        "apex_cheap_j_o81_m0_b1000000",
+        "apex_rw120_fr_m6_q81",
         "apex_w100",
         "apex_a100n8",
         // re-propagated injection; root template elimination always / gated / with stage 2 off
