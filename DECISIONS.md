@@ -286,3 +286,28 @@ packages only, hydrosudoku and fastdoku (both BSD-2-Clause, pinned commits in
 and driven through the same JS boundary as our package. Caveats recorded with the results:
 the build is ours, not the authors'; on wasm32 both fall back to their scalar band engines
 (they have no simd128 back end); in that configuration they return the solution at limit 2.
+
+## D19. Profile-guided optimisation of `apex`: not adopted (Phase B, re-test promised in D6)
+`bench/scripts/build_pgo.sh tuned apex` (profile from `bench/data/props` only, no benchmark
+dataset). Same sources, tuned vs tuned+PGO, three interleaved process-level rounds on core 3
+under the lock, 20,000-puzzle samples (1106: all 375; serg: all 10,000), best µs/puzzle per
+round; rows in `bench/results/pgo_apex_ab.jsonl`:
+
+| dataset, mode | tuned (3 rounds) | tuned + PGO (3 rounds) | floor PGO ÷ tuned |
+|---|---|---|---:|
+| kaggle, limit 1 | 0.197 / 0.196 / 0.196 | 0.196 / 0.196 / 0.200 | 1.000 |
+| kaggle, limit 2 | 0.195 / 0.196 / 0.198 | 0.195 / 0.194 / 0.197 | 0.998 |
+| 17_clue, limit 1 | 1.231 / 1.140 / 1.160 | 1.125 / 1.131 / 1.125 | 0.986 |
+| 17_clue, limit 2 | 1.355 / 1.251 / 1.280 | 1.253 / 1.248 / 1.205 | 0.963 |
+| forum_hardest_1106, limit 1 | 20.94 / 20.46 / 26.69 | 20.70 / 20.67 / 20.72 | 1.010 |
+| forum_hardest_1106, limit 2 | 41.48 / 41.62 / 53.01 | 43.33 / 41.34 / 41.47 | 0.997 |
+| serg, limit 1 | 1.466 / 1.468 / 1.450 | 1.405 / 1.444 / 2.064 | 0.969 |
+| serg, limit 2 | 1.692 / 1.698 / 1.707 | 1.690 / 1.701 / 2.419 | 0.999 |
+
+Six of eight cells are inside the resolution of the method (1.5% to 3.5%). Two are at its
+edge: 17_clue limit 2 (-3.7%, carried by one PGO round) and serg limit 1 (-3.1%, also one
+round). No cell shows a gain that repeats across rounds beyond the resolution. Decision: not
+adopted. Every published number is from a plain `cargo build --release` with `RUSTFLAGS`
+only, which anyone can reproduce without a training step, and the WebAssembly build has no
+PGO path. If the two edge cells are real, a PGO build is worth at most about 3% on those
+two workloads.
