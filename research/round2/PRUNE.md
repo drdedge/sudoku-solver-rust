@@ -1,0 +1,198 @@
+# Round 2, track "prune": search-tree pruning (engineer hand-back, 2026-12-05)
+
+## 1. Outcome
+- **Default engine:** unchanged (`Config::DEFAULT` adds the fields `reprop: false, template_w: 0, template_hi: u32::MAX`, all switched off). The new code is a variant, `apex_rw120_te150`. It runs band-level template elimination once at the root of stage 3 (`engine/src/tdoku/template.rs`, ported from the scout's te.rs as you asked).
+- **Effect (tuned build, floor of 3 invocations, against tdoku_pr14_fs):**
+- 1106: −23.2% at limit 1, −20.2% at limit 2.
+- 1905: −5.9% / −16.2%.
+- 1905_11+: −10.1% / −14.7%.
+- Nodes fall to 0.62x–0.71x of apex at limit 2.
+- The portable build shows the same picture (one invocation): −10% to −26%.
+- **Not won:**
+- magictour is behind pr14 by 4.2% (limit 1) and 6.6% (limit 2). It is also 5–8% slower than apex itself.
+- gen is +11–12% and 17_clue +3% against apex. With the upper weight bound `_tu170`, gen is level at limit 2 and +5% at limit 1.
+- Because of these regressions I did not make it the default (brief rule 3). It needs a cheaper kernel (see D-P6) or a better gate. The coordinator decides.
+
+## 2. Tables (µs floor per invocation; tuned unless marked; `te150` = `apex_rw120_te150`; nodes per puzzle)
+
+**Hard sets, tuned, 3 invocations each (apex / te150 / te140 / tdoku_pr14_fs):**
+
+| dataset, limit | apex | te150 | te140 | pr14_fs | nodes apex → te150 (pr14) |
+|---|---|---|---|---|---|
+| magictour L1 | 3.890 / 3.757 / 3.877 | 4.118 / 4.080 / 4.113 | 4.542 / 4.454 / 4.454 | 4.012 / 4.006 / 3.917 | 4.186 → 4.172 (3.838) |
+| magictour L2 | 5.633 / 5.494 / 5.638 | 5.861 / 5.677 / 5.802 | 6.293 / 6.293 / 6.303 | 5.392 / 5.407 / 5.326 | 5.708 → 5.691 (5.047) |
+| 1905 L1 | 11.768 / 11.656 / 11.926 | 11.094 / 11.165 / 11.222 | 11.171 / 11.061 / 11.171 | 11.784 / 11.950 / 12.002 | 15.061 → 10.062 (15.675) |
+| 1905 L2 | 21.054 / 21.837 / 21.594 | 17.591 / 17.693 / 17.576 | 17.191 / 17.412 / 16.695 | 21.070 / 20.983 / 21.064 | 26.385 → 17.051 (26.388) |
+| 1905_11+ L1 | 14.618 / 14.698 / 14.546 | 13.907 / 13.693 / 13.864 | 13.957 / 14.258 / 13.783 | 15.410 / 15.227 / 15.306 | 18.739 → 13.472 (19.778) |
+| 1905_11+ L2 | 27.689 / 27.269 / 27.844 | 23.005 / 22.988 / 22.844 | 23.049 / 22.924 / 23.101 | 26.782 / 27.179 / 27.224 | 33.968 → 23.720 (33.976) |
+| 1106 L1 | 20.968 / 20.347 / 20.896 | 17.046 / 17.066 / 17.001 | 17.091 / 16.668 / 17.053 | 22.145 / 22.145 / 22.194 | 28.040 → 19.088 (30.480) |
+| 1106 L2 | 41.475 / 41.753 / 42.053 | 32.304 / 32.319 / 32.339 | 31.708 / 32.361 / 32.299 | 40.484 / 40.550 / 40.946 | 54.608 → 38.624 (54.555) |
+
+The template rows above are the kernel after the known-skip, SIMD masks and AVX2 band_perms. An earlier run with the plain scalar port (te1 / te140) made 1905 limit 1 slower: 12.22 against apex 11.87.
+
+**Hard sets, portable, 1 invocation (apex / te150 / pr14_fs):**
+
+| dataset | limit 1 | limit 2 |
+|---|---|---|
+| 1106 | 23.722 / 18.980 / 25.337 | 46.397 / 35.452 / 47.687 |
+| 1905 | 13.435 / 12.246 / 13.629 | 24.302 / 19.476 / 24.840 |
+| 1905_11+ | 16.703 / 14.966 / 17.816 | 31.203 / 25.769 / 31.666 |
+| magictour | 4.542 / 4.781 / 4.618 | 6.513 / 6.608 / 6.237 |
+
+**Easy sets, tuned, 1 invocation (apex / te150 / te140):**
+
+| dataset | limit 1 | limit 2 |
+|---|---|---|
+| kaggle | 0.196 / 0.198 / 0.196 | 0.195 / 0.194 / 0.196 |
+| unbiased | 1.134 / 1.132 / 1.092 | 1.396 / 1.378 / 1.425 |
+| 17_clue | 1.128 / 1.166 / 1.182 | 1.247 / 1.285 / 1.296 |
+| serg | 1.421 / 1.449 / 1.446 | 1.699 / 1.695 / 1.696 |
+| gen | 0.166 / 0.184 / 0.183 | 0.172 / 0.192 / 0.194 |
+
+**Upper bound, 1 invocation from a separate build (apex / te150 / te150_tu175 / te150_tu170):**
+
+| dataset | limit 1 | limit 2 |
+|---|---|---|
+| gen | 0.165 / 0.184 / 0.176 / 0.174 | 0.172 / 0.193 / 0.183 / 0.172 |
+| 17_clue | 1.128 / 1.162 / 1.155 / 1.160 | 1.264 / 1.281 / 1.288 / 1.275 |
+| magictour | 3.855 / 4.117 / 4.088 / 4.010 | 5.576 / 5.817 / 5.763 / 5.803 |
+
+Limit-2 nodes with `tu170`: 1106 39.52, 1905 17.06, 1905_11+ 23.76.
+
+**Template gate sweep, callgrind instructions / nodes per puzzle (portable, n = 2000, whole file for magictour and 1106):**
+
+| dataset, limit | apex | te120 | te140 | te150 |
+|---|---:|---:|---:|---:|
+| kaggle L1 | 2566 / 0 | 2564 / 0 | 2565 / 0 | 2565 / 0 |
+| kaggle L2 | 2564 / 0 | 2564 / 0 | 2564 / 0 | 2564 / 0 |
+| unbiased L1 | 11921 / 1.149 | 12196 / 1.145 | 11931 / 1.149 | 11921 / 1.149 |
+| unbiased L2 | 14692 / 1.350 | 14961 / 1.346 | 14703 / 1.350 | 14692 / 1.350 |
+| 17_clue L1 | 12410 / 0.542 | 12827 / 0.531 | 12688 / 0.532 | 12626 / 0.532 |
+| 17_clue L2 | 13569 / 0.658 | 13970 / 0.645 | 13836 / 0.646 | 13771 / 0.646 |
+| magictour L1 | 34222 / 4.186 | 41642 / 4.076 | 37507 / 4.123 | 35461 / 4.172 |
+| magictour L2 | 47901 / 5.708 | 55186 / 5.582 | 51110 / 5.639 | 49091 / 5.691 |
+| 1905 L1 | 98072 / 14.98 | 81233 / 9.42 | 81261 / 9.43 | 81935 / 9.77 |
+| 1905 L2 | 177318 / 26.66 | 129756 / 16.18 | 129772 / 16.19 | 132153 / 16.81 |
+| 1905_11+ L1 | 122708 / 18.90 | 107498 / 13.60 | 107497 / 13.60 | 107749 / 13.68 |
+| 1905_11+ L2 | 225096 / 33.87 | 177179 / 23.51 | 177179 / 23.51 | 177666 / 23.63 |
+| 1106 L1 | 175727 / 28.04 | 134737 / 19.09 | 134741 / 19.09 | 134684 / 19.09 |
+| 1106 L2 | 347066 / 54.61 | 257468 / 38.62 | 257473 / 38.62 | 257413 / 38.62 |
+| serg L1 | 18733 / 6.402 | 18736 / 6.402 | 18735 / 6.402 | 18735 / 6.402 |
+| serg L2 | 21280 / 7.015 | 21279 / 7.015 | 21282 / 7.015 | 21279 / 7.015 |
+| gen L1 | 2193 / 0.214 | 2366 / 0.214 | 2343 / 0.214 | 2328 / 0.214 |
+| gen L2 | 2258 / 0.229 | 2429 / 0.229 | 2409 / 0.229 | 2394 / 0.229 |
+
+- Tuned limit-2 nodes, n = 20,000:
+- te1 (always on): 1106 38.62, 1905 16.38, 1905_11+ 23.58, magictour 5.571.
+- te155: 38.81 / 19.75 / 25.18.
+- te160: 41.78 / 23.98 / 29.59.
+- Root weight is still the right gate after injection. 150 keeps about all of the node gain, and higher values lose it quickly.
+- Cost per call of the kernel (portable, exclusive): 24.1K instructions for the plain port. Known-skip and SIMD masks bring it to 16.5K, AVX2 band_perms to 15.5K.
+- On injected states the scout's 0.70x survives fully on 1106 (0.707x) and 1905_11+ (0.698x), and is better on 1905 (0.62x).
+
+**Stage-2 gate (asked by the coordinator; I did not change the gate).**
+
+Callgrind instructions / nodes per puzzle, portable, n = 2000:
+
+| dataset, limit | apex | rp | nob | nob_rp | o45_rp | o40_rp | m10_rp |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| unbiased L1 | 11926 / 1.149 | 11987 / 1.141 | 12610 / 0.947 | 13437 / 0.893 | 12216 / 1.071 | 12586 / 0.954 | 12241 / 1.063 |
+| unbiased L2 | 14698 / 1.350 | 14742 / 1.341 | 14015 / 1.026 | 14769 / 0.970 | 14566 / 1.222 | 14381 / 1.059 | 14535 / 1.206 |
+| 17_clue L1 | 12415 / 0.542 | 12348 / 0.511 | 11963 / 0.408 | 12198 / 0.353 | 12149 / 0.476 | 11979 / 0.414 | 12347 / 0.511 |
+| 17_clue L2 | 13576 / 0.658 | 13510 / 0.627 | 12530 / 0.455 | 12738 / 0.398 | 13098 / 0.577 | 12733 / 0.490 | 13510 / 0.627 |
+| magictour L1 | 34408 / 4.186 | 35055 / 4.041 | 32997 / 3.982 | 33862 / 3.842 | 33824 / 3.855 | 33851 / 3.844 | 34246 / 3.894 |
+| magictour L2 | 48166 / 5.708 | 48363 / 5.517 | 45260 / 5.461 | 45614 / 5.271 | 45867 / 5.334 | 45599 / 5.271 | 46693 / 5.398 |
+| 1905 L1 / L2 | 98826 / 178670 | 100553 / 180535 | 98049 / 177613 | 99779 / 179476 | 99793 / 179491 | 99795 / 179491 | 99829 / 179525 |
+| 1905_11+ L1 / L2 | 123661 / 226811 | 125583 / 228668 | 123648 / 226796 | 125569 / 228654 | 125583 / 228668 | 125583 / 228669 | 125583 / 228669 |
+| 1106 L1 / L2 | 177135 / 349825 | 179048 / 351736 | 177122 / 349810 | 179033 / 351726 | 179051 / 351739 | 179052 / 351737 | 179050 / 351738 |
+| serg L1 | 18806 / 6.402 | 20498 / 6.398 | 18598 / 6.413 | 20431 / 6.407 | 20496 / 6.398 | 20489 / 6.398 | 20447 / 6.407 |
+| serg L2 | 21379 / 7.015 | 23053 / 7.008 | 21133 / 7.029 | 22955 / 7.021 | 23051 / 7.008 | 23046 / 7.008 | 22956 / 7.014 |
+| gen L1 | 2202 / 0.214 | 2233 / 0.214 | 2201 / 0.215 | 2248 / 0.214 | 2236 / 0.213 | 2241 / 0.214 | 2236 / 0.211 |
+| gen L2 | 2268 / 0.229 | 2298 / 0.228 | 2259 / 0.230 | 2304 / 0.229 | 2299 / 0.227 | 2308 / 0.229 | 2301 / 0.226 |
+
+kaggle is 2564–2567 in every column.
+
+Tuned timing, one invocation (apex / nob / o45 / o40 / m10 / b8):
+
+| dataset | limit 1 | limit 2 |
+|---|---|---|
+| magictour | 3.906 / 3.788 / 3.787 / 3.795 / 3.839 / 3.883 | 5.617 / 5.396 / 5.423 / 5.399 / 5.491 / 5.601 |
+| unbiased | 1.150 / 1.345 / 1.206 / 1.269 / 1.204 / 1.163 | 1.468 / 1.563 / 1.478 / 1.482 / 1.476 / 1.459 |
+| 17_clue | 1.128 / 1.119 / 1.108 / 1.108 / 1.127 / 1.121 | 1.254 / 1.207 / 1.203 / 1.211 / 1.251 / 1.236 |
+
+- Further tuned timings (apex / nob / o45, one invocation), all within ±1.5%: serg L1 1.437 / 1.410 / 1.442, L2 1.688 / 1.663 / 1.686; gen 0.163 / 0.165 / 0.166 and 0.172 / 0.169 / 0.172; kaggle ±0.002; 1905_11+, 1106 and 1905 also within 1.5%.
+- magictour over 3 invocations, apex / nob / nob_rp at L2: 5.658 / 5.380 / 5.182; 5.475 / 5.242 / 5.273; 5.635 / 5.387 / 5.334. pr14 was 5.384 / 5.214 / 5.401.
+- Recommendation: `max_open` 45 (`_o45`) if a single-puzzle gate must be chosen now. It gives magictour −3% (L1) / −3.5% (L2) and 17_clue −1.8% / −4%, at a cost of unbiased +4.9% (L1) / +0.7% (L2); serg and gen are neutral. In-sample threshold.
+- Stage 2 alone (`nob`) gets magictour to parity with pr14 at L2 but costs unbiased +17% at L1. Neither gate gives magictour a >4% lead.
+
+## 3. Decision-log entries (ready to paste)
+
+**D-P1. Root band-level template elimination in stage 3 (`apex_<rule>_te<w>[_tu<u>]`): kept as a variant, not the default.**
+- What: one fixpoint pass at the root of the triad search, run if the injected root weight is ≥ w (and < u). It removes every band configuration of a digit that lies on no live single-digit template (216 row-permutation triples per digit), then propagates with tdoku's rules.
+- Source: research/combinatorics idea 1 (band-level form), root-only use by the round-2 literature scout (research/equivalents/REPORT.md). Our own code, `engine/src/tdoku/template.rs`. Scalar, with AVX2 / BMI2 helpers on x86; it compiles for wasm.
+- Nodes at limit 2 on apex's injected state: 1106 54.61 → 38.62 (0.707x), 1905 26.39 → 16.38, 1905_11+ 33.97 → 23.58, magictour 5.708 → 5.571 (te1).
+- Time with te150, tuned, floor of 3 invocations, against tdoku_pr14_fs: 1106 −23.2% / −20.2%, 1905 −5.9% / −16.2%, 1905_11+ −10.1% / −14.7% (L1 / L2). Portable: −10% to −26% (one invocation).
+- Regressions against apex: magictour +5–8% (te150) and +17–18% (te140); gen +11–12%; 17_clue +3%. `_tu170` brings gen to +5% / 0% and leaves magictour at +4%.
+- Cost: 15.5K instructions per call (portable) after the known-skip, SIMD masks and AVX2 band_perms; the plain port cost 24.1K.
+- Kept as a variant because of the magictour, gen and 17_clue regressions (rule 3). The gate thresholds 150 / 170 were chosen on the benchmark datasets (in-sample).
+
+**D-P2. Re-propagation of the injected state (`_rp`): kept as a variant, not the default.**
+- What: one forced pass of the band and box rules over the injected state (`tdoku::repropagate`).
+- Nodes: it reproduces PR #14's node count exactly (`apex_vol_nob_rp` magictour L2 5.0471). With rw120 and stage 2, magictour L2 goes 5.708 → 5.517.
+- Cost: +1.9K instructions per stage-3 entry; 1106 nodes are unchanged.
+- Time: magictour −1% (within noise); 17_clue and unbiased ±1%; serg +7% (1.551 against 1.442 in `o45_rp` against `o45`).
+- Rejected as default.
+
+**D-P3. Runner-up reuse in the negation arm ("stale choice", `stale` 1/2, top-K picks): rejected.**
+- Data: 56% of nodes have an assertion arm that fails at once, but the negation arm picks the parent's (band, digit) only 6% of the time.
+- Reusing the parent's runner-up: 1106 L2 nodes +1.1% (st1) / +3.6% (st2); instructions −1.9% / −4.0%.
+- Time: 1106 L1 21.36 against 20.76, L2 41.94 against 41.62. Slower.
+- Top-K with K = 3, 4, 8: more nodes (up to +11%) and more instructions.
+- Measured chooser share of time in the tuned build (calling it twice per node): 14% on 1106, 10% on magictour. So chooser skipping is capped low.
+
+**D-P4. Propagation without the box early exit (cachegrind's mispredict hotspot): rejected.**
+- Removing the `subset_of` exit of `box_restrict` (ns1) gave 1106 L1 21.30–22.42 against 20.44–20.94, and L2 44.51 against 41.74 (+6.6%). magictour +1–2%.
+- Removing the band early exit (ns2) is slower still; removing both (ns3) does not terminate.
+- The real predictor handles these branches better than cachegrind's model.
+
+**D-P5. Branch-free chooser selection tail (sorting scout) and inline 32-byte State copy: not adopted, effect unresolved.**
+- Nodes identical. Over 3 invocations each sits within ±2% of apex on 1106: branch-free tail L2 floor 40.42 against 40.58; inline copy L1 19.77 against 20.52 in one run, otherwise level.
+- Instructions: branch-free tail +1.2%, inline copy −0.3%.
+
+**D-P6. Restart gate for the template step (eliminate only after K nodes, restart from the root): rejected.**
+- It wastes K nodes on every hard puzzle. 1905 L1 12.80 (K = 4) / 13.84 (K = 8) against apex 11.80 and te150 11.24. magictour is still slower than apex.
+
+**D-P7. Ideas checked and closed without engine work.**
+- "Dead" configurations visible to the chooser (k = 0 on a crossing band): 0 occurrences in 27,842 chooser calls; propagation already removes them.
+- Limit-2 "differs from S": vacuous (open siblings already exclude S), as the advisor said.
+
+## 4. Correctness evidence
+- `cargo test --release` passes in both builds (x86-64-v3 and native): 2 + 2 + 5 tests. `tests/apex.rs` now also runs `apex_rw120_rp`, `apex_rw120_te1`, `apex_rw120_te150`, `apex_vol_nob_rp_te1` and `apex_cheap_te1`.
+- wasm: `engine/build_wasm.sh` builds simd and nosimd; `node test.mjs` reports 268104 checks passed. The rebuilt .wasm files were restored with git checkout, not committed.
+- Full differential, every file plus mixed and props, both limits, with a scratch copy of `differential_apex.sh` (solvers `apex` and `apex_rw120_te150`, split over cores 0 and 2 because core 1 was saturated by the other parties):
+- tuned and permuted: "88 runs 0 not ok", 7,734,954 puzzles per (flavour, solver);
+- portable: "44 runs 0 not ok", 7,734,954 each.
+- These ran at commit 2b9c3b2.
+- An earlier full four-solver run at 9419553 was stopped by me after 37 runs, 0 not ok (19.9M solves including tdoku_port and tdoku_volume).
+- Every timing and node row above has `status: ok`.
+- Files: `/tmp/claude-0/s/643369357025/scratchpad/round2/prune_diff_a.jsonl`, `/tmp/claude-0/s/643369357025/scratchpad/round2/prune_diff_b.jsonl`, `/tmp/claude-0/s/643369357025/scratchpad/round2/prune/diff_partial_first.jsonl`.
+
+## 5. Branch, commits, merge notes
+Branch `wt-prune`; `git log --oneline fec4258..HEAD`:
+- 2b9c3b2 Root template elimination: optional upper root-weight bound (_tu<u>)
+- c9aa619 tests: apex variants with re-propagation and root template elimination
+- 9419553 Stage 3 experiments: root template elimination (_te<w>) and re-propagation of the injected state (_rp)
+
+Files touched: `engine/src/tdoku/template.rs` (new), `engine/src/tdoku/mod.rs`, `engine/src/tdoku/search.rs`, `engine/src/apex/mod.rs`, `engine/tests/apex.rs`.
+
+Merge notes:
+- **Conflict risk in `apex/mod.rs` (owned by the serg engineer):** I added three `Config` fields and the `rp` / `te<w>` / `tu<u>` name parsers. Any other `Config { .. }` literal needs `reprop: false, template_w: 0, template_hi: u32::MAX`.
+- **`mod.rs`:** `box_restrict` / `band_eliminate` now forward to `*_impl<.., FORCE>` with `FORCE = false`. Node counts and instructions on the default path are unchanged within 0.1%.
+- **`search.rs`:** `solve_boards` now always computes `root_weight`; before, it did so only for the rw policies.
+- **To adopt the template step as default:** set `template_w: 150` (and `template_hi: 170` for gen). Both are in-sample thresholds; check them on mixed, props and permuted timings first.
+- **Not done:** the faster sudoku-race per-digit kernel (compact.hpp / ternary.hpp; the scout measured 467 against about 1,000 instructions per digit) was skipped for time. It is the obvious next step to remove the magictour and gen regressions.
+
+Scratch: `/tmp/claude-0/s/643369357025/scratchpad/round2/prune/` holds:
+- the timing jsonl files (`t_*.jsonl`);
+- `gate_cg.txt`, `te_cg.txt`, `te_nodes.txt`;
+- the unmerged experiments (stale, ns, bl, ic, dbl, ta) in `experiments.diff` and `search.rs.with_ta`.

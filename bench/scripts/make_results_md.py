@@ -17,7 +17,7 @@ profile = sys.argv[sys.argv.index('--profile') + 1] if '--profile' in sys.argv e
 R = 'bench/results'
 OURS = os.environ.get('RESULTS_OURS', 'apex')
 OWN = {'apex', 'tdoku_port', 'tdoku_volume', 'faithful'}
-LEAD = ['apex', 'tdoku_port', 'tdoku', 'tdoku_cc_fs', 'tdoku_pr14', 'tdoku_pr14_fs', 'hydrosudoku', 'fastdoku']
+LEAD = ['apex', 'tdoku_port', 'tdoku', 'tdoku_cc_fs', 'tdoku_pr14', 'tdoku_pr14_fs', 'hydrosudoku', 'fastdoku', 'sudoku_race']
 sig = report.sig
 
 
@@ -252,7 +252,7 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
   proof* (limit 2: find a solution and prove there is no second) are different workloads.
   Every table and figure is one mode.
 - **`*` = the solver returned no solution grid in that mode** (count only). Upstream tdoku,
-  tdoku + PR #14, hydrosudoku and fastdoku do this at limit 2; `apex` always returns the
+  tdoku + PR #14, hydrosudoku, fastdoku and sudoku_race do this at limit 2; `apex` always returns the
   solution. `tdoku_cc_fs` and `tdoku_pr14_fs` are the C++ solvers patched to keep the first
   solution; the limit-2 headline also names the fastest rival that returns the solution.
 - **Floor and median.** "Floor" is the fastest whole pass over the puzzle list among all
@@ -309,7 +309,7 @@ are the table view of these figures. Light and dark colour schemes are both supp
             if f in charts:
                 print(f'![{text}, limit {L}]({R}/charts/{f})\n')
     print('In the guesses figure all three solvers count the same thing (binary decision nodes), so the horizontal axis is comparable '
-          'between them; hydrosudoku and fastdoku count differently and are left out of that figure.')
+          'between them; hydrosudoku, fastdoku and sudoku_race count differently or not at all and are left out of that figure.')
 
 print('\n## 3. Native tables\n')
 print(f'### 3.1 Leaders, tuned build, {rounds} round(s) pooled\n')
