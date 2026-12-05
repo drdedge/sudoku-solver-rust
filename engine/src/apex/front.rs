@@ -226,8 +226,8 @@ impl Reg for X1 {
     }
     #[inline(always)]
     fn one3(a: Self, b: Self, c: Self) -> Self {
-        // (a^b^c) & !(a&b&c)
-        a.xor(b).xor(c).andn(a.and(b).and(c))
+        // (a^b^c) & !(a&b): where a and b are both set the xor is c, and c is then excluded
+        a.xor(b).xor(c).andn(a.and(b))
     }
     #[inline(always)]
     fn keep_or(m: Self, any: Self, n: Self) -> Self {
@@ -451,7 +451,8 @@ impl Reg for Y2 {
     }
     #[inline(always)]
     fn one3(a: Self, b: Self, c: Self) -> Self {
-        a.xor(b).xor(c).andn(a.and(b).and(c))
+        // (a^b^c) & !(a&b), 4 operations (see X1)
+        a.xor(b).xor(c).andn(a.and(b))
     }
     #[inline(always)]
     fn keep_or(m: Self, any: Self, n: Self) -> Self {
@@ -560,7 +561,8 @@ impl Reg for W1 {
     }
     #[inline(always)]
     fn one3(a: Self, b: Self, c: Self) -> Self {
-        a.xor(b).xor(c).andn(a.and(b).and(c))
+        // (a^b^c) & !(a&b), 4 operations (see X1)
+        a.xor(b).xor(c).andn(a.and(b))
     }
     #[inline(always)]
     fn keep_or(m: Self, any: Self, n: Self) -> Self {
@@ -675,6 +677,9 @@ pub const SKIP_STABLE: bool = false; // measured: -2.5% instructions but +62 mis
 /// Skip the last (apply-only) round when the queued placements complete a valid grid.
 pub const FINISH_EARLY: bool = true;
 
+/// At the root, test for a cell emptied by the clues before the band logic (`run_root`).
+pub const EMPTY_CELL_FIRST: bool = true;
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Outcome {
     /// Exactly one solution; the state holds it.
@@ -762,6 +767,35 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
     /// Run rounds to a fixpoint. Returns (outcome, decided cells, rounds).
     #[inline(always)]
     pub unsafe fn run(&mut self) -> (Outcome, X, u32) {
+        self.rounds::<false>()
+    }
+
+    /// `run` for a root state (clues queued): the first round's placements are applied to
+    /// all registers before any band logic, and a cell left without candidates ends the
+    /// puzzle there. On gen_puzzles (97.5% without solution) 78% of the puzzles are refuted
+    /// by this test alone, so they skip the band logic of round 1. Same rounds, same result.
+    #[inline(always)]
+    pub unsafe fn run_root(&mut self) -> (Outcome, X, u32) {
+        if EMPTY_CELL_FIRST {
+            let anyr = R::bcast(self.any);
+            let mut one = R::zero();
+            for r in 0..NR {
+                self.m[r] = apply(self.m[r], self.n[r], anyr);
+                one = one.or(self.m[r]);
+            }
+            if !x_is_zero(xo::xor(one.fold_or(), allx())) {
+                return (Outcome::Contradiction, xo::zero(), 1);
+            }
+            self.rounds::<true>()
+        } else {
+            self.rounds::<false>()
+        }
+    }
+
+    /// The round loop; `APPLIED`: the first round's placements are already applied to `m`
+    /// (`n`, `any` still describe them, for the hidden-single bookkeeping).
+    #[inline(always)]
+    unsafe fn rounds<const APPLIED: bool>(&mut self) -> (Outcome, X, u32) {
         let allx = allx();
         // words that must be non-zero: 3 per real digit lane
         let mut real = [0u32; NR];
@@ -787,7 +821,7 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
                 // A register whose candidates are not hit by this round's placements and
                 // whose band logic was at a fixpoint has nothing to do.
                 if !(SKIP_STABLE && stable[r] && n[r].is_zero() && m[r].and(anyr).is_zero()) {
-                    let a = apply(m[r], n[r], anyr);
+                    let a = if APPLIED && rounds == 1 { m[r] } else { apply(m[r], n[r], anyr) };
                     let (b, h) = band_logic(a);
                     let ch = a.xor(b);
                     stable[r] = ch.is_zero();

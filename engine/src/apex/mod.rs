@@ -177,7 +177,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
         unsafe {
             let s = front::slices(puzzle);
             let mut node = Node::<R, NR>::root(&s);
-            let (outcome, ones, _) = node.run();
+            let (outcome, ones, _) = node.run_root();
             match outcome {
                 Outcome::Solved => {
                     let mut state = Boards([[0; 4]; 12]);
