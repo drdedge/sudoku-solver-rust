@@ -1,0 +1,78 @@
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375: 166189096 instructions in functions matching /sudoku_engine::tdoku/ (443171/puzzle), load bias 0x0
+  simd                                    107989948  65.0%
+  scalar (mov/lea/shift/arith/tzcnt)       27669062  16.6%
+  push/pop                                 13465668   8.1%
+  branch                                    7253243   4.4%
+  cmp/test                                  4035225   2.4%
+  call/ret                                  2285695   1.4%
+  simd stack spill/reload                   1724008   1.0%
+  vzeroupper                                1163930   0.7%
+  nop                                        602317   0.4%
+tdoku_clang_fs puzzles6_forum_hardest_1106 limit2 n=375: 172555999 instructions in functions matching /SolverDpllTriadSimd|TdokuSolver/ (460149/puzzle), load bias 0x0
+  simd                                    111810842  64.8%
+  scalar (mov/lea/shift/arith/tzcnt)       32493881  18.8%
+  push/pop                                 10337702   6.0%
+  branch                                    6238970   3.6%
+  call/ret                                  3365705   2.0%
+  simd stack spill/reload                   3365121   2.0%
+  cmp/test                                  2562080   1.5%
+  vzeroupper                                1778631   1.0%
+  nop                                        603067   0.3%
+tdoku_gcc_fs puzzles6_forum_hardest_1106 limit2 n=375: 205914819 instructions in functions matching /SolverDpllTriadSimd|TdokuSolver/ (549106/puzzle), load bias 0x0
+  simd                                    117505428  57.1%
+  scalar (mov/lea/shift/arith/tzcnt)       55077799  26.7%
+  push/pop                                 20408297   9.9%
+  branch                                    7723844   3.8%
+  call/ret                                  2316295   1.1%
+  cmp/test                                  2215824   1.1%
+  vzeroupper                                 546677   0.3%
+  nop                                        120655   0.1%
+tdoku_port puzzles0_kaggle limit2 n=5000: 38533292 instructions in functions matching /sudoku_engine::tdoku/ (7707/puzzle), load bias 0x0
+  simd                                     20201689  52.4%
+  scalar (mov/lea/shift/arith/tzcnt)       11556654  30.0%
+  push/pop                                  2565372   6.7%
+  branch                                    1682763   4.4%
+  cmp/test                                  1038849   2.7%
+  simd stack spill/reload                    724122   1.9%
+  call/ret                                   427563   1.1%
+  vzeroupper                                 218781   0.6%
+  nop                                        117499   0.3%
+tdoku_clang_fs puzzles0_kaggle limit2 n=5000: 40225458 instructions in functions matching /SolverDpllTriadSimd|TdokuSolver/ (8045/puzzle), load bias 0x0
+  simd                                     19678039  48.9%
+  scalar (mov/lea/shift/arith/tzcnt)       14241109  35.4%
+  push/pop                                  1846102   4.6%
+  branch                                    1466997   3.6%
+  simd stack spill/reload                   1026893   2.6%
+  cmp/test                                   899551   2.2%
+  call/ret                                   657560   1.6%
+  vzeroupper                                 281708   0.7%
+  nop                                        127499   0.3%
+tdoku_gcc_fs puzzles0_kaggle limit2 n=5000: 48432780 instructions in functions matching /SolverDpllTriadSimd|TdokuSolver/ (9687/puzzle), load bias 0x0
+  simd                                     21349760  44.1%
+  scalar (mov/lea/shift/arith/tzcnt)       19132568  39.5%
+  push/pop                                  4982948  10.3%
+  branch                                    1804977   3.7%
+  call/ret                                   497696   1.0%
+  cmp/test                                   477546   1.0%
+  vzeroupper                                 120567   0.2%
+  nop                                         66718   0.1%
+tdoku_var puzzles6_forum_hardest_1106 limit2 n=375: 156012802 instructions in functions matching /lang_os::tdoku_var/ (416034/puzzle), load bias 0x0
+  simd                                    108010527  69.2%
+  scalar (mov/lea/shift/arith/tzcnt)       26652759  17.1%
+  push/pop                                  7729296   5.0%
+  branch                                    5488240   3.5%
+  call/ret                                  2285695   1.5%
+  cmp/test                                  2252244   1.4%
+  simd stack spill/reload                   1827419   1.2%
+  vzeroupper                                1163930   0.7%
+  nop                                        602692   0.4%
+tdoku_var puzzles0_kaggle limit2 n=5000: 34326719 instructions in functions matching /lang_os::tdoku_var/ (6865/puzzle), load bias 0x0
+  simd                                     20201689  58.9%
+  scalar (mov/lea/shift/arith/tzcnt)        9596993  28.0%
+  push/pop                                  1469988   4.3%
+  branch                                    1189042   3.5%
+  simd stack spill/reload                    724122   2.1%
+  call/ret                                   427563   1.2%
+  cmp/test                                   376042   1.1%
+  vzeroupper                                 218781   0.6%
+  nop                                        122499   0.4%

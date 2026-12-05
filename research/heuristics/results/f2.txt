@@ -1,0 +1,8 @@
+tdoku_port                 puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.3332 best_us=0.2589 guesses=0.2854
+f_pr                       puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.2864 best_us=0.2745 guesses=0.2265
+f_pr2_fail1                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.2846 best_us=0.2698 guesses=0.2833
+f_pr2_w120f                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.2883 best_us=0.2740 guesses=0.2164
+tdoku_port                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2666 best_us=0.2627 guesses=0.2984
+f_pr                       puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.3075 best_us=0.2819 guesses=0.2419
+f_pr2_fail1                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2792 best_us=0.2648 guesses=0.2967
+f_pr2_w120f                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2776 best_us=0.2733 guesses=0.2325

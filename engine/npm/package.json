@@ -1,0 +1,11 @@
+{
+  "name": "sudoku-engine-wasm",
+  "version": "0.1.0",
+  "description": "Fast Sudoku solver (Rust, WebAssembly, simd128 with scalar fallback). solve(puzzle81, {limit}) -> {solution, count, nodes}",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": { ".": "./index.mjs" },
+  "files": ["index.mjs", "sudoku_engine.simd.wasm", "sudoku_engine.nosimd.wasm", "LICENSE-tdoku", "README.md"],
+  "license": "MIT AND BSD-2-Clause",
+  "sideEffects": false
+}

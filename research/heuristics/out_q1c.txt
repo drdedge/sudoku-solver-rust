@@ -1,0 +1,7 @@
+# limit 2 permute 0; nodes/puzzle; sets: 1106(n=375) 1905(n=3000) magic(n=1465) 17(n=5000) serg(n=10000) gen(n=50000)
+spec                              1106      1905     magic        17      serg       gen
+td                             110.443    62.136     8.945     0.541     7.045     0.298
+cheap5 min n, min prod n_j     741.224   280.549    23.769     1.414     7.159     0.312
+cheap6 min n, max prod n_j     146.355    91.811    13.326     1.258     6.985     0.302
+cheap7 min n, min R, min prod   130.125    69.638     9.288     0.546     7.119     0.303
+cheap8 min n, min sum prod cells   311.757   131.133    12.943     0.700     6.975     0.300

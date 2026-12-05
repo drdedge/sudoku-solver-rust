@@ -1,0 +1,4 @@
+{"category":"wasm simd128 + worker threads (Node v22.23.5)","dataset":"puzzles0_kaggle","n":100000,"limit":2,"workers":1,"count_sum_validated":true,"best_pps":684919,"median_pps":596395,"best_us_per_puzzle_wall":1.46}
+{"category":"wasm simd128 + worker threads (Node v22.23.5)","dataset":"puzzles2_17_clue","n":49158,"limit":2,"workers":1,"count_sum_validated":true,"best_pps":244762,"median_pps":227182,"best_us_per_puzzle_wall":4.0856}
+{"category":"wasm simd128 + worker threads (Node v22.23.5)","dataset":"puzzles5_forum_hardest_1905_11+","n":5000,"limit":2,"workers":1,"count_sum_validated":true,"best_pps":17091,"median_pps":16385,"best_us_per_puzzle_wall":58.5113}
+{"category":"wasm simd128 + worker threads (Node v22.23.5)","dataset":"puzzles6_forum_hardest_1106","n":375,"limit":2,"workers":1,"count_sum_validated":true,"best_pps":10748,"median_pps":10710,"best_us_per_puzzle_wall":93.0423}

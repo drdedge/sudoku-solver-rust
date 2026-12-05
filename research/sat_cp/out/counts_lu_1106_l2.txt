@@ -1,0 +1,5 @@
+1106 limit=2 lu1 nodes_props= 32669 80676 [lu1] lu_tests=13766 lu_hits=392 lu_applied=1180
+1106 limit=2 lu2 nodes_props= 34257 77348 [lu2] lu_tests=7702 lu_hits=291 lu_applied=841
+1106 limit=2 lu3 nodes_props= 35601 76769 [lu3] lu_tests=4659 lu_hits=235 lu_applied=673
+1106 limit=2 lu1_d2 nodes_props= 32669 80656 [lu1_d2] lu_tests=13746 lu_hits=392 lu_applied=1180
+1106 limit=2 lu2_d2 nodes_props= 34257 77347 [lu2_d2] lu_tests=7701 lu_hits=291 lu_applied=841

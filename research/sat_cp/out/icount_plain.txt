@@ -1,0 +1,4 @@
+puzzles6_forum_hardest_1106 limit=2 sc_plain instr/puzzle = 465050  (n=377)
+puzzles5_forum_hardest_1905_11+ limit=2 sc_plain instr/puzzle = 287072  (n=1000)
+puzzles2_17_clue limit=2 sc_plain instr/puzzle = 19759  (n=3000)
+puzzles6_forum_hardest_1106 limit=1 sc_plain instr/puzzle = 250216  (n=377)

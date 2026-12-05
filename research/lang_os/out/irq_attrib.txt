@@ -1,0 +1,14 @@
+{"cpu":3,"secs":2.00,"tsc_ghz":2.300,"loop_min_cycles":24,"gaps_ge_1us":3352,"gaps_ge_10us":2540,"gaps_ge_100us":1,"gaps_ge_1ms":0,"gaps_ge_10ms":0,"max_gap_us":111.2,"lost_pct":2.2327,"gaps_per_sec":1676.0}
+  delta LOC: 515
+  delta RES: 1
+  delta CAL: 4
+  delta TLB: 1
+  delta ctxt_all_cpus 564
+{"cpu":3,"secs":2.00,"tsc_ghz":2.300,"loop_min_cycles":24,"gaps_ge_1us":3419,"gaps_ge_10us":2572,"gaps_ge_100us":8,"gaps_ge_1ms":2,"gaps_ge_10ms":0,"max_gap_us":1691.3,"lost_pct":3.1721,"gaps_per_sec":1709.5}
+  delta 36: 3
+  delta LOC: 516
+  delta RES: 2
+  delta CAL: 1
+  delta TLB: 1
+  delta ctxt_all_cpus 1077
+950000 1000000 (sched_rt_runtime_us sched_rt_period_us)

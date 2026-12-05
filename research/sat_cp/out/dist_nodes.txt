@@ -1,0 +1,4 @@
+puzzles6_forum_hardest_1106 limit=1 n=375 mean=59.8 p10=14 p50=47 p90=125 p99=203 max=328
+puzzles6_forum_hardest_1106 limit=2 n=375 mean=110.4 p10=51 p50=100 p90=178 p99=350 max=448
+puzzles3_magictour_top1465 limit=1 n=1465 mean=6.1 p10=1 p50=4 p90=12 p99=32 max=172
+puzzles3_magictour_top1465 limit=2 n=1465 mean=8.9 p10=1 p50=6 p90=18 p99=52 max=172

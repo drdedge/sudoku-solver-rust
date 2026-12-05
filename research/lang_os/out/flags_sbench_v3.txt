@@ -1,0 +1,24 @@
+    Finished `release` profile [optimized] target(s) in 6.95s
+    Finished `release` profile [optimized] target(s) in 6.49s
+VARIANT sbench-base flags='' target/research-lang_os/sb-base-x86-64-v3/release/sbench: ELF 64-bit LSB pie executable, dynamically linked
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39038301 Bc=1728827 Bcm=139823 Bi=15000 Bim=0 Ir/puzzle=7807.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94819211 Bc=4358558 Bcm=507486 Bi=17706 Bim=0 Ir/puzzle=18963.8
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416749 Bc=7527344 Bcm=1046386 Bi=42541 Bim=0 Ir/puzzle=451778.0
+    Finished `release` profile [optimized] target(s) in 6.66s
+    Finished `release` profile [optimized] target(s) in 6.40s
+VARIANT sbench-crtstatic flags='-C target-feature=+crt-static' target/research-lang_os/sb-crtstatic-x86-64-v3/release/sbench: ELF 64-bit LSB pie executable, static-pie linked
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39038301 Bc=1728827 Bcm=139825 Bi=15000 Bim=0 Ir/puzzle=7807.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94819229 Bc=4358558 Bcm=505023 Bi=17706 Bim=0 Ir/puzzle=18963.8
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416777 Bc=7527344 Bcm=1028849 Bi=42541 Bim=0 Ir/puzzle=451778.1
+    Finished `release` profile [optimized] target(s) in 6.09s
+    Finished `release` profile [optimized] target(s) in 6.73s
+VARIANT sbench-crtstatic_nopie flags='-C target-feature=+crt-static -C relocation-model=static' target/research-lang_os/sb-crtstatic_nopie-x86-64-v3/release/sbench: ELF 64-bit LSB executable, statically linked
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=37844070 Bc=1728827 Bcm=168222 Bi=15000 Bim=0 Ir/puzzle=7568.8
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=92550839 Bc=4358556 Bcm=553911 Bi=17706 Bim=0 Ir/puzzle=18510.2
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=165665562 Bc=7527346 Bcm=1104428 Bi=42541 Bim=0 Ir/puzzle=441774.8
+    Finished `release` profile [optimized] target(s) in 6.07s
+    Finished `release` profile [optimized] target(s) in 5.97s
+VARIANT sbench-relocstatic flags='-C relocation-model=static' target/research-lang_os/sb-relocstatic-x86-64-v3/release/sbench: ELF 64-bit LSB executable, dynamically linked
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=37834095 Bc=1728829 Bcm=168220 Bi=15000 Bim=0 Ir/puzzle=7566.8
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=92542219 Bc=4358558 Bcm=555875 Bi=17706 Bim=0 Ir/puzzle=18508.4
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=165665464 Bc=7527344 Bcm=1104476 Bi=42541 Bim=0 Ir/puzzle=441774.6

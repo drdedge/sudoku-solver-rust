@@ -1,0 +1,42 @@
+== puzzles0_kaggle n=20000
+tdoku rule: puzzles 20000 | limit1 nodes/puzzle 0.000 props 0.000 | limit2 nodes/puzzle 0.000 props 0.000 | after first solution: nodes 0.000 (0.0%) props 0.000 (0.0%) | puzzles with no work after first solution 20000 (of which no branch at all 20000)
+guided_a: phase-2 nodes/puzzle 0.000 props/puzzle 0.000  (tdoku continuing: nodes 0.000 props 0.000) -> node ratio 0.00 prop ratio 0.00
+guided_b: phase-2 nodes/puzzle 0.000 props/puzzle 0.000  (tdoku continuing: nodes 0.000 props 0.000) -> node ratio 0.00 prop ratio 0.00
+guided_c: phase-2 nodes/puzzle 0.000 props/puzzle 0.000  (tdoku continuing: nodes 0.000 props 0.000) -> node ratio 0.00 prop ratio 0.00
+guided_d: phase-2 nodes/puzzle 0.000 props/puzzle 0.000  (tdoku continuing: nodes 0.000 props 0.000) -> node ratio 0.00 prop ratio 0.00
+== puzzles2_17_clue n=5000
+tdoku rule: puzzles 5000 | limit1 nodes/puzzle 0.456 props 0.738 | limit2 nodes/puzzle 0.541 props 1.082 | after first solution: nodes 0.086 (15.8%) props 0.345 (31.8%) | puzzles with no work after first solution 4858 (of which no branch at all 3922)
+guided_a: phase-2 nodes/puzzle 0.685 props/puzzle 1.369  (tdoku continuing: nodes 0.086 props 0.345) -> node ratio 8.00 prop ratio 3.97
+guided_b: phase-2 nodes/puzzle 0.005 props/puzzle 1.486  (tdoku continuing: nodes 0.086 props 0.345) -> node ratio 0.06 prop ratio 4.31
+guided_c: phase-2 nodes/puzzle 0.541 props/puzzle 1.082  (tdoku continuing: nodes 0.086 props 0.345) -> node ratio 6.32 prop ratio 3.14
+guided_d: phase-2 nodes/puzzle 0.000 props/puzzle 1.214  (tdoku continuing: nodes 0.086 props 0.345) -> node ratio 0.00 prop ratio 3.52
+== puzzles3_magictour_top1465 n=0
+tdoku rule: puzzles 1465 | limit1 nodes/puzzle 6.072 props 10.568 | limit2 nodes/puzzle 8.945 props 17.889 | after first solution: nodes 2.872 (32.1%) props 7.322 (40.9%) | puzzles with no work after first solution 727 (of which no branch at all 116)
+guided_a: phase-2 nodes/puzzle 10.508 props/puzzle 21.016  (tdoku continuing: nodes 2.872 props 7.322) -> node ratio 3.66 prop ratio 2.87
+guided_b: phase-2 nodes/puzzle 0.512 props/puzzle 39.157  (tdoku continuing: nodes 2.872 props 7.322) -> node ratio 0.18 prop ratio 5.35
+guided_c: phase-2 nodes/puzzle 8.945 props/puzzle 17.889  (tdoku continuing: nodes 2.872 props 7.322) -> node ratio 3.11 prop ratio 2.44
+guided_d: phase-2 nodes/puzzle 0.066 props/puzzle 24.752  (tdoku continuing: nodes 2.872 props 7.322) -> node ratio 0.02 prop ratio 3.38
+== puzzles5_forum_hardest_1905_11+ n=3000
+tdoku rule: puzzles 3000 | limit1 nodes/puzzle 34.238 props 65.231 | limit2 nodes/puzzle 62.136 props 124.273 | after first solution: nodes 27.898 (44.9%) props 59.041 (47.5%) | puzzles with no work after first solution 197 (of which no branch at all 0)
+guided_a: phase-2 nodes/puzzle 72.057 props/puzzle 144.114  (tdoku continuing: nodes 27.898 props 59.041) -> node ratio 2.58 prop ratio 2.44
+guided_b: phase-2 nodes/puzzle 60.476 props/puzzle 468.228  (tdoku continuing: nodes 27.898 props 59.041) -> node ratio 2.17 prop ratio 7.93
+guided_c: phase-2 nodes/puzzle 62.136 props/puzzle 124.273  (tdoku continuing: nodes 27.898 props 59.041) -> node ratio 2.23 prop ratio 2.10
+guided_d: phase-2 nodes/puzzle 38.428 props/puzzle 296.292  (tdoku continuing: nodes 27.898 props 59.041) -> node ratio 1.38 prop ratio 5.02
+== puzzles6_forum_hardest_1106 n=0
+tdoku rule: puzzles 375 | limit1 nodes/puzzle 59.760 props 116.096 | limit2 nodes/puzzle 110.443 props 220.885 | after first solution: nodes 50.683 (45.9%) props 104.789 (47.4%) | puzzles with no work after first solution 17 (of which no branch at all 0)
+guided_a: phase-2 nodes/puzzle 123.005 props/puzzle 246.011  (tdoku continuing: nodes 50.683 props 104.789) -> node ratio 2.43 prop ratio 2.35
+guided_b: phase-2 nodes/puzzle 113.144 props/puzzle 591.672  (tdoku continuing: nodes 50.683 props 104.789) -> node ratio 2.23 prop ratio 5.65
+guided_c: phase-2 nodes/puzzle 110.443 props/puzzle 220.885  (tdoku continuing: nodes 50.683 props 104.789) -> node ratio 2.18 prop ratio 2.11
+guided_d: phase-2 nodes/puzzle 68.904 props/puzzle 374.056  (tdoku continuing: nodes 50.683 props 104.789) -> node ratio 1.36 prop ratio 3.57
+== puzzles7_serg_benchmark n=0
+tdoku rule: puzzles 10000 | limit1 nodes/puzzle 6.403 props 6.638 | limit2 nodes/puzzle 7.045 props 8.334 | after first solution: nodes 0.642 (9.1%) props 1.696 (20.4%) | puzzles with no work after first solution 6177 (of which no branch at all 0)
+guided_a: phase-2 nodes/puzzle 5.848 props/puzzle 6.085  (tdoku continuing: nodes 0.642 props 1.696) -> node ratio 9.10 prop ratio 3.59
+guided_b: phase-2 nodes/puzzle 5.358 props/puzzle 49.901  (tdoku continuing: nodes 0.642 props 1.696) -> node ratio 8.34 prop ratio 29.42
+guided_c: phase-2 nodes/puzzle 6.356 props/puzzle 6.596  (tdoku continuing: nodes 0.642 props 1.696) -> node ratio 9.90 prop ratio 3.89
+guided_d: phase-2 nodes/puzzle 6.317 props/puzzle 41.102  (tdoku continuing: nodes 0.642 props 1.696) -> node ratio 9.84 prop ratio 24.24
+== puzzles8_gen_puzzles n=50000
+tdoku rule: puzzles 50000 | limit1 nodes/puzzle 0.285 props 0.289 | limit2 nodes/puzzle 0.298 props 0.329 | after first solution: nodes 0.013 (4.4%) props 0.041 (12.3%) | puzzles with no work after first solution 49562 (of which no branch at all 48639)
+guided_a: phase-2 nodes/puzzle 0.281 props/puzzle 0.286  (tdoku continuing: nodes 0.013 props 0.041) -> node ratio 21.49 prop ratio 7.06
+guided_b: phase-2 nodes/puzzle 0.255 props/puzzle 1.642  (tdoku continuing: nodes 0.013 props 0.041) -> node ratio 19.48 prop ratio 40.52
+guided_c: phase-2 nodes/puzzle 0.283 props/puzzle 0.288  (tdoku continuing: nodes 0.013 props 0.041) -> node ratio 21.62 prop ratio 7.10
+guided_d: phase-2 nodes/puzzle 0.280 props/puzzle 1.449  (tdoku continuing: nodes 0.013 props 0.041) -> node ratio 21.42 prop ratio 35.76

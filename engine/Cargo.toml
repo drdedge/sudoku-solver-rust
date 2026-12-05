@@ -5,8 +5,20 @@ edition = "2021"
 license = "MIT AND BSD-2-Clause"
 description = "Fast 9x9 Sudoku solvers behind one trait: a faithful port of engine.js, a Rust port of tdoku (BSD-2), and our own engine."
 
+build = "build.rs"
+
 [lib]
+doctest = false
 name = "sudoku_engine"
 
 [features]
 default = []
+# Research variants used for node-count experiments (not shipped engines).
+lab = []
+# Engine under development (worklist propagation); off by default until validated.
+wave = []
+# No longer needed (the volume rule is built wherever the target has the SIMD tier); kept so
+# that older command lines still work.
+volume = []
+# Development counters for propagation events (not thread-safe; never in a timed build).
+count = []

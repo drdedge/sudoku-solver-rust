@@ -1,0 +1,210 @@
+== puzzles0_kaggle n=20000 limit=2
+solver tdoku_port limit 2 puzzles 20000 random orientations per puzzle 8
+  identity         nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  digits-reversed  nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  rows-reversed    nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  cols-reversed    nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  rot180           nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  random orientation: nodes/puzzle mean 0.000 (whole-dataset totals range 0.000..0.000 across the 8 draws)
+  per-puzzle best of 8: 0.000 nodes/puzzle (0.000x mean); worst of 8: 0.000 (0.000x mean)
+  per-puzzle (worst+1)/(best+1): median 1.00 p90 1.00 p99 1.00 max 1.00; puzzles with identical count in all 8: 20000 (100.0%)
+  racing 2 orientations in lock-step: 0.000 nodes/puzzle = 0.000x a single random orientation
+  racing 3 orientations in lock-step: 0.000 nodes/puzzle = 0.000x a single random orientation
+  racing 4 orientations in lock-step: 0.000 nodes/puzzle = 0.000x a single random orientation
+  racing 8 orientations in lock-step: 0.000 nodes/puzzle = 0.000x a single random orientation
+== puzzles0_kaggle n=20000 limit=1
+solver tdoku_port limit 1 puzzles 20000 random orientations per puzzle 8
+  identity         nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  digits-reversed  nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  rows-reversed    nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  cols-reversed    nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  rot180           nodes/puzzle     0.000  puzzles whose count differs from identity: 0 (0.0%)
+  random orientation: nodes/puzzle mean 0.000 (whole-dataset totals range 0.000..0.000 across the 8 draws)
+  per-puzzle best of 8: 0.000 nodes/puzzle (0.000x mean); worst of 8: 0.000 (0.000x mean)
+  per-puzzle (worst+1)/(best+1): median 1.00 p90 1.00 p99 1.00 max 1.00; puzzles with identical count in all 8: 20000 (100.0%)
+  racing 2 orientations in lock-step: 0.000 nodes/puzzle = 0.000x a single random orientation
+  racing 3 orientations in lock-step: 0.000 nodes/puzzle = 0.000x a single random orientation
+  racing 4 orientations in lock-step: 0.000 nodes/puzzle = 0.000x a single random orientation
+  racing 8 orientations in lock-step: 0.000 nodes/puzzle = 0.000x a single random orientation
+== puzzles2_17_clue n=5000 limit=2
+solver tdoku_port limit 2 puzzles 5000 random orientations per puzzle 8
+  identity         nodes/puzzle     0.541  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     0.539  puzzles whose count differs from identity: 107 (2.1%)
+  digits-reversed  nodes/puzzle     0.622  puzzles whose count differs from identity: 259 (5.2%)
+  rows-reversed    nodes/puzzle     0.535  puzzles whose count differs from identity: 46 (0.9%)
+  cols-reversed    nodes/puzzle     0.534  puzzles whose count differs from identity: 42 (0.8%)
+  rot180           nodes/puzzle     0.530  puzzles whose count differs from identity: 85 (1.7%)
+  random orientation: nodes/puzzle mean 0.575 (whole-dataset totals range 0.557..0.588 across the 8 draws)
+  per-puzzle best of 8: 0.449 nodes/puzzle (0.781x mean); worst of 8: 0.729 (1.267x mean)
+  per-puzzle (worst+1)/(best+1): median 1.00 p90 1.00 p99 2.50 max 12.50; puzzles with identical count in all 8: 4558 (91.2%)
+  racing 2 orientations in lock-step: 1.022 nodes/puzzle = 1.777x a single random orientation
+  racing 3 orientations in lock-step: 1.431 nodes/puzzle = 2.488x a single random orientation
+  racing 4 orientations in lock-step: 1.874 nodes/puzzle = 3.257x a single random orientation
+  racing 8 orientations in lock-step: 3.594 nodes/puzzle = 6.247x a single random orientation
+== puzzles2_17_clue n=5000 limit=1
+solver tdoku_port limit 1 puzzles 5000 random orientations per puzzle 8
+  identity         nodes/puzzle     0.456  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     0.438  puzzles whose count differs from identity: 103 (2.1%)
+  digits-reversed  nodes/puzzle     0.513  puzzles whose count differs from identity: 321 (6.4%)
+  rows-reversed    nodes/puzzle     0.428  puzzles whose count differs from identity: 247 (4.9%)
+  cols-reversed    nodes/puzzle     0.437  puzzles whose count differs from identity: 247 (4.9%)
+  rot180           nodes/puzzle     0.446  puzzles whose count differs from identity: 79 (1.6%)
+  random orientation: nodes/puzzle mean 0.466 (whole-dataset totals range 0.450..0.491 across the 8 draws)
+  per-puzzle best of 8: 0.304 nodes/puzzle (0.652x mean); worst of 8: 0.674 (1.446x mean)
+  per-puzzle (worst+1)/(best+1): median 1.00 p90 1.00 p99 3.33 max 36.00; puzzles with identical count in all 8: 4506 (90.1%)
+  racing 2 orientations in lock-step: 0.789 nodes/puzzle = 1.692x a single random orientation
+  racing 3 orientations in lock-step: 1.044 nodes/puzzle = 2.240x a single random orientation
+  racing 4 orientations in lock-step: 1.318 nodes/puzzle = 2.828x a single random orientation
+  racing 8 orientations in lock-step: 2.430 nodes/puzzle = 5.214x a single random orientation
+== puzzles3_magictour_top1465 n=0 limit=2
+solver tdoku_port limit 2 puzzles 1465 random orientations per puzzle 8
+  identity         nodes/puzzle     8.945  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     9.085  puzzles whose count differs from identity: 319 (21.8%)
+  digits-reversed  nodes/puzzle     9.018  puzzles whose count differs from identity: 955 (65.2%)
+  rows-reversed    nodes/puzzle     8.904  puzzles whose count differs from identity: 162 (11.1%)
+  cols-reversed    nodes/puzzle     9.082  puzzles whose count differs from identity: 126 (8.6%)
+  rot180           nodes/puzzle     9.061  puzzles whose count differs from identity: 263 (18.0%)
+  random orientation: nodes/puzzle mean 9.195 (whole-dataset totals range 9.095..9.278 across the 8 draws)
+  per-puzzle best of 8: 7.098 nodes/puzzle (0.772x mean); worst of 8: 11.487 (1.249x mean)
+  per-puzzle (worst+1)/(best+1): median 1.40 p90 2.33 p99 6.83 max 27.00; puzzles with identical count in all 8: 256 (17.5%)
+  racing 2 orientations in lock-step: 16.362 nodes/puzzle = 1.779x a single random orientation
+  racing 3 orientations in lock-step: 23.392 nodes/puzzle = 2.544x a single random orientation
+  racing 4 orientations in lock-step: 29.990 nodes/puzzle = 3.262x a single random orientation
+  racing 8 orientations in lock-step: 56.786 nodes/puzzle = 6.176x a single random orientation
+== puzzles3_magictour_top1465 n=0 limit=1
+solver tdoku_port limit 1 puzzles 1465 random orientations per puzzle 8
+  identity         nodes/puzzle     6.072  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     6.178  puzzles whose count differs from identity: 260 (17.7%)
+  digits-reversed  nodes/puzzle     6.213  puzzles whose count differs from identity: 1047 (71.5%)
+  rows-reversed    nodes/puzzle     6.048  puzzles whose count differs from identity: 1050 (71.7%)
+  cols-reversed    nodes/puzzle     6.172  puzzles whose count differs from identity: 1041 (71.1%)
+  rot180           nodes/puzzle     6.124  puzzles whose count differs from identity: 207 (14.1%)
+  random orientation: nodes/puzzle mean 6.215 (whole-dataset totals range 6.122..6.348 across the 8 draws)
+  per-puzzle best of 8: 2.959 nodes/puzzle (0.476x mean); worst of 8: 10.037 (1.615x mean)
+  per-puzzle (worst+1)/(best+1): median 2.00 p90 4.50 p99 10.14 max 129.50; puzzles with identical count in all 8: 188 (12.8%)
+  racing 2 orientations in lock-step: 9.326 nodes/puzzle = 1.501x a single random orientation
+  racing 3 orientations in lock-step: 11.832 nodes/puzzle = 1.904x a single random orientation
+  racing 4 orientations in lock-step: 14.337 nodes/puzzle = 2.307x a single random orientation
+  racing 8 orientations in lock-step: 23.672 nodes/puzzle = 3.809x a single random orientation
+== puzzles5_forum_hardest_1905_11+ n=3000 limit=2
+solver tdoku_port limit 2 puzzles 3000 random orientations per puzzle 8
+  identity         nodes/puzzle    62.136  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle    61.878  puzzles whose count differs from identity: 1661 (55.4%)
+  digits-reversed  nodes/puzzle    67.868  puzzles whose count differs from identity: 2909 (97.0%)
+  rows-reversed    nodes/puzzle    62.259  puzzles whose count differs from identity: 1316 (43.9%)
+  cols-reversed    nodes/puzzle    62.619  puzzles whose count differs from identity: 1492 (49.7%)
+  rot180           nodes/puzzle    62.757  puzzles whose count differs from identity: 2128 (70.9%)
+  random orientation: nodes/puzzle mean 65.232 (whole-dataset totals range 65.008..65.674 across the 8 draws)
+  per-puzzle best of 8: 53.899 nodes/puzzle (0.826x mean); worst of 8: 77.389 (1.186x mean)
+  per-puzzle (worst+1)/(best+1): median 1.35 p90 1.85 p99 3.00 max 6.87; puzzles with identical count in all 8: 0 (0.0%)
+  racing 2 orientations in lock-step: 120.499 nodes/puzzle = 1.847x a single random orientation
+  racing 3 orientations in lock-step: 174.256 nodes/puzzle = 2.671x a single random orientation
+  racing 4 orientations in lock-step: 227.023 nodes/puzzle = 3.480x a single random orientation
+  racing 8 orientations in lock-step: 431.192 nodes/puzzle = 6.610x a single random orientation
+== puzzles5_forum_hardest_1905_11+ n=3000 limit=1
+solver tdoku_port limit 1 puzzles 3000 random orientations per puzzle 8
+  identity         nodes/puzzle    34.238  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle    34.141  puzzles whose count differs from identity: 1264 (42.1%)
+  digits-reversed  nodes/puzzle    36.749  puzzles whose count differs from identity: 2926 (97.5%)
+  rows-reversed    nodes/puzzle    34.622  puzzles whose count differs from identity: 2967 (98.9%)
+  cols-reversed    nodes/puzzle    34.643  puzzles whose count differs from identity: 2968 (98.9%)
+  rot180           nodes/puzzle    34.384  puzzles whose count differs from identity: 1663 (55.4%)
+  random orientation: nodes/puzzle mean 36.117 (whole-dataset totals range 35.152..36.773 across the 8 draws)
+  per-puzzle best of 8: 11.961 nodes/puzzle (0.331x mean); worst of 8: 63.085 (1.747x mean)
+  per-puzzle (worst+1)/(best+1): median 4.96 p90 11.25 p99 22.29 max 70.67; puzzles with identical count in all 8: 0 (0.0%)
+  racing 2 orientations in lock-step: 51.260 nodes/puzzle = 1.419x a single random orientation
+  racing 3 orientations in lock-step: 59.681 nodes/puzzle = 1.652x a single random orientation
+  racing 4 orientations in lock-step: 68.644 nodes/puzzle = 1.901x a single random orientation
+  racing 8 orientations in lock-step: 95.688 nodes/puzzle = 2.649x a single random orientation
+== puzzles6_forum_hardest_1106 n=0 limit=2
+solver tdoku_port limit 2 puzzles 375 random orientations per puzzle 8
+  identity         nodes/puzzle   110.443  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle   113.045  puzzles whose count differs from identity: 267 (71.2%)
+  digits-reversed  nodes/puzzle   114.472  puzzles whose count differs from identity: 372 (99.2%)
+  rows-reversed    nodes/puzzle   110.323  puzzles whose count differs from identity: 234 (62.4%)
+  cols-reversed    nodes/puzzle   111.435  puzzles whose count differs from identity: 203 (54.1%)
+  rot180           nodes/puzzle   110.853  puzzles whose count differs from identity: 309 (82.4%)
+  random orientation: nodes/puzzle mean 114.920 (whole-dataset totals range 113.491..116.421 across the 8 draws)
+  per-puzzle best of 8: 92.992 nodes/puzzle (0.809x mean); worst of 8: 139.357 (1.213x mean)
+  per-puzzle (worst+1)/(best+1): median 1.40 p90 2.03 p99 3.69 max 9.29; puzzles with identical count in all 8: 0 (0.0%)
+  racing 2 orientations in lock-step: 210.912 nodes/puzzle = 1.835x a single random orientation
+  racing 3 orientations in lock-step: 300.336 nodes/puzzle = 2.613x a single random orientation
+  racing 4 orientations in lock-step: 389.749 nodes/puzzle = 3.391x a single random orientation
+  racing 8 orientations in lock-step: 743.936 nodes/puzzle = 6.473x a single random orientation
+== puzzles6_forum_hardest_1106 n=0 limit=1
+solver tdoku_port limit 1 puzzles 375 random orientations per puzzle 8
+  identity         nodes/puzzle    59.760  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle    63.117  puzzles whose count differs from identity: 203 (54.1%)
+  digits-reversed  nodes/puzzle    62.144  puzzles whose count differs from identity: 368 (98.1%)
+  rows-reversed    nodes/puzzle    57.893  puzzles whose count differs from identity: 373 (99.5%)
+  cols-reversed    nodes/puzzle    59.256  puzzles whose count differs from identity: 373 (99.5%)
+  rot180           nodes/puzzle    59.701  puzzles whose count differs from identity: 256 (68.3%)
+  random orientation: nodes/puzzle mean 62.130 (whole-dataset totals range 57.256..64.741 across the 8 draws)
+  per-puzzle best of 8: 19.261 nodes/puzzle (0.310x mean); worst of 8: 110.744 (1.782x mean)
+  per-puzzle (worst+1)/(best+1): median 5.48 p90 14.62 p99 41.17 max 103.33; puzzles with identical count in all 8: 0 (0.0%)
+  racing 2 orientations in lock-step: 90.869 nodes/puzzle = 1.463x a single random orientation
+  racing 3 orientations in lock-step: 107.216 nodes/puzzle = 1.726x a single random orientation
+  racing 4 orientations in lock-step: 121.451 nodes/puzzle = 1.955x a single random orientation
+  racing 8 orientations in lock-step: 154.091 nodes/puzzle = 2.480x a single random orientation
+== puzzles7_serg_benchmark n=0 limit=2
+solver tdoku_port limit 2 puzzles 10000 random orientations per puzzle 8
+  identity         nodes/puzzle     7.045  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     7.008  puzzles whose count differs from identity: 3629 (36.3%)
+  digits-reversed  nodes/puzzle     7.076  puzzles whose count differs from identity: 7942 (79.4%)
+  rows-reversed    nodes/puzzle     7.229  puzzles whose count differs from identity: 8255 (82.5%)
+  cols-reversed    nodes/puzzle     7.223  puzzles whose count differs from identity: 8268 (82.7%)
+  rot180           nodes/puzzle     7.048  puzzles whose count differs from identity: 170 (1.7%)
+  random orientation: nodes/puzzle mean 7.115 (whole-dataset totals range 7.096..7.132 across the 8 draws)
+  per-puzzle best of 8: 5.324 nodes/puzzle (0.748x mean); worst of 8: 9.122 (1.282x mean)
+  per-puzzle (worst+1)/(best+1): median 1.57 p90 2.00 p99 2.50 max 3.67; puzzles with identical count in all 8: 25 (0.2%)
+  racing 2 orientations in lock-step: 12.664 nodes/puzzle = 1.780x a single random orientation
+  racing 3 orientations in lock-step: 17.921 nodes/puzzle = 2.519x a single random orientation
+  racing 4 orientations in lock-step: 23.016 nodes/puzzle = 3.235x a single random orientation
+  racing 8 orientations in lock-step: 42.594 nodes/puzzle = 5.987x a single random orientation
+== puzzles7_serg_benchmark n=0 limit=1
+solver tdoku_port limit 1 puzzles 10000 random orientations per puzzle 8
+  identity         nodes/puzzle     6.403  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     6.361  puzzles whose count differs from identity: 3673 (36.7%)
+  digits-reversed  nodes/puzzle     6.456  puzzles whose count differs from identity: 8217 (82.2%)
+  rows-reversed    nodes/puzzle     6.560  puzzles whose count differs from identity: 8568 (85.7%)
+  cols-reversed    nodes/puzzle     6.553  puzzles whose count differs from identity: 8563 (85.6%)
+  rot180           nodes/puzzle     6.401  puzzles whose count differs from identity: 237 (2.4%)
+  random orientation: nodes/puzzle mean 6.450 (whole-dataset totals range 6.439..6.472 across the 8 draws)
+  per-puzzle best of 8: 4.455 nodes/puzzle (0.691x mean); worst of 8: 8.639 (1.339x mean)
+  per-puzzle (worst+1)/(best+1): median 1.80 p90 2.25 p99 3.00 max 4.00; puzzles with identical count in all 8: 16 (0.2%)
+  racing 2 orientations in lock-step: 11.196 nodes/puzzle = 1.736x a single random orientation
+  racing 3 orientations in lock-step: 15.569 nodes/puzzle = 2.414x a single random orientation
+  racing 4 orientations in lock-step: 19.750 nodes/puzzle = 3.062x a single random orientation
+  racing 8 orientations in lock-step: 35.636 nodes/puzzle = 5.525x a single random orientation
+== puzzles8_gen_puzzles n=50000 limit=2
+solver tdoku_port limit 2 puzzles 50000 random orientations per puzzle 8
+  identity         nodes/puzzle     0.298  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     0.299  puzzles whose count differs from identity: 255 (0.5%)
+  digits-reversed  nodes/puzzle     0.301  puzzles whose count differs from identity: 1058 (2.1%)
+  rows-reversed    nodes/puzzle     0.300  puzzles whose count differs from identity: 1060 (2.1%)
+  cols-reversed    nodes/puzzle     0.301  puzzles whose count differs from identity: 1067 (2.1%)
+  rot180           nodes/puzzle     0.298  puzzles whose count differs from identity: 425 (0.8%)
+  random orientation: nodes/puzzle mean 0.299 (whole-dataset totals range 0.298..0.300 across the 8 draws)
+  per-puzzle best of 8: 0.241 nodes/puzzle (0.805x mean); worst of 8: 0.363 (1.213x mean)
+  per-puzzle (worst+1)/(best+1): median 1.00 p90 1.00 p99 1.53 max 3.33; puzzles with identical count in all 8: 48744 (97.5%)
+  racing 2 orientations in lock-step: 0.549 nodes/puzzle = 1.834x a single random orientation
+  racing 3 orientations in lock-step: 0.787 nodes/puzzle = 2.630x a single random orientation
+  racing 4 orientations in lock-step: 1.024 nodes/puzzle = 3.420x a single random orientation
+  racing 8 orientations in lock-step: 1.928 nodes/puzzle = 6.441x a single random orientation
+== puzzles8_gen_puzzles n=50000 limit=1
+solver tdoku_port limit 1 puzzles 50000 random orientations per puzzle 8
+  identity         nodes/puzzle     0.285  puzzles whose count differs from identity: 0 (0.0%)
+  transpose        nodes/puzzle     0.286  puzzles whose count differs from identity: 273 (0.5%)
+  digits-reversed  nodes/puzzle     0.287  puzzles whose count differs from identity: 1069 (2.1%)
+  rows-reversed    nodes/puzzle     0.287  puzzles whose count differs from identity: 1105 (2.2%)
+  cols-reversed    nodes/puzzle     0.288  puzzles whose count differs from identity: 1115 (2.2%)
+  rot180           nodes/puzzle     0.285  puzzles whose count differs from identity: 437 (0.9%)
+  random orientation: nodes/puzzle mean 0.285 (whole-dataset totals range 0.283..0.286 across the 8 draws)
+  per-puzzle best of 8: 0.224 nodes/puzzle (0.787x mean); worst of 8: 0.352 (1.234x mean)
+  per-puzzle (worst+1)/(best+1): median 1.00 p90 1.00 p99 1.64 max 4.50; puzzles with identical count in all 8: 48706 (97.4%)
+  racing 2 orientations in lock-step: 0.519 nodes/puzzle = 1.820x a single random orientation
+  racing 3 orientations in lock-step: 0.742 nodes/puzzle = 2.605x a single random orientation
+  racing 4 orientations in lock-step: 0.963 nodes/puzzle = 3.377x a single random orientation
+  racing 8 orientations in lock-step: 1.795 nodes/puzzle = 6.298x a single random orientation

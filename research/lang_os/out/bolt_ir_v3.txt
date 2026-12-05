@@ -1,0 +1,8 @@
+VARIANT relocs-v3 (pre-BOLT input)
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=39048271 Bc=1728825 Bcm=139825 Bi=15000 Bim=0 Ir/puzzle=7809.7
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94827891 Bc=4358558 Bcm=503020 Bi=17706 Bim=0 Ir/puzzle=18965.6
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416765 Bc=7527344 Bcm=1029366 Bi=42541 Bim=0 Ir/puzzle=451778.0
+VARIANT bolt-v3 (llvm-bolt-18, props profile)
+tdoku_port puzzles0_kaggle limit2 n=5000 Ir=38925803 Bc=1728827 Bcm=171167 Bi=15000 Bim=0 Ir/puzzle=7785.2
+tdoku_port puzzles2_17_clue limit2 n=5000 Ir=94501225 Bc=4358558 Bcm=547913 Bi=17706 Bim=0 Ir/puzzle=18900.2
+tdoku_port puzzles6_forum_hardest_1106 limit2 n=375 Ir=169016338 Bc=7527346 Bcm=1012419 Bi=42541 Bim=0 Ir/puzzle=450710.2

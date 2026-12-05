@@ -1,0 +1,27 @@
+# callgrind instruction totals, x86-64-v3 (AVX2) build, limit 2, whole solve run; file = cg.<engine>.<dataset>.out
+cg.tdoku_port.puzzles0_kaggle.out 213,573,768
+cg.tdoku_port.puzzles2_17_clue.out 123,725,221
+cg.tdoku_port.puzzles3_magictour_top1465.out 75,380,424
+cg.tdoku_port.puzzles5_forum_hardest_1905_11+.out 862,202,429
+cg.tdoku_port.puzzles6_forum_hardest_1106.out 170,178,317
+cg.tdoku_port.puzzles7_serg_benchmark.out 175,852,513
+cg.tdoku_port.puzzles8_gen_puzzles.out 450,743,048
+cg.tmple.puzzles0_kaggle.out 220,882,834
+cg.tmple.puzzles2_17_clue.out 131,008,868
+cg.tmple.puzzles3_magictour_top1465.out 106,521,073
+cg.tmple.puzzles5_forum_hardest_1905_11+.out 864,163,276
+cg.tmple.puzzles6_forum_hardest_1106.out 151,925,656
+cg.tmple.puzzles7_serg_benchmark.out 243,312,139
+cg.tmple.puzzles8_gen_puzzles.out 481,478,339
+cg.volr0.puzzles3_magictour_top1465.out 69,572,423
+cg.volr0.puzzles5_forum_hardest_1905_11+.out 732,983,722
+cg.volr0.puzzles6_forum_hardest_1106.out 137,156,089
+cg.tmplevr.puzzles3_magictour_top1465.out 93,790,282
+cg.tmplevr.puzzles5_forum_hardest_1905_11+.out 775,722,443
+cg.tmplevr.puzzles6_forum_hardest_1106.out 146,982,925
+cg.tevol0.puzzles3_magictour_top1465.out 853,520,556
+cg.tevol0.puzzles5_forum_hardest_1905_11+.out 12,761,781,150
+cg.tevol0.puzzles6_forum_hardest_1106.out 2,600,714,601
+cg.tmplev.puzzles3_magictour_top1465.out 819,709,812
+cg.tmplev.puzzles5_forum_hardest_1905_11+.out 8,793,824,754
+cg.tmplev.puzzles6_forum_hardest_1106.out 1,902,288,248

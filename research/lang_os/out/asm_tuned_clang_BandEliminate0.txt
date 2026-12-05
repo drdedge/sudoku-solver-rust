@@ -1,0 +1,96 @@
+   94340:	movslq %esi,%rcx
+   94343:	mov    %rcx,%rsi
+   94346:	shl    $0x5,%rsi
+   9434a:	vmovdqa (%rdi,%rsi,1),%xmm0
+   9434f:	vmovdqa 0x10(%rdi,%rsi,1),%xmm1
+   94355:	vptest %xmm1,%xmm0
+   9435a:	mov    $0x1,%al
+   9435c:	jne    9435f <bool (anonymous namespace)::SolverDpllTriadSimd<1>::BandEliminate<0>((anonymous namespace)::State&, int, int)+0x1f>
+   9435e:	ret
+   9435f:	push   %r15
+   94361:	push   %r14
+   94363:	push   %r12
+   94365:	push   %rbx
+   94366:	sub    $0x38,%rsp
+   9436a:	add    %rdi,%rsi
+   9436d:	vpandn %xmm0,%xmm1,%xmm0
+   94371:	vmovdqa %xmm0,(%rsi)
+   94375:	vinserti128 $0x1,%xmm0,%ymm0,%ymm1
+   9437b:	vpshufb 0x273fc(%rip),%ymm1,%ymm2        # bb780 <(anonymous namespace)::tables+0x16c0>
+   94384:	vpshufb 0x27413(%rip),%ymm1,%ymm1        # bb7a0 <(anonymous namespace)::tables+0x16e0>
+   9438d:	vpor   %ymm2,%ymm1,%ymm1
+   94391:	vpopcntw %ymm1,%ymm2
+   94397:	vpcmpeqw -0x8ddbf(%rip),%ymm2,%ymm2        # 65e0 <__abi_tag+0x62e4>
+   9439f:	vpand  %ymm1,%ymm2,%ymm1
+   943a3:	vpshufd $0x4e,%xmm1,%xmm2
+   943a8:	vpshufb 0x26fff(%rip),%xmm2,%xmm3        # bb3b0 <(anonymous namespace)::tables+0x12f0>
+   943b1:	vpshufb 0x27026(%rip),%xmm2,%xmm2        # bb3e0 <(anonymous namespace)::tables+0x1320>
+   943ba:	vpshufb 0x26ffd(%rip),%xmm1,%xmm4        # bb3c0 <(anonymous namespace)::tables+0x1300>
+   943c3:	vpternlogd $0xfe,%xmm2,%xmm3,%xmm4
+   943ca:	vpandn %xmm0,%xmm4,%xmm0
+   943ce:	vmovdqa %xmm0,(%rsi)
+   943d2:	vpshufb 0x27015(%rip),%xmm1,%xmm2        # bb3f0 <(anonymous namespace)::tables+0x1330>
+   943db:	vextracti128 $0x1,%ymm1,%xmm1
+   943e1:	vpshufd $0x4e,%xmm1,%xmm1
+   943e6:	vpshufb 0x26fe1(%rip),%xmm1,%xmm3        # bb3d0 <(anonymous namespace)::tables+0x1310>
+   943ef:	vpshufb 0x27008(%rip),%xmm1,%xmm1        # bb400 <(anonymous namespace)::tables+0x1340>
+   943f8:	vpternlogd $0xfe,%xmm3,%xmm2,%xmm1
+   943ff:	vpandn %xmm0,%xmm1,%xmm0
+   94403:	vmovdqa %xmm0,(%rsi)
+   94407:	lea    0x25cb2(%rip),%rax        # ba0c0 <(anonymous namespace)::tables>
+   9440e:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   94414:	vpshufb 0x27363(%rip),%ymm0,%ymm1        # bb780 <(anonymous namespace)::tables+0x16c0>
+   9441d:	vpshufb 0x2737a(%rip),%ymm0,%ymm0        # bb7a0 <(anonymous namespace)::tables+0x16e0>
+   94426:	vpor   %ymm1,%ymm0,%ymm0
+   9442a:	movslq %edx,%r14
+   9442d:	movslq 0x18e0(%rax,%r14,4),%rdx
+   94435:	movslq 0x18e4(%rax,%r14,4),%r12
+   9443d:	vmovdqa %xmm0,(%rsp)
+   94442:	vpshufd $0x4e,%xmm0,%xmm1
+   94447:	vmovdqa %xmm1,0x10(%rsp)
+   9444d:	vextracti128 $0x1,%ymm0,0x20(%rsp)
+   94455:	lea    (%rcx,%rcx,2),%rcx
+   94459:	lea    (%rax,%rcx,4),%r15
+   9445d:	mov    0x1870(%r15,%rdx,4),%esi
+   94465:	shl    $0x4,%rdx
+   94469:	vmovdqa (%rsp,%rdx,1),%xmm0
+   9446e:	vpor   -0x8cef6(%rip),%xmm0,%xmm0        # 7580 <__abi_tag+0x7284>
+   94476:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9447c:	vpshufb 0x2733b(%rip),%ymm0,%ymm1        # bb7c0 <(anonymous namespace)::tables+0x1700>
+   94485:	vpshufb 0x27352(%rip),%ymm0,%ymm0        # bb7e0 <(anonymous namespace)::tables+0x1720>
+   9448e:	vpor   %ymm1,%ymm0,%ymm0
+   94492:	mov    %rdi,%rbx
+   94495:	call   93ef0 <bool (anonymous namespace)::SolverDpllTriadSimd<1>::BoxRestrict<0>((anonymous namespace)::State&, int, Bitvec16x16 const&)>
+   9449a:	test   %al,%al
+   9449c:	je     94524 <bool (anonymous namespace)::SolverDpllTriadSimd<1>::BandEliminate<0>((anonymous namespace)::State&, int, int)+0x1e4>
+   944a2:	mov    0x1870(%r15,%r12,4),%esi
+   944aa:	shl    $0x4,%r12
+   944ae:	vmovdqa (%rsp,%r12,1),%xmm0
+   944b4:	vpor   -0x8cf3c(%rip),%xmm0,%xmm0        # 7580 <__abi_tag+0x7284>
+   944bc:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   944c2:	vpshufb 0x272f5(%rip),%ymm0,%ymm1        # bb7c0 <(anonymous namespace)::tables+0x1700>
+   944cb:	vpshufb 0x2730c(%rip),%ymm0,%ymm0        # bb7e0 <(anonymous namespace)::tables+0x1720>
+   944d4:	vpor   %ymm1,%ymm0,%ymm0
+   944d8:	mov    %rbx,%rdi
+   944db:	call   93ef0 <bool (anonymous namespace)::SolverDpllTriadSimd<1>::BoxRestrict<0>((anonymous namespace)::State&, int, Bitvec16x16 const&)>
+   944e0:	test   %al,%al
+   944e2:	je     94524 <bool (anonymous namespace)::SolverDpllTriadSimd<1>::BandEliminate<0>((anonymous namespace)::State&, int, int)+0x1e4>
+   944e4:	mov    0x1870(%r15,%r14,4),%esi
+   944ec:	shl    $0x4,%r14
+   944f0:	vmovdqa (%rsp,%r14,1),%xmm0
+   944f6:	vpor   -0x8cf7e(%rip),%xmm0,%xmm0        # 7580 <__abi_tag+0x7284>
+   944fe:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   94504:	vpshufb 0x272b3(%rip),%ymm0,%ymm1        # bb7c0 <(anonymous namespace)::tables+0x1700>
+   9450d:	vpshufb 0x272ca(%rip),%ymm0,%ymm0        # bb7e0 <(anonymous namespace)::tables+0x1720>
+   94516:	vpor   %ymm1,%ymm0,%ymm0
+   9451a:	mov    %rbx,%rdi
+   9451d:	call   93ef0 <bool (anonymous namespace)::SolverDpllTriadSimd<1>::BoxRestrict<0>((anonymous namespace)::State&, int, Bitvec16x16 const&)>
+   94522:	jmp    94526 <bool (anonymous namespace)::SolverDpllTriadSimd<1>::BandEliminate<0>((anonymous namespace)::State&, int, int)+0x1e6>
+   94524:	xor    %eax,%eax
+   94526:	add    $0x38,%rsp
+   9452a:	pop    %rbx
+   9452b:	pop    %r12
+   9452d:	pop    %r14
+   9452f:	pop    %r15
+   94531:	vzeroupper
+   94534:	ret

@@ -1,0 +1,42 @@
+start 14:30:21
+tdoku_port                 puzzles0_kaggle                    limit=2 status="ok" median_us=0.8769 best_us=0.8710 guesses=0.0000
+tdoku_clang_fs             puzzles0_kaggle                    limit=2 status="ok" median_us=0.9650 best_us=0.9191 guesses=0.0000
+tdoku_gcc_fs               puzzles0_kaggle                    limit=2 status="ok" median_us=1.0160 best_us=0.9816 guesses=0.0000
+tdoku_port                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.6397 best_us=2.6312 guesses=0.5533
+tdoku_clang_fs             puzzles2_17_clue                   limit=2 status="ok" median_us=2.8395 best_us=2.7286 guesses=0.5533
+tdoku_gcc_fs               puzzles2_17_clue                   limit=2 status="ok" median_us=3.0947 best_us=2.9995 guesses=0.5533
+tdoku_port                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=66.1263 best_us=65.8635 guesses=110.4427
+tdoku_clang_fs             puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=67.6946 best_us=66.7381 guesses=110.4427
+tdoku_gcc_fs               puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=73.9962 best_us=72.8224 guesses=110.4427
+tdoku_port                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2769 best_us=0.2723 guesses=0.2581
+tdoku_clang_fs             puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2771 best_us=0.2628 guesses=0.2581
+tdoku_gcc_fs               puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2811 best_us=0.2730 guesses=0.2581
+end 14:30:27
+start 14:30:27
+tdoku_port                 puzzles0_kaggle                    limit=2 status="ok" median_us=0.8707 best_us=0.8663 guesses=0.0000
+tdoku_clang_fs             puzzles0_kaggle                    limit=2 status="ok" median_us=1.0287 best_us=0.9168 guesses=0.0000
+tdoku_gcc_fs               puzzles0_kaggle                    limit=2 status="ok" median_us=1.0066 best_us=0.9708 guesses=0.0000
+tdoku_port                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.8491 best_us=2.7885 guesses=0.5533
+tdoku_clang_fs             puzzles2_17_clue                   limit=2 status="ok" median_us=3.3078 best_us=3.2319 guesses=0.5533
+tdoku_gcc_fs               puzzles2_17_clue                   limit=2 status="ok" median_us=3.2109 best_us=2.9322 guesses=0.5533
+tdoku_port                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=70.1518 best_us=65.8280 guesses=110.4427
+tdoku_clang_fs             puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=69.7013 best_us=66.2152 guesses=110.4427
+tdoku_gcc_fs               puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=80.7437 best_us=75.0085 guesses=110.4427
+tdoku_port                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2929 best_us=0.2719 guesses=0.2581
+tdoku_clang_fs             puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2877 best_us=0.2629 guesses=0.2581
+tdoku_gcc_fs               puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.3517 best_us=0.2801 guesses=0.2581
+end 14:30:32
+start 14:30:32
+tdoku_port                 puzzles0_kaggle                    limit=2 status="ok" median_us=0.8820 best_us=0.8696 guesses=0.0000
+tdoku_clang_fs             puzzles0_kaggle                    limit=2 status="ok" median_us=0.9187 best_us=0.9070 guesses=0.0000
+tdoku_gcc_fs               puzzles0_kaggle                    limit=2 status="ok" median_us=0.9759 best_us=0.9714 guesses=0.0000
+tdoku_port                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.6202 best_us=2.6153 guesses=0.5533
+tdoku_clang_fs             puzzles2_17_clue                   limit=2 status="ok" median_us=2.9753 best_us=2.8818 guesses=0.5533
+tdoku_gcc_fs               puzzles2_17_clue                   limit=2 status="ok" median_us=3.0236 best_us=2.9350 guesses=0.5533
+tdoku_port                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=68.9346 best_us=67.3004 guesses=110.4427
+tdoku_clang_fs             puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=86.3744 best_us=79.8732 guesses=110.4427
+tdoku_gcc_fs               puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=85.9963 best_us=72.0304 guesses=110.4427
+tdoku_port                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.3862 best_us=0.3663 guesses=0.2581
+tdoku_clang_fs             puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2624 best_us=0.2604 guesses=0.2581
+tdoku_gcc_fs               puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2758 best_us=0.2725 guesses=0.2581
+end 14:30:38

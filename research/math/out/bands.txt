@@ -1,0 +1,30 @@
+puzzles6_forum_hardest_1106: puzzles 375 (cap 2000000, capped enumerations 0)
+  completions per band (all 6 bands/stacks): min 100 p10 650 median 2016 p90 9268 max 47440 geo-mean 2245
+  distinct interface states per band:        min 95 p10 553 median 1560 p90 6524 max 21316 geo-mean 1722
+  per puzzle, two smallest bands of the better orientation, completions: min 971 p10 1430 median 2424 p90 4420 max 8136 geo-mean 2545
+  per puzzle, two smallest bands of the better orientation, states:      min 811 p10 1277 median 1961 p90 3306 max 5724 geo-mean 2015
+  per puzzle, search steps to enumerate those two bands (row-major order): mean 43662; min 14340 p10 23599 median 38480 p90 72150 max 136531 geo-mean 39564
+puzzles5_forum_hardest_1905_11+: puzzles 300 (cap 2000000, capped enumerations 0)
+  completions per band (all 6 bands/stacks): min 108 p10 404 median 1288 p90 4420 max 24674 geo-mean 1331
+  distinct interface states per band:        min 94 p10 338 median 1043 p90 3315 max 15202 geo-mean 1065
+  per puzzle, two smallest bands of the better orientation, completions: min 506 p10 988 median 1600 p90 2680 max 5776 geo-mean 1613
+  per puzzle, two smallest bands of the better orientation, states:      min 475 p10 841 median 1288 p90 2056 max 4423 geo-mean 1304
+  per puzzle, search steps to enumerate those two bands (row-major order): mean 28503; min 6671 p10 15758 median 24562 p90 46373 max 108168 geo-mean 25607
+puzzles3_magictour_top1465: puzzles 300 (cap 2000000, capped enumerations 0)
+  completions per band (all 6 bands/stacks): min 1 p10 10 median 224 p90 1344 max 19096 geo-mean 161
+  distinct interface states per band:        min 1 p10 8 median 176 p90 962 max 10080 geo-mean 127
+  per puzzle, two smallest bands of the better orientation, completions: min 2 p10 10 median 272 p90 798 max 4371 geo-mean 184
+  per puzzle, two smallest bands of the better orientation, states:      min 2 p10 10 median 211 p90 600 max 2730 geo-mean 145
+  per puzzle, search steps to enumerate those two bands (row-major order): mean 7595; min 56 p10 291 median 5109 p90 16688 max 55439 geo-mean 3723
+puzzles2_17_clue: puzzles 300 (cap 2000000, capped enumerations 0)
+  completions per band (all 6 bands/stacks): min 1 p10 1 median 1 p90 16 max 26992 geo-mean 2
+  distinct interface states per band:        min 1 p10 1 median 1 p90 16 max 13337 geo-mean 2
+  per puzzle, two smallest bands of the better orientation, completions: min 2 p10 2 median 2 p90 21 max 6672 geo-mean 4
+  per puzzle, two smallest bands of the better orientation, states:      min 2 p10 2 median 2 p90 20 max 4381 geo-mean 3
+  per puzzle, search steps to enumerate those two bands (row-major order): mean 1364; min 56 p10 56 median 56 p90 627 max 113375 geo-mean 101
+puzzles0_kaggle: puzzles 300 (cap 2000000, capped enumerations 0)
+  completions per band (all 6 bands/stacks): min 1 p10 1 median 1 p90 1 max 1 geo-mean 1
+  distinct interface states per band:        min 1 p10 1 median 1 p90 1 max 1 geo-mean 1
+  per puzzle, two smallest bands of the better orientation, completions: min 2 p10 2 median 2 p90 2 max 2 geo-mean 2
+  per puzzle, two smallest bands of the better orientation, states:      min 2 p10 2 median 2 p90 2 max 2 geo-mean 2
+  per puzzle, search steps to enumerate those two bands (row-major order): mean 56; min 56 p10 56 median 56 p90 56 max 56 geo-mean 56

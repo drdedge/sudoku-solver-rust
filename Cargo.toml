@@ -1,6 +1,9 @@
 [workspace]
 resolver = "2"
-members = ["engine", "bench"]
+members = ["engine", "engine/wasm", "bench"]
+# research prototypes are standalone crates (own [workspace], own target dir) so that a
+# broken experiment can never break the engine or the harness
+exclude = ["research", "third_party"]
 
 # One profile for every measured binary. Flags beyond this (target-cpu, PGO) are
 # passed via RUSTFLAGS by bench/scripts and are recorded in every result row.

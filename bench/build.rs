@@ -20,13 +20,18 @@ fn main() {
     if env::var("CARGO_FEATURE_FFI").is_ok() {
         let manifest = PathBuf::from(get("CARGO_MANIFEST_DIR"));
         flavour = env::var("SBENCH_FFI_FLAVOUR").unwrap_or_else(|_| "native".into());
-        let libdir = manifest.join("../third_party/build");
-        println!("cargo:rustc-link-search=native={}", libdir.display());
-        println!("cargo:rustc-link-lib=static=compsolvers_{}", flavour);
-        let link = fs::read_to_string(manifest.join("ffi/link.txt")).unwrap_or_default();
-        for l in link.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
-            println!("cargo:rustc-link-arg={}", l.replace("$ROOT", manifest.join("..").to_str().unwrap()));
-        }
+        // Link line from third_party/build/SYMBOLS.md. The sealed archive exports only the
+        // solver entry points; rust_sudoku is a separate dylib selected by rpath.
+        let libdir = fs::canonicalize(manifest.join("../third_party/build")).expect("third_party/build (run bench/scripts/build_tdoku.sh)");
+        let b = libdir.display();
+        println!("cargo:rustc-link-search=native={b}");
+        println!("cargo:rustc-link-search=native={b}/{flavour}");
+        println!("cargo:rustc-link-lib=static=compsolvers_{flavour}_sealed");
+        println!("cargo:rustc-link-lib=dylib=sudoku");
+        println!("cargo:rustc-link-lib=dylib=minisat");
+        println!("cargo:rustc-link-lib=dylib=stdc++");
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{b}/{flavour}");
+        println!("cargo:rerun-if-changed={b}/libcompsolvers_{flavour}_sealed.a");
         let list = fs::read_to_string(manifest.join("ffi/solvers.txt")).expect("bench/ffi/solvers.txt");
         let mut decls = String::new();
         let mut table = String::new();

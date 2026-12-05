@@ -1,0 +1,39 @@
+     Locking 2 packages to latest compatible versions
+   Compiling sbench v0.1.0 (/home/user/sudoku-solver-rust/bench)
+   Compiling sudoku-engine v0.1.0 (/home/user/sudoku-solver-rust/engine)
+warning: multiple associated items are never used
+   --> /home/user/sudoku-solver-rust/engine/src/tdoku/vec_x86.rs:90:12
+    |
+ 14 | impl V8 {
+    | ------- associated items in this implementation
+...
+ 90 |     pub fn subset_of(self, o: Self) -> bool {
+    |            ^^^^^^^^^
+...
+101 |     pub fn cmpeq(self, o: Self) -> Self {
+    |            ^^^^^
+...
+105 |     pub fn nonzero_mask(self) -> Self {
+    |            ^^^^^^^^^^^^
+...
+109 |     pub fn any_lt(self, o: Self) -> bool {
+    |            ^^^^^^
+...
+117 |     pub fn popcounts9(self) -> Self {
+    |            ^^^^^^^^^^
+...
+133 |     pub fn rotate_rows(self) -> Self {
+    |            ^^^^^^^^^^^
+...
+137 |     pub fn rotate_rows2(self) -> Self {
+    |            ^^^^^^^^^^^^
+...
+147 |     pub fn hi_lo(a: Self, b: Self) -> Self {
+    |            ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `sudoku-engine` (lib) generated 1 warning
+   Compiling research-math v0.0.0 (/home/user/sudoku-solver-rust/research/math)
+    Finished `release` profile [optimized] target(s) in 9.03s
+done

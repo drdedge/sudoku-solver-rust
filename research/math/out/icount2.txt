@@ -1,0 +1,8 @@
+puzzles3_magictour_top1465 limit=2 tdoku_port instr/puzzle = 50455  (n=1465)
+puzzles3_magictour_top1465 limit=2 vu_td instr/puzzle = 50686  (n=1465)
+puzzles3_magictour_top1465 limit=2 vu_td_ur1 instr/puzzle = 99256  (n=1465)
+puzzles7_serg_benchmark limit=2 vu_td instr/puzzle = 17190  (n=3000)
+puzzles7_serg_benchmark limit=2 vu_td_ur1 instr/puzzle = 104140  (n=3000)
+puzzles6_forum_hardest_1106 limit=1 vu_td instr/puzzle = 244563  (n=375)
+puzzles6_forum_hardest_1106 limit=1 vu_td_ur1 instr/puzzle = 377628  (n=375)
+finished

@@ -1,0 +1,93 @@
+2026-12-05 13:37:55Z chromium start: part all, hold budget 80 s, n 2000/200, argv --browser chromium --part all
+2026-12-05 13:40:36Z chromium main: exit 0; 14 of 85 pending units done; waited 86 s for the lock, held it 74 s
+2026-12-05 13:44:13Z chromium main: exit 0; 13 of 71 pending units done; waited 148 s for the lock, held it 70 s
+2026-12-05 13:48:28Z chromium main: exit 0; 13 of 58 pending units done; waited 184 s for the lock, held it 71 s
+2026-12-05 13:53:11Z chromium main: exit 0; 12 of 45 pending units done; waited 212 s for the lock, held it 70 s
+2026-12-05 13:57:51Z chromium main: exit 0; 7 of 33 pending units done; waited 214 s for the lock, held it 66 s
+2026-12-05 14:02:51Z chromium main: exit 0; 11 of 26 pending units done; waited 228 s for the lock, held it 71 s
+2026-12-05 14:07:27Z chromium main: exit 0; 13 of 15 pending units done; waited 202 s for the lock, held it 75 s
+2026-12-05 14:10:18Z chromium main: exit 0; 2 of 2 pending units done; waited 155 s for the lock, held it 16 s
+2026-12-05 14:15:34Z chromium competitors: exit 0; 14 of 185 pending units done; waited 245 s for the lock, held it 71 s
+2026-12-05 14:23:06Z chromium competitors: exit 0; 17 of 171 pending units done; waited 380 s for the lock, held it 71 s
+2026-12-05 14:32:17Z chromium competitors: exit 0; 1 of 154 pending units done; waited 516 s for the lock, held it 35 s
+2026-12-05 14:38:55Z chromium competitors: exit 0; 15 of 153 pending units done; waited 329 s for the lock, held it 69 s
+2026-12-05 14:43:29Z chromium competitors: exit 0; 11 of 138 pending units done; waited 211 s for the lock, held it 63 s
+2026-12-05 14:49:04Z chromium competitors: exit 0; 11 of 127 pending units done; waited 265 s for the lock, held it 70 s
+2026-12-05 14:54:40Z chromium start: part h2h, hold budget 85 s, n 2000/200, argv --browser chromium --part h2h --hold-budget-s 85
+2026-12-05 14:55:34Z chromium h2h puzzles0_kaggle limit1: exit 0; 7 of 7 pending units done; waited 16 s for the lock, held it 39 s
+2026-12-05 14:57:52Z chromium h2h puzzles0_kaggle limit2: exit 0; 8 of 8 pending units done; waited 88 s for the lock, held it 49 s
+2026-12-05 14:59:32Z chromium h2h puzzles2_17_clue limit1: exit 0; 7 of 7 pending units done; waited 61 s for the lock, held it 38 s
+2026-12-05 15:01:14Z chromium h2h puzzles2_17_clue limit2: exit 0; 8 of 8 pending units done; waited 51 s for the lock, held it 52 s
+2026-12-05 15:02:53Z chromium h2h puzzles3_magictour_top1465 limit1: exit 0; 7 of 7 pending units done; waited 55 s for the lock, held it 44 s
+2026-12-05 15:04:26Z chromium h2h puzzles3_magictour_top1465 limit2: exit 0; 8 of 8 pending units done; waited 45 s for the lock, held it 48 s
+2026-12-05 15:06:11Z chromium h2h puzzles5_forum_hardest_1905_11+ limit1: exit 0; 7 of 7 pending units done; waited 57 s for the lock, held it 48 s
+2026-12-05 15:08:16Z chromium h2h puzzles5_forum_hardest_1905_11+ limit2: exit 0; 8 of 8 pending units done; waited 55 s for the lock, held it 70 s
+2026-12-05 15:10:08Z chromium h2h puzzles6_forum_hardest_1106 limit1: exit 0; 7 of 7 pending units done; waited 73 s for the lock, held it 39 s
+2026-12-05 15:11:38Z chromium h2h puzzles6_forum_hardest_1106 limit2: exit 0; 8 of 8 pending units done; waited 43 s for the lock, held it 48 s
+2026-12-05 15:11:39Z chromium start: part h2h, hold budget 85 s, n 2000/200, argv --browser chromium --part h2h --rounds 3 --hold-budget-s 85
+2026-12-05 15:13:07Z chromium h2h round 1 puzzles0_kaggle limit1: exit 0; 7 of 7 pending units done; waited 51 s for the lock, held it 37 s
+2026-12-05 15:14:51Z chromium h2h round 1 puzzles0_kaggle limit2: exit 0; 8 of 8 pending units done; waited 52 s for the lock, held it 51 s
+2026-12-05 15:16:28Z chromium h2h round 1 puzzles2_17_clue limit1: exit 0; 7 of 7 pending units done; waited 56 s for the lock, held it 41 s
+2026-12-05 15:17:58Z chromium h2h round 1 puzzles2_17_clue limit2: exit 0; 8 of 8 pending units done; waited 47 s for the lock, held it 43 s
+2026-12-05 15:19:32Z chromium h2h round 1 puzzles3_magictour_top1465 limit1: exit 0; 7 of 7 pending units done; waited 54 s for the lock, held it 40 s
+2026-12-05 15:21:03Z chromium h2h round 1 puzzles3_magictour_top1465 limit2: exit 0; 8 of 8 pending units done; waited 45 s for the lock, held it 47 s
+2026-12-05 15:22:39Z chromium h2h round 1 puzzles5_forum_hardest_1905_11+ limit1: exit 0; 7 of 7 pending units done; waited 53 s for the lock, held it 43 s
+2026-12-05 15:24:35Z chromium h2h round 1 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 7 of 8 pending units done; waited 47 s for the lock, held it 69 s
+2026-12-05 15:26:01Z chromium h2h round 1 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 1 of 1 pending units done; waited 75 s for the lock, held it 11 s
+2026-12-05 15:27:36Z chromium h2h round 1 puzzles6_forum_hardest_1106 limit1: exit 0; 7 of 7 pending units done; waited 52 s for the lock, held it 44 s
+2026-12-05 15:29:20Z chromium h2h round 1 puzzles6_forum_hardest_1106 limit2: exit 0; 8 of 8 pending units done; waited 54 s for the lock, held it 50 s
+2026-12-05 15:30:58Z chromium h2h round 2 puzzles0_kaggle limit1: exit 0; 7 of 7 pending units done; waited 51 s for the lock, held it 46 s
+2026-12-05 15:32:45Z chromium h2h round 2 puzzles0_kaggle limit2: exit 0; 8 of 8 pending units done; waited 58 s for the lock, held it 48 s
+2026-12-05 15:34:19Z chromium h2h round 2 puzzles2_17_clue limit1: exit 0; 7 of 7 pending units done; waited 50 s for the lock, held it 45 s
+2026-12-05 15:36:08Z chromium h2h round 2 puzzles2_17_clue limit2: exit 0; 8 of 8 pending units done; waited 56 s for the lock, held it 52 s
+2026-12-05 15:37:44Z chromium h2h round 2 puzzles3_magictour_top1465 limit1: exit 0; 7 of 7 pending units done; waited 48 s for the lock, held it 48 s
+2026-12-05 15:39:29Z chromium h2h round 2 puzzles3_magictour_top1465 limit2: exit 0; 8 of 8 pending units done; waited 54 s for the lock, held it 51 s
+2026-12-05 15:41:18Z chromium h2h round 2 puzzles5_forum_hardest_1905_11+ limit1: exit 0; 7 of 7 pending units done; waited 58 s for the lock, held it 51 s
+2026-12-05 15:43:42Z chromium h2h round 2 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 8 of 8 pending units done; waited 72 s for the lock, held it 72 s
+2026-12-05 15:44:38Z chromium h2h round 2 puzzles6_forum_hardest_1106 limit1: exit 0; 7 of 7 pending units done; waited 14 s for the lock, held it 42 s
+2026-12-05 15:46:11Z chromium h2h round 2 puzzles6_forum_hardest_1106 limit2: exit 0; 8 of 8 pending units done; waited 41 s for the lock, held it 51 s
+2026-12-05 15:46:11Z chromium start: part competitors, hold budget 80 s, n 2000/200, argv --browser chromium --part competitors --competitors sudoku-dlx,algorithm-ts-sudoku,qqwing,rustoku-wasm,lisudoku-solver,sudoku
+2026-12-05 15:48:24Z chromium competitors: exit 0; 9 of 23 pending units done; waited 60 s for the lock, held it 73 s
+2026-12-05 15:51:18Z chromium competitors: exit 0; 10 of 14 pending units done; waited 107 s for the lock, held it 68 s
+2026-12-05 15:52:49Z chromium competitors: exit 0; 4 of 4 pending units done; waited 88 s for the lock, held it 3 s
+2026-12-05 15:52:49Z chromium start: part refs, hold budget 80 s, n 2000/200, argv --browser chromium --part refs
+2026-12-05 15:54:47Z chromium refs(n=200): exit 0; 26 of 35 pending units done; waited 40 s for the lock, held it 77 s
+2026-12-05 15:59:59Z chromium refs(n=200): exit 0; 9 of 9 pending units done; waited 280 s for the lock, held it 32 s
+2026-12-05 16:05:17Z chromium start: part h2h, hold budget 85 s, n 2000/200, argv --browser chromium --part h2h --rounds 5 --hold-budget-s 85
+2026-12-05 16:07:55Z chromium h2h round 1 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 7 of 8 pending units done; waited 87 s for the lock, held it 71 s
+2026-12-05 16:09:11Z chromium h2h round 1 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 1 of 1 pending units done; waited 67 s for the lock, held it 8 s
+2026-12-05 16:11:13Z chromium h2h round 3 puzzles0_kaggle limit1: exit 0; 7 of 7 pending units done; waited 72 s for the lock, held it 50 s
+2026-12-05 16:12:58Z chromium h2h round 3 puzzles0_kaggle limit2: exit 0; 8 of 8 pending units done; waited 59 s for the lock, held it 46 s
+2026-12-05 16:14:53Z chromium h2h round 3 puzzles2_17_clue limit1: exit 0; 7 of 7 pending units done; waited 73 s for the lock, held it 42 s
+2026-12-05 16:16:38Z chromium h2h round 3 puzzles2_17_clue limit2: exit 0; 8 of 8 pending units done; waited 56 s for the lock, held it 50 s
+2026-12-05 16:18:23Z chromium h2h round 3 puzzles3_magictour_top1465 limit1: exit 0; 7 of 7 pending units done; waited 62 s for the lock, held it 43 s
+2026-12-05 16:21:10Z chromium h2h round 3 puzzles3_magictour_top1465 limit2: exit 0; 8 of 8 pending units done; waited 122 s for the lock, held it 44 s
+2026-12-05 16:24:34Z chromium h2h round 3 puzzles5_forum_hardest_1905_11+ limit1: exit 0; 7 of 7 pending units done; waited 154 s for the lock, held it 51 s
+2026-12-05 16:26:36Z chromium h2h round 3 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 7 of 8 pending units done; waited 53 s for the lock, held it 68 s
+2026-12-05 16:27:41Z chromium h2h round 3 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 1 of 1 pending units done; waited 56 s for the lock, held it 9 s
+2026-12-05 16:29:19Z chromium h2h round 3 puzzles6_forum_hardest_1106 limit1: exit 0; 7 of 7 pending units done; waited 59 s for the lock, held it 39 s
+2026-12-05 16:31:09Z chromium h2h round 3 puzzles6_forum_hardest_1106 limit2: exit 0; 8 of 8 pending units done; waited 64 s for the lock, held it 45 s
+2026-12-05 16:33:03Z chromium h2h round 4 puzzles0_kaggle limit1: exit 0; 7 of 7 pending units done; waited 69 s for the lock, held it 45 s
+2026-12-05 16:35:00Z chromium h2h round 4 puzzles0_kaggle limit2: exit 0; 8 of 8 pending units done; waited 73 s for the lock, held it 44 s
+2026-12-05 16:36:37Z chromium h2h round 4 puzzles2_17_clue limit1: exit 0; 7 of 7 pending units done; waited 64 s for the lock, held it 33 s
+2026-12-05 16:42:09Z chromium h2h round 4 puzzles2_17_clue limit2: exit 0; 8 of 8 pending units done; waited 287 s for the lock, held it 44 s
+2026-12-05 16:47:52Z chromium h2h round 4 puzzles3_magictour_top1465 limit1: exit 0; 7 of 7 pending units done; waited 300 s for the lock, held it 43 s
+2026-12-05 16:50:19Z chromium h2h round 4 puzzles3_magictour_top1465 limit2: exit 0; 8 of 8 pending units done; waited 96 s for the lock, held it 50 s
+2026-12-05 16:53:16Z chromium h2h round 4 puzzles5_forum_hardest_1905_11+ limit1: exit 0; 7 of 7 pending units done; waited 131 s for the lock, held it 46 s
+2026-12-05 16:56:52Z chromium h2h round 4 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 8 of 8 pending units done; waited 145 s for the lock, held it 71 s
+2026-12-05 16:58:40Z chromium h2h round 4 puzzles6_forum_hardest_1106 limit1: exit 0; 7 of 7 pending units done; waited 65 s for the lock, held it 44 s
+2026-12-05 17:00:53Z chromium h2h round 4 puzzles6_forum_hardest_1106 limit2: exit 0; 8 of 8 pending units done; waited 74 s for the lock, held it 58 s
+2026-12-05 17:00:57Z chromium start: part h2h, hold budget 85 s, n 2000/200, argv --browser chromium --part h2h --rounds 6 --hold-budget-s 85 --no-sync
+2026-12-05 17:03:06Z chromium h2h round 1 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 7 of 8 pending units done; waited 61 s for the lock, held it 66 s
+2026-12-05 17:04:26Z chromium h2h round 1 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 1 of 1 pending units done; waited 69 s for the lock, held it 11 s
+2026-12-05 17:07:51Z chromium h2h round 3 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 8 of 8 pending units done; waited 129 s for the lock, held it 76 s
+2026-12-05 17:10:49Z chromium h2h round 5 puzzles0_kaggle limit1: exit 0; 7 of 7 pending units done; waited 134 s for the lock, held it 44 s
+2026-12-05 17:12:48Z chromium h2h round 5 puzzles0_kaggle limit2: exit 0; 8 of 8 pending units done; waited 65 s for the lock, held it 53 s
+2026-12-05 17:16:08Z chromium h2h round 5 puzzles2_17_clue limit1: exit 0; 7 of 7 pending units done; waited 156 s for the lock, held it 43 s
+2026-12-05 17:19:01Z chromium h2h round 5 puzzles2_17_clue limit2: exit 0; 8 of 8 pending units done; waited 130 s for the lock, held it 43 s
+2026-12-05 17:20:43Z chromium h2h round 5 puzzles3_magictour_top1465 limit1: exit 0; 7 of 7 pending units done; waited 62 s for the lock, held it 39 s
+2026-12-05 17:21:45Z chromium h2h round 5 puzzles3_magictour_top1465 limit2: exit 0; 8 of 8 pending units done; waited 19 s for the lock, held it 43 s
+2026-12-05 17:22:35Z chromium h2h round 5 puzzles5_forum_hardest_1905_11+ limit1: exit 0; 7 of 7 pending units done; waited 9 s for the lock, held it 41 s
+2026-12-05 17:23:45Z chromium h2h round 5 puzzles5_forum_hardest_1905_11+ limit2: exit 0; 8 of 8 pending units done; waited 8 s for the lock, held it 62 s
+2026-12-05 17:24:33Z chromium h2h round 5 puzzles6_forum_hardest_1106 limit1: exit 0; 7 of 7 pending units done; waited 12 s for the lock, held it 36 s
+2026-12-05 17:25:26Z chromium h2h round 5 puzzles6_forum_hardest_1106 limit2: exit 0; 8 of 8 pending units done; waited 8 s for the lock, held it 44 s

@@ -12,3 +12,10 @@ dependencies = [
 [[package]]
 name = "sudoku-engine"
 version = "0.1.0"
+
+[[package]]
+name = "sudoku-engine-wasm"
+version = "0.1.0"
+dependencies = [
+ "sudoku-engine",
+]

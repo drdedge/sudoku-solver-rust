@@ -1,0 +1,13 @@
+tdoku_port                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=81.7388 best_us=61.5807 guesses=110.4427
+tq_base                    puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=66.8874 best_us=64.3468 guesses=110.4427
+tmplq                      puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=84.8988 best_us=70.6266 guesses=48.2507
+tdoku_port                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=38.0513 best_us=37.9975 guesses=62.1363
+tq_base                    puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=38.5004 best_us=38.4365 guesses=62.1363
+tmplq                      puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=51.4207 best_us=51.2380 guesses=31.2470
+tdoku_port                 puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.8138 best_us=6.7962 guesses=8.9447
+tq_base                    puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.9283 best_us=6.9033 guesses=8.9447
+tmplq                      puzzles3_magictour_top1465         limit=2 status="ok" median_us=12.0291 best_us=11.8964 guesses=7.5829
+tdoku_port                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.5675 best_us=2.4013 guesses=0.6557
+tq_base                    puzzles2_17_clue                   limit=2 status="ok" median_us=2.6300 best_us=2.5002 guesses=0.6557
+tmplq                      puzzles2_17_clue                   limit=2 status="ok" median_us=3.6065 best_us=3.1274 guesses=0.5237
+Sat Dec  5 13:26:36 UTC 2026

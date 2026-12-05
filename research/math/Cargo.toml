@@ -1,0 +1,21 @@
+# Template for a research prototype: a standalone crate (its own workspace and lockfile)
+# that plugs one or more engines into the shared harness. Copy this directory, rename the
+# package, and build with its own target dir:
+#   RUSTFLAGS="-C target-cpu=native" cargo build --release --target-dir /path/to/your/target
+[package]
+name = "research-math"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+sudoku-engine = { path = "../../engine", features = ["lab"] }
+sbench = { path = "../../bench" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

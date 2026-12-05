@@ -1,0 +1,145 @@
+##################################################################################################
+# tdoku run_benchmark raw output: clang_native_first, mode = FIRST SOLUTION (-f, limit=1)
+##################################################################################################
+date_utc:      2026-12-05T13:13:29Z
+tdoku commit:  af426180dc53aef89b82868e7b3fdfcf42165654
+tdoku patches:  M src/solver_dpll_triad_scc.cc;
+binary:        third_party/tdoku/build_clang/run_benchmark sha256=36bcaaa53a1f0edfa5ce6a0e683802d8c619146c060202342a1e6fa193f861f7
+build info: Clang 18.1.3 -O3  -march=native
+pinning:       every run is: flock /tmp/sudoku-bench.lock taskset -c 3 <cmd>   (cwd = third_party/tdoku)
+kernel:        Linux 6.18.44-fc-v1252 x86_64
+
+##################################################################################################
+# CPU INFO (lscpu)
+##################################################################################################
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           52 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) Processor @ 2.30GHz
+CPU family:                              6
+Model:                                   173
+Thread(s) per core:                      1
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                4600.00
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd arat avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b fsrm md_clear serialize tsxldtrk amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               192 KiB (4 instances)
+L1i cache:                               256 KiB (4 instances)
+L2 cache:                                8 MiB (4 instances)
+L3 cache:                                504 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI Vulnerable
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+
+##################################################################################################
+# SECTION: top set, REDUCED time (-t5 -w2), mode=first-solution(-f, limit=1)
+# CMD: flock /tmp/sudoku-bench.lock taskset -c 3 build_clang/run_benchmark -f -t5 -w2 -n250000 -e1 -v0 -s tdoku,jczsolve,sk_bforce2,fsss2,fsss2_locked,rust_sudoku <dataset>
+# started 2026-12-05T13:13:29Z; one lock acquisition per dataset; datasets: data/puzzles0_kaggle data/puzzles1_unbiased data/puzzles2_17_clue data/puzzles3_magictour_top1465 data/puzzles4_forum_hardest_1905 data/puzzles5_forum_hardest_1905_11+ data/puzzles6_forum_hardest_1106 data/puzzles7_serg_benchmark data/puzzles8_gen_puzzles
+##################################################################################################
+
+|data/puzzles0_kaggle                  |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    980556.7 |         1.0 |     100.0% |           0.00 |
+|jczsolve                   B/shr.../m.|    524566.3 |         1.9 |     100.0% |           0.00 |
+|sk_bforce2                 B/shrc-./m+|   1074625.9 |         0.9 |     100.0% |           0.00 |
+|fsss2                      D/sh..../m.|   1604436.6 |         0.6 |     100.0% |           0.00 |
+|fsss2_locked               D/shrc../m.|   1483053.7 |         0.7 |     100.0% |           0.00 |
+|rust_sudoku                B/shr.../m.|    917490.9 |         1.1 |     100.0% |           0.00 |
+
+|data/puzzles1_unbiased                |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    431555.5 |         2.3 |      47.5% |           1.02 |
+|jczsolve                   B/shr.../m.|    318778.3 |         3.1 |      40.2% |           1.55 |
+|sk_bforce2                 B/shrc-./m+|    271449.9 |         3.7 |      44.7% |           1.61 |
+|fsss2                      D/sh..../m.|    419034.9 |         2.4 |      35.2% |           1.71 |
+|fsss2_locked               D/shrc../m.|    324711.2 |         3.1 |      45.0% |           1.30 |
+|rust_sudoku                B/shr.../m.|    428695.6 |         2.3 |      40.2% |           1.55 |
+
+|data/puzzles2_17_clue                 |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    376854.9 |         2.7 |      78.7% |           0.48 |
+|jczsolve                   B/shr.../m.|    297222.9 |         3.4 |      70.5% |           1.16 |
+|sk_bforce2                 B/shrc-./m+|    323965.5 |         3.1 |      74.2% |           1.02 |
+|fsss2                      D/sh..../m.|    291401.0 |         3.4 |      44.6% |           3.01 |
+|fsss2_locked               D/shrc../m.|    305252.8 |         3.3 |      76.0% |           0.72 |
+|rust_sudoku                B/shr.../m.|    468604.5 |         2.1 |      70.5% |           1.16 |
+
+|data/puzzles3_magictour_top1465       |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    198950.7 |         5.0 |       7.9% |           6.11 |
+|jczsolve                   B/shr.../m.|    116792.3 |         8.6 |       2.3% |          12.50 |
+|sk_bforce2                 B/shrc-./m+|     72273.5 |        13.8 |       3.6% |          15.42 |
+|fsss2                      D/sh..../m.|     79685.5 |        12.5 |       0.0% |          21.52 |
+|fsss2_locked               D/shrc../m.|     75711.3 |        13.2 |       4.1% |           8.99 |
+|rust_sudoku                B/shr.../m.|    152522.0 |         6.6 |       2.3% |          12.44 |
+
+|data/puzzles4_forum_hardest_1905      |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     50536.9 |        19.8 |       0.0% |          30.58 |
+|jczsolve                   B/shr.../m.|     28312.1 |        35.3 |       0.0% |          73.27 |
+|sk_bforce2                 B/shrc-./m+|     16990.8 |        58.9 |       0.0% |         103.20 |
+|fsss2                      D/sh..../m.|     24855.2 |        40.2 |       0.0% |          62.53 |
+|fsss2_locked               D/shrc../m.|     17211.7 |        58.1 |       0.0% |          52.08 |
+|rust_sudoku                B/shr.../m.|     33683.8 |        29.7 |       0.0% |          70.28 |
+
+|data/puzzles5_forum_hardest_1905_11+  |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     43397.3 |        23.0 |       0.0% |          35.80 |
+|jczsolve                   B/shr.../m.|     22904.8 |        43.7 |       0.0% |          90.14 |
+|sk_bforce2                 B/shrc-./m+|     13204.6 |        75.7 |       0.0% |         122.76 |
+|fsss2                      D/sh..../m.|     22077.7 |        45.3 |       0.0% |          73.48 |
+|fsss2_locked               D/shrc../m.|     14322.4 |        69.8 |       0.0% |          59.99 |
+|rust_sudoku                B/shr.../m.|     26435.1 |        37.8 |       0.0% |          84.84 |
+
+|data/puzzles6_forum_hardest_1106      |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     29249.1 |        34.2 |       0.0% |          60.22 |
+|jczsolve                   B/shr.../m.|     11054.2 |        90.5 |       0.0% |         188.15 |
+|sk_bforce2                 B/shrc-./m+|      6238.9 |       160.3 |       0.0% |         271.33 |
+|fsss2                      D/sh..../m.|     11044.8 |        90.5 |       0.0% |         146.15 |
+|fsss2_locked               D/shrc../m.|      8278.4 |       120.8 |       0.0% |         116.37 |
+|rust_sudoku                B/shr.../m.|     14296.0 |        69.9 |       0.0% |         166.78 |
+
+|data/puzzles7_serg_benchmark          |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    548445.6 |         1.8 |       0.0% |           6.47 |
+|jczsolve                   B/shr.../m.|    298124.6 |         3.4 |       0.0% |           6.51 |
+|sk_bforce2                 B/shrc-./m+|    344512.7 |         2.9 |       0.0% |           7.07 |
+|fsss2                      D/sh..../m.|    463280.8 |         2.2 |       0.0% |           7.06 |
+|fsss2_locked               D/shrc../m.|    205300.6 |         4.9 |       0.0% |           6.93 |
+|rust_sudoku                B/shr.../m.|    494818.3 |         2.0 |       0.0% |           6.51 |
+
+|data/puzzles8_gen_puzzles             |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|   4099337.1 |         0.2 |      97.4% |           0.27 |
+|jczsolve                   B/shr.../m.|   1304955.3 |         0.8 |      97.3% |           0.30 |
+|sk_bforce2                 B/shrc-./m+|   1741389.4 |         0.6 |      97.4% |           0.30 |
+|fsss2                      D/sh..../m.|   2264977.1 |         0.4 |      97.3% |           0.29 |
+|fsss2_locked               D/shrc../m.|   2106185.0 |         0.5 |      97.3% |           0.28 |
+|rust_sudoku                B/shr.../m.|   1620620.7 |         0.6 |      97.3% |           0.27 |
+

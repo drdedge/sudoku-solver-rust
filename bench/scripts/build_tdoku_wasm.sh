@@ -36,7 +36,10 @@ for flavour in pristine firstsol; do
   cp "$TDOKU/LICENSE" "$d/LICENSE"
 done
 (cd "$BUILD/src_firstsol" && patch -p1 --quiet < "$PATCH")
-cmp -s "$BUILD/src_pristine/src/solver_dpll_triad_simd.cc" "$TDOKU/src/solver_dpll_triad_simd.cc"
+# the solver sources that are compiled must be byte-identical to the pinned upstream commit
+# (another build may have modified OTHER files in the working tree; those are not compiled here)
+git -C "$TDOKU" diff --quiet HEAD -- src/solver_dpll_triad_simd.cc src/util.cc src/util.h src/simd_vectors.h src/bitutil.h include/tdoku.h \
+  || { echo "third_party/tdoku: solver sources differ from the pinned commit" >&2; exit 1; }
 
 # variant name -> architecture flags. -msimd128 turns on wasm SIMD; the -msse*/-mavx* flags select which
 # of Emscripten's x86 intrinsics headers are available and which #ifdef paths tdoku's simd_vectors.h takes.

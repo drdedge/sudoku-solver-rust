@@ -1,0 +1,31 @@
+1106 limit=2 tdoku_port nodes_props= 41416 82832 
+1106 limit=2 pr1_fix nodes_props= 11391 123318 [pr1_fix] failed_lits=26120
+1106 limit=2 pr1_pass nodes_props= 15319 119564 [pr1_pass] failed_lits=22352
+1106 limit=2 pr1_first nodes_props= 19727 115478 [pr1_first] failed_lits=18764
+1106 limit=2 pr1_fix_pick nodes_props= 11141 121262 [pr1_fix_pick] failed_lits=25460
+1106 limit=2 pr1_pass_pick nodes_props= 14961 115324 [pr1_pass_pick] failed_lits=21955
+1106 limit=2 pr2_fix nodes_props= 3616 313548 [pr2_fix] failed_lits=18458
+1106 limit=2 pr2_pass nodes_props= 4274 264414 [pr2_pass] failed_lits=17931
+1106 limit=2 pr2_first nodes_props= 13138 241954 [pr2_first] failed_lits=14019
+1106 limit=2 pr2_fix_pick nodes_props= 2835 246056 [pr2_fix_pick] failed_lits=14116
+1106 limit=2 pr2_pass_pick nodes_props= 3374 210580 [pr2_pass_pick] failed_lits=14357
+1106 limit=2 pr3_fix_pick nodes_props= 1756 430240 [pr3_fix_pick] failed_lits=17938
+1106 limit=2 pr2_fix_d1 nodes_props= 41317 102888 [pr2_fix_d1] failed_lits=4
+1106 limit=2 pr2_pass_d1 nodes_props= 41297 102776 [pr2_pass_d1] failed_lits=3
+1106 limit=2 pr3_fix_d1 nodes_props= 33226 130956 [pr3_fix_d1] failed_lits=1037
+1106 limit=2 pr2_fix_pick_d1 nodes_props= 42140 104534 [pr2_fix_pick_d1] failed_lits=4
+1106 limit=2 pr2_fix_pick_d2 nodes_props= 38990 140132 [pr2_fix_pick_d2] failed_lits=444
+1106 limit=2 pr2_fix_pick_d3 nodes_props= 28545 185742 [pr2_fix_pick_d3] failed_lits=3660
+1106 limit=2 pr2_pass_pick_d2 nodes_props= 39347 136200 [pr2_pass_pick_d2] failed_lits=347
+1106 limit=2 pr2_pass_pick_d3 nodes_props= 30118 169700 [pr2_pass_pick_d3] failed_lits=3056
+1106 limit=2 pr2_pass_pick_d4 nodes_props= 18766 192992 [pr2_pass_pick_d4] failed_lits=7556
+1106 limit=2 pr1_pass_pick_d3 nodes_props= 39733 94976 [pr1_pass_pick_d3] failed_lits=722
+1106 limit=2 pr1_pass_pick_d5 nodes_props= 33696 105248 [pr1_pass_pick_d5] failed_lits=5822
+1106 limit=2 pr1_pass_pick_m2 nodes_props= 15238 108094 [pr1_pass_pick_m2] failed_lits=22156
+1106 limit=2 pr1_pass_pick_m4 nodes_props= 16464 98410 [pr1_pass_pick_m4] failed_lits=21565
+1106 limit=2 pr2_pass_pick_m3 nodes_props= 4734 157268 [pr2_pass_pick_m3] failed_lits=17882
+1106 limit=2 dil1_fix nodes_props= 11164 134712 [dil1_fix] failed_lits=25576 dilemma_hits=4934 extra_restricts=16637
+1106 limit=2 dil2_fix nodes_props= 2961 315852 [dil2_fix] failed_lits=15722 dilemma_hits=5874 extra_restricts=16644
+1106 limit=2 dil2_fix_pick nodes_props= 2292 250206 [dil2_fix_pick] failed_lits=12166 dilemma_hits=4191 extra_restricts=11606
+1106 limit=2 dil3_fix_pick nodes_props= 1510 415430 [dil3_fix_pick] failed_lits=16016 dilemma_hits=2966 extra_restricts=8096
+1106 limit=2 dil2_fix_d1 nodes_props= 41228 103214 [dil2_fix_d1] failed_lits=4 dilemma_hits=37 extra_restricts=56

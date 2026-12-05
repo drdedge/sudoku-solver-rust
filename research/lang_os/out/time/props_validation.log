@@ -1,0 +1,20 @@
+start 14:32:44
+tdoku_port                 props                              limit=1 status="ok" median_us=1.2268 best_us=1.2035 guesses=2.6032
+tdoku_var                  props                              limit=1 status="ok" median_us=1.1883 best_us=1.1542 guesses=2.6032
+tdoku_clang_fs             props                              limit=1 status="ok" median_us=1.5841 best_us=1.5612 guesses=2.6032
+tdoku_gcc_fs               props                              limit=1 status="ok" median_us=1.8933 best_us=1.8326 guesses=2.6032
+tdoku_clang                props                              limit=1 status="ok" median_us=1.6064 best_us=1.5573 guesses=2.6032
+tdoku_gcc                  props                              limit=1 status="ok" median_us=1.8067 best_us=1.7754 guesses=2.6032
+tdoku_port                 props                              limit=2 status="ok" median_us=1.7628 best_us=1.6999 guesses=2.7591
+tdoku_var                  props                              limit=2 status="ok" median_us=1.7327 best_us=1.4729 guesses=2.7591
+tdoku_clang_fs             props                              limit=2 status="ok" median_us=1.7062 best_us=1.6594 guesses=2.7591
+tdoku_gcc_fs               props                              limit=2 status="ok" median_us=2.0146 best_us=1.9750 guesses=2.7591
+tdoku_clang                props                              limit=2 status="ok" median_us=1.6734 best_us=1.6386 guesses=2.7591
+tdoku_gcc                  props                              limit=2 status="ok" median_us=1.9424 best_us=1.8369 guesses=2.7591
+tdoku_port                 props                              limit=1 status="ok" median_us=1.6567 best_us=1.6306 guesses=2.6032
+tdoku_var                  props                              limit=1 status="ok" median_us=1.5111 best_us=1.4621 guesses=2.6032
+tdoku_port                 props                              limit=2 status="ok" median_us=1.8492 best_us=1.8484 guesses=2.7591
+tdoku_var                  props                              limit=2 status="ok" median_us=1.6736 best_us=1.6442 guesses=2.7591
+tdoku_port                 props                              limit=1 status="ok" median_us=1.6910 best_us=1.6033 guesses=2.6032
+tdoku_port                 props                              limit=2 status="ok" median_us=1.8540 best_us=1.8453 guesses=2.7591
+end 14:32:47

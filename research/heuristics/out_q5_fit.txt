@@ -1,0 +1,64 @@
+one-step evaluation: mean exact subtree size (branch nodes, limit 2, PR14 rule below the probed decision)
+train_1905+train_h1905       states  8988 cands/state 133  random 20.39  tdoku 18.88  pr14 17.17  oracle 11.62
+      LS all 15                  17.17
+      LS sp,sm (2 feats)         17.82
+      LS sp,sm,n2,n3,R           17.49
+      LS pr-score only           17.21
+      LS pr-score + n2,n3,R      17.25
+      softmin all 15             16.96
+      softmin sp,sm,n2,n3,R      17.00
+test_1905                    states  1799 cands/state 136  random 23.03  tdoku 21.02  pr14 19.58  oracle 13.23
+      LS all 15                  19.52
+      LS sp,sm (2 feats)         20.19
+      LS sp,sm,n2,n3,R           19.94
+      LS pr-score only           19.59
+      LS pr-score + n2,n3,R      19.65
+      softmin all 15             19.36
+      softmin sp,sm,n2,n3,R      19.48
+test_1106                    states  1123 cands/state 143  random 36.18  tdoku 34.55  pr14 31.50  oracle 20.32
+      LS all 15                  31.98
+      LS sp,sm (2 feats)         33.12
+      LS sp,sm,n2,n3,R           32.68
+      LS pr-score only           31.47
+      LS pr-score + n2,n3,R      31.76
+      softmin all 15             31.45
+      softmin sp,sm,n2,n3,R      31.59
+test_magic                   states  3315 cands/state 101  random 5.04  tdoku 4.67  pr14 3.92  oracle 2.07
+      LS all 15                  4.03
+      LS sp,sm (2 feats)         4.29
+      LS sp,sm,n2,n3,R           4.21
+      LS pr-score only           3.94
+      LS pr-score + n2,n3,R      4.00
+      softmin all 15             3.97
+      softmin sp,sm,n2,n3,R      4.01
+test_17                      states  1404 cands/state 63  random 2.28  tdoku 1.89  pr14 1.58  oracle 1.08
+      LS all 15                  1.67
+      LS sp,sm (2 feats)         1.84
+      LS sp,sm,n2,n3,R           1.79
+      LS pr-score only           1.60
+      LS pr-score + n2,n3,R      1.66
+      softmin all 15             1.62
+      softmin sp,sm,n2,n3,R      1.67
+LS all 15 weights: sp=0.0475 sm=0.0169 lp0=-0.0087 lm0=0.0332 zp=-0.0374 zm=-0.0000 n2=0.0277 n3=-0.0394 ln_n=-0.0593 R=0.0079 n2cnt=0.0088 cross_n=-0.0050 pr=0.2291 max(sp,sm)=0.0294 min(sp,sm)=0.0350
+  spec: lin:0.00000_0.04747_0.01687_-0.00869_0.03323_-0.03736_-0.00000_0.02767_-0.03944_-0.05932_0.00786_0.00879_-0.00502_0.22911_0.02935_0.03499
+LS sp,sm (2 feats) weights: sp=0.1447 sm=0.1594
+  spec: lin:0.00000_0.14472_0.15943_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000
+LS sp,sm,n2,n3,R weights: sp=0.1381 sm=0.1894 n2=0.0523 n3=-0.0356 R=0.0066
+  spec: lin:0.00000_0.13812_0.18942_0.00000_0.00000_0.00000_0.00000_0.05229_-0.03556_0.00000_0.00655_0.00000_0.00000_0.00000_0.00000_0.00000
+LS pr-score only weights: pr=0.2554
+  spec: lin:0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.25538_0.00000_0.00000
+LS pr-score + n2,n3,R weights: n2=0.1460 n3=0.0184 R=0.0057 pr=0.4045
+  spec: lin:0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.00000_0.14600_0.01838_0.00000_0.00568_0.00000_0.00000_0.40451_0.00000_0.00000
+softmin all 15 weights: sp=2.5325 sm=4.0711 lp0=2.1151 lm0=2.5866 zp=-0.5488 zm=-0.0000 n2=-2.4004 n3=-6.6319 ln_n=2.4010 R=0.3729 n2cnt=0.0841 cross_n=-0.9532 pr=4.4200 max(sp,sm)=3.3635 min(sp,sm)=3.6382
+  spec: lin:0.00000_2.53248_4.07113_2.11515_2.58664_-0.54884_-0.00000_-2.40036_-6.63191_2.40096_0.37291_0.08412_-0.95324_4.41999_3.36346_3.63822
+softmin sp,sm,n2,n3,R weights: sp=6.1940 sm=7.6133 n2=-5.0163 n3=-6.9084 R=0.3416
+  spec: lin:0.00000_6.19400_7.61332_0.00000_0.00000_0.00000_0.00000_-5.01632_-6.90836_0.00000_0.34163_0.00000_0.00000_0.00000_0.00000_0.00000
+train_1905+train_h1905 depth 0: states 3000 tdoku 32.30 pr14 29.88 oracle 21.22
+train_1905+train_h1905 depth 1: states 3000 tdoku 16.11 pr14 14.52 oracle 9.38
+train_1905+train_h1905 depth 2: states 2988 tdoku 8.18 pr14 7.08 oracle 4.23
+test_1905 depth 0: states 600 tdoku 35.95 pr14 33.93 oracle 24.01
+test_1905 depth 1: states 600 tdoku 18.20 pr14 16.71 oracle 10.81
+test_1905 depth 2: states 599 tdoku 8.90 pr14 8.07 oracle 4.87
+test_1106 depth 0: states 375 tdoku 59.50 pr14 54.55 oracle 37.28
+test_1106 depth 1: states 375 tdoku 29.45 pr14 26.88 oracle 16.46
+test_1106 depth 2: states 373 tdoku 14.59 pr14 12.95 oracle 7.15

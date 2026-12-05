@@ -1,0 +1,21 @@
+tdoku_port                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=62.3988 best_us=59.9107 guesses=110.4427
+tdk_volume                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=49.6087 best_us=41.8136 guesses=54.5547
+volr0                      puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=51.3368 best_us=50.0432 guesses=54.5547
+tmplevr                    puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=52.5846 best_us=52.1117 guesses=37.0320
+tmple                      puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=57.6077 best_us=57.4034 guesses=49.2053
+tdoku_port                 puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=32.8807 best_us=32.3082 guesses=59.7600
+tdk_volume                 puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=22.7347 best_us=22.5331 guesses=30.4800
+volr0                      puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=23.2471 best_us=23.1179 guesses=30.4800
+tmplevr                    puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=30.1762 best_us=29.9552 guesses=20.2747
+tmple                      puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=37.7983 best_us=33.5858 guesses=28.0747
+tdoku_port                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=37.7539 best_us=37.6860 guesses=62.1363
+tdk_volume                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=27.3410 best_us=27.2984 guesses=33.6717
+volr0                      puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=28.1746 best_us=28.1254 guesses=33.6717
+tmplevr                    puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=39.7126 best_us=36.9521 guesses=21.4827
+tmple                      puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=43.4970 best_us=42.2907 guesses=31.5210
+tdoku_port                 puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=20.4960 best_us=20.3752 guesses=34.2383
+tdk_volume                 puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=15.3300 best_us=15.2977 guesses=19.5113
+volr0                      puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=15.7171 best_us=15.5837 guesses=19.5113
+tmplevr                    puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=23.1499 best_us=22.0050 guesses=12.9220
+tmple                      puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=32.0724 best_us=29.6437 guesses=18.6743
+Sat Dec  5 14:11:38 UTC 2026

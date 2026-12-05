@@ -1,0 +1,16 @@
+puzzles0_kaggle limit 2 fe_y2: instr/puzzle 2362  mispredicts/puzzle 3.30
+puzzles0_kaggle limit 2 fes_y2: instr/puzzle 2362  mispredicts/puzzle 3.29
+puzzles0_kaggle limit 2 fe_x1: instr/puzzle 3810  mispredicts/puzzle 4.38
+puzzles0_kaggle limit 2 fes_x1: instr/puzzle 3810  mispredicts/puzzle 4.38
+puzzles2_17_clue limit 2 fe_y2: instr/puzzle 13527  mispredicts/puzzle 74.80
+puzzles2_17_clue limit 2 fes_y2: instr/puzzle 13774  mispredicts/puzzle 78.60
+puzzles2_17_clue limit 2 fe_x1: instr/puzzle 17602  mispredicts/puzzle 101.59
+puzzles2_17_clue limit 2 fes_x1: instr/puzzle 19203  mispredicts/puzzle 108.12
+puzzles1_unbiased limit 2 fe_y2: instr/puzzle 15529  mispredicts/puzzle 88.95
+puzzles1_unbiased limit 2 fes_y2: instr/puzzle 13680  mispredicts/puzzle 85.51
+puzzles1_unbiased limit 2 fe_x1: instr/puzzle 18139  mispredicts/puzzle 105.89
+puzzles1_unbiased limit 2 fes_x1: instr/puzzle 19352  mispredicts/puzzle 112.78
+puzzles7_serg_benchmark limit 2 fe_y2: instr/puzzle 18664  mispredicts/puzzle 88.78
+puzzles7_serg_benchmark limit 2 fes_y2: instr/puzzle 18547  mispredicts/puzzle 89.87
+puzzles7_serg_benchmark limit 2 fe_x1: instr/puzzle 19439  mispredicts/puzzle 90.12
+puzzles7_serg_benchmark limit 2 fes_x1: instr/puzzle 19790  mispredicts/puzzle 92.27

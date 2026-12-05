@@ -1,0 +1,70 @@
+== puzzles0_kaggle n=20000
+puzzles 20000 (consistent after init 20000): templates/digit at root mean 1.0 median 1 p90 1 p99 1 max 1; level-1 closure eliminates 0.00 candidates/puzzle, changes 0 puzzles; solved at root before 20000 after 20000
+tdoku_port limit 1: solutions counted: 20000; guesses (0, 0) 
+tdoku_port limit 2: solutions counted: 20000; guesses (0, 0) 
+tmpl1r limit 1: solutions counted: 20000; guesses (0, 0) tmpl1r: closures 20000 digit_enums 180000 templates_enumerated 180000 eliminations 0 pair_checks 0 
+tmpl1r limit 2: solutions counted: 20000; guesses (0, 0) tmpl1r: closures 20000 digit_enums 180000 templates_enumerated 180000 eliminations 0 pair_checks 0 
+tmpl1 limit 1: solutions counted: 20000; guesses (0, 0) tmpl1: closures 20000 digit_enums 180000 templates_enumerated 180000 eliminations 0 pair_checks 0 
+tmpl1 limit 2: solutions counted: 20000; guesses (0, 0) tmpl1: closures 20000 digit_enums 180000 templates_enumerated 180000 eliminations 0 pair_checks 0 
+tmpl2 limit 1: solutions counted: 20000; guesses (0, 0) tmpl2: closures 20000 digit_enums 180000 templates_enumerated 180000 eliminations 0 pair_checks 1440000 
+tmpl2 limit 2: solutions counted: 20000; guesses (0, 0) tmpl2: closures 20000 digit_enums 180000 templates_enumerated 180000 eliminations 0 pair_checks 1440000 
+== puzzles2_17_clue n=5000
+puzzles 5000 (consistent after init 5000): templates/digit at root mean 8.4 median 1 p90 4 p99 118 max 5140; level-1 closure eliminates 0.66 candidates/puzzle, changes 633 puzzles; solved at root before 3922 after 4291
+tdoku_port limit 1: solutions counted: 5000; guesses (2278, 3689) 
+tdoku_port limit 2: solutions counted: 5000; guesses (2706, 5412) 
+tmpl1r limit 1: solutions counted: 5000; guesses (1716, 2836) tmpl1r: closures 5000 digit_enums 50823 templates_enumerated 485538 eliminations 3291 pair_checks 0 
+tmpl1r limit 2: solutions counted: 5000; guesses (2090, 4180) tmpl1r: closures 5000 digit_enums 50823 templates_enumerated 485538 eliminations 3291 pair_checks 0 
+tmpl1 limit 1: solutions counted: 5000; guesses (1688, 2788) tmpl1: closures 6696 digit_enums 66763 templates_enumerated 790584 eliminations 3558 pair_checks 0 
+tmpl1 limit 2: solutions counted: 5000; guesses (2049, 4098) tmpl1: closures 7065 digit_enums 70231 templates_enumerated 913883 eliminations 3623 pair_checks 0 
+tmpl2 limit 1: solutions counted: 5000; guesses (1268, 2114) tmpl2: closures 6286 digit_enums 72059 templates_enumerated 1111980 eliminations 6273 pair_checks 43343586 
+tmpl2 limit 2: solutions counted: 5000; guesses (1585, 3170) tmpl2: closures 6621 digit_enums 75674 templates_enumerated 1244770 eliminations 6428 pair_checks 49579980 
+== puzzles3_magictour_top1465 n=0
+puzzles 1465 (consistent after init 1465): templates/digit at root mean 48.9 median 16 p90 74 p99 493 max 4916; level-1 closure eliminates 1.53 candidates/puzzle, changes 752 puzzles; solved at root before 116 after 153
+tdoku_port limit 1: solutions counted: 1465; guesses (8896, 15482) 
+tdoku_port limit 2: solutions counted: 1465; guesses (13104, 26208) 
+tmpl1r limit 1: solutions counted: 1465; guesses (8185, 14213) tmpl1r: closures 1465 digit_enums 20250 templates_enumerated 931522 eliminations 2247 pair_checks 0 
+tmpl1r limit 2: solutions counted: 1465; guesses (11946, 23892) tmpl1r: closures 1465 digit_enums 20250 templates_enumerated 931522 eliminations 2247 pair_checks 0 
+tmpl1 limit 1: solutions counted: 1465; guesses (7697, 13312) tmpl1: closures 9297 digit_enums 100144 templates_enumerated 2522552 eliminations 4901 pair_checks 0 
+tmpl1 limit 2: solutions counted: 1465; guesses (11109, 22218) tmpl1: closures 12853 digit_enums 136102 templates_enumerated 3328191 eliminations 6171 pair_checks 0 
+tmpl2 limit 1: solutions counted: 1465; guesses (6727, 11527) tmpl2: closures 8587 digit_enums 115316 templates_enumerated 2910112 eliminations 9376 pair_checks 235390416 
+tmpl2 limit 2: solutions counted: 1465; guesses (9474, 18948) tmpl2: closures 11738 digit_enums 155095 templates_enumerated 3802097 eliminations 12195 pair_checks 305952348 
+== puzzles5_forum_hardest_1905_11+ n=3000
+puzzles 3000 (consistent after init 3000): templates/digit at root mean 48.8 median 34 p90 113 p99 240 max 709; level-1 closure eliminates 0.13 candidates/puzzle, changes 232 puzzles; solved at root before 0 after 0
+tdoku_port limit 1: solutions counted: 3000; guesses (102715, 195694) 
+tdoku_port limit 2: solutions counted: 3000; guesses (186409, 372818) 
+tmpl1r limit 1: solutions counted: 3000; guesses (102612, 195496) tmpl1r: closures 3000 digit_enums 29088 templates_enumerated 1413623 eliminations 391 pair_checks 0 
+tmpl1r limit 2: solutions counted: 3000; guesses (186198, 372396) tmpl1r: closures 3000 digit_enums 29088 templates_enumerated 1413623 eliminations 391 pair_checks 0 
+tmpl1 limit 1: solutions counted: 3000; guesses (55709, 103228) tmpl1: closures 67889 digit_enums 711764 templates_enumerated 14936315 eliminations 61289 pair_checks 0 
+tmpl1 limit 2: solutions counted: 3000; guesses (93741, 187482) tmpl1: closures 115061 digit_enums 1190828 templates_enumerated 24036492 eliminations 107996 pair_checks 0 
+tmpl2 limit 1: solutions counted: 3000; guesses (49194, 90712) tmpl2: closures 62959 digit_enums 829651 templates_enumerated 16652831 eliminations 91710 pair_checks 2561612938 
+tmpl2 limit 2: solutions counted: 3000; guesses (81943, 163886) tmpl2: closures 106314 digit_enums 1392109 templates_enumerated 26973209 eliminations 159794 pair_checks 3832604864 
+== puzzles6_forum_hardest_1106 n=0
+puzzles 375 (consistent after init 375): templates/digit at root mean 59.8 median 45 p90 134 p99 296 max 576; level-1 closure eliminates 0.06 candidates/puzzle, changes 16 puzzles; solved at root before 0 after 0
+tdoku_port limit 1: solutions counted: 375; guesses (22410, 43536) 
+tdoku_port limit 2: solutions counted: 375; guesses (41416, 82832) 
+tmpl1r limit 1: solutions counted: 375; guesses (22417, 43550) tmpl1r: closures 375 digit_enums 3519 templates_enumerated 209066 eliminations 22 pair_checks 0 
+tmpl1r limit 2: solutions counted: 375; guesses (41300, 82600) tmpl1r: closures 375 digit_enums 3519 templates_enumerated 209066 eliminations 22 pair_checks 0 
+tmpl1 limit 1: solutions counted: 375; guesses (10356, 19595) tmpl1: closures 12393 digit_enums 131014 templates_enumerated 3112494 eliminations 11617 pair_checks 0 
+tmpl1 limit 2: solutions counted: 375; guesses (18094, 36188) tmpl1: closures 21736 digit_enums 226595 templates_enumerated 5166405 eliminations 20401 pair_checks 0 
+tmpl2 limit 1: solutions counted: 375; guesses (9619, 18171) tmpl2: closures 11910 digit_enums 150888 templates_enumerated 3438203 eliminations 15901 pair_checks 596757421 
+tmpl2 limit 2: solutions counted: 375; guesses (16652, 33304) tmpl2: closures 20805 digit_enums 262296 templates_enumerated 5733292 eliminations 28271 pair_checks 932520785 
+== puzzles7_serg_benchmark n=0
+puzzles 10000 (consistent after init 10000): templates/digit at root mean 17.6 median 12 p90 48 p99 64 max 64; level-1 closure eliminates 0.00 candidates/puzzle, changes 0 puzzles; solved at root before 0 after 0
+tdoku_port limit 1: solutions counted: 10000; guesses (64026, 66377) 
+tdoku_port limit 2: solutions counted: 20000; guesses (70449, 83336) 
+tmpl1r limit 1: solutions counted: 10000; guesses (64026, 66377) tmpl1r: closures 10000 digit_enums 90000 templates_enumerated 1588108 eliminations 0 pair_checks 0 
+tmpl1r limit 2: solutions counted: 20000; guesses (70449, 83336) tmpl1r: closures 10000 digit_enums 90000 templates_enumerated 1588108 eliminations 0 pair_checks 0 
+tmpl1 limit 1: solutions counted: 10000; guesses (64026, 66377) tmpl1: closures 74026 digit_enums 666270 templates_enumerated 5001682 eliminations 4 pair_checks 0 
+tmpl1 limit 2: solutions counted: 20000; guesses (70448, 83335) tmpl1: closures 90448 digit_enums 814077 templates_enumerated 5239052 eliminations 7 pair_checks 0 
+tmpl2 limit 1: solutions counted: 10000; guesses (63989, 66312) tmpl2: closures 73989 digit_enums 680913 templates_enumerated 5086214 eliminations 1887 pair_checks 488341750 
+tmpl2 limit 2: solutions counted: 20000; guesses (70400, 83256) tmpl2: closures 90400 digit_enums 830547 templates_enumerated 5327260 eliminations 2130 pair_checks 493402293 
+== puzzles8_gen_puzzles n=50000
+puzzles 50000 (consistent after init 1424): templates/digit at root mean 135.0 median 15 p90 306 p99 2796 max 5904; level-1 closure eliminates 0.43 candidates/puzzle, changes 279 puzzles; solved at root before 63 after 66
+tdoku_port limit 1: solutions counted: 1422; guesses (14268, 14439) 
+tdoku_port limit 2: solutions counted: 2764; guesses (14922, 16465) 
+tmpl1r limit 1: solutions counted: 1422; guesses (14238, 14400) tmpl1r: closures 1424 digit_enums 15326 templates_enumerated 1906161 eliminations 619 pair_checks 0 
+tmpl1r limit 2: solutions counted: 2764; guesses (14891, 16421) tmpl1r: closures 1424 digit_enums 15326 templates_enumerated 1906161 eliminations 619 pair_checks 0 
+tmpl1 limit 1: solutions counted: 1422; guesses (14211, 14365) tmpl1: closures 15635 digit_enums 145142 templates_enumerated 7992448 eliminations 1028 pair_checks 0 
+tmpl1 limit 2: solutions counted: 2764; guesses (14865, 16385) tmpl1: closures 17631 digit_enums 163124 templates_enumerated 8014805 eliminations 1030 pair_checks 0 
+tmpl2 limit 1: solutions counted: 1422; guesses (14143, 14269) tmpl2: closures 15571 digit_enums 154313 templates_enumerated 8119625 eliminations 2748 pair_checks 895728435 
+tmpl2 limit 2: solutions counted: 2764; guesses (14808, 16296) tmpl2: closures 17578 digit_enums 172610 templates_enumerated 8142531 eliminations 2782 pair_checks 896000409 

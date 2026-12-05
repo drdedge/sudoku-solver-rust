@@ -1,0 +1,67 @@
+BOLT-INFO: shared object or position-independent executable detected
+BOLT-INFO: Target architecture: x86_64
+BOLT-INFO: BOLT version: <unknown>
+BOLT-INFO: first alloc address is 0x0
+BOLT-INFO: creating new program header table at address 0x200000, offset 0x200000
+BOLT-INFO: enabling relocation mode
+BOLT-INFO: enabling lite mode
+BOLT-WARNING: split function detected on input : _ZN12_GLOBAL__N_122GeneratorDpllTriadSimd8MinimizeEbbPc.constprop.0.cold. The support is limited in relocation mode
+BOLT-INFO: pre-processing profile using branch profile reader
+BOLT-INFO: forcing -jump-tables=move as PIC jump table was detected in function _RNvMsa_NtCscI6d9CVNmLh_4core3fmtNtB5_9Formatter12pad_integral/1(*2)
+BOLT-INFO: 66 out of 766 functions in the binary (8.6%) have non-empty execution profile
+BOLT-INFO: 6 functions with profile could not be optimized
+BOLT-INFO: profile for 1 objects was ignored
+BOLT-INFO: the input contains 15 (dynamic count : 365357) opportunities for macro-fusion optimization. Will fix instances on a hot path.
+BOLT-INFO: 953 instructions were shortened
+BOLT-INFO: removed 46 empty blocks
+BOLT-INFO: basic block reordering modified layout of 47 functions (71.21% of profiled, 5.98% of total)
+BOLT-INFO: UCE removed 1 blocks and 7 bytes of code
+BOLT-INFO: splitting separates 26322 hot bytes from 54770 cold bytes (32.46% of split functions is hot).
+BOLT-INFO: 0 Functions were reordered by LoopInversionPass
+BOLT-INFO: program-wide dynostats after all optimizations before SCTC and FOP:
+
+            84149604 : executed forward branches
+            18085910 : taken forward branches
+            19063948 : executed backward branches
+            12523904 : taken backward branches
+             2232050 : executed unconditional branches
+            17634241 : all function calls
+             1135544 : indirect calls
+                   5 : PLT calls
+          2124739715 : executed instructions
+           475913371 : executed load instructions
+           167770681 : executed store instructions
+                   1 : taken jump table branches
+                   0 : taken unknown indirect branches
+           105445602 : total branches
+            32841864 : taken branches
+            72603738 : non-taken conditional branches
+            30609814 : taken conditional branches
+           103213552 : all conditional branches
+
+            71623623 : executed forward branches (-14.9%)
+            11468791 : taken forward branches (-36.6%)
+            31589929 : executed backward branches (+65.7%)
+            13348435 : taken backward branches (+6.6%)
+             1435828 : executed unconditional branches (-35.7%)
+            17634241 : all function calls (=)
+             1135544 : indirect calls (=)
+                   5 : PLT calls (=)
+          2121847240 : executed instructions (-0.1%)
+           475913371 : executed load instructions (=)
+           167770681 : executed store instructions (=)
+                   1 : taken jump table branches (=)
+                   0 : taken unknown indirect branches (=)
+           104649380 : total branches (-0.8%)
+            26253054 : taken branches (-20.1%)
+            78396326 : non-taken conditional branches (+8.0%)
+            24817226 : taken conditional branches (-18.9%)
+           103213552 : all conditional branches (=)
+
+BOLT-INFO: Peephole: 0 double jumps patched.
+BOLT-INFO: Peephole: 12 tail call traps inserted.
+BOLT-INFO: Peephole: 0 useless conditional branches removed.
+BOLT-INFO: padding code to 0x600000 to accommodate hot text
+BOLT-INFO: setting __hot_start to 0x400000
+BOLT-INFO: setting __hot_end to 0x407368
+BOLT-INFO: patched build-id (flipped last bit)

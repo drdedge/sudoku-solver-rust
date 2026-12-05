@@ -1,0 +1,24 @@
+# wasm32 build of the front end (128-bit backend W1) next to tdoku_port and hydrosudoku's
+# scalar band engine, with the same raw batch exports as engine/wasm.
+#   RUSTFLAGS="-C target-feature=+simd128,+bulk-memory,+sign-ext,+nontrapping-fptoint" \
+#     cargo build --release --target wasm32-unknown-unknown --target-dir ../../../target/research-simd/wasm
+[package]
+name = "research-simd-wasm"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sudoku-engine = { path = "../../../engine" }
+hydrosudoku = { path = "../../../third_party/competitors/hydrosudoku" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

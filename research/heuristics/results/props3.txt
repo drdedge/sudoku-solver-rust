@@ -1,0 +1,8 @@
+f_pz                       props                              limit=1 status="ok" median_us=1.3466 best_us=1.3395 guesses=2.0971
+f_pz2                      props                              limit=1 status="ok" median_us=1.3305 best_us=1.3217 guesses=1.9033
+f_pz2_fail1                props                              limit=1 status="ok" median_us=1.2158 best_us=1.1914 guesses=2.5822
+f_pz2_w120f                props                              limit=1 status="ok" median_us=1.2943 best_us=1.2860 guesses=2.0532
+f_pz                       props                              limit=2 status="ok" median_us=1.4260 best_us=1.4196 guesses=2.2713
+f_pz2                      props                              limit=2 status="ok" median_us=1.4092 best_us=1.4017 guesses=2.0931
+f_pz2_fail1                props                              limit=2 status="ok" median_us=1.2715 best_us=1.2636 guesses=2.7358
+f_pz2_w120f                props                              limit=2 status="ok" median_us=1.4786 best_us=1.3725 guesses=2.2270

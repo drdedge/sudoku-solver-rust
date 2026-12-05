@@ -1,0 +1,52 @@
+# Research track "lang_os": does the language / compiler / OS matter for the tdoku algorithm?
+# One harness binary holding the Rust port (tdoku_port, rustc/LLVM) and upstream C++ tdoku
+# (af42618, BSD-2) compiled by clang++ and by g++ (see build.rs).
+#   SBENCH_FFI_FLAVOUR=v3 RUSTFLAGS="-C target-cpu=x86-64-v3" cargo build --release \
+#     --target-dir ../../target/research-lang_os/v3
+[package]
+name = "lang_os"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+sudoku-engine = { path = "../../engine" }
+sbench = { path = "../../bench" }
+
+[features]
+# code-generation experiments on a copy of the port (src/tdoku_var), one feature per change
+v_init = []
+v_split = []
+v_unchecked = []
+v_copy = []
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+# variants for the flag study (cargo build --profile <name>)
+[profile.thinlto]
+inherits = "release"
+lto = "thin"
+[profile.nolto]
+inherits = "release"
+lto = "off"
+[profile.opts]
+inherits = "release"
+opt-level = "s"
+[profile.opt2]
+inherits = "release"
+opt-level = 2
+[profile.cgu16]
+inherits = "release"
+codegen-units = 16
+[profile.unwind]
+inherits = "release"
+panic = "unwind"
+[profile.dbg]
+inherits = "release"
+debug = true

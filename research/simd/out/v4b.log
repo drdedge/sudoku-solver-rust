@@ -1,0 +1,19 @@
+tdoku_port                 mixed                              limit=2 status="ok" median_us=17.8800 best_us=16.4523 guesses=24.1955
+hydrosudoku                mixed                              limit=2 status="ok" median_us=15.4601 best_us=15.1490 guesses=0.0000
+fe_y2                      mixed                              limit=2 status="ok" median_us=17.9663 best_us=15.4943 guesses=24.1947
+feid_y2                    mixed                              limit=2 status="ok" median_us=17.8376 best_us=17.8235 guesses=24.2557
+fesd_y2                    mixed                              limit=2 status="ok" median_us=15.5281 best_us=15.4107 guesses=24.4597
+fesd_z4                    mixed                              limit=2 status="ok" median_us=16.8628 best_us=16.4882 guesses=24.4597
+tdoku_port                 mixed                              limit=1 status="ok" median_us=9.2341 best_us=9.0995 guesses=13.7420
+hydrosudoku                mixed                              limit=1 status="ok" median_us=8.9925 best_us=8.5283 guesses=0.0000
+fe_y2                      mixed                              limit=1 status="ok" median_us=8.6576 best_us=8.6230 guesses=13.7366
+feid_y2                    mixed                              limit=1 status="ok" median_us=8.6117 best_us=8.4225 guesses=13.7731
+fesd_y2                    mixed                              limit=1 status="ok" median_us=8.3930 best_us=8.3791 guesses=13.8929
+fesd_z4                    mixed                              limit=1 status="ok" median_us=9.1164 best_us=9.0727 guesses=13.8929
+tdoku_port                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=40.6358 best_us=38.6807 guesses=63.7933
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=37.1815 best_us=36.3822 guesses=0.0000
+fe_y2                      puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=38.9209 best_us=38.0821 guesses=63.7933
+feid_y2                    puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=38.8315 best_us=38.7413 guesses=63.8900
+fesd_y2                    puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=42.2823 best_us=39.4143 guesses=63.8900
+fesd_z4                    puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=41.9917 best_us=41.8129 guesses=63.8900
+SERIES-DONE

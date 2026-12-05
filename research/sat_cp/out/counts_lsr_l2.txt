@@ -1,0 +1,15 @@
+1106 limit=2 lu2p nodes_props= 34257 73526 [lu2p] lu_tests=3880 lu_hits=291 lu_applied=841
+1106 limit=2 lsr0p nodes_props= 38940 80396 [lsr0p] lu_tests=1876 lu_hits=147 lu_applied=720
+1106 limit=2 lsr1p nodes_props= 37408 79172 [lsr1p] lu_tests=3544 lu_hits=198 lu_applied=971
+1106 limit=2 lsr2p nodes_props= 36462 78847 [lsr2p] lu_tests=4986 lu_hits=236 lu_applied=1094
+1106 limit=2 lsr4p nodes_props= 35144 78983 [lsr4p] lu_tests=7583 lu_hits=277 lu_applied=1287
+1905 limit=2 lu2p nodes_props= 175490 375374 [lu2p] lu_tests=20512 lu_hits=1314 lu_applied=2568
+1905 limit=2 lsr0p nodes_props= 183664 377808 [lsr0p] lu_tests=8810 lu_hits=479 lu_applied=1835
+1905 limit=2 lsr1p nodes_props= 181207 381535 [lsr1p] lu_tests=16518 lu_hits=778 lu_applied=2941
+1905 limit=2 lsr2p nodes_props= 179395 385817 [lsr2p] lu_tests=23710 lu_hits=1012 lu_applied=3758
+1905 limit=2 lsr4p nodes_props= 176870 393362 [lsr4p] lu_tests=35390 lu_hits=1240 lu_applied=4734
+magic limit=2 lu2p nodes_props= 11950 25736 [lu2p] lu_tests=1106 lu_hits=389 lu_applied=341
+magic limit=2 lsr0p nodes_props= 12757 26510 [lsr0p] lu_tests=547 lu_hits=219 lu_applied=502
+magic limit=2 lsr1p nodes_props= 12334 26241 [lsr1p] lu_tests=936 lu_hits=311 lu_applied=733
+magic limit=2 lsr2p nodes_props= 12156 26302 [lsr2p] lu_tests=1244 lu_hits=352 lu_applied=858
+magic limit=2 lsr4p nodes_props= 12014 26421 [lsr4p] lu_tests=1532 lu_hits=385 lu_applied=981

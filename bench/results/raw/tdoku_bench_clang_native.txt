@@ -82,3 +82,139 @@ Vulnerability Vmscape:                   Not affected
 |data/puzzles2_17_clue                 |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
 |--------------------------------------|------------:|------------:|-----------:|---------------:|
 |tdoku                      T/shrc+./m+|    372146.6 |         2.7 |      78.7% |           0.61 |
+|jczsolve                   B/shr.../m.|    279668.8 |         3.6 |      70.5% |           1.75 |
+|sk_bforce2                 B/shrc-./m+|    348133.3 |         2.9 |      74.2% |           1.02 |
+|fsss2                      D/sh..../m.|    214635.6 |         4.7 |      44.6% |           4.46 |
+|fsss2_locked               D/shrc../m.|    268892.3 |         3.7 |      76.0% |           0.95 |
+|rust_sudoku                B/shr.../m.|    399260.3 |         2.5 |      70.5% |           1.74 |
+
+|data/puzzles3_magictour_top1465       |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    146590.7 |         6.8 |       7.9% |           9.05 |
+|jczsolve                   B/shr.../m.|     69362.8 |        14.4 |       2.3% |          20.76 |
+|sk_bforce2                 B/shrc-./m+|     76212.2 |        13.1 |       3.6% |          15.42 |
+|fsss2                      D/sh..../m.|     40114.5 |        24.9 |       0.0% |          37.38 |
+|fsss2_locked               D/shrc../m.|     48326.9 |        20.7 |       4.1% |          14.01 |
+|rust_sudoku                B/shr.../m.|     88758.2 |        11.3 |       2.3% |          20.64 |
+
+|data/puzzles4_forum_hardest_1905      |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     29740.1 |        33.6 |       0.0% |          54.99 |
+|jczsolve                   B/shr.../m.|     15471.0 |        64.6 |       0.0% |         138.54 |
+|sk_bforce2                 B/shrc-./m+|     16556.3 |        60.4 |       0.0% |         103.31 |
+|fsss2                      D/sh..../m.|     13245.2 |        75.5 |       0.0% |         117.97 |
+|fsss2_locked               D/shrc../m.|      9310.3 |       107.4 |       0.0% |          97.58 |
+|rust_sudoku                B/shr.../m.|     17323.3 |        57.7 |       0.0% |         133.53 |
+
+|data/puzzles5_forum_hardest_1905_11+  |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     23935.2 |        41.8 |       0.0% |          64.98 |
+|jczsolve                   B/shr.../m.|     11084.2 |        90.2 |       0.0% |         171.27 |
+|sk_bforce2                 B/shrc-./m+|     13734.4 |        72.8 |       0.0% |         122.70 |
+|fsss2                      D/sh..../m.|     10763.7 |        92.9 |       0.0% |         139.25 |
+|fsss2_locked               D/shrc../m.|      7357.0 |       135.9 |       0.0% |         112.93 |
+|rust_sudoku                B/shr.../m.|     14035.8 |        71.2 |       0.0% |         161.98 |
+
+|data/puzzles6_forum_hardest_1106      |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|     14974.1 |        66.8 |       0.0% |         113.16 |
+|jczsolve                   B/shr.../m.|      6574.9 |       152.1 |       0.0% |         366.21 |
+|sk_bforce2                 B/shrc-./m+|      6920.0 |       144.5 |       0.0% |         271.01 |
+|fsss2                      D/sh..../m.|      5821.5 |       171.8 |       0.0% |         280.05 |
+|fsss2_locked               D/shrc../m.|      4347.4 |       230.0 |       0.0% |         223.02 |
+|rust_sudoku                B/shr.../m.|      7830.7 |       127.7 |       0.0% |         325.90 |
+
+|data/puzzles7_serg_benchmark          |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|    533191.9 |         1.9 |       0.0% |           7.13 |
+|jczsolve                   B/shr.../m.|    295928.2 |         3.4 |       0.0% |           7.09 |
+|sk_bforce2                 B/shrc-./m+|    361007.1 |         2.8 |       0.0% |           7.07 |
+|fsss2                      D/sh..../m.|    359737.5 |         2.8 |       0.0% |           7.75 |
+|fsss2_locked               D/shrc../m.|    178102.8 |         5.6 |       0.0% |           7.60 |
+|rust_sudoku                B/shr.../m.|    466954.7 |         2.1 |       0.0% |           7.09 |
+
+|data/puzzles8_gen_puzzles             |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|tdoku                      T/shrc+./m+|   3973760.8 |         0.3 |      97.4% |           0.28 |
+|jczsolve                   B/shr.../m.|   1359632.0 |         0.7 |      97.3% |           0.31 |
+|sk_bforce2                 B/shrc-./m+|   1717155.7 |         0.6 |      97.4% |           0.30 |
+|fsss2                      D/sh..../m.|   2408341.8 |         0.4 |      97.3% |           0.30 |
+|fsss2_locked               D/shrc../m.|   1943425.9 |         0.5 |      97.3% |           0.30 |
+|rust_sudoku                B/shr.../m.|   1599882.2 |         0.6 |      97.3% |           0.29 |
+
+##################################################################################################
+# SECTION: other solvers, REDUCED time (-t3 -w1), mode=uniqueness(limit=2)
+# CMD: flock /tmp/sudoku-bench.lock taskset -c 3 build_clang/run_benchmark -t3 -w1 -n250000 -e1 -v0 -s jsolve,fsss,bb_sudoku,kudoku,zerodoku,fast_solv_9r2,norvig,lhl_sudoku,_tdev_dpll_triad,_tdev_dpll_triad_scc_i,_tdev_dpll_triad_scc_h,_tdev_dpll_triad_scc_ih,_tdev_basic,_tdev_basic_heuristic,minisat_minimal,minisat_natural,minisat_complete,minisat_augmented <dataset>
+##################################################################################################
+
+|data/puzzles0_kaggle                  |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|jsolve                     C/shrc../m.|    382239.3 |         2.6 |     100.0% |           0.00 |
+|fsss                       C/shrc../m.|    322328.5 |         3.1 |     100.0% |           0.00 |
+|bb_sudoku                  C/shrc../m.|    229578.2 |         4.4 |     100.0% |           0.00 |
+|kudoku                     E/sh..../m.|     80622.0 |        12.4 |     100.0% |           0.00 |
+|zerodoku                   G/sh..../m.|    305466.9 |         3.3 |     100.0% |           0.00 |
+|fast_solv_9r2              E/sh..../m.|     75362.6 |        13.3 |     100.0% |           0.00 |
+|norvig                     C/sh..../m.|     12725.2 |        78.6 |     100.0% |           0.00 |
+|lhl_sudoku                 G/s...../m.|    336593.4 |         3.0 |     100.0% |           0.00 |
+|_tdev_dpll_triad           S/shrc+./m.|     14303.3 |        69.9 |     100.0% |           0.00 |
+|_tdev_dpll_triad_scc_i     S/shrc++/m.|     15110.8 |        66.2 |     100.0% |           0.00 |
+|_tdev_dpll_triad_scc_h     S/shrc+./m+|     15286.5 |        65.4 |     100.0% |           0.00 |
+|_tdev_dpll_triad_scc_ih    S/shrc++/m+|     15254.2 |        65.6 |     100.0% |           0.00 |
+|_tdev_basic                G/....../..|    348794.7 |         2.9 |       0.0% |          54.40 |
+|_tdev_basic_heuristic      G/s...../m.|    774204.7 |         1.3 |     100.0% |           0.00 |
+|minisat_minimal            S/s...+./m+|      9464.8 |       105.7 |     100.0% |           0.00 |
+|minisat_natural            S/s...+./m+|      8924.5 |       112.1 |     100.0% |           0.00 |
+|minisat_complete           S/sh..+./m+|      7314.5 |       136.7 |     100.0% |           0.00 |
+|minisat_augmented          S/shrc+./m+|      5378.6 |       185.9 |     100.0% |           0.00 |
+
+|data/puzzles1_unbiased                |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|jsolve                     C/shrc../m.|    192501.1 |         5.2 |      45.0% |           1.44 |
+|fsss                       C/shrc../m.|    193879.7 |         5.2 |      45.0% |           1.51 |
+|bb_sudoku                  C/shrc../m.|    121341.1 |         8.2 |      45.0% |           2.89 |
+|kudoku                     E/sh..../m.|     56472.3 |        17.7 |      35.2% |           1.98 |
+|zerodoku                   G/sh..../m.|     73810.2 |        13.5 |      35.2% |           2.18 |
+|fast_solv_9r2              E/sh..../m.|     45171.4 |        22.1 |      35.2% |           2.16 |
+|norvig                     C/sh..../m.|     10663.9 |        93.8 |      35.2% |           2.16 |
+|lhl_sudoku                 G/s...../m.|     48703.5 |        20.5 |       1.1% |          27.39 |
+|_tdev_dpll_triad           S/shrc+./m.|     10926.1 |        91.5 |      47.4% |           1.44 |
+|_tdev_dpll_triad_scc_i     S/shrc++/m.|      8203.9 |       121.9 |      64.6% |           0.65 |
+|_tdev_dpll_triad_scc_h     S/shrc+./m+|      9466.2 |       105.6 |      47.4% |           0.80 |
+|_tdev_dpll_triad_scc_ih    S/shrc++/m+|      9468.6 |       105.6 |      64.6% |           0.46 |
+|_tdev_basic                G/....../..|      1106.5 |       903.8 |       0.0% |       31600.85 |
+|_tdev_basic_heuristic      G/s...../m.|     80609.7 |        12.4 |       1.1% |          29.25 |
+|minisat_minimal            S/s...+./m+|      2412.5 |       414.5 |       1.1% |          62.38 |
+|minisat_natural            S/s...+./m+|      2590.2 |       386.1 |       1.1% |          51.11 |
+|minisat_complete           S/sh..+./m+|      4818.7 |       207.5 |      35.4% |           4.23 |
+|minisat_augmented          S/shrc+./m+|      3493.8 |       286.2 |      45.0% |           2.66 |
+
+|data/puzzles2_17_clue                 |  puzzles/sec|  usec/puzzle|   %no_guess|  guesses/puzzle|
+|--------------------------------------|------------:|------------:|-----------:|---------------:|
+|jsolve                     C/shrc../m.|    174155.6 |         5.7 |      76.0% |           0.77 |
+|fsss                       C/shrc../m.|    199122.0 |         5.0 |      76.0% |           0.94 |
+|bb_sudoku                  C/shrc../m.|    132947.9 |         7.5 |      76.0% |           1.55 |
+|kudoku                     E/sh..../m.|     43044.7 |        23.2 |      44.6% |           4.57 |
+|zerodoku                   G/sh..../m.|     47174.1 |        21.2 |      44.6% |           4.81 |
+|fast_solv_9r2              E/sh..../m.|     31397.8 |        31.8 |      44.5% |           4.47 |
+|norvig                     C/sh..../m.|      8968.0 |       111.5 |      44.1% |           4.98 |
+|lhl_sudoku                 G/s...../m.|       457.2 |      2187.3 |       0.0% |        6199.63 |
+|_tdev_dpll_triad           S/shrc+./m.|     13961.0 |        71.6 |      78.7% |           0.78 |
+|_tdev_dpll_triad_scc_i     S/shrc++/m.|     12824.3 |        78.0 |      88.5% |           0.22 |
+|_tdev_dpll_triad_scc_h     S/shrc+./m+|     11928.9 |        83.8 |      78.7% |           0.27 |
+|_tdev_dpll_triad_scc_ih    S/shrc++/m+|     11968.9 |        83.5 |      88.5% |           0.13 |
+|_tdev_basic                G/....../..|         2.7 |    367621.8 |       0.0% |    15822184.08 |
+|_tdev_basic_heuristic      G/s...../m.|      1056.3 |       946.7 |       0.0% |        5431.11 |
+|minisat_minimal            S/s...+./m+|       212.9 |      4696.2 |       0.0% |         712.61 |
+|minisat_natural            S/s...+./m+|       227.7 |      4392.5 |       0.0% |         669.55 |
+|minisat_complete           S/sh..+./m+|      5369.3 |       186.2 |      43.8% |           5.06 |
+|minisat_augmented          S/shrc+./m+|      4380.9 |       228.3 |      75.7% |           1.05 |
+# NOTE: section appended by a separate invocation at 2026-12-05T12:58:11Z
+##################################################################################################
+# SECTION: other solvers, REDUCED time (-t3 -w1), mode=uniqueness(limit=2)
+# CMD: flock /tmp/sudoku-bench.lock taskset -c 3 build_clang/run_benchmark -t3 -w1 -n250000 -e1 -v0 -s jsolve,fsss,bb_sudoku,kudoku,zerodoku,fast_solv_9r2,norvig,lhl_sudoku,_tdev_dpll_triad,_tdev_dpll_triad_scc_i,_tdev_dpll_triad_scc_h,_tdev_dpll_triad_scc_ih,_tdev_basic,_tdev_basic_heuristic,minisat_minimal,minisat_natural,minisat_complete,minisat_augmented <dataset>
+# started 2026-12-05T12:58:11Z; lock scope: one acquisition per section; datasets: data/puzzles3_magictour_top1465 data/puzzles4_forum_hardest_1905 data/puzzles5_forum_hardest_1905_11+ data/puzzles6_forum_hardest_1106 data/puzzles7_serg_benchmark data/puzzles8_gen_puzzles
+##################################################################################################
+# NOTE: the section announced just above was CANCELLED at 2026-12-05T13:13Z before it obtained the
+# NOTE: lock: it produced no rows. The slow-solver section therefore covers puzzles0..2 only, and the
+# NOTE: gss section was never run (measurement core handed back to other jobs at the lead's request).

@@ -1,0 +1,633 @@
+   9baa0:	push   %r13
+   9baa2:	mov    %rdi,%rcx
+   9baa5:	mov    $0x1,%r8d
+   9baab:	lea    0x10(%rsp),%r13
+   9bab0:	and    $0xffffffffffffffe0,%rsp
+   9bab4:	push   -0x8(%r13)
+   9bab8:	push   %rbp
+   9bab9:	mov    %rsp,%rbp
+   9babc:	push   %r15
+   9babe:	push   %r14
+   9bac0:	push   %r13
+   9bac2:	push   %r12
+   9bac4:	mov    %rsi,%r12
+   9bac7:	push   %rbx
+   9bac8:	lea    0x1fab1(%rip),%rbx        # bb580 <(anonymous namespace)::tables>
+   9bacf:	sub    $0x68,%rsp
+   9bad3:	mov    %fs:0x28,%rax
+   9badc:	mov    %rax,-0x38(%rbp)
+   9bae0:	xor    %eax,%eax
+   9bae2:	mov    $0x2e,%eax
+   9bae7:	vmovd  %eax,%xmm0
+   9baeb:	vpbroadcastb %xmm0,%ymm0
+   9baf0:	vpcmpeqb (%rdi),%ymm0,%ymm1
+   9baf4:	vpcmpeqb 0x20(%rdi),%ymm0,%ymm0
+   9baf9:	vpmovmskb %ymm0,%edi
+   9bafd:	vpmovmskb %ymm1,%eax
+   9bb01:	shl    $0x20,%rdi
+   9bb05:	or     %rax,%rdi
+   9bb08:	xor    $0xffffffffffffffff,%rdi
+   9bb0c:	je     9bbef <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x14f>
+   9bb12:	nopw   0x0(%rax,%rax,1)
+   9bb18:	xor    %edx,%edx
+   9bb1a:	tzcnt  %rdi,%rdx
+   9bb1f:	movsbl (%rcx,%rdx,1),%eax
+   9bb23:	lea    (%rdx,%rdx,2),%rdx
+   9bb27:	lea    (%rbx,%rdx,2),%rsi
+   9bb2b:	sub    $0x31,%eax
+   9bb2e:	movzbl 0x1905(%rsi),%r10d
+   9bb36:	movzbl 0x1902(%rsi),%r9d
+   9bb3e:	movslq %eax,%rdx
+   9bb41:	movzbl 0x1901(%rsi),%r11d
+   9bb49:	shlx   %eax,%r8d,%eax
+   9bb4e:	shl    $0x4,%rdx
+   9bb52:	shl    $0x5,%r9
+   9bb56:	add    %r10,%rdx
+   9bb59:	add    %r12,%r9
+   9bb5c:	movzbl 0x1903(%rsi),%r10d
+   9bb64:	shl    $0x5,%rdx
+   9bb68:	vmovdqa (%rbx,%rdx,1),%ymm7
+   9bb6d:	lea    0x120(%r10,%r11,4),%r10
+   9bb75:	mov    %r11,%rdx
+   9bb78:	vpandn 0xc0(%r9),%ymm7,%ymm0
+   9bb81:	shl    $0x4,%r10
+   9bb85:	shl    $0x5,%rdx
+   9bb89:	vmovdqa %ymm0,0xc0(%r9)
+   9bb92:	vmovd  %eax,%xmm0
+   9bb96:	movzbl 0x1900(%rsi),%r9d
+   9bb9e:	vpbroadcastw %xmm0,%xmm0
+   9bba3:	vpand  (%rbx,%r10,1),%xmm0,%xmm1
+   9bba9:	movzbl %r9b,%eax
+   9bbad:	shl    $0x5,%rax
+   9bbb1:	add    %r12,%rax
+   9bbb4:	vpor   0x10(%rax),%xmm1,%xmm1
+   9bbb9:	vmovdqa %xmm1,0x10(%rax)
+   9bbbe:	lea    (%r12,%rdx,1),%rax
+   9bbc2:	movzbl 0x1904(%rsi),%edx
+   9bbc9:	lea    0x120(%rdx,%r9,4),%rdx
+   9bbd1:	shl    $0x4,%rdx
+   9bbd5:	blsr   %rdi,%rdi
+   9bbda:	vpand  (%rbx,%rdx,1),%xmm0,%xmm0
+   9bbdf:	vpor   0x70(%rax),%xmm0,%xmm0
+   9bbe4:	vmovdqa %xmm0,0x70(%rax)
+   9bbe9:	jne    9bb18 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x78>
+   9bbef:	mov    $0x2e,%eax
+   9bbf4:	lea    0x1f985(%rip),%rbx        # bb580 <(anonymous namespace)::tables>
+   9bbfb:	mov    $0x1,%r8d
+   9bc01:	vmovd  %eax,%xmm0
+   9bc05:	vpbroadcastb %xmm0,%xmm0
+   9bc0a:	vpcmpeqb 0x40(%rcx),%xmm0,%xmm0
+   9bc0f:	vpmovmskb %xmm0,%eax
+   9bc13:	mov    %eax,%edi
+   9bc15:	xor    $0xffff,%edi
+   9bc1b:	cmp    $0xffff,%eax
+   9bc20:	je     9bd0c <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x26c>
+   9bc26:	cs nopw 0x0(%rax,%rax,1)
+   9bc30:	xor    %edx,%edx
+   9bc32:	tzcnt  %edi,%edx
+   9bc36:	add    $0x40,%edx
+   9bc39:	movslq %edx,%rdx
+   9bc3c:	movsbl (%rcx,%rdx,1),%eax
+   9bc40:	lea    (%rdx,%rdx,2),%rdx
+   9bc44:	lea    (%rbx,%rdx,2),%rsi
+   9bc48:	sub    $0x31,%eax
+   9bc4b:	movzbl 0x1905(%rsi),%r10d
+   9bc53:	movzbl 0x1902(%rsi),%r9d
+   9bc5b:	movslq %eax,%rdx
+   9bc5e:	movzbl 0x1901(%rsi),%r11d
+   9bc66:	shlx   %eax,%r8d,%eax
+   9bc6b:	shl    $0x4,%rdx
+   9bc6f:	shl    $0x5,%r9
+   9bc73:	add    %r10,%rdx
+   9bc76:	add    %r12,%r9
+   9bc79:	movzbl 0x1903(%rsi),%r10d
+   9bc81:	shl    $0x5,%rdx
+   9bc85:	vmovdqa (%rbx,%rdx,1),%ymm5
+   9bc8a:	lea    0x120(%r10,%r11,4),%r10
+   9bc92:	mov    %r11,%rdx
+   9bc95:	vpandn 0xc0(%r9),%ymm5,%ymm0
+   9bc9e:	shl    $0x4,%r10
+   9bca2:	shl    $0x5,%rdx
+   9bca6:	vmovdqa %ymm0,0xc0(%r9)
+   9bcaf:	vmovd  %eax,%xmm0
+   9bcb3:	movzbl 0x1900(%rsi),%r9d
+   9bcbb:	vpbroadcastw %xmm0,%xmm0
+   9bcc0:	vpand  (%rbx,%r10,1),%xmm0,%xmm1
+   9bcc6:	movzbl %r9b,%eax
+   9bcca:	shl    $0x5,%rax
+   9bcce:	add    %r12,%rax
+   9bcd1:	vpor   0x10(%rax),%xmm1,%xmm1
+   9bcd6:	vmovdqa %xmm1,0x10(%rax)
+   9bcdb:	lea    (%r12,%rdx,1),%rax
+   9bcdf:	movzbl 0x1904(%rsi),%edx
+   9bce6:	lea    0x120(%rdx,%r9,4),%rdx
+   9bcee:	shl    $0x4,%rdx
+   9bcf2:	blsr   %edi,%edi
+   9bcf7:	vpand  (%rbx,%rdx,1),%xmm0,%xmm0
+   9bcfc:	vpor   0x70(%rax),%xmm0,%xmm0
+   9bd01:	vmovdqa %xmm0,0x70(%rax)
+   9bd06:	jne    9bc30 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x190>
+   9bd0c:	movsbl 0x50(%rcx),%eax
+   9bd10:	cmp    $0x2e,%al
+   9bd12:	je     9bdda <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x33a>
+   9bd18:	lea    -0x31(%rax),%edx
+   9bd1b:	movzbl 0x21343(%rip),%edi        # bd065 <(anonymous namespace)::tables+0x1ae5>
+   9bd22:	movzbl 0x21339(%rip),%esi        # bd062 <(anonymous namespace)::tables+0x1ae2>
+   9bd29:	lea    0x1f850(%rip),%rcx        # bb580 <(anonymous namespace)::tables>
+   9bd30:	movslq %edx,%rax
+   9bd33:	movzbl 0x21326(%rip),%r8d        # bd061 <(anonymous namespace)::tables+0x1ae1>
+   9bd3b:	shl    $0x4,%rax
+   9bd3f:	shl    $0x5,%rsi
+   9bd43:	add    %rdi,%rax
+   9bd46:	add    %r12,%rsi
+   9bd49:	movzbl 0x21313(%rip),%edi        # bd063 <(anonymous namespace)::tables+0x1ae3>
+   9bd50:	shl    $0x5,%rax
+   9bd54:	vmovdqa (%rcx,%rax,1),%ymm3
+   9bd59:	vpandn 0xc0(%rsi),%ymm3,%ymm0
+   9bd61:	mov    $0x1,%eax
+   9bd66:	lea    0x120(%rdi,%r8,4),%rdi
+   9bd6e:	shlx   %edx,%eax,%eax
+   9bd73:	shl    $0x4,%rdi
+   9bd77:	mov    %r8,%rdx
+   9bd7a:	vmovdqa %ymm0,0xc0(%rsi)
+   9bd82:	vmovd  %eax,%xmm0
+   9bd86:	shl    $0x5,%rdx
+   9bd8a:	movzbl 0x212cf(%rip),%esi        # bd060 <(anonymous namespace)::tables+0x1ae0>
+   9bd91:	vpbroadcastw %xmm0,%xmm0
+   9bd96:	vpand  (%rcx,%rdi,1),%xmm0,%xmm1
+   9bd9b:	movzbl 0x212c2(%rip),%edi        # bd064 <(anonymous namespace)::tables+0x1ae4>
+   9bda2:	movzbl %sil,%eax
+   9bda6:	shl    $0x5,%rax
+   9bdaa:	add    %r12,%rax
+   9bdad:	vpor   0x10(%rax),%xmm1,%xmm1
+   9bdb2:	vmovdqa %xmm1,0x10(%rax)
+   9bdb7:	lea    (%r12,%rdx,1),%rax
+   9bdbb:	movzbl %sil,%edx
+   9bdbf:	lea    0x120(%rdi,%rdx,4),%rdx
+   9bdc7:	shl    $0x4,%rdx
+   9bdcb:	vpand  (%rcx,%rdx,1),%xmm0,%xmm0
+   9bdd0:	vpor   0x70(%rax),%xmm0,%xmm0
+   9bdd5:	vmovdqa %xmm0,0x70(%rax)
+   9bdda:	vmovdqa 0x10(%r12),%xmm1
+   9bde1:	vmovdqa (%r12),%xmm0
+   9bde7:	vptest %xmm1,%xmm0
+   9bdec:	jne    9be70 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3d0>
+   9bdf2:	vmovdqa 0x70(%r12),%xmm1
+   9bdf9:	vmovdqa 0x60(%r12),%xmm0
+   9be00:	vptest %xmm1,%xmm0
+   9be05:	jne    9c558 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0xab8>
+   9be0b:	vmovdqa 0x30(%r12),%xmm1
+   9be12:	vmovdqa 0x20(%r12),%xmm0
+   9be19:	vptest %xmm1,%xmm0
+   9be1e:	jne    9c264 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x7c4>
+   9be24:	vzeroupper
+   9be27:	mov    $0x2,%edx
+   9be2c:	mov    $0x1,%esi
+   9be31:	mov    %r12,%rdi
+   9be34:	call   96ad0 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<1>((anonymous namespace)::State&, int, int)>
+   9be39:	test   %al,%al
+   9be3b:	jne    9c217 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x777>
+   9be41:	mov    -0x38(%rbp),%rax
+   9be45:	sub    %fs:0x28,%rax
+   9be4e:	jne    9c762 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0xcc2>
+   9be54:	add    $0x68,%rsp
+   9be58:	xor    %eax,%eax
+   9be5a:	pop    %rbx
+   9be5b:	pop    %r12
+   9be5d:	pop    %r13
+   9be5f:	pop    %r14
+   9be61:	pop    %r15
+   9be63:	pop    %rbp
+   9be64:	lea    -0x10(%r13),%rsp
+   9be68:	pop    %r13
+   9be6a:	ret
+   9be6b:	nopl   0x0(%rax,%rax,1)
+   9be70:	vmovdqa 0x20dc8(%rip),%ymm4        # bcc40 <(anonymous namespace)::tables+0x16c0>
+   9be78:	vpandn %xmm0,%xmm1,%xmm1
+   9be7c:	vmovdqa 0x20ddc(%rip),%ymm3        # bcc60 <(anonymous namespace)::tables+0x16e0>
+   9be84:	movabs $0xf000f000f000f,%rax
+   9be8e:	vperm2i128 $0x0,%ymm1,%ymm1,%ymm0
+   9be94:	vmovq  %rax,%xmm10
+   9be99:	vmovdqa -0x94da1(%rip),%ymm5        # 7100 <__abi_tag+0x6e04>
+   9bea1:	mov    $0x3,%eax
+   9bea6:	vpshufb %ymm3,%ymm0,%ymm2
+   9beab:	vpshufb %ymm4,%ymm0,%ymm0
+   9beb0:	vpbroadcastq %xmm10,%ymm10
+   9beb5:	vmovdqa %xmm1,(%r12)
+   9bebb:	vpor   %ymm2,%ymm0,%ymm0
+   9bebf:	lea    0x1f6ba(%rip),%rbx        # bb580 <(anonymous namespace)::tables>
+   9bec6:	vmovdqa -0x9583e(%rip),%xmm9        # 6690 <__abi_tag+0x6394>
+   9bece:	movslq 0x20f93(%rip),%r14        # bce68 <(anonymous namespace)::tables+0x18e8>
+   9bed5:	vpsrlw $0x4,%ymm0,%ymm6
+   9beda:	vpsrlw $0x8,%ymm0,%ymm7
+   9bedf:	vpand  %ymm10,%ymm0,%ymm2
+   9bee4:	vpshufb %ymm6,%ymm5,%ymm6
+   9bee9:	vpshufb %ymm2,%ymm5,%ymm2
+   9beee:	vpaddw %ymm6,%ymm2,%ymm2
+   9bef2:	vmovd  %eax,%xmm6
+   9bef6:	movslq 0x20f67(%rip),%rax        # bce64 <(anonymous namespace)::tables+0x18e4>
+   9befd:	vpaddw %ymm7,%ymm2,%ymm2
+   9bf01:	vpbroadcastw %xmm6,%ymm6
+   9bf06:	vpcmpeqw %ymm6,%ymm2,%ymm2
+   9bf0a:	mov    %rax,%rdx
+   9bf0d:	movslq 0x1870(%rbx,%rax,4),%rax
+   9bf15:	shl    $0x4,%rdx
+   9bf19:	mov    %rax,%rcx
+   9bf1c:	vpand  %ymm2,%ymm0,%ymm2
+   9bf20:	shl    $0x5,%rcx
+   9bf24:	vmovdqa %xmm2,%xmm0
+   9bf28:	vextracti128 $0x1,%ymm2,%xmm2
+   9bf2e:	add    %r12,%rcx
+   9bf31:	vpshufb 0x20946(%rip),%xmm0,%xmm7        # bc880 <(anonymous namespace)::tables+0x1300>
+   9bf3a:	vpshufd $0x4e,%xmm0,%xmm6
+   9bf3f:	vpshufb 0x20958(%rip),%xmm6,%xmm8        # bc8a0 <(anonymous namespace)::tables+0x1320>
+   9bf48:	vpshufb 0x2091f(%rip),%xmm6,%xmm6        # bc870 <(anonymous namespace)::tables+0x12f0>
+   9bf51:	vpor   %xmm8,%xmm6,%xmm6
+   9bf56:	vpor   %xmm7,%xmm6,%xmm6
+   9bf5a:	vpandn %xmm1,%xmm6,%xmm6
+   9bf5e:	vpshufd $0x4e,%xmm2,%xmm1
+   9bf63:	vmovdqa %xmm6,(%r12)
+   9bf69:	vpshufb 0x2094e(%rip),%xmm1,%xmm2        # bc8c0 <(anonymous namespace)::tables+0x1340>
+   9bf72:	vpshufb 0x20935(%rip),%xmm0,%xmm0        # bc8b0 <(anonymous namespace)::tables+0x1330>
+   9bf7b:	vpshufb 0x2090c(%rip),%xmm1,%xmm1        # bc890 <(anonymous namespace)::tables+0x1310>
+   9bf84:	vpor   %xmm1,%xmm0,%xmm0
+   9bf88:	vpor   %xmm2,%xmm0,%xmm0
+   9bf8c:	vmovdqa 0x20d0c(%rip),%ymm2        # bcca0 <(anonymous namespace)::tables+0x1720>
+   9bf94:	vpandn %xmm6,%xmm0,%xmm0
+   9bf98:	vmovdqa %xmm0,(%r12)
+   9bf9e:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9bfa4:	vpshufb %ymm3,%ymm0,%ymm3
+   9bfa9:	vpshufb %ymm4,%ymm0,%ymm0
+   9bfae:	vmovdqa 0x20cca(%rip),%ymm4        # bcc80 <(anonymous namespace)::tables+0x1700>
+   9bfb6:	vpor   %ymm3,%ymm0,%ymm0
+   9bfba:	vpshufd $0x4e,%xmm0,%xmm8
+   9bfbf:	vmovdqa %xmm0,-0x70(%rbp)
+   9bfc4:	vextracti128 $0x1,%ymm0,-0x50(%rbp)
+   9bfcb:	vmovdqa %xmm8,-0x60(%rbp)
+   9bfd0:	vpor   -0x70(%rbp,%rdx,1),%xmm9,%xmm0
+   9bfd6:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9bfdc:	vpshufb %ymm2,%ymm0,%ymm1
+   9bfe1:	vpshufb %ymm4,%ymm0,%ymm3
+   9bfe6:	vpor   %ymm1,%ymm3,%ymm3
+   9bfea:	vmovdqa 0xc0(%rcx),%ymm1
+   9bff2:	vptest %ymm1,%ymm3
+   9bff7:	jb     9c4d1 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0xa31>
+   9bffd:	mov    0x18dc(%rbx,%rax,4),%r15d
+   9c005:	mov    0x18b8(%rbx,%rax,4),%r13d
+   9c00d:	vpandn %ymm1,%ymm3,%ymm3
+   9c011:	vmovdqa -0x948f9(%rip),%ymm6        # 7720 <__abi_tag+0x7424>
+   9c019:	vmovdqa -0x949a1(%rip),%ymm4        # 7680 <__abi_tag+0x7384>
+   9c021:	lea    (%r15,%r15,2),%edx
+   9c025:	vmovdqa -0x94c4d(%rip),%ymm7        # 73e0 <__abi_tag+0x70e4>
+   9c02d:	add    %r13d,%edx
+   9c030:	movslq %edx,%rdx
+   9c033:	lea    0xad(%rdx),%rsi
+   9c03a:	shl    $0x5,%rsi
+   9c03e:	add    %rbx,%rsi
+   9c041:	jmp    9c1d1 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x731>
+   9c046:	cs nopw 0x0(%rax,%rax,1)
+   9c050:	vpshufb %ymm4,%ymm1,%ymm0
+   9c055:	vpcmpeqw %ymm6,%ymm2,%ymm2
+   9c059:	lea    0xa4(%rdx),%rax
+   9c060:	vpshufb %ymm4,%ymm0,%ymm13
+   9c065:	vpor   %ymm0,%ymm1,%ymm11
+   9c069:	vpand  %ymm0,%ymm1,%ymm0
+   9c06d:	shl    $0x5,%rax
+   9c071:	vpand  %ymm13,%ymm11,%ymm14
+   9c076:	vpshufb %ymm4,%ymm13,%ymm12
+   9c07b:	vpor   %ymm13,%ymm11,%ymm11
+   9c080:	vpor   %ymm14,%ymm0,%ymm0
+   9c085:	vpand  %ymm12,%ymm11,%ymm11
+   9c08a:	vpermq $0x39,%ymm1,%ymm12
+   9c090:	vpor   %ymm11,%ymm0,%ymm13
+   9c095:	vpermq $0x39,%ymm12,%ymm15
+   9c09b:	vpor   %ymm12,%ymm1,%ymm11
+   9c0a0:	vpermq $0x39,%ymm15,%ymm14
+   9c0a6:	vpand  %ymm12,%ymm1,%ymm0
+   9c0ab:	vpand  %ymm15,%ymm11,%ymm12
+   9c0b0:	vpor   %ymm15,%ymm11,%ymm11
+   9c0b5:	vpor   %ymm12,%ymm0,%ymm0
+   9c0ba:	vpand  %ymm2,%ymm1,%ymm2
+   9c0be:	vpand  %ymm14,%ymm11,%ymm11
+   9c0c3:	vpor   %ymm11,%ymm0,%ymm0
+   9c0c8:	vpand  %ymm13,%ymm0,%ymm0
+   9c0cd:	vpandn %ymm1,%ymm0,%ymm0
+   9c0d1:	vpor   %ymm0,%ymm2,%ymm12
+   9c0d5:	vpand  0x20c23(%rip),%ymm12,%ymm0        # bcd00 <(anonymous namespace)::tables+0x1780>
+   9c0dd:	vpermq $0x39,%ymm0,%ymm11
+   9c0e3:	vpshufb %ymm4,%ymm0,%ymm2
+   9c0e8:	vpor   %ymm0,%ymm11,%ymm11
+   9c0ec:	vpor   %ymm2,%ymm0,%ymm2
+   9c0f0:	vpermq $0x4e,%ymm11,%ymm13
+   9c0f6:	vpshufd $0xb1,%ymm2,%ymm14
+   9c0fb:	vpor   %ymm11,%ymm13,%ymm13
+   9c100:	vpshufb 0x20c37(%rip),%ymm13,%ymm11        # bcd40 <(anonymous namespace)::tables+0x17c0>
+   9c109:	vpshufb 0x20c0e(%rip),%ymm13,%ymm15        # bcd20 <(anonymous namespace)::tables+0x17a0>
+   9c112:	vpor   %ymm11,%ymm2,%ymm11
+   9c117:	vpxor  %xmm2,%xmm2,%xmm2
+   9c11b:	vpor   %ymm15,%ymm14,%ymm14
+   9c120:	vpcmpgtw %ymm2,%ymm0,%ymm2
+   9c124:	vpor   %ymm14,%ymm11,%ymm11
+   9c129:	vpor   %ymm2,%ymm13,%ymm13
+   9c12d:	vextracti128 $0x1,%ymm12,%xmm2
+   9c133:	vpor   %ymm13,%ymm11,%ymm11
+   9c138:	vpxor  %ymm11,%ymm0,%ymm0
+   9c13d:	vpor   %ymm3,%ymm0,%ymm3
+   9c141:	vpshufb %ymm7,%ymm12,%ymm0
+   9c146:	vextracti128 $0x1,%ymm0,%xmm13
+   9c14c:	vpor   %xmm13,%xmm0,%xmm0
+   9c151:	vinserti128 $0x1,%xmm2,%ymm0,%ymm0
+   9c157:	vpshufb %ymm7,%ymm11,%ymm2
+   9c15c:	vextracti128 $0x1,%ymm11,%xmm11
+   9c162:	vextracti128 $0x1,%ymm2,%xmm12
+   9c168:	vpor   %xmm12,%xmm2,%xmm2
+   9c16d:	vinserti128 $0x1,%xmm11,%ymm2,%ymm2
+   9c173:	vpshufb (%rsi),%ymm2,%ymm11
+   9c178:	vpshufb (%rbx,%rax,1),%ymm2,%ymm2
+   9c17e:	lea    0x9b(%rdx),%rax
+   9c185:	shl    $0x5,%rax
+   9c189:	vpshufb (%rbx,%rax,1),%ymm0,%ymm0
+   9c18f:	movslq %r13d,%rax
+   9c192:	shl    $0x5,%rax
+   9c196:	vpor   %ymm2,%ymm0,%ymm0
+   9c19a:	add    %r12,%rax
+   9c19d:	vpor   %ymm11,%ymm0,%ymm0
+   9c1a2:	vpor   0x10(%rax),%xmm0,%xmm2
+   9c1a7:	vextracti128 $0x1,%ymm0,%xmm0
+   9c1ad:	vmovdqa %xmm2,0x10(%rax)
+   9c1b2:	movslq %r15d,%rax
+   9c1b5:	shl    $0x5,%rax
+   9c1b9:	add    %r12,%rax
+   9c1bc:	vptest %ymm1,%ymm3
+   9c1c1:	vpor   0x70(%rax),%xmm0,%xmm0
+   9c1c6:	vmovdqa %xmm0,0x70(%rax)
+   9c1cb:	je     9c480 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x9e0>
+   9c1d1:	vpandn %ymm1,%ymm3,%ymm1
+   9c1d5:	vpsrlw $0x4,%ymm1,%ymm0
+   9c1da:	vpand  %ymm10,%ymm1,%ymm2
+   9c1df:	vmovdqa %ymm1,0xc0(%rcx)
+   9c1e7:	vpshufb %ymm0,%ymm5,%ymm0
+   9c1ec:	vpsrlw $0x8,%ymm1,%ymm11
+   9c1f1:	vpshufb %ymm2,%ymm5,%ymm2
+   9c1f6:	vpaddw %ymm0,%ymm2,%ymm2
+   9c1fa:	vpaddw %ymm11,%ymm2,%ymm2
+   9c1ff:	vpcmpgtw %ymm2,%ymm6,%ymm0
+   9c203:	vpmovmskb %ymm0,%eax
+   9c207:	test   %eax,%eax
+   9c209:	je     9c050 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x5b0>
+   9c20f:	vzeroupper
+   9c212:	jmp    9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c217:	xor    %edx,%edx
+   9c219:	mov    $0x2,%esi
+   9c21e:	mov    %r12,%rdi
+   9c221:	call   96580 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<0>((anonymous namespace)::State&, int, int)>
+   9c226:	test   %al,%al
+   9c228:	je     9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c22e:	mov    -0x38(%rbp),%rax
+   9c232:	sub    %fs:0x28,%rax
+   9c23b:	jne    9c762 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0xcc2>
+   9c241:	add    $0x68,%rsp
+   9c245:	mov    %r12,%rdi
+   9c248:	xor    %edx,%edx
+   9c24a:	mov    $0x2,%esi
+   9c24f:	pop    %rbx
+   9c250:	pop    %r12
+   9c252:	pop    %r13
+   9c254:	pop    %r14
+   9c256:	pop    %r15
+   9c258:	pop    %rbp
+   9c259:	lea    -0x10(%r13),%rsp
+   9c25d:	pop    %r13
+   9c25f:	jmp    96ad0 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<1>((anonymous namespace)::State&, int, int)>
+   9c264:	vmovdqa 0x209d4(%rip),%ymm4        # bcc40 <(anonymous namespace)::tables+0x16c0>
+   9c26c:	vpandn %xmm0,%xmm1,%xmm1
+   9c270:	vmovdqa 0x209e8(%rip),%ymm3        # bcc60 <(anonymous namespace)::tables+0x16e0>
+   9c278:	movabs $0xf000f000f000f,%rax
+   9c282:	vperm2i128 $0x0,%ymm1,%ymm1,%ymm0
+   9c288:	mov    %r12,%rdi
+   9c28b:	mov    0x20bdb(%rip),%ebx        # bce6c <(anonymous namespace)::tables+0x18ec>
+   9c291:	vmovdqa -0x95199(%rip),%ymm5        # 7100 <__abi_tag+0x6e04>
+   9c299:	vpshufb %ymm3,%ymm0,%ymm2
+   9c29e:	vpshufb %ymm4,%ymm0,%ymm0
+   9c2a3:	vmovdqa %xmm1,0x20(%r12)
+   9c2aa:	lea    0x1f2cf(%rip),%r13        # bb580 <(anonymous namespace)::tables>
+   9c2b1:	vpor   %ymm2,%ymm0,%ymm0
+   9c2b5:	vmovq  %rax,%xmm2
+   9c2ba:	mov    $0x3,%eax
+   9c2bf:	vpbroadcastq %xmm2,%ymm2
+   9c2c4:	vpsrlw $0x4,%ymm0,%ymm6
+   9c2c9:	vpand  %ymm2,%ymm0,%ymm2
+   9c2cd:	vpshufb %ymm2,%ymm5,%ymm2
+   9c2d2:	vpshufb %ymm6,%ymm5,%ymm5
+   9c2d7:	vpaddw %ymm5,%ymm2,%ymm2
+   9c2db:	vpsrlw $0x8,%ymm0,%ymm6
+   9c2e0:	vmovd  %eax,%xmm5
+   9c2e4:	movslq 0x20b7d(%rip),%rax        # bce68 <(anonymous namespace)::tables+0x18e8>
+   9c2eb:	vpaddw %ymm6,%ymm2,%ymm2
+   9c2ef:	vpbroadcastw %xmm5,%ymm5
+   9c2f4:	vpcmpeqw %ymm5,%ymm2,%ymm2
+   9c2f8:	mov    %rax,%rdx
+   9c2fb:	mov    0x187c(%r13,%rax,4),%esi
+   9c303:	shl    $0x4,%rdx
+   9c307:	vpand  %ymm2,%ymm0,%ymm2
+   9c30b:	vmovdqa %xmm2,%xmm0
+   9c30f:	vextracti128 $0x1,%ymm2,%xmm2
+   9c315:	vpshufb 0x20562(%rip),%xmm0,%xmm6        # bc880 <(anonymous namespace)::tables+0x1300>
+   9c31e:	vpshufd $0x4e,%xmm0,%xmm5
+   9c323:	vpshufb 0x20574(%rip),%xmm5,%xmm7        # bc8a0 <(anonymous namespace)::tables+0x1320>
+   9c32c:	vpshufb 0x2053b(%rip),%xmm5,%xmm5        # bc870 <(anonymous namespace)::tables+0x12f0>
+   9c335:	vpor   %xmm7,%xmm5,%xmm5
+   9c339:	vpor   %xmm6,%xmm5,%xmm5
+   9c33d:	vpandn %xmm1,%xmm5,%xmm5
+   9c341:	vpshufd $0x4e,%xmm2,%xmm1
+   9c346:	vmovdqa %xmm5,0x20(%r12)
+   9c34d:	vpshufb 0x2056a(%rip),%xmm1,%xmm2        # bc8c0 <(anonymous namespace)::tables+0x1340>
+   9c356:	vpshufb 0x20551(%rip),%xmm0,%xmm0        # bc8b0 <(anonymous namespace)::tables+0x1330>
+   9c35f:	vpshufb 0x20528(%rip),%xmm1,%xmm1        # bc890 <(anonymous namespace)::tables+0x1310>
+   9c368:	vpor   %xmm1,%xmm0,%xmm0
+   9c36c:	vpor   %xmm2,%xmm0,%xmm0
+   9c370:	vpandn %xmm5,%xmm0,%xmm0
+   9c374:	vmovdqa %xmm0,0x20(%r12)
+   9c37b:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c381:	vpshufb %ymm3,%ymm0,%ymm3
+   9c386:	vpshufb %ymm4,%ymm0,%ymm0
+   9c38b:	vmovdqa -0x95d03(%rip),%xmm4        # 6690 <__abi_tag+0x6394>
+   9c393:	vpor   %ymm3,%ymm0,%ymm0
+   9c397:	vextracti128 $0x1,%ymm0,-0x80(%rbp)
+   9c39e:	vmovdqa -0x80(%rbp),%xmm6
+   9c3a3:	vpshufd $0x4e,%xmm0,%xmm1
+   9c3a8:	vmovdqa %xmm0,-0x70(%rbp)
+   9c3ad:	vmovdqa %xmm1,-0x60(%rbp)
+   9c3b2:	vmovdqa %xmm6,-0x50(%rbp)
+   9c3b7:	vpor   -0x70(%rbp,%rdx,1),%xmm4,%xmm0
+   9c3bd:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c3c3:	vpshufb 0x208d4(%rip),%ymm0,%ymm1        # bcca0 <(anonymous namespace)::tables+0x1720>
+   9c3cc:	vpshufb 0x208ab(%rip),%ymm0,%ymm0        # bcc80 <(anonymous namespace)::tables+0x1700>
+   9c3d5:	vpor   %ymm1,%ymm0,%ymm0
+   9c3d9:	call   97020 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BoxRestrict<0>((anonymous namespace)::State&, int, Bitvec16x16 const&) [clone .isra.0]>
+   9c3de:	test   %al,%al
+   9c3e0:	je     9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c3e6:	movslq %ebx,%rax
+   9c3e9:	vmovdqa -0x95d61(%rip),%xmm4        # 6690 <__abi_tag+0x6394>
+   9c3f1:	mov    %r12,%rdi
+   9c3f4:	mov    %rax,%rdx
+   9c3f7:	mov    0x187c(%r13,%rax,4),%esi
+   9c3ff:	shl    $0x4,%rdx
+   9c403:	vpor   -0x70(%rbp,%rdx,1),%xmm4,%xmm0
+   9c409:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c40f:	vpshufb 0x20888(%rip),%ymm0,%ymm1        # bcca0 <(anonymous namespace)::tables+0x1720>
+   9c418:	vpshufb 0x2085f(%rip),%ymm0,%ymm0        # bcc80 <(anonymous namespace)::tables+0x1700>
+   9c421:	vpor   %ymm1,%ymm0,%ymm0
+   9c425:	call   97020 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BoxRestrict<0>((anonymous namespace)::State&, int, Bitvec16x16 const&) [clone .isra.0]>
+   9c42a:	test   %al,%al
+   9c42c:	je     9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c432:	vmovdqa -0x80(%rbp),%xmm6
+   9c437:	vpor   -0x95daf(%rip),%xmm6,%xmm0        # 6690 <__abi_tag+0x6394>
+   9c43f:	mov    %r12,%rdi
+   9c442:	mov    0x209bc(%rip),%esi        # bce04 <(anonymous namespace)::tables+0x1884>
+   9c448:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c44e:	vpshufb 0x20849(%rip),%ymm0,%ymm1        # bcca0 <(anonymous namespace)::tables+0x1720>
+   9c457:	vpshufb 0x20820(%rip),%ymm0,%ymm0        # bcc80 <(anonymous namespace)::tables+0x1700>
+   9c460:	vpor   %ymm1,%ymm0,%ymm0
+   9c464:	call   97020 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BoxRestrict<0>((anonymous namespace)::State&, int, Bitvec16x16 const&) [clone .isra.0]>
+   9c469:	test   %al,%al
+   9c46b:	jne    9be27 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x387>
+   9c471:	jmp    9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c476:	cs nopw 0x0(%rax,%rax,1)
+   9c480:	vmovdqa %xmm8,-0x80(%rbp)
+   9c485:	mov    %r13d,%edx
+   9c488:	mov    %r15d,%esi
+   9c48b:	mov    %r12,%rdi
+   9c48e:	vzeroupper
+   9c491:	call   96ad0 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<1>((anonymous namespace)::State&, int, int)>
+   9c496:	test   %al,%al
+   9c498:	je     9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c49e:	mov    %r15d,%edx
+   9c4a1:	mov    %r13d,%esi
+   9c4a4:	mov    %r12,%rdi
+   9c4a7:	call   96580 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BandEliminate<0>((anonymous namespace)::State&, int, int)>
+   9c4ac:	test   %al,%al
+   9c4ae:	je     9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c4b4:	vmovdqa 0x207e4(%rip),%ymm2        # bcca0 <(anonymous namespace)::tables+0x1720>
+   9c4bc:	vmovdqa 0x207bc(%rip),%ymm4        # bcc80 <(anonymous namespace)::tables+0x1700>
+   9c4c4:	vmovdqa -0x95e3c(%rip),%xmm9        # 6690 <__abi_tag+0x6394>
+   9c4cc:	vmovdqa -0x80(%rbp),%xmm8
+   9c4d1:	mov    %r14,%rax
+   9c4d4:	mov    0x1870(%rbx,%r14,4),%esi
+   9c4dc:	mov    %r12,%rdi
+   9c4df:	vmovdqa %xmm8,-0x80(%rbp)
+   9c4e4:	shl    $0x4,%rax
+   9c4e8:	vpor   -0x70(%rbp,%rax,1),%xmm9,%xmm0
+   9c4ee:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c4f4:	vpshufb %ymm2,%ymm0,%ymm2
+   9c4f9:	vpshufb %ymm4,%ymm0,%ymm0
+   9c4fe:	vpor   %ymm2,%ymm0,%ymm0
+   9c502:	call   97020 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BoxRestrict<0>((anonymous namespace)::State&, int, Bitvec16x16 const&) [clone .isra.0]>
+   9c507:	vmovdqa -0x95e7f(%rip),%xmm9        # 6690 <__abi_tag+0x6394>
+   9c50f:	vmovdqa -0x80(%rbp),%xmm8
+   9c514:	test   %al,%al
+   9c516:	je     9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c51c:	vpor   %xmm8,%xmm9,%xmm0
+   9c521:	mov    0x208cd(%rip),%esi        # bcdf4 <(anonymous namespace)::tables+0x1874>
+   9c527:	mov    %r12,%rdi
+   9c52a:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c530:	vpshufb 0x20767(%rip),%ymm0,%ymm1        # bcca0 <(anonymous namespace)::tables+0x1720>
+   9c539:	vpshufb 0x2073e(%rip),%ymm0,%ymm0        # bcc80 <(anonymous namespace)::tables+0x1700>
+   9c542:	vpor   %ymm1,%ymm0,%ymm0
+   9c546:	call   97020 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BoxRestrict<0>((anonymous namespace)::State&, int, Bitvec16x16 const&) [clone .isra.0]>
+   9c54b:	test   %al,%al
+   9c54d:	jne    9bdf2 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x352>
+   9c553:	jmp    9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c558:	vmovdqa 0x206e0(%rip),%ymm4        # bcc40 <(anonymous namespace)::tables+0x16c0>
+   9c560:	vpandn %xmm0,%xmm1,%xmm1
+   9c564:	mov    %r12,%rdi
+   9c567:	vmovdqa 0x206f1(%rip),%ymm3        # bcc60 <(anonymous namespace)::tables+0x16e0>
+   9c56f:	vperm2i128 $0x0,%ymm1,%ymm1,%ymm0
+   9c575:	vmovdqa -0x9547d(%rip),%ymm5        # 7100 <__abi_tag+0x6e04>
+   9c57d:	movabs $0xf000f000f000f,%rax
+   9c587:	vmovdqa %xmm1,0x60(%r12)
+   9c58e:	vpshufb %ymm3,%ymm0,%ymm2
+   9c593:	vpshufb %ymm4,%ymm0,%ymm0
+   9c598:	lea    0x1efe1(%rip),%rbx        # bb580 <(anonymous namespace)::tables>
+   9c59f:	movslq 0x208c2(%rip),%r13        # bce68 <(anonymous namespace)::tables+0x18e8>
+   9c5a6:	vpor   %ymm2,%ymm0,%ymm0
+   9c5aa:	vmovq  %rax,%xmm2
+   9c5af:	mov    $0x3,%eax
+   9c5b4:	vpbroadcastq %xmm2,%ymm2
+   9c5b9:	vpsrlw $0x4,%ymm0,%ymm6
+   9c5be:	vpand  %ymm2,%ymm0,%ymm2
+   9c5c2:	vpshufb %ymm2,%ymm5,%ymm2
+   9c5c7:	vpshufb %ymm6,%ymm5,%ymm5
+   9c5cc:	vpaddw %ymm5,%ymm2,%ymm2
+   9c5d0:	vpsrlw $0x8,%ymm0,%ymm6
+   9c5d5:	vmovd  %eax,%xmm5
+   9c5d9:	movslq 0x20884(%rip),%rax        # bce64 <(anonymous namespace)::tables+0x18e4>
+   9c5e0:	vpaddw %ymm6,%ymm2,%ymm2
+   9c5e4:	vpbroadcastw %xmm5,%ymm5
+   9c5e9:	vpcmpeqw %ymm5,%ymm2,%ymm2
+   9c5ed:	mov    %rax,%rdx
+   9c5f0:	mov    0x1894(%rbx,%rax,4),%esi
+   9c5f7:	shl    $0x4,%rdx
+   9c5fb:	vpand  %ymm2,%ymm0,%ymm2
+   9c5ff:	vmovdqa %xmm2,%xmm0
+   9c603:	vextracti128 $0x1,%ymm2,%xmm2
+   9c609:	vpshufb 0x2026e(%rip),%xmm0,%xmm6        # bc880 <(anonymous namespace)::tables+0x1300>
+   9c612:	vpshufd $0x4e,%xmm0,%xmm5
+   9c617:	vpshufb 0x20280(%rip),%xmm5,%xmm7        # bc8a0 <(anonymous namespace)::tables+0x1320>
+   9c620:	vpshufb 0x20247(%rip),%xmm5,%xmm5        # bc870 <(anonymous namespace)::tables+0x12f0>
+   9c629:	vpor   %xmm7,%xmm5,%xmm5
+   9c62d:	vpor   %xmm6,%xmm5,%xmm5
+   9c631:	vpandn %xmm1,%xmm5,%xmm5
+   9c635:	vpshufd $0x4e,%xmm2,%xmm1
+   9c63a:	vmovdqa %xmm5,0x60(%r12)
+   9c641:	vpshufb 0x20276(%rip),%xmm1,%xmm2        # bc8c0 <(anonymous namespace)::tables+0x1340>
+   9c64a:	vpshufb 0x2025d(%rip),%xmm0,%xmm0        # bc8b0 <(anonymous namespace)::tables+0x1330>
+   9c653:	vpshufb 0x20234(%rip),%xmm1,%xmm1        # bc890 <(anonymous namespace)::tables+0x1310>
+   9c65c:	vpor   %xmm1,%xmm0,%xmm0
+   9c660:	vpor   %xmm2,%xmm0,%xmm0
+   9c664:	vpandn %xmm5,%xmm0,%xmm0
+   9c668:	vmovdqa %xmm0,0x60(%r12)
+   9c66f:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c675:	vpshufb %ymm3,%ymm0,%ymm3
+   9c67a:	vpshufb %ymm4,%ymm0,%ymm0
+   9c67f:	vpor   %ymm3,%ymm0,%ymm0
+   9c683:	vpshufd $0x4e,%xmm0,%xmm4
+   9c688:	vmovdqa %xmm0,-0x70(%rbp)
+   9c68d:	vextracti128 $0x1,%ymm0,-0x50(%rbp)
+   9c694:	vmovdqa %xmm4,-0x60(%rbp)
+   9c699:	vmovdqa %xmm4,-0x80(%rbp)
+   9c69e:	vmovdqa -0x96016(%rip),%xmm4        # 6690 <__abi_tag+0x6394>
+   9c6a6:	vpor   -0x70(%rbp,%rdx,1),%xmm4,%xmm0
+   9c6ac:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c6b2:	vpshufb 0x20625(%rip),%ymm0,%ymm1        # bcce0 <(anonymous namespace)::tables+0x1760>
+   9c6bb:	vpshufb 0x205fc(%rip),%ymm0,%ymm0        # bccc0 <(anonymous namespace)::tables+0x1740>
+   9c6c4:	vpor   %ymm1,%ymm0,%ymm0
+   9c6c8:	call   972d0 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BoxRestrict<1>((anonymous namespace)::State&, int, Bitvec16x16 const&) [clone .isra.0]>
+   9c6cd:	test   %al,%al
+   9c6cf:	je     9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c6d5:	mov    %r13,%rax
+   9c6d8:	vmovdqa -0x96050(%rip),%xmm4        # 6690 <__abi_tag+0x6394>
+   9c6e0:	mov    0x1894(%rbx,%r13,4),%esi
+   9c6e8:	mov    %r12,%rdi
+   9c6eb:	shl    $0x4,%rax
+   9c6ef:	vpor   -0x70(%rbp,%rax,1),%xmm4,%xmm0
+   9c6f5:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c6fb:	vpshufb 0x205dc(%rip),%ymm0,%ymm1        # bcce0 <(anonymous namespace)::tables+0x1760>
+   9c704:	vpshufb 0x205b3(%rip),%ymm0,%ymm0        # bccc0 <(anonymous namespace)::tables+0x1740>
+   9c70d:	vpor   %ymm1,%ymm0,%ymm0
+   9c711:	call   972d0 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BoxRestrict<1>((anonymous namespace)::State&, int, Bitvec16x16 const&) [clone .isra.0]>
+   9c716:	test   %al,%al
+   9c718:	je     9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c71e:	vmovdqa -0x80(%rbp),%xmm4
+   9c723:	vpor   -0x9609b(%rip),%xmm4,%xmm0        # 6690 <__abi_tag+0x6394>
+   9c72b:	mov    %r12,%rdi
+   9c72e:	mov    0x206e4(%rip),%esi        # bce18 <(anonymous namespace)::tables+0x1898>
+   9c734:	vinserti128 $0x1,%xmm0,%ymm0,%ymm0
+   9c73a:	vpshufb 0x2059d(%rip),%ymm0,%ymm1        # bcce0 <(anonymous namespace)::tables+0x1760>
+   9c743:	vpshufb 0x20574(%rip),%ymm0,%ymm0        # bccc0 <(anonymous namespace)::tables+0x1740>
+   9c74c:	vpor   %ymm1,%ymm0,%ymm0
+   9c750:	call   972d0 <bool (anonymous namespace)::SolverDpllTriadSimd<0>::BoxRestrict<1>((anonymous namespace)::State&, int, Bitvec16x16 const&) [clone .isra.0]>
+   9c755:	test   %al,%al
+   9c757:	jne    9be0b <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x36b>
+   9c75d:	jmp    9be41 <(anonymous namespace)::SolverDpllTriadSimd<0>::InitVanillaByBand(char const*, (anonymous namespace)::State&)+0x3a1>
+   9c762:	call   aed10 <__stack_chk_fail@plt>

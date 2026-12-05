@@ -1,0 +1,12 @@
+tdoku_port                 props                              limit=1 status="ok" median_us=1.4214 best_us=1.1815 guesses=2.6032
+f_pr                       props                              limit=1 status="ok" median_us=1.4151 best_us=1.3365 guesses=2.0971
+f_pr_fail1                 props                              limit=1 status="ok" median_us=1.1972 best_us=1.1878 guesses=2.5875
+f_pr_w120f                 props                              limit=1 status="ok" median_us=1.2941 best_us=1.2867 guesses=2.1879
+f_w                        props                              limit=1 status="ok" median_us=1.5936 best_us=1.3386 guesses=2.0010
+f_w_fail1                  props                              limit=1 status="ok" median_us=1.2166 best_us=1.2007 guesses=2.5906
+tdoku_port                 props                              limit=2 status="ok" median_us=1.2828 best_us=1.2525 guesses=2.7591
+f_pr                       props                              limit=2 status="ok" median_us=1.4215 best_us=1.4048 guesses=2.2713
+f_pr_fail1                 props                              limit=2 status="ok" median_us=1.2652 best_us=1.2602 guesses=2.7413
+f_pr_w120f                 props                              limit=2 status="ok" median_us=1.3644 best_us=1.3571 guesses=2.3582
+f_w                        props                              limit=2 status="ok" median_us=1.3796 best_us=1.3738 guesses=2.1703
+f_w_fail1                  props                              limit=2 status="ok" median_us=1.3933 best_us=1.2582 guesses=2.7425

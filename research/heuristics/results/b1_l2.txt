@@ -1,0 +1,7 @@
+tdoku_port                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=50.1946 best_us=49.8699 guesses=62.1363
+f_pr                       puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=35.3610 best_us=32.0220 guesses=33.6717
+f_pr_fail1                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=35.2922 best_us=31.5317 guesses=39.0460
+f_pr_r1f                   puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=35.6823 best_us=34.8976 guesses=37.1253
+f_pr_w120f                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=27.9909 best_us=27.2075 guesses=33.6717
+f_w                        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=31.7766 best_us=29.7230 guesses=37.5867
+f_w_fail1                  puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=34.3156 best_us=32.7800 guesses=42.5380

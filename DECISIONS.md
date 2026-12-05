@@ -1,0 +1,313 @@
+# Decision log
+
+What was tried, the measured effect, and whether it was kept. Newest entries last.
+Unless stated otherwise: machine = 4-vCPU KVM guest, Intel Xeon (family 6 model 173, AVX-512
+F/BW/VL/BITALG/VBMI2/GFNI), rustc 1.97.0, clang 18.1.3; "tuned" = `-C target-cpu=native`,
+"portable" = `-C target-cpu=x86-64-v3`; datasets are tdoku's `data/puzzles*` files at tdoku
+commit af42618. Instruction counts are from callgrind on the portable build (valgrind has no
+AVX-512) and are deterministic; times on this shared machine are not, so decisions that depend
+on a difference under ~10% are made on instruction and node counts, and timing is quoted only
+from same-run pairs.
+
+## D1. Two modes, never mixed (Phase A)
+`limit 1` (first solution) and `limit 2` (uniqueness proof) are separate workloads with
+separate tables. Kept as a harness rule: a row is identified by (solver, dataset, mode, n,
+permutation, build). Reason: tdoku's published tables are limit 2; fastdoku's and
+hydrosudoku's published tables are limit 1; comparing across them is the most common error
+found by the literature scout (`research/literature_scout.md`, section e).
+
+## D2. "Returns the solution" is part of the mode (Phase A)
+Upstream tdoku, hydrosudoku and fastdoku return a solution at limit 2 only if two solutions
+exist; for a puzzle with exactly one solution they return the count and no grid. Our API
+(`solve(puzzle, {limit}) -> {solution, count, nodes}`) needs both. Decision: the harness
+records per row whether the solver returned (and had validated) a solution; rivals are run the
+way their own benchmark binaries run them (count only at limit 2), which favours them; a
+patched upstream tdoku that keeps the first solution (`tdoku_cc_fs`,
+`bench/scripts/patches/tdoku-first-solution.patch`) is also run so the cost of that
+difference is visible.
+
+## D3. Benchmark field widened after the literature scout (Phase A)
+The scout found three 2026 solvers that beat upstream tdoku on some datasets: hydrosudoku
+(567ac27), fastdoku (93250e4) and tdoku PR #14 (e1098a5), all BSD-2-Clause. Decision: all
+three are in the harness (`research/competitors`, `bench/scripts/fetch_competitors.sh`) and
+the bar for any claim is the best of them per dataset, not tdoku alone. Schoku (GPL-3) is
+benchmarked as a black box only and never read for porting.
+
+## D4. Naive lookahead branching: rejected (Phase B, experiment)
+`engine/src/tdoku/lab.rs` (`lab_la{scope}{score}` engines). forum_hardest_1106, limit 2, 375
+puzzles, totals (branch nodes / propagations): tdoku's rule 41,416 / 82,832; probe the
+2-configuration digits of the chosen band 11,141 / 121,262; probe every 2-configuration
+(band, digit) 2,835 / 246,056; probe every option 1,756 / 430,240. Nodes fall up to 23.6x
+but propagations, which is where the time goes, rise 1.46x to 5.2x. Rejected as a branching
+rule; kept as a lab tool. (Cheaper proxies are the heuristics agent's topic.)
+
+## D5. Worklist ("wave") propagation: rejected for search, parked for the root (Phase B)
+Hypothesis: tdoku's recursive message passing revisits boxes and bands with small increments;
+a worklist that alternates "all dirty bands" / "all dirty boxes" with merged messages would do
+fewer unit updates. Prototype: `engine/src/tdoku/wave.rs` (feature `wave`), same state, tables
+and branching rule as the tdoku port.
+
+Finding 1 (correctness of strength): with merged updates the first version searched 5% more
+nodes (43,391 vs 41,416 on 1106, limit 2). Cause, found by walking both search trees in
+lockstep: tdoku's rules are not confluent. A digit that drops from two occurrences in a triad
+clause to none in one merged step never triggers the "occurs once" assertion that tdoku's
+incremental order would have used to reach a contradiction. Adding an explicit test (a digit
+missing from all four lanes of a triad clause is a contradiction) restores parity: 41,415
+nodes. The same test added to tdoku's own order changes nothing (41,416 nodes, box
+iterations 980,682 vs 981,888), so it is not adopted there.
+
+Finding 2 (cost), event counts over the whole run, tdoku port vs wave:
+
+| dataset (limit 2) | band updates | box updates | box loop iterations | instructions | simulated mispredictions |
+|---|---|---|---|---|---|
+| forum_hardest_1106, 375 puzzles | 502,191 vs 492,990 | 601,942 vs 675,380 | 981,888 vs 1,048,957 | 169.4M vs 207.9M (+23%) | 1.03M vs 1.08M |
+| kaggle, first 20,000 | 270,398 vs 224,470 | 449,193 vs 273,136 | 642,508 vs 482,345 | 155.3M vs 138.3M (-11%) | 555K vs 451K |
+| 17_clue, first 10,000 | | | | 189.1M vs 198.8M (+5%) | 1.00M vs 0.83M |
+
+Merging helps the initial cascade from the clues (kaggle: 39% fewer box updates) and hurts
+at search nodes (1106: 12% more box updates): there a decision touches one band, the
+cascade is a narrow chain with nothing to merge, about half of all propagations end in a
+contradiction, and tdoku's depth-first order reaches the contradiction sooner than a
+breadth-first sweep does.
+Decision: rejected as the search-node propagator. Parked as a possible root propagator; it
+is only worth finishing if the band-bitboard front end (D3 rivals; systems/SIMD track) is
+not adopted, because that front end removes the same cost by a larger factor (kaggle 0.80 ->
+about 0.46 µs).
+
+Useful by-product for profiling: on forum_hardest_1106 the tdoku port spends, per branch
+node, 12.1 band updates, 26.1 box messages of which 14.5 do work, and 23.7 box loop
+iterations (1.63 per working box update); about 4,090 instructions and 24.9 simulated
+mispredictions per node; data-cache misses are zero (the state is 480 bytes).
+
+## D6. Profile-guided optimisation of the tdoku port: no measurable effect yet (Phase B)
+`bench/scripts/build_pgo.sh tuned tdoku_port` (instrumented build trained on `bench/data/props`
+only, so no benchmark dataset is in the profile). A/B/A/B/A/B on core 3 under the lock, limit 2,
+best of 15 passes, µs/puzzle, tuned vs tuned+pgo, three interleaved rounds:
+
+| dataset (limit 2) | tuned | tuned + PGO |
+|---|---|---|
+| kaggle, 20,000 | 0.793 / 0.887 / 0.956 | 0.810 / 0.811 / 0.812 |
+| 17_clue, 20,000 | 2.775 / 2.687 / 2.471 | 2.466 / 2.427 / 2.421 |
+| forum_hardest_1106, 375 | 64.34 / 60.49 / 60.40 | 61.19 / 61.36 / 61.01 |
+
+The spread between rounds of the same binary (up to 20% on kaggle) is larger than any
+difference between the binaries; the minima differ by -2% (17_clue), +1% (1106), +2% (kaggle).
+Decision: PGO is not adopted for the port. It is re-tested on the final engine, where the
+front end adds data-dependent branches that a profile can lay out.
+
+## D7. Volume branching (tdoku PR #14) ported to Rust: kept as the hard-set search rule (Phase B)
+`engine/src/tdoku/volume.rs` (feature `volume`, engine `tdoku_volume`): a translation of
+`branch_volume::Choose` and `BranchOnConfig` from tdoku PR #14 (e1098a5, BSD-2) over a 32-byte
+vector type with two backends, AVX2 (`wide_x86.rs`; GFNI and BITALG used when the build has
+them) and WebAssembly simd128 (`wide_wasm.rs`).
+Correctness: every puzzle of all nine datasets plus `mixed` and `props`, both modes
+(3,867,477 puzzles x 2), status ok. Branch nodes per puzzle are identical to the C++ original on
+every dataset compared so far (kaggle 0 / 0, unbiased 0.8239 / 0.8800, 17_clue 0.3118 / 0.3502,
+magictour 3.8382 / 5.0471, forum_hardest_1905 15.6781 / 26.4047 at limit 1 / 2; 1106 at limit
+2: 20,458 nodes in both), in the GFNI build, the plain AVX2 build and the wasm build.
+Effect on branch nodes vs tdoku's rule, limit 2: 1106 110.44 -> 54.55, 1905 62.1 -> 26.4 (full
+file), magictour 8.95 -> 5.05, 17_clue 0.553 -> 0.350.
+Effect on time in wasm (Node 22, simd128, core 3, 1106, 375 puzzles, best of 7 passes through
+the JS `solve()`): limit 1 52.06 -> 49.60 µs, limit 2 94.49 -> 87.84 µs (hydrosudoku compiled
+to wasm32: 51.13 and 148.63; fastdoku: 66.02 and 148.68). The node count halves but the time
+falls 5-7%: in wasm one decision costs about as much as the propagation it saves, because
+each 256-bit operation is two 128-bit ones and the bit-matrix transposes have no GFNI. Native
+timing is in BENCHMARK.md once the machine is quiet.
+Open: (a) the decision is too expensive for easy puzzles (PR #14 is slower than tdoku on
+serg_benchmark and gen_puzzles): adaptive policy, heuristics track; (b) a cheaper wasm
+formulation of the transposes.
+
+## D8. JS boundary: TextEncoder.encodeInto / TextDecoder instead of charCode loops: kept (Phase B)
+`engine/npm/index.mjs` `solve()`. The puzzle string was copied into wasm memory with a
+`charCodeAt` loop and the solution built with `String.fromCharCode`. Replaced by
+`TextEncoder.encodeInto` into a cached view and `TextDecoder.decode`, with the old loop as the
+fallback for input that is not 81 ASCII characters. A/B in one Node 22.23.5 process, same
+wasm module (`tdoku_port`, simd128), kaggle first 20,000, limit 2, core 3 under the lock, 18
+timed passes each, interleaved, median (best) µs/puzzle:
+
+| path | µs/puzzle |
+|---|---|
+| `solve()` before | 2.146 (2.070) |
+| `solve()` after | 1.603 (1.575) |
+| `solveBatch()` (one call for all puzzles, no strings) | 1.402 (1.372) |
+
+The per-call overhead over the batch path falls from 0.74 to 0.20 µs. Kept. It matters more
+once the engine itself is faster: at 0.3 µs of solving, 0.2 µs of boundary is 40% of a call.
+
+## D9. Volume chooser: element masks as constants (Phase B)
+`using_elem(p, e)` was evaluated at run time inside the chooser's inner loop (a `const fn`
+call is not folded unless used in a const context). Replaced by a constant table.
+forum_hardest_1106, limit 2, portable build, callgrind: 144.99M -> 134.59M instructions for
+375 puzzles (-7.2%); tdoku port 170.78M. Per decision the chooser now costs about 1,965
+instructions without GFNI (about 1,300 of them AVX2 operations) against about 4,120 for the
+propagation of one node. Kept.
+
+## D10. Lazy global unit nogoods on top of volume branching: rejected (Phase C follow-up)
+The one survivor of the SAT/CP track (`research/sat_cp/REPORT.md`, idea 1c: a decision literal
+that fails at once for the second time is tested once against the root state and, if it fails
+there, eliminated everywhere; 0.93-0.95x time on forum_hardest_1106 with tdoku's rule) was
+re-implemented inside the `tdoku_volume` engine (gate: 16 nodes, positive literals, threshold
+2) to test the composition its report left open. All answers validated (1106, 1905_11+
+sample, serg, props; both modes).
+
+| dataset, limit 2 | volume | volume + lazy units |
+|---|---|---|
+| forum_hardest_1106, branch nodes/puzzle | 54.555 | 53.229 (-2.4%) |
+| forum_hardest_1106, instructions (callgrind, portable build, 375 puzzles) | 135.01M | 134.65M (-0.27%) |
+| magictour_top1465, instructions | 70.73M | 70.22M (-0.73%) |
+| forum_hardest_1905_11+ (20,000), branch nodes/puzzle | 33.976 | 33.695 (-0.8%) |
+
+With the tree already halved by the volume rule the repeated failures are rarer, as that
+report predicted: under its own 3% kill threshold. Rejected; the code is not kept in the
+engine.
+
+## D11. `apex`: SIMD front end in front of the triad search: kept (Phase B)
+Source: `research/simd/REPORT.md` (ideas 1-3), ported into `engine/src/apex/`. Stage 1 holds
+the candidate cube as per-digit band bitboards in 5 x 256-bit registers (9 x 128-bit in wasm)
+and runs naked/hidden singles and locked candidates for all digits at once, in rounds.
+
+Instructions per puzzle, limit 2, portable build (`-C target-cpu=x86-64-v3`), callgrind:
+
+| dataset | tdoku_port | apex |
+|---|---:|---:|
+| kaggle (20,000) | 7,792 | 2,228 |
+| 17_clue (20,000) | 18,984 | 13,026 |
+| unbiased (20,000) | 18,001 | 14,622 |
+| gen_puzzles (20,000) | 3,260 | 1,892 |
+
+Kept. All of kaggle ends in stage 1 (2.08 rounds on average).
+
+## D12. 256-bit front end by default, also in AVX-512 builds: kept (Phase B)
+A 512-bit front end (3 registers) is 8-12% faster on puzzles it finishes alone, but the
+256-bit search behind it then ran 6-24% slower on this CPU (`research/simd/REPORT.md`
+section 1.8; same binary, same run). The engine uses 256-bit registers on x86-64 in every
+build; `apex_<rule>_z4` selects the 512-bit front end for experiments.
+
+## D13. State injection without re-propagation: kept (Phase B)
+A puzzle the front end cannot finish is handed to the triad search by converting the front
+end's candidate boards into band configurations and box cells (`engine/src/tdoku/inject.rs`)
+instead of initialising the search from the clues again. The injected state is not
+re-propagated: the front end's fixpoint already contains singles and locked candidates.
+This is argued and tested, not proven: the triad state reached this way is slightly weaker
+than tdoku's own fixpoint (0.1-9.6% more nodes, `research/simd/REPORT.md`), and soundness is
+checked by `engine/tests/apex.rs` (18 engine variants x 4 corpora x 2 modes) and by the
+full differential run (D17). Kept: the saved initialisation outweighs the extra nodes on
+every dataset measured (D11 table: 17_clue and unbiased rows are search-bound).
+
+## D14. Stage 2 (bounded search on the front-end state): kept, gate unchanged (Phase B)
+A stuck puzzle with at most 50 undecided cells and at least 6 cells decided beyond the clues
+gets up to 16 guesses propagated by the front end before the triad search is tried. The
+parameters come from `research/simd` and were tuned on the benchmark datasets (in-sample).
+
+Same-run timings, tuned build, n = 20,000 stride sample, best of 5 passes, µs/puzzle
+(scratch run of 2026-12-05 with the always-volume policy, before D15):
+
+| dataset, mode | with stage 2 | without |
+|---|---:|---:|
+| 17_clue, limit 1 | 1.322 | 1.494 |
+| unbiased, limit 1 | 1.241 | 1.570 |
+| unbiased, limit 2 | 1.451 | 1.554 |
+| magictour, limit 1 | 3.894 | 3.781 |
+| 17_clue / magictour / 1106, limit 2 | 1.318 / 5.424 / 41.39 | 1.329 / 5.435 / 41.38 |
+
+Instruction counts point the other way (17_clue limit 2: 13,026 with, 12,201 without), so
+this is a decision by time: the front end's instructions are cheaper than the search's.
+Opening the gate to every stuck puzzle (`apex_rw120_o81_m0`) costs +21% instructions on
+serg (limit 1: 18,153 against 14,961) and was rejected.
+
+## D15. Branching policy: volume rule gated by root weight, else after the first failure: kept (Phase B/C)
+The volume rule (D7) costs about 4x tdoku's rule per decision and only pays where branches
+fail. Candidates were compared by instructions per puzzle (portable build, callgrind,
+limit 2; "weight" = band configurations still possible, 54 solved ... 324 empty):
+
+| policy | 1106 | magictour | serg | gen (20,000) | props | 17_clue (20,000) |
+|---|---:|---:|---:|---:|---:|---:|
+| tdoku's rule always (`apex_cheap`) | 450,543 | 52,356 | 16,512 | 1,559 | 8,545 | 13,151 |
+| volume always (`apex_vol`, before D16) | 354,841 | 48,248 | 26,762 | 1,918 | 10,907 | 13,000 |
+| volume after 1 failed branch (`vf1`) | about 399,000 | - | - | - | - | - |
+| volume after 4 nodes (`vn4`) | about 399,000 | - | - | - | - | - |
+| volume at node weight >= 100 (`w100`) | 358,838 | 47,875 | 20,455 | 1,789 | 9,894 | 12,995 |
+| first 4 nodes or after a failure, weight >= 100 (`a100n4`) | 360,657 | 47,861 | 20,198 | 1,728 | 9,347 | 12,997 |
+| root weight in [120, 150) or after a failure (`rb120x150`) | 401,018 | 48,993 | 17,498 | 1,707 | 9,276 | 12,979 |
+| **root weight >= 120 or after a failure (`rw120`)** | 355,031 | 48,473 | 17,495 | 1,913 | 10,894 | 13,020 |
+
+`rw110` gives serg 22,311; `rw130` / `rw140` give magictour 49,241 / 50,173. Chosen: `rw120`.
+It keeps the volume rule's gain on the hard sets and removes its loss on serg (many solutions,
+3.7-4.1% failed branches). It still pays on gen_puzzles and props, where no root-weight
+threshold separates the puzzles from the hard sets (gen root weights reach 189, above
+1106's 157-169). The branching-heuristics track reached the same rule independently, on
+timings (`research/heuristics/REPORT.md`, idea 3). Caveat: the threshold was chosen on the
+benchmark datasets.
+
+## D16. Smaller-volume arm first on two-configuration digits: kept (Phase C -> B)
+From `research/heuristics/REPORT.md` (idea 4): the two splits of a digit with two
+configurations are the same split, so assert the configuration with the smaller estimated
+volume first. Instructions per puzzle, portable build, callgrind, apex with / without:
+
+| dataset, mode | with | without |
+|---|---:|---:|
+| 1106, limit 1 | 180,758 | 193,748 |
+| 1905_11+ (3,000), limit 1 | 123,676 | 128,827 |
+| magictour, limit 1 | 34,671 | 35,061 |
+| props, limit 2 (multi-solution puzzles) | 10,686 | 10,898 |
+| 1106, limit 2 | 357,641 | 355,143 |
+| 1905_11+ (3,000), limit 2 | 231,080 | 229,544 |
+
+Kept: -4.0% to -6.7% at limit 1 on the hard sets for +0.7% at limit 2 on unique puzzles
+(the chooser stores six more vectors). `tdoku_volume` keeps PR #14's order as the reference.
+
+## D17. Range hints against bounds checks; two machine-word clue loops: kept (Phase C -> B)
+From `research/lang_os/REPORT.md`: the only codegen differences between the Rust port and
+clang's build of the C++ original were bounds checks in the propagation loop and a 128-bit
+clue-mask loop. Four `core::hint::assert_unchecked` range facts (`index_hint!` in
+`engine/src/tdoku/mod.rs`; checked as `debug_assert!` when the test suite runs unoptimised)
+and two 64/32-bit clue loops. Instructions per puzzle, limit 2, portable build, callgrind,
+before -> after:
+
+| dataset | tdoku_port | apex |
+|---|---:|---:|
+| 1106 | 449,385 -> 428,665 (-4.6%) | 357,641 -> 345,281 (-3.5%) |
+| magictour | 50,352 -> 47,858 (-5.0%) | 48,711 -> 47,390 (-2.7%) |
+| serg | 16,946 -> 15,663 (-7.6%) | 17,514 -> 16,899 (-3.5%) |
+| 17_clue (20,000) | 18,984 -> 17,781 (-6.3%) | 13,026 -> 12,985 (-0.3%) |
+| gen_puzzles (20,000) | 3,260 -> 2,688 (-17.5%) | 1,892 -> 1,878 (-0.7%) |
+| kaggle (20,000) | 7,792 -> 7,056 (-9.4%) | 2,228 -> 2,228 (front end only) |
+
+Kept. The language track measured -2.5% to -8.6% time for the same change on `tdoku_port`
+(tuned, limit 2, same-binary A/B). `apex` gains only in its search stage. Not adopted from
+the same report: `-C relocation-model=static` (time gain inside the 1.4% code-layout bias),
+BOLT, alignment flags.
+
+## D18. Rivals compiled to wasm32 by us as browser comparison points (Phase A/C)
+No rival ships a WebAssembly build. To avoid claiming the browser against JavaScript
+packages only, hydrosudoku and fastdoku (both BSD-2-Clause, pinned commits in
+`bench/LICENSES.md`) are compiled unmodified to `wasm32-unknown-unknown` with
+`+simd128,+bulk-memory,+sign-ext,+nontrapping-fptoint` (`bench/scripts/build_rivals_wasm.sh`)
+and driven through the same JS boundary as our package. Caveats recorded with the results:
+the build is ours, not the authors'; on wasm32 both fall back to their scalar band engines
+(they have no simd128 back end); in that configuration they return the solution at limit 2.
+
+## D19. Profile-guided optimisation of `apex`: not adopted (Phase B, re-test promised in D6)
+`bench/scripts/build_pgo.sh tuned apex` (profile from `bench/data/props` only, no benchmark
+dataset). Same sources, tuned vs tuned+PGO, three interleaved process-level rounds on core 3
+under the lock, 20,000-puzzle samples (1106: all 375; serg: all 10,000), best µs/puzzle per
+round; rows in `bench/results/pgo_apex_ab.jsonl`:
+
+| dataset, mode | tuned (3 rounds) | tuned + PGO (3 rounds) | floor PGO ÷ tuned |
+|---|---|---|---:|
+| kaggle, limit 1 | 0.197 / 0.196 / 0.196 | 0.196 / 0.196 / 0.200 | 1.000 |
+| kaggle, limit 2 | 0.195 / 0.196 / 0.198 | 0.195 / 0.194 / 0.197 | 0.998 |
+| 17_clue, limit 1 | 1.231 / 1.140 / 1.160 | 1.125 / 1.131 / 1.125 | 0.986 |
+| 17_clue, limit 2 | 1.355 / 1.251 / 1.280 | 1.253 / 1.248 / 1.205 | 0.963 |
+| forum_hardest_1106, limit 1 | 20.94 / 20.46 / 26.69 | 20.70 / 20.67 / 20.72 | 1.010 |
+| forum_hardest_1106, limit 2 | 41.48 / 41.62 / 53.01 | 43.33 / 41.34 / 41.47 | 0.997 |
+| serg, limit 1 | 1.466 / 1.468 / 1.450 | 1.405 / 1.444 / 2.064 | 0.969 |
+| serg, limit 2 | 1.692 / 1.698 / 1.707 | 1.690 / 1.701 / 2.419 | 0.999 |
+
+Six of eight cells are inside the resolution of the method (1.5% to 3.5%). Two are at its
+edge: 17_clue limit 2 (-3.7%, carried by one PGO round) and serg limit 1 (-3.1%, also one
+round). No cell shows a gain that repeats across rounds beyond the resolution. Decision: not
+adopted. Every published number is from a plain `cargo build --release` with `RUSTFLAGS`
+only, which anyone can reproduce without a training step, and the WebAssembly build has no
+PGO path. If the two edge cells are real, a PGO build is worth at most about 3% on those
+two workloads.
