@@ -14,5 +14,7 @@ default = []
 lab = []
 # Engine under development (worklist propagation); off by default until validated.
 wave = []
+# Volume branching (port of tdoku PR #14), x86-64 AVX2 only for now.
+volume = []
 # Development counters for propagation events (not thread-safe; never in a timed build).
 count = []

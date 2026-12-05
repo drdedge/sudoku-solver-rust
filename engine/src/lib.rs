@@ -36,13 +36,18 @@ pub trait Solver {
 }
 
 /// Names accepted by [`by_name`].
+#[cfg(not(all(feature = "volume", any(all(target_arch = "x86_64", target_feature = "avx2"), all(target_arch = "wasm32", target_feature = "simd128")))))]
 pub const ENGINES: &[&str] = &["faithful", "tdoku_port"];
+#[cfg(all(feature = "volume", any(all(target_arch = "x86_64", target_feature = "avx2"), all(target_arch = "wasm32", target_feature = "simd128"))))]
+pub const ENGINES: &[&str] = &["faithful", "tdoku_port", "tdoku_volume"];
 
 /// Construct an engine by name, so harnesses can swap engines without code changes.
 pub fn by_name(name: &str) -> Option<Box<dyn Solver>> {
     match name {
         "faithful" => Some(Box::new(faithful::Faithful::new())),
         "tdoku_port" => Some(Box::new(tdoku::Tdoku::new())),
+        #[cfg(all(feature = "volume", any(all(target_arch = "x86_64", target_feature = "avx2"), all(target_arch = "wasm32", target_feature = "simd128"))))]
+        "tdoku_volume" => Some(Box::new(tdoku::volume::Volume::new())),
         #[cfg(feature = "wave")]
         "wave" => Some(Box::new(tdoku::wave::Wave::new())),
         #[cfg(feature = "lab")]

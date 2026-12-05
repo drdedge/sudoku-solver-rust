@@ -78,3 +78,41 @@ Useful by-product for profiling: on forum_hardest_1106 the tdoku port spends, pe
 node, 12.1 band updates, 26.1 box messages of which 14.5 do work, and 23.7 box loop
 iterations (1.63 per working box update); about 4,090 instructions and 24.9 simulated
 mispredictions per node; data-cache misses are zero (the state is 480 bytes).
+
+## D6. Profile-guided optimisation of the tdoku port: no measurable effect yet (Phase B)
+`bench/scripts/build_pgo.sh tuned tdoku_port` (instrumented build trained on `bench/data/props`
+only, so no benchmark dataset is in the profile). A/B/A/B/A/B on core 3 under the lock, limit 2,
+best of 15 passes, µs/puzzle, tuned vs tuned+pgo, three interleaved rounds:
+
+| dataset (limit 2) | tuned | tuned + PGO |
+|---|---|---|
+| kaggle, 20,000 | 0.793 / 0.887 / 0.956 | 0.810 / 0.811 / 0.812 |
+| 17_clue, 20,000 | 2.775 / 2.687 / 2.471 | 2.466 / 2.427 / 2.421 |
+| forum_hardest_1106, 375 | 64.34 / 60.49 / 60.40 | 61.19 / 61.36 / 61.01 |
+
+The spread between rounds of the same binary (up to 20% on kaggle) is larger than any
+difference between the binaries; the minima differ by -2% (17_clue), +1% (1106), +2% (kaggle).
+Decision: PGO is not adopted for the port. It is re-tested on the final engine, where the
+front end adds data-dependent branches that a profile can lay out.
+
+## D7. Volume branching (tdoku PR #14) ported to Rust: kept as the hard-set search rule (Phase B)
+`engine/src/tdoku/volume.rs` (feature `volume`, engine `tdoku_volume`): a translation of
+`branch_volume::Choose` and `BranchOnConfig` from tdoku PR #14 (e1098a5, BSD-2) over a 32-byte
+vector type with two backends, AVX2 (`wide_x86.rs`; GFNI and BITALG used when the build has
+them) and WebAssembly simd128 (`wide_wasm.rs`).
+Correctness: every puzzle of all nine datasets plus `mixed` and `props`, both modes
+(4,261,477 puzzles x 2), status ok. Branch nodes per puzzle are identical to the C++ original on
+every dataset compared so far (kaggle 0 / 0, unbiased 0.8239 / 0.8800, 17_clue 0.3118 / 0.3502,
+magictour 3.8382 / 5.0471, forum_hardest_1905 15.6781 / 26.4047 at limit 1 / 2; 1106 at limit
+2: 20,458 nodes in both), in the GFNI build, the plain AVX2 build and the wasm build.
+Effect on branch nodes vs tdoku's rule, limit 2: 1106 110.44 -> 54.55, 1905 62.1 -> 26.4 (full
+file), magictour 8.95 -> 5.05, 17_clue 0.553 -> 0.350.
+Effect on time in wasm (Node 22, simd128, core 3, 1106, 375 puzzles, best of 7 passes through
+the JS `solve()`): limit 1 52.06 -> 49.60 µs, limit 2 94.49 -> 87.84 µs (hydrosudoku compiled
+to wasm32: 51.13 and 148.63; fastdoku: 66.02 and 148.68). The node count halves but the time
+falls 5-7%: in wasm one decision costs about as much as the propagation it saves, because
+each 256-bit operation is two 128-bit ones and the bit-matrix transposes have no GFNI. Native
+timing is in BENCHMARK.md once the machine is quiet.
+Open: (a) the decision is too expensive for easy puzzles (PR #14 is slower than tdoku on
+serg_benchmark and gen_puzzles): adaptive policy, heuristics track; (b) a cheaper wasm
+formulation of the transposes.

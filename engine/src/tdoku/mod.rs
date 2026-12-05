@@ -59,6 +59,14 @@ macro_rules! cnt {
 pub mod lab;
 #[cfg(feature = "wave")]
 pub mod wave;
+#[cfg(all(feature = "volume", target_arch = "x86_64", target_feature = "avx2"))]
+#[path = "wide_x86.rs"]
+mod wide;
+#[cfg(all(feature = "volume", target_arch = "wasm32", target_feature = "simd128"))]
+#[path = "wide_wasm.rs"]
+mod wide;
+#[cfg(all(feature = "volume", any(all(target_arch = "x86_64", target_feature = "avx2"), all(target_arch = "wasm32", target_feature = "simd128"))))]
+pub mod volume;
 
 /// Which vector backend this build of the port uses.
 pub const BACKEND: &str = if cfg!(all(target_arch = "x86_64", target_feature = "avx512bitalg", target_feature = "avx512vl")) {
