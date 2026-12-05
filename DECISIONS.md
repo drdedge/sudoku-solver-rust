@@ -511,3 +511,42 @@ AVX2 flags: kaggle 0.151 / 0.151 vs 0.149 / 0.153 vs 0.187 / 0.185, unbiased 1.1
 1.074 / 1.337 vs 1.053 / 1.304, 17_clue 1.151 / 1.256 vs 1.135 / 1.220 vs 1.082 / 1.181, gen
 0.139 / 0.148 vs 0.125 / 0.135 vs 0.121 / 0.130. Equal to `apex_cm` on kaggle and worse than
 both on the rest. Kept as a variant.
+
+## D37. Clue-count switch between the two front ends (`Config::cm_clues` = 30, token `_cc<n>`): default on x86-64 AVX2 + BMI2 builds
+
+Puzzles with 30 or more clues take the cell-major front end (D36), the rest the packed
+rounds (D32). Reason: D36 wins where naked singles finish the puzzle (kaggle) and D32 wins
+where band logic is needed; the number of clues is the only signal available before any work
+is done. Floors of 3 invocations, limit 1 / 2, µs; `cc0` is the engine without the switch.
+
+| build | dataset | switch (default) | `cc0` (D32 only) | `apex_cm` (D36 only) | sudoku_race |
+|---|---|---:|---:|---:|---:|
+| AVX2 flags | kaggle | 0.149 / 0.152 | 0.183 / 0.187 | 0.151 / 0.150 | 0.162 / 0.149 |
+| AVX2 flags | unbiased | 1.053 / 1.299 | 1.055 / 1.259 | 1.092 / 1.333 | 1.147 / 1.895 |
+| AVX2 flags | 17_clue | 1.095 / 1.190 | 1.096 / 1.193 | 1.132 / 1.228 | |
+| AVX2 flags | serg | 1.103 / 1.311 | 1.065 / 1.232 | 1.092 / 1.304 | 1.157 / 2.233 |
+| AVX2 flags | gen_puzzles | 0.139 / 0.146 | 0.124 / 0.131 | 0.130 / 0.136 | 0.140 / 0.146 |
+| AVX2 flags | mixed | 5.570 / 9.179 | 5.521 / 9.089 | 5.436 / 9.093 | |
+| AVX2 flags | props | 0.918 / 0.995 | 0.881 / 0.989 | 0.894 / 1.011 | |
+| AVX-512 flags | kaggle | 0.131 / 0.130 | 0.167 / 0.165 | 0.128 / 0.127 | 0.139 / 0.124 |
+| AVX-512 flags | unbiased | 0.946 / 1.185 | 0.939 / 1.189 | 0.964 / 1.203 | 1.016 / 1.711 |
+| AVX-512 flags | 17_clue | 0.936 / 1.030 | 0.930 / 1.026 | 0.936 / 1.022 | |
+| AVX-512 flags | serg | 1.048 / 1.259 | 1.000 / 1.222 | 1.046 / 1.256 | 1.124 / 2.074 |
+| AVX-512 flags | gen_puzzles | 0.117 / 0.121 | 0.115 / 0.121 | 0.109 / 0.113 | 0.131 / 0.127 |
+| AVX-512 flags | mixed | 4.908 / 8.235 | 4.893 / 8.228 | 4.902 / 8.241 | |
+| AVX-512 flags | props | 0.778 / 0.861 | 0.770 / 0.843 | 0.805 / 0.858 | |
+
+Gains: kaggle −19% to −22%. Costs: serg +3% to +6% (its puzzles have 34 or 35 clues, like
+kaggle's 29 to 37, so no clue threshold separates them); gen_puzzles with AVX2 flags +12%,
+where the switch is worse than either front end alone. Cause, measured by splitting
+gen_puzzles at 30 clues: its 437,134 puzzles with 30 or more clues are 99.7% invalid and the
+packed rounds refute them in 0.040 µs against 0.054 for the cell-major sweeps (AVX2 flags;
+0.044 against 0.041 with AVX-512 flags), while the cell-major front end is the faster one on
+the 62,866 puzzles below 30 clues (0.706 against 0.739). The switch sends each half the
+slower way. Thresholds 20 and 40 on gen_puzzles: 0.131 and 0.137 (limit 1, AVX2 flags).
+
+Weaknesses, stated: the threshold was chosen on the benchmark datasets (in-sample: kaggle has
+29 to 37 clues, unbiased 21 to 31). Out of sample it is neutral on the mixed corpus (within
+1%) and costs 1% to 4% on the property corpus. Timings taken while a differential test ran on
+another core. Raw rows: scratch only; the benchmark matrix of `bench/results/` supersedes
+them. Not applicable to wasm (the cell-major front end is x86-64 only).
