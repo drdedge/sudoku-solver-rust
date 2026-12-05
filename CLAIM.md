@@ -116,18 +116,19 @@ limit 1 / limit 2. Source: `RESULTS.md` section 1.
 
 | dataset | limit 1, AVX-512 | limit 2, AVX-512 | AVX2 flags | fastest rival | statement allowed |
 |---|---|---|---|---|---|
-| kaggle | 0.38 / 0.38 / 0.39 | 0.41 / 0.39 / 0.41 | 0.50 / 0.53 | fastdoku, hydrosudoku | fastest, 1.9x to 2.6x |
-| unbiased | 0.78 / 0.80 / 0.81 | 0.85 / 0.85 / 0.84 | 1.04 / 1.11 | fastdoku, hydrosudoku | fastest on AVX-512 (15-22%); AVX2: tie / behind |
-| 17_clue | 0.75 / 0.65 / 0.71 | 0.75 / 0.69 / 0.76 | 0.99 / 0.99 | fastdoku, hydrosudoku | fastest on AVX-512 (24-35%); AVX2: tie |
-| magictour | 0.96 / 0.99 / 0.96 | 1.06 / 1.01 / 1.08 | 1.00 / 1.05 | tdoku + PR #14 | limit 1 tie; limit 2 up to 8% behind |
-| forum_hardest_1905 | 0.97 / 0.96 / 0.98 | 1.04 / 1.00 / 1.01 | 0.97 / 1.00 | tdoku + PR #14 | tie |
-| forum_hardest_1905_11+ | 0.95 / 0.95 / 0.97 | 1.01 / 1.01 / 1.01 | 0.95 / 0.99 | tdoku + PR #14 | tie (limit 1: 3-5% ahead) |
-| forum_hardest_1106 | 0.97 / 0.93 / see RESULTS | 0.96 / 0.99 / 0.99 | 0.92 / 1.00 | tdoku + PR #14 | tie; AVX2 limit 1: 8% ahead |
-| serg | 1.08 / 1.08 / 1.06 | 1.10 / 1.15 / 1.10 | 1.25 / 1.30 | fastdoku, hydrosudoku | behind |
-| gen_puzzles | 0.90 / 0.91 / 0.91 | 0.92 / 0.95 / 0.94 | 1.06 / 1.10 | hydrosudoku | 5-10% ahead on AVX-512 (fragile, caveat 3); AVX2: behind |
+| kaggle | 0.38 / 0.38 / 0.37 | 0.41 / 0.39 / 0.40 | 0.50 / 0.53 | fastdoku, hydrosudoku | fastest, 1.9x to 2.7x |
+| unbiased | 0.78 / 0.80 / 0.79 | 0.85 / 0.85 / 0.85 | 1.04 / 1.11 | fastdoku, hydrosudoku | fastest on AVX-512 (15-22%); AVX2: tie / behind |
+| 17_clue | 0.75 / 0.65 / 0.73 | 0.75 / 0.69 / 0.76 | 0.99 / 0.99 | fastdoku, hydrosudoku | fastest on AVX-512 (24-35%); AVX2: tie |
+| magictour | 0.96 / 0.99 / 0.96 | 1.06 / 1.01 / 1.05 | 1.00 / 1.05 | tdoku + PR #14 | limit 1 tie; limit 2 up to 6% behind |
+| forum_hardest_1905 | 0.97 / 0.96 / 0.98 | 1.04 / 1.00 / 1.02 | 0.97 / 1.00 | tdoku + PR #14 | tie |
+| forum_hardest_1905_11+ | 0.95 / 0.95 / 0.95 | 1.01 / 1.01 / 1.00 | 0.95 / 0.99 | tdoku + PR #14 | limit 1: 5% ahead; limit 2: tie |
+| forum_hardest_1106 | 0.97 / 0.93 / 0.92 | 0.96 / 0.99 / 1.01 | 0.92 / 1.00 | tdoku + PR #14 | limit 1: 3-8% ahead; limit 2: tie |
+| serg | 1.08 / 1.08 / 1.08 | 1.10 / 1.15 / 1.11 | 1.25 / 1.30 | fastdoku, hydrosudoku | behind |
+| gen_puzzles | 0.90 / 0.91 / 0.93 | 0.92 / 0.95 / 0.96 | 1.06 / 1.10 | hydrosudoku | 4-10% ahead on AVX-512 (fragile, caveat 3); AVX2: behind |
 
-The larger-sample column was one round when the audit read it; `RESULTS.md` now pools the
-rounds measured since and marks every cell with fewer than three rounds.
+The larger-sample column was one round when the audit read it; it is now the pool of three
+rounds, like the other two (`RESULTS.md` marks any cell with fewer than three rounds; none
+of these has).
 
 ## 4. Browser standing (their time ÷ ours, lowest round median and best pass)
 
@@ -168,7 +169,7 @@ Engineering to win where `apex` is behind or tied:
 - **Uniqueness proof on the hard sets**: node counts already equal PR #14's on three of
   four, so only the cost per node is left: a cheaper volume chooser (about a third of the
   instructions of a node), possibly 512-bit. On magictour, re-propagating the injected
-  state would remove a 13% node surplus, about the size of the 6-8% deficit.
+  state would remove a 13% node surplus, about the size of the 5-6% deficit.
 - **AVX2-only build**: `apex` loses 28-36% from the AVX-512 build to AVX2 flags on the easy
   sets, hydrosudoku nothing. The front end leans on AVX-512VL, BITALG and GFNI and needs
   hand-written AVX2 paths, measured on an AVX2 CPU.
@@ -181,7 +182,7 @@ Engineering to win where `apex` is behind or tied:
 | finding | what was done |
 |---|---|
 | F5 median column divided by the wrong rival | `make_results_md.py` now divides by the rival with the best median and names it when it differs |
-| F6 one-round artefact in the larger-sample table | two more rounds measured and pooled; cells with fewer than three rounds are marked † |
+| F6 one-round artefact in the larger-sample table | two more rounds measured and pooled (the 0.77 the audit flagged on forum_hardest_1106 is 0.92 over three rounds); cells with fewer than three rounds are marked † |
 | F9 README said rivals run as in their own benchmarks | `bench/README.md` now states the string conversion and the missing PGO |
 | F13 wasm correctness thinner than native | full differential of the shipped wasm package in Node added (`bench/scripts/differential_wasm.mjs`): 66 runs, 0 not ok, 7,734,954 validated solves each for `apex` (simd128 build), the tdoku port (simd128 build) and the tdoku port (scalar build); `RESULTS.md` section 7 |
 | F14 commit list incomplete | every commit of every pooled round is listed and checked |
