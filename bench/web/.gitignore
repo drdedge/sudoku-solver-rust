@@ -5,3 +5,5 @@ vendor/node_modules/
 tools/node_modules/
 # copy of engine/npm made by bench/web/run_matrix.mjs so that the benchmark server can serve it
 wasm/own/
+# hydrosudoku + fastdoku built from third_party/ by bench/scripts/build_rivals_wasm.sh
+wasm/rivals.wasm

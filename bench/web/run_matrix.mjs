@@ -51,7 +51,9 @@ const N_MAIN = Number(opt('n', 2000));
 const N_SMALL = Number(opt('n-small', 200));
 const TDOKU = list(opt('tdoku', 'sse2,ssse3,sse41,sse42,avx2'));
 const OWN_WASM = ['rust-wasm-tdoku-port-simd', 'rust-wasm-tdoku-port-nosimd'];
-const MAIN_SOLVERS = opt('main-solvers') ? list(opt('main-solvers')) : ['engine-js', ...OWN_WASM, ...TDOKU.map((v) => `tdoku-${v}`), 'tdoku-sse41-firstsol'];
+// hydrosudoku / fastdoku compiled by us to wasm32 (adapters/_rivalwasm.js); present only after bench/scripts/build_rivals_wasm.sh
+const RIVAL_WASM = fs.existsSync(path.join(HERE, 'wasm/rivals.wasm')) ? ['rival-hydrosudoku-wasm', 'rival-fastdoku-wasm'] : [];
+const MAIN_SOLVERS = opt('main-solvers') ? list(opt('main-solvers')) : ['engine-js', ...OWN_WASM, ...TDOKU.map((v) => `tdoku-${v}`), 'tdoku-sse41-firstsol', ...RIVAL_WASM];
 const COMPETITORS = opt('competitors') ? list(opt('competitors')) : ADAPTERS.filter((a) => a.group === 'competitor').map((a) => a.id);
 const REF_SOLVERS = ['engine-js', 'tdoku-sse41', 'tdoku-sse41-firstsol', 'rust-wasm-tdoku-port-simd'];
 const MAIN_SCHEDULE = { warmup: 3, passes: 10, 'min-warmup-ms': 1200, 'max-warmup-ms': 3000, 'pass-budget-ms': 5000, 'cell-budget-ms': 10000 };

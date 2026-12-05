@@ -54,5 +54,8 @@ export const ADAPTERS = [
   { id: 'rust-wasm-tdoku-port-nosimd', module: 'rust-wasm-tdoku-port-nosimd.js', group: 'own', supportsCount: true, boundaries: ['api', 'batch'], default: false },
   { id: 'rust-wasm-faithful-simd', module: 'rust-wasm-faithful-simd.js', group: 'own', supportsCount: true, boundaries: ['api', 'batch'], default: false },
   { id: 'rust-wasm-faithful-nosimd', module: 'rust-wasm-faithful-nosimd.js', group: 'own', supportsCount: true, boundaries: ['api', 'batch'], default: false },
+  // ---- the 2026 rivals compiled by us to wasm32 (see _rivalwasm.js; bench/scripts/build_rivals_wasm.sh)
+  { id: 'rival-hydrosudoku-wasm', module: 'rival-hydrosudoku-wasm.js', group: 'rival', supportsCount: true, boundaries: ['api', 'batch'], default: false },
+  { id: 'rival-fastdoku-wasm', module: 'rival-fastdoku-wasm.js', group: 'rival', supportsCount: true, boundaries: ['api', 'batch'], default: false },
   // ---- further builds: copy one of the rust-wasm-*.js files / see README.md, then add a line like the ones above
 ];

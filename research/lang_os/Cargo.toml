@@ -15,6 +15,13 @@ publish = false
 sudoku-engine = { path = "../../engine" }
 sbench = { path = "../../bench" }
 
+[features]
+# code-generation experiments on a copy of the port (src/tdoku_var), one feature per change
+v_init = []
+v_split = []
+v_unchecked = []
+v_copy = []
+
 [profile.release]
 opt-level = 3
 lto = "fat"

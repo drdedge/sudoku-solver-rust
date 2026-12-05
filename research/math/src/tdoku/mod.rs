@@ -51,6 +51,8 @@ use crate::{Solver, Stats};
 // experiments can reach the private propagation state without editing engine/.
 pub mod heur;
 pub mod fast;
+// research/math: one more child module (symmetry breaking on unavoidable rectangles).
+pub mod ur;
 
 /// Which vector backend this build of the port uses.
 pub const BACKEND: &str = if cfg!(all(target_arch = "x86_64", target_feature = "avx512bitalg", target_feature = "avx512vl")) {

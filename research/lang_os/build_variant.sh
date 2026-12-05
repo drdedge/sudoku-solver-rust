@@ -9,5 +9,5 @@ T=/home/user/sudoku-solver-rust/target/research-lang_os/var-$name
 flav=native; [ "$cpu" = x86-64-v3 ] && flav=v3
 cd "$here"
 SBENCH_BUILD_TAG="lang_os-$name" SBENCH_FFI_FLAVOUR=$flav RUSTFLAGS="-C target-cpu=$cpu $*" \
-  taskset -c 0-2 cargo build --profile "$profile" --target-dir "$T" >"$here/out/build_$name.log" 2>&1 || { tail -5 "$here/out/build_$name.log" >&2; exit 1; }
+  taskset -c 0-2 cargo build --profile "$profile" --features "${FEATURES:-}" --target-dir "$T" >"$here/out/build_$name.log" 2>&1 || { tail -5 "$here/out/build_$name.log" >&2; exit 1; }
 echo "$T/$profile/lang_os"

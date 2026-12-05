@@ -1,0 +1,5 @@
+VARIANT code-none features='' check: solutions counted: 10107; guesses (28976, 33569)
+tdoku_var puzzles0_kaggle limit2 n=5000 Ir=39048301 Bc=1728827 Bcm=145029 Bi=15000 Bim=0 Ir/puzzle=7809.7
+tdoku_var puzzles2_17_clue limit2 n=5000 Ir=94827885 Bc=4358558 Bcm=509886 Bi=17706 Bim=0 Ir/puzzle=18965.6
+tdoku_var puzzles6_forum_hardest_1106 limit2 n=375 Ir=169416765 Bc=7527344 Bcm=1029966 Bi=42541 Bim=0 Ir/puzzle=451778.0
+tdoku_var puzzles8_gen_puzzles limit2 n=5000 Ir=16285042 Bc=632329 Bcm=32220 Bi=11428 Bim=0 Ir/puzzle=3257.0

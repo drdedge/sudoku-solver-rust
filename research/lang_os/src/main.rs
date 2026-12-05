@@ -1,6 +1,9 @@
 //! lang_os research binary: the Rust port and C++ tdoku (clang++ and g++) behind one harness.
 use sbench::{BenchSolver, Out, Puz};
 
+#[allow(dead_code, unexpected_cfgs)]
+mod tdoku_var;
+
 type TdokuFn = unsafe extern "C" fn(*const u8, usize, u32, *mut u8, *mut usize) -> usize;
 extern "C" {
     fn TdokuSolverDpllTriadSimdClang(p: *const u8, limit: usize, cfg: u32, sol: *mut u8, g: *mut usize) -> usize;
@@ -35,7 +38,7 @@ impl BenchSolver for TdokuCc {
 
 fn main() {
     sbench::cli_main_with(
-        &[],
+        &[("tdoku_var", || Box::new(tdoku_var::Tdoku::new()))],
         &[
             ("tdoku_clang", || Box::new(TdokuCc { f: TdokuSolverDpllTriadSimdClang, cfg: 0, guesses: 0 })),
             ("tdoku_clang_fs", || Box::new(TdokuCc { f: TdokuSolverDpllTriadSimdClang, cfg: 1, guesses: 0 })),

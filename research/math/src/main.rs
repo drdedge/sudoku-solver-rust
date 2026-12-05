@@ -7,6 +7,9 @@
 //!            (a rigorous form of the "unique rectangle" rule that stays correct on
 //!            multi-solution puzzles), applied to a fixpoint after every propagation
 //!   m_ur1    the same, three-solved-corners rule only (the cheapest form)
+//!   vu_td / vu_td_ur1 / vu_td_ur     the same three on a vendored copy of the engine
+//!            (src/tdoku, see src/tdoku/ur.rs): off / fast three-corner rule / reference closure
+//!   vu_vol / vu_vol_ur1 / vu_vol_ur  the same under PR #14's volume rule
 //! Extra subcommands (deterministic measurements, no timing):
 //!   comp     how often the residual problem at a search node splits into independent
 //!            components (#SAT-style component decomposition / caching)
@@ -14,7 +17,10 @@
 //!            (transfer-matrix / dynamic programming over bands)
 use std::collections::HashSet;
 use sudoku_engine::tdoku::lab::LabState;
-use sudoku_engine::{Solver, Stats};
+pub use sudoku_engine::{Solver, Stats};
+#[allow(dead_code, unused_imports, unexpected_cfgs, clippy::all)]
+mod tdoku;
+use tdoku::ur::VolUr;
 
 // ---------------------------------------------------------------------------------------
 // m_base / m_ur
@@ -501,6 +507,12 @@ fn main() {
             ("m_base", || Box::new(Ur::new("m_base", 0))),
             ("m_ur", || Box::new(Ur::new("m_ur", 2))),
             ("m_ur1", || Box::new(Ur::new("m_ur1", 1))),
+            ("vu_td", || Box::new(VolUr::new("vu_td", false, 0))),
+            ("vu_td_ur1", || Box::new(VolUr::new("vu_td_ur1", false, 1))),
+            ("vu_td_ur", || Box::new(VolUr::new("vu_td_ur", false, 2))),
+            ("vu_vol", || Box::new(VolUr::new("vu_vol", true, 0))),
+            ("vu_vol_ur1", || Box::new(VolUr::new("vu_vol_ur1", true, 1))),
+            ("vu_vol_ur", || Box::new(VolUr::new("vu_vol_ur", true, 2))),
         ]),
     }
 }

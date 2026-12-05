@@ -86,7 +86,7 @@
   "totalMemGiB": 15.7
  },
  "project": {
-  "repoHead": "f6c746c34c395ef518576f30323455bf2b540cb5",
+  "repoHead": "31a5ec88e6b2559361c4c70961bfbdfc0ff1c0fb",
   "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
   "emsdkVersion": "7.0.3",
   "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
@@ -4404,6 +4404,401 @@
    },
    "truncatedByHoldBudget": true,
    "unitsCompleted": 10
+  },
+  {
+   "startedAt": "2026-12-05T14:11:38.856Z",
+   "finishedAt": "2026-12-05T14:12:51.659Z",
+   "wallSeconds": 72.803,
+   "argv": [
+    "--browser",
+    "firefox",
+    "--datasets",
+    "puzzles0_kaggle,puzzles2_17_clue,puzzles3_magictour_top1465,puzzles5_forum_hardest_1905_11+,puzzles6_forum_hardest_1106",
+    "--n",
+    "2000",
+    "--boundaries",
+    "api,batch",
+    "--all-n-solvers",
+    "none",
+    "--units-file",
+    "/tmp/sudoku-bench-units-3928.json",
+    "--hold-budget-s",
+    "80",
+    "--timeout-s",
+    "120",
+    "--out",
+    "/home/user/sudoku-solver-rust/bench/results/raw/web_firefox.json",
+    "--merge",
+    "--warmup",
+    "3",
+    "--passes",
+    "10",
+    "--min-warmup-ms",
+    "1200",
+    "--max-warmup-ms",
+    "3000",
+    "--pass-budget-ms",
+    "5000",
+    "--cell-budget-ms",
+    "10000"
+   ],
+   "config": {
+    "datasets": [
+     "puzzles0_kaggle",
+     "puzzles2_17_clue",
+     "puzzles3_magictour_top1465",
+     "puzzles5_forum_hardest_1905_11+",
+     "puzzles6_forum_hardest_1106"
+    ],
+    "nList": [
+     2000
+    ],
+    "allNSolvers": [
+     "none"
+    ],
+    "warmup": 3,
+    "passes": 10,
+    "solvers": [
+     "rust-wasm-tdoku-port-simd",
+     "rust-wasm-tdoku-port-nosimd",
+     "tdoku-sse2",
+     "tdoku-ssse3",
+     "tdoku-sse41",
+     "tdoku-sse42",
+     "tdoku-avx2",
+     "tdoku-sse41-firstsol"
+    ],
+    "limits": [
+     1,
+     2
+    ],
+    "boundaries": [
+     "api",
+     "batch"
+    ],
+    "minPassMs": 50,
+    "minWarmupMs": 1200,
+    "maxWarmupMs": 3000,
+    "passBudgetMs": 5000,
+    "cellBudgetMs": 10000,
+    "initBudgetMs": 30000,
+    "probeMs": 250,
+    "pauseMs": 5,
+    "settleMs": 50,
+    "units": [
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "rust-wasm-tdoku-port-simd",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "rust-wasm-tdoku-port-nosimd",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "rust-wasm-tdoku-port-nosimd",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-sse2",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-sse2",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-ssse3",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-ssse3",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-sse41",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-sse41",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-sse42",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-sse42",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-avx2",
+      "limit": 1
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-avx2",
+      "limit": 2
+     },
+     {
+      "dataset": "puzzles6_forum_hardest_1106",
+      "solver": "tdoku-sse41-firstsol",
+      "limit": 2
+     }
+    ],
+    "holdBudgetMs": 80000,
+    "pruneFailed": false,
+    "failedSolvers": {}
+   },
+   "pageEnv": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0",
+    "crossOriginIsolated": true,
+    "hardwareConcurrency": 4,
+    "sharedArrayBuffer": true,
+    "deviceMemory": null,
+    "language": "en-US",
+    "wasmSimd": true,
+    "pageUrl": "http://127.0.0.1:44981/index.html"
+   },
+   "unknownSolvers": [],
+   "hostAtStart": {
+    "lscpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "lscpuCpus": "4",
+    "lscpuMHz": "4600.00",
+    "lscpuL2": "8 MiB (4 instances)",
+    "lscpuL3": "504 MiB (1 instance)",
+    "hypervisor": "KVM",
+    "cpusAllowedList": "3",
+    "kernel": "6.18.44-fc-v1252",
+    "os": "Ubuntu 24.04.5 LTS",
+    "node": "v22.23.5",
+    "loadavg": [
+     2.05,
+     2.12,
+     2.35
+    ],
+    "totalMemGiB": 15.7
+   },
+   "loadavgAtEnd": [
+    2.08,
+    2.16,
+    2.35
+   ],
+   "project": {
+    "repoHead": "31a5ec88e6b2559361c4c70961bfbdfc0ff1c0fb",
+    "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
+    "emsdkVersion": "7.0.3",
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
+    "wasmManifest": {
+     "tdokuCommit": "af426180dc53aef89b82868e7b3fdfcf42165654",
+     "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce)",
+     "clang": "clang version 24.0.0git (https://github.com/llvm/llvm-project 3a13d53cbb69e6ed4b1c6ddc1eb0d335f6c9add4)",
+     "commonFlags": "-O3 -std=c++17 -DNDEBUG",
+     "linkFlags": "--no-entry -sSTANDALONE_WASM=1 -sEXPORTED_FUNCTIONS=_tdoku_solve,_tdoku_solve_batch,_malloc,_free -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432",
+     "shimSha256": "026b64c81becb81407cafa591dfbf652e7f646e819b66b30ea74734a2ad3dabb",
+     "patchSha256": "a242bea8878a30d55ddce213e226ff4595f5a18d5a95b3345d33bd4fc58b5767",
+     "builds": [
+      {
+       "file": "tdoku_sse2.wasm",
+       "variant": "sse2",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -msse2",
+       "bytes": 54773,
+       "gzipBytes": 11362,
+       "sha256": "76569c06f0ffcc0aa2ab01c46972bb12ab5aafa5935944afc396453cdc2eec5c"
+      },
+      {
+       "file": "tdoku_sse2_firstsol.wasm",
+       "variant": "sse2",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -msse2",
+       "bytes": 54765,
+       "gzipBytes": 11367,
+       "sha256": "c3b4bce25d4ce81636af1ad23d6c5deff7f3d9010fade7698d7b74052759cd46"
+      },
+      {
+       "file": "tdoku_ssse3.wasm",
+       "variant": "ssse3",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -mssse3",
+       "bytes": 43935,
+       "gzipBytes": 10116,
+       "sha256": "59e4a2fa5fa469665248c46690e58c4111da10eeeb7eb254422f3c6a673300b2"
+      },
+      {
+       "file": "tdoku_ssse3_firstsol.wasm",
+       "variant": "ssse3",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -mssse3",
+       "bytes": 43927,
+       "gzipBytes": 10123,
+       "sha256": "c5670a887dd2bb0f7a6010cdf1d8cf381409efc952688e0b2778310e8ebef930"
+      },
+      {
+       "file": "tdoku_sse41.wasm",
+       "variant": "sse41",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -msse4.1",
+       "bytes": 43121,
+       "gzipBytes": 10031,
+       "sha256": "9cce5c6a0e11a002b8b6a226d2f945d301b03238e42d2f8b3b3bbf7c5365c26b"
+      },
+      {
+       "file": "tdoku_sse41_firstsol.wasm",
+       "variant": "sse41",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -msse4.1",
+       "bytes": 43113,
+       "gzipBytes": 10037,
+       "sha256": "b9b9d49aa0403bae26d547dc6bb75cae8002570c225d8f5ddfc2ac350907fca5"
+      },
+      {
+       "file": "tdoku_sse42.wasm",
+       "variant": "sse42",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -msse4.2",
+       "bytes": 43017,
+       "gzipBytes": 10020,
+       "sha256": "d94da9ade79c74888257466b3f5688d84ef845fa47b41ac167c76b652fa73590"
+      },
+      {
+       "file": "tdoku_sse42_firstsol.wasm",
+       "variant": "sse42",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -msse4.2",
+       "bytes": 43009,
+       "gzipBytes": 10024,
+       "sha256": "7961d59a43ffdcd4adf882c42685b3869cbec0e837836356b2a522925972b321"
+      },
+      {
+       "file": "tdoku_avx.wasm",
+       "variant": "avx",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -mavx",
+       "bytes": 43017,
+       "gzipBytes": 10018,
+       "sha256": "d94da9ade79c74888257466b3f5688d84ef845fa47b41ac167c76b652fa73590"
+      },
+      {
+       "file": "tdoku_avx_firstsol.wasm",
+       "variant": "avx",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -mavx",
+       "bytes": 43009,
+       "gzipBytes": 10022,
+       "sha256": "7961d59a43ffdcd4adf882c42685b3869cbec0e837836356b2a522925972b321"
+      },
+      {
+       "file": "tdoku_avx2.wasm",
+       "variant": "avx2",
+       "flavour": "pristine",
+       "built": true,
+       "archFlags": "-msimd128 -mavx2",
+       "bytes": 39461,
+       "gzipBytes": 10225,
+       "sha256": "a5f084c30fd69c55afb753ca4053d87d643c3a64c44e9bbf206a32e683f4a2d6"
+      },
+      {
+       "file": "tdoku_avx2_firstsol.wasm",
+       "variant": "avx2",
+       "flavour": "firstsol",
+       "built": true,
+       "archFlags": "-msimd128 -mavx2",
+       "bytes": 39453,
+       "gzipBytes": 10233,
+       "sha256": "7ecc6dd9c28633e68fcbcba7e5d2e7f8e2e73a4a05adc21a135685189f32c7fb"
+      }
+     ]
+    },
+    "engineJsSha256": "442ccebd1c81c9801da0f597455edf02be4b7ff6e4bdab7bba0c4a008bdf879c",
+    "refSha256": [
+     "f9b8ed0ffb9b9cd44055ac4d431a4bce84698c7306fce71c86f2050934e752fb  puzzles0_kaggle.sol",
+     "d47f40fb265632b3eb6ba0fbd82c5261c0a228e275d5747d520acda5de76c1cf  puzzles2_17_clue.sol",
+     "755e70e620fb276bbbcf229d5ec20b04af5126ffa7d399cd1fffde46036e83f6  puzzles3_magictour_top1465.sol",
+     "e475757bd01ea19b2ee6812a5cc3c7844d100cce5180e8f0fb585ec9ccec1972  puzzles5_forum_hardest_1905_11+.sol",
+     "9f456753bdc309eaba536de05634e59d7487103e7372a188261e61fdf8b012de  puzzles6_forum_hardest_1106.sol"
+    ],
+    "harnessSha256": {
+     "index.html": "37657ce910412a8a1173a88e56b58d0e163cd641916778e6164443270b32357e",
+     "main.js": "bb9e4f8fa91cb7d45625849586cf371851b7c0611dd5942ef695abcc113a9b02",
+     "worker.js": "166abb7da7b7a65ea79db1109a5cd7a1bcbbcd65823b15973197549c79d14cd0",
+     "lib/passes.js": "c68cb9a614246f3053cce2a81202aef82cdd3e91c599a11fc86515788d70700a",
+     "lib/units.js": "e4b9ea4f32150fd1006d73f64a00380cd4307b7004c09d38c6bb58446c7695f2",
+     "run.mjs": "f566667ebc18fa4becd8d3ec1608e38daeace571829549f9c68c657042cfe9b6",
+     "run_matrix.mjs": "6129e22a51edf27013a5b0634a7f16b7b335d85080e4e93af4a65a74cee48b8e",
+     "adapters/_competitor.js": "99d182a7e06ada9c56e2f7afaf40df4a57a1c71ad8476b6a24a19ff353b97e43",
+     "adapters/_rustwasm.js": "6a27e370811e562401eacdc7c4fd59dd388dd3405d3c483c3e5cc1179274e051",
+     "adapters/_tdoku.js": "56b74cb02c49c40390735fa4189ed238c7d5ed50d346e5bb942c038fbc0ba9a8",
+     "adapters/algorithm-ts-sudoku.js": "a5de4e7e2dece04222826ed7f2c7c8349b0e6bb8c99556eea9e3ba34ca17d3eb",
+     "adapters/cedwards036-sudoku-solver.js": "2beb3af9bf9c676e25da4ccbbfa77829bc23f500a083aa40d232dfd37efc9534",
+     "adapters/chamodanethra-sudoku-solver-wasm.js": "0463b354c9cfd2030b338333d82c862be8bcaaf762c308b49d65f592e282eef0",
+     "adapters/edracoon-sudoku-solver-wasm.js": "3a589b07eb4d4015630fe1987af91ecb66d72ea54cb37e7b5bd2602dd117f97b",
+     "adapters/engine-js.js": "aeaed8699a2e16b8c33cb2cbe4e49e8ddd6fce2f829c1bb56c070d107bade14a",
+     "adapters/fast-sudoku-solver.js": "ef53e768b345637a388601eaeef36c83c9bb42e6e332ca7d01167c7135736101",
+     "adapters/forfuns-sudoku.js": "8712c744350152e1c83582a08804f51c53d3ee390a6b55ea2640eb5004783d52",
+     "adapters/index.js": "b598104c4432b7e0f40593e3cddef5752953cbdd6d645be82dfdf505db3775ba",
+     "adapters/jons-sudoku-solver.js": "7ff82edd04fb083918f5f553a9ceb59ebc383ffabed2bcb4a05d09ea2acb8850",
+     "adapters/js-sudoku-solver.js": "8aa068d96ca5d3a790f229eb15fed2176e786ad9e764209de42a91894b2ab4e6",
+     "adapters/lisudoku-solver.js": "7ba4c23143d0f766cd163c2551e5eaad82ea43f463da33904d1b272449acd6c6",
+     "adapters/lulek1410-sudokudlx.js": "97d9257903131753b2729fbb226828b27d60eadc69ebff7b0da210839b17a497",
+     "adapters/mattflow-sudoku-solver.js": "cc672af4fd03472626f2c75fbffdff6625df5bac83c5edccc293b9f1304dec7e",
+     "adapters/openzeloku.js": "596e2d09af1cab1c45b59287d4bad7f8476ceed3d4416f09ea1768228f70b4e1",
+     "adapters/pyroth-sodo.js": "e1ed62db63d8b927854aead27b4100ab0035963fbf3ca48cefbc7d4275b2c58e",
+     "adapters/qqwing.js": "f8dbd8215adf3ac35ca92698894fdbbf1f78ccb05716f045a04d61b2dff742ee",
+     "adapters/rust-sudoku-solver.js": "49e3f93563890c396b1b024eec87ad426018efff89a34b33e7e5a4f0e2e7bbde",
+     "adapters/rust-wasm-faithful-nosimd.js": "ea9f5cb893ef5c9e5ec3f1a88e42eebc2543e3c191052ac2b7d283bb8ca53d64",
+     "adapters/rust-wasm-faithful-simd.js": "d156cba5f02ada7b44f354cf3d79d2acba9a1c4b084e824c0a26e896475cedaa",
+     "adapters/rust-wasm-tdoku-port-nosimd.js": "85bb779550a42c2271e1717fdf037a2eba126f2350ece689283736fbfa8e6fb9",
+     "adapters/rust-wasm-tdoku-port-simd.js": "46d1ca6235a151d7d441996e7584de8c93b733fddc1d9ea2e498e8e83ca5e74d",
+     "adapters/rustoku-wasm.js": "89ede7b72039c42f1281d11d170b5d3dedb3ddc66b69dda222d1ed3f4306c91e",
+     "adapters/sudogame.js": "fbf034acc975539428a831f82107dc2720a2ff5b4ff1df6318e6f7efcb7f7663",
+     "adapters/sudoku-core-solve.js": "e3852e88e602da7edd6ff6eea391060845be2177ba0ebedf32824f623a408f99",
+     "adapters/sudoku-core.js": "2530d283ed411f197a4d68b794a718b04d60eabe84e76078c9415cf73add7ec9",
+     "adapters/sudoku-dlx.js": "8f27c3a23c944826db6f023c3872b198dd791bb799e4d63b66cf4d76dbbf631b",
+     "adapters/sudoku-multi-solver.js": "27095c4bf9ec3b090eb5bb21fabb14332de4078f574eeedc4f3279bed024cf6d",
+     "adapters/sudoku-rust.js": "bb79c7b4e7616b6889559d822c25fb74ea59bbbc85fa2a94e236e7e012978c78",
+     "adapters/sudoku-umd.js": "aa29919f208c84b5e566bc753463b1e35ad17b493cf952a11b69e0c632d397e4",
+     "adapters/sudoku-vision-solver.js": "8420c6d3d99949a2bd9fb9ac794626f07262ba48952c863b8599703770f44620",
+     "adapters/sudoku.js": "1df96aaa44cd31099eb45296138fb9f28438d01044982d05f87990d71a65469a",
+     "adapters/sudokublitz.js": "7a3a50696c1d50ed01e6ed442c89f568bf6596ca822b413b88639c56bc7e27a6",
+     "adapters/tdoku-avx-firstsol.js": "fcdc9daa0f08d6af586efde4fb7802a0afbde95b3aa32b2df33096606afd07a2",
+     "adapters/tdoku-avx.js": "c21ec852cf3e3e3be849f789b84b48cd5f129d741e613ba8c3f8edef53eaf7e5",
+     "adapters/tdoku-avx2-firstsol.js": "db288d331e219eeafbfdef32d167a453f8069503a697b719bc169885a02a2096",
+     "adapters/tdoku-avx2.js": "666d97406a12ad71ddcce19f886539413744b916998964b75fcc507af4ac0a7b",
+     "adapters/tdoku-sse2-firstsol.js": "a594e10ed1a8300379037a4ec60de55ad4af171aea320dd59d68f8b7eab4febc",
+     "adapters/tdoku-sse2.js": "5fee35cd5ea498da19391db15932055f192edaccb41f5427e5f31c452d1792a9",
+     "adapters/tdoku-sse41-firstsol.js": "a317722c686cd9884d5a26c921dadfadb7c0de4a2000a656a40aae2dba939ce8",
+     "adapters/tdoku-sse41.js": "4069ce0bd656d11a11d52fa61c31ea6c138953c0ff0441db52ff3f6513db1e95",
+     "adapters/tdoku-sse42-firstsol.js": "d27365b7f5235e7cdd066cadefa0a94194bb0516cb5cd777dd94593726decdf5",
+     "adapters/tdoku-sse42.js": "1510462db68fa13fbf25a5446de80d8e4bcc5277279c4d380fc7e296eb853c3d",
+     "adapters/tdoku-ssse3-firstsol.js": "6be6e4b675b206541967d83211f992eb5f77fa3285a38a43d77a65b705f3f708",
+     "adapters/tdoku-ssse3.js": "be16b7520baf5964f3e21f68dc4a8ed34bc7a27a9e9d4a45df46ad800acf5d6a",
+     "adapters/your-own-sudoku-engine.js": "42622bd17e73b2106ce5350454b30e19ad06e93ea70e5fb919f1e5e4d59d815c"
+    }
+   },
+   "truncatedByHoldBudget": true,
+   "unitsCompleted": 12
   }
  ],
  "results": [
@@ -42923,6 +43318,6276 @@
    },
    "run": 6,
    "date": "2026-12-05T14:08:00.688Z"
+  },
+  {
+   "solver": "rust-wasm-tdoku-port-simd",
+   "group": "own",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "api",
+   "n": 375,
+   "id": "rust-wasm-tdoku-port-simd",
+   "label": "sudoku-engine-wasm (ours, Rust \"tdoku_port\", simd128)",
+   "version": "engine/npm (sha256 in adapterNotes)",
+   "licence": "project (MIT AND BSD-2-Clause)",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "sudoku_engine.simd.wasm",
+    "wasmBytes": 55017,
+    "wasmSha256": "3a2fdeaaf56d336179b2d41c27e3d3754efc31e6400d7fdb94247ac7191996bb",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 23,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 169.89999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 129.03999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 161.41999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 155.36,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 95.22000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 47.87999999999988,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.559999999999945,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 44.11999999999989,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 44.680000000000064,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 48.01999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 48.460000000000036,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 45,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 47.25999999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 48.54000000000019,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 44.919999999999845,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 43.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 44.72000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.700000000000045,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 43.23999999999978,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 44.180000000000064,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 43.680000000000064,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 43.399999999999864,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 42.72000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 47.27999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 44.5,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 43.039999999999964,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 43.179999999999836,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 44.19999999999982,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 44.399999999999636,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 43.30000000000018,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 43.779999999999745,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 44.460000000000036,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 112.22
+   },
+   "validation": {
+    "passesValidated": 33,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1561.3399999999997,
+   "warmupConverged": true,
+   "cellMs": 2339.7200000000003,
+   "medianUsPerPuzzle": 117.30666666666608,
+   "bestUsPerPuzzle": 113.92000000000007,
+   "worstUsPerPuzzle": 126.07999999999993,
+   "puzzlesPerSecMedian": 8524.66469652198,
+   "puzzlesPerSecBest": 8778.089887640444,
+   "timedSpread": 0.10365992270970603,
+   "repsFinal": 1,
+   "timedPassMsMedian": 43.98999999999978,
+   "firstPassWithin10pct": 6,
+   "warmupPassesNeeded": 15,
+   "warmupSolvesNeeded": 6000,
+   "warmupMsNeeded": 1323.2,
+   "firstPassOverMedian": 3.8622414185042246,
+   "lastWarmupOverMedian": 0.986587860877474,
+   "initMs": 17.84,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "sudoku_engine.simd.wasm",
+    "wasmBytes": 55017,
+    "wasmSha256": "3a2fdeaaf56d336179b2d41c27e3d3754efc31e6400d7fdb94247ac7191996bb",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "rust-wasm-tdoku-port-simd",
+   "group": "own",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "batch",
+   "n": 375,
+   "id": "rust-wasm-tdoku-port-simd",
+   "label": "sudoku-engine-wasm (ours, Rust \"tdoku_port\", simd128)",
+   "version": "engine/npm (sha256 in adapterNotes)",
+   "licence": "project (MIT AND BSD-2-Clause)",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "sudoku_engine.simd.wasm",
+    "wasmBytes": 55017,
+    "wasmSha256": "3a2fdeaaf56d336179b2d41c27e3d3754efc31e6400d7fdb94247ac7191996bb",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 36,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 64.08,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.64,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 44.19999999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.04000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.04000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 119.75999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.96000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.67999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 72.0200000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 73.62,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.9799999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.04000000000008,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.5,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 90.09999999999991,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.04000000000019,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 95.33999999999992,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 89.03999999999996,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.87999999999988,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.2800000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 72.70000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 72.40000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 94.45999999999981,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 90.68000000000006,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 93.73999999999978,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 94.24000000000024,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.09999999999991,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 91.44000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 94.82000000000016,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 91.48000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.61999999999989,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 73,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.61999999999989,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.55999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 94.42000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.57999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.32000000000016,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 81.15999999999985,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 78.7800000000002,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 75.81999999999971,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 89.86000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 73.86000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 72.46000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 72.5600000000004,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 72.40000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 72.40000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 74.11999999999989,
+     "reps": 2
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 46,
+    "checkedPerPass": 375,
+    "what": "sum of counts + every solution"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "batchZeroCopy": false,
+   "warmupMs": 3027.42,
+   "warmupConverged": false,
+   "cellMs": 4050.7400000000002,
+   "medianUsPerPuzzle": 98.65333333333334,
+   "bestUsPerPuzzle": 96.53333333333345,
+   "worstUsPerPuzzle": 119.8133333333335,
+   "puzzlesPerSecMedian": 10136.504933099068,
+   "puzzlesPerSecBest": 10359.116022099435,
+   "timedSpread": 0.23597783484254686,
+   "repsFinal": 2,
+   "timedPassMsMedian": 73.99000000000001,
+   "firstPassWithin10pct": 6,
+   "warmupPassesNeeded": 36,
+   "warmupSolvesNeeded": 25875,
+   "warmupMsNeeded": 3027.42,
+   "firstPassOverMedian": 1.7321259629679686,
+   "lastWarmupOverMedian": 1.1125827814569558,
+   "initMs": 17.259999999999998,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "sudoku_engine.simd.wasm",
+    "wasmBytes": 55017,
+    "wasmSha256": "3a2fdeaaf56d336179b2d41c27e3d3754efc31e6400d7fdb94247ac7191996bb",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "rust-wasm-tdoku-port-nosimd",
+   "group": "own",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 375,
+   "id": "rust-wasm-tdoku-port-nosimd",
+   "label": "sudoku-engine-wasm (ours, Rust \"tdoku_port\", scalar)",
+   "version": "engine/npm (sha256 in adapterNotes)",
+   "licence": "project (MIT AND BSD-2-Clause)",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "sudoku_engine.nosimd.wasm",
+    "wasmBytes": 63902,
+    "wasmSha256": "9d953ed5585bd37f555725f69d75817a9bce4c2ac4a23afa24febc744f77a974",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 45,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 142.26,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.42000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 58.47999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 53.74000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.80000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.91999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 53.07999999999993,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.379999999999995,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 54.319999999999936,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.98000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.22000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.440000000000055,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 48.74000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.399999999999864,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 53.40000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.92000000000007,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.62000000000012,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 61.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.680000000000064,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.960000000000036,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 65,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.54000000000019,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.59999999999991,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.72000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.25999999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.299999999999955,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.22000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 53.72000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.659999999999854,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 55.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.159999999999854,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.40000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.440000000000055,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.36000000000013,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.42000000000007,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.68000000000029,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.24000000000024,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.26000000000022,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.75999999999976,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.539999999999964,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.440000000000055,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.18000000000029,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 50.86000000000013,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 50.31999999999971,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 50.039999999999964,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 49.279999999999745,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 49.73999999999978,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 53.039999999999964,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 49.86000000000013,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 50.29999999999973,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 49.83999999999969,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 53.30000000000018,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 72.01999999999998,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 82.62
+   },
+   "validation": {
+    "passesValidated": 55,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 2482.5200000000013,
+   "warmupConverged": true,
+   "cellMs": 3393.78,
+   "medianUsPerPuzzle": 133.78666666666624,
+   "bestUsPerPuzzle": 131.41333333333264,
+   "worstUsPerPuzzle": 192.05333333333328,
+   "puzzlesPerSecMedian": 7474.58640621888,
+   "puzzlesPerSecBest": 7609.577922077962,
+   "timedSpread": 0.45325891967311766,
+   "repsFinal": 1,
+   "timedPassMsMedian": 50.169999999999845,
+   "firstPassWithin10pct": 3,
+   "warmupPassesNeeded": 32,
+   "warmupSolvesNeeded": 12375,
+   "warmupMsNeeded": 1908.4,
+   "firstPassOverMedian": 2.8355590990631945,
+   "lastWarmupOverMedian": 1.0137532389874484,
+   "initMs": 13.540000000000001,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "sudoku_engine.nosimd.wasm",
+    "wasmBytes": 63902,
+    "wasmSha256": "9d953ed5585bd37f555725f69d75817a9bce4c2ac4a23afa24febc744f77a974",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "rust-wasm-tdoku-port-nosimd",
+   "group": "own",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "batch",
+   "n": 375,
+   "id": "rust-wasm-tdoku-port-nosimd",
+   "label": "sudoku-engine-wasm (ours, Rust \"tdoku_port\", scalar)",
+   "version": "engine/npm (sha256 in adapterNotes)",
+   "licence": "project (MIT AND BSD-2-Clause)",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "sudoku_engine.nosimd.wasm",
+    "wasmBytes": 63902,
+    "wasmSha256": "9d953ed5585bd37f555725f69d75817a9bce4c2ac4a23afa24febc744f77a974",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 13,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 58.86,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 48.52000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 108.62,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 98.98000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.66000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 99.38,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 98.68000000000006,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 101.60000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 100.22000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 98.75999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 99.80000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.25999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 100.39999999999986,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 132.51999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 102.41999999999985,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 98.81999999999994,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 100.91999999999985,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 104.27999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 115.03999999999996,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 99.38000000000011,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 99.40000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 106.96000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 112.51999999999998,
+     "reps": 2
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 23,
+    "checkedPerPass": 375,
+    "what": "sum of counts + every solution"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "batchZeroCopy": false,
+   "warmupMs": 1208.74,
+   "warmupConverged": true,
+   "cellMs": 2406.42,
+   "medianUsPerPuzzle": 137.79999999999987,
+   "bestUsPerPuzzle": 131.75999999999993,
+   "worstUsPerPuzzle": 176.6933333333333,
+   "puzzlesPerSecMedian": 7256.894049346886,
+   "puzzlesPerSecBest": 7589.556769884643,
+   "timedSpread": 0.326076439283987,
+   "repsFinal": 2,
+   "timedPassMsMedian": 103.34999999999991,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 1,
+   "warmupSolvesNeeded": 375,
+   "warmupMsNeeded": 58.86,
+   "firstPassOverMedian": 1.1390420899854874,
+   "lastWarmupOverMedian": 0.9714562167392353,
+   "initMs": 12.06,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "sudoku_engine.nosimd.wasm",
+    "wasmBytes": 63902,
+    "wasmSha256": "9d953ed5585bd37f555725f69d75817a9bce4c2ac4a23afa24febc744f77a974",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "rust-wasm-tdoku-port-nosimd",
+   "group": "own",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "api",
+   "n": 375,
+   "id": "rust-wasm-tdoku-port-nosimd",
+   "label": "sudoku-engine-wasm (ours, Rust \"tdoku_port\", scalar)",
+   "version": "engine/npm (sha256 in adapterNotes)",
+   "licence": "project (MIT AND BSD-2-Clause)",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "sudoku_engine.nosimd.wasm",
+    "wasmBytes": 63902,
+    "wasmSha256": "9d953ed5585bd37f555725f69d75817a9bce4c2ac4a23afa24febc744f77a974",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 14,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 94.11999999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 91.15999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 93.66000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 92.03999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 94.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 100.03999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 93.10000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.19999999999993,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 146.77999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 93.29999999999995,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 91.3599999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 90.37999999999988,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 92.09999999999991,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 91.87999999999988,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 93.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 110.22000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 90.44000000000005,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 114.1400000000001,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 90.3599999999999,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 91.09999999999991,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 90.40000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 95.44000000000005,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 91,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 90.34000000000015,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 105.24
+   },
+   "validation": {
+    "passesValidated": 24,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1361.6399999999994,
+   "warmupConverged": true,
+   "cellMs": 2557.34,
+   "medianUsPerPuzzle": 242.7999999999999,
+   "bestUsPerPuzzle": 240.90666666666706,
+   "worstUsPerPuzzle": 304.3733333333336,
+   "puzzlesPerSecMedian": 4118.61614497529,
+   "puzzlesPerSecBest": 4150.985167146329,
+   "timedSpread": 0.261394838001098,
+   "repsFinal": 1,
+   "timedPassMsMedian": 91.04999999999995,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 9,
+   "warmupSolvesNeeded": 3750,
+   "warmupMsNeeded": 1007.8599999999999,
+   "firstPassOverMedian": 1.0337177375068647,
+   "lastWarmupOverMedian": 1.0091158704008778,
+   "initMs": 11.52,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "sudoku_engine.nosimd.wasm",
+    "wasmBytes": 63902,
+    "wasmSha256": "9d953ed5585bd37f555725f69d75817a9bce4c2ac4a23afa24febc744f77a974",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "rust-wasm-tdoku-port-nosimd",
+   "group": "own",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "batch",
+   "n": 375,
+   "id": "rust-wasm-tdoku-port-nosimd",
+   "label": "sudoku-engine-wasm (ours, Rust \"tdoku_port\", scalar)",
+   "version": "engine/npm (sha256 in adapterNotes)",
+   "licence": "project (MIT AND BSD-2-Clause)",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "sudoku_engine.nosimd.wasm",
+    "wasmBytes": 63902,
+    "wasmSha256": "9d953ed5585bd37f555725f69d75817a9bce4c2ac4a23afa24febc744f77a974",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 20,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 107.64,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 90.84,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 91.97999999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 117.38,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 152.06,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 110.78000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 130.88,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.27999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.36000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 123.62000000000012,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 93.69999999999982,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 95.1400000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 93.6400000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 92.6400000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.42000000000007,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 90.27999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 89.84000000000015,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 89.3599999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 90.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 89.90000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 104.80000000000018,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 89.59999999999991,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 129.25999999999976,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 90.32000000000016,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 89.82000000000016,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 89.65999999999985,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 89.90000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 90.05999999999995,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 89.44000000000005,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 90.08000000000038,
+     "reps": 1
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 30,
+    "checkedPerPass": 375,
+    "what": "sum of counts + every solution"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "batchZeroCopy": false,
+   "warmupMs": 2053.26,
+   "warmupConverged": true,
+   "cellMs": 3170.46,
+   "medianUsPerPuzzle": 239.94666666666672,
+   "bestUsPerPuzzle": 238.50666666666683,
+   "worstUsPerPuzzle": 344.6933333333327,
+   "puzzlesPerSecMedian": 4167.5927983996435,
+   "puzzlesPerSecBest": 4192.7549194991025,
+   "timedSpread": 0.44254278728606017,
+   "repsFinal": 1,
+   "timedPassMsMedian": 89.98000000000002,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 10,
+   "warmupSolvesNeeded": 3750,
+   "warmupMsNeeded": 1131.8200000000002,
+   "firstPassOverMedian": 1.1962658368526338,
+   "lastWarmupOverMedian": 0.9991109135363422,
+   "initMs": 12.120000000000001,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "sudoku_engine.nosimd.wasm",
+    "wasmBytes": 63902,
+    "wasmSha256": "9d953ed5585bd37f555725f69d75817a9bce4c2ac4a23afa24febc744f77a974",
+    "indexMjsSha256": "57464eca5bb2898d8437134d229075098005864c797cd299ad5808317aed26a4",
+    "engines": [
+     "faithful",
+     "tdoku_port"
+    ],
+    "packageDefaultEngine": "faithful",
+    "engineUsed": "tdoku_port"
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse2",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-sse2",
+   "label": "tdoku wasm sse2",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse2.wasm",
+    "archFlags": "-msimd128 -msse2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 185,
+     "fromCharCodeApply": 395,
+     "concat": 530
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 24,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 71.2,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.66,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 66.1,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.73999999999995,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 59.72000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.860000000000014,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.680000000000064,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.60000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.039999999999964,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.72000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.819999999999936,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.700000000000045,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.83999999999992,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.95999999999992,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 53.500000000000114,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.22000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.13999999999987,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 55.659999999999854,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.059999999999945,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.16000000000008,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.74000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.86000000000013,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.74000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 52.180000000000064,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 52.580000000000155,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.960000000000036,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 52.340000000000146,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.680000000000064,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.59999999999991,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.72000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.63999999999987,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.66000000000008,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.63999999999987,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 56.580000000000005
+   },
+   "validation": {
+    "passesValidated": 34,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1305.72,
+   "warmupConverged": true,
+   "cellMs": 2065.4399999999996,
+   "medianUsPerPuzzle": 137.8666666666668,
+   "bestUsPerPuzzle": 137.59999999999977,
+   "worstUsPerPuzzle": 140.21333333333374,
+   "puzzlesPerSecMedian": 7253.384912959375,
+   "puzzlesPerSecBest": 7267.441860465128,
+   "timedSpread": 0.018955512572538444,
+   "repsFinal": 1,
+   "timedPassMsMedian": 51.700000000000045,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 5,
+   "warmupSolvesNeeded": 2250,
+   "warmupMsNeeded": 371,
+   "firstPassOverMedian": 1.3771760154738866,
+   "lastWarmupOverMedian": 1.000773694390715,
+   "initMs": 22.82,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse2.wasm",
+    "archFlags": "-msimd128 -msse2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 185,
+     "fromCharCodeApply": 395,
+     "concat": 530
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse2",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-sse2",
+   "label": "tdoku wasm sse2",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse2.wasm",
+    "archFlags": "-msimd128 -msse2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 215,
+     "fromCharCodeApply": 405,
+     "concat": 395
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 38,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 64.44,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 57.55999999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 53.94,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 61.56,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.920000000000016,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.660000000000025,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.660000000000025,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 53.00000000000006,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.58000000000004,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.65999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.95999999999992,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.780000000000086,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.04000000000008,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.700000000000045,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.620000000000005,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.69999999999993,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 53.100000000000136,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.92000000000007,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.5,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.1400000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 61.680000000000064,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.159999999999854,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.27999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.899999999999864,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 55.36000000000013,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.24000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.7800000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.92000000000007,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.819999999999936,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 60.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 55.799999999999955,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 54.83999999999992,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 59.16000000000008,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 52.5,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.68000000000029,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.559999999999945,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.63999999999987,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 51.58000000000038,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.559999999999945,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.539999999999964,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.399999999999636,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.559999999999945,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.460000000000036,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 51.80000000000018,
+     "reps": 1
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 48,
+    "checkedPerPass": 375,
+    "what": "sum of counts + every solution"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 2041.820000000001,
+   "warmupConverged": true,
+   "cellMs": 2815.7599999999998,
+   "medianUsPerPuzzle": 137.33333333333331,
+   "bestUsPerPuzzle": 137.0666666666657,
+   "worstUsPerPuzzle": 138.1333333333338,
+   "puzzlesPerSecMedian": 7281.553398058253,
+   "puzzlesPerSecBest": 7295.719844358028,
+   "timedSpread": 0.007766990291272664,
+   "repsFinal": 1,
+   "timedPassMsMedian": 51.5,
+   "firstPassWithin10pct": 2,
+   "warmupPassesNeeded": 33,
+   "warmupSolvesNeeded": 12375,
+   "warmupMsNeeded": 1782.8600000000006,
+   "firstPassOverMedian": 1.2512621359223304,
+   "lastWarmupOverMedian": 1.0015533980582598,
+   "initMs": 23.119999999999997,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse2.wasm",
+    "archFlags": "-msimd128 -msse2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 215,
+     "fromCharCodeApply": 405,
+     "concat": 395
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse2",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-sse2",
+   "label": "tdoku wasm sse2",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse2.wasm",
+    "archFlags": "-msimd128 -msse2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 175,
+     "fromCharCodeApply": 375,
+     "concat": 605
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 14,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 97.04000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 101.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 102.89999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.03999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.42000000000007,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.12,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.10000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 99.13999999999999,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 101.10000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.98000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.16000000000008,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.18000000000006,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.17999999999984,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 96.5,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 96.32000000000016,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 96.98000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 98.03999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 96.46000000000004,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 97.18000000000029,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 99.81999999999971,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 97.34000000000015,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 97.24000000000024,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 97.46000000000004,
+     "reps": 1
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 104.20000000000002
+   },
+   "validation": {
+    "passesValidated": 24,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass (count only: solver returns no solution in this mode)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "warmupMs": 1370.3600000000001,
+   "warmupConverged": true,
+   "cellMs": 2579,
+   "medianUsPerPuzzle": 259.22666666666737,
+   "bestUsPerPuzzle": 256.85333333333375,
+   "worstUsPerPuzzle": 266.1866666666659,
+   "puzzlesPerSecMedian": 3857.6278160682955,
+   "puzzlesPerSecBest": 3893.272425249163,
+   "timedSpread": 0.036004526283299414,
+   "repsFinal": 1,
+   "timedPassMsMedian": 97.21000000000026,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 375,
+   "warmupMsNeeded": 104.20000000000002,
+   "firstPassOverMedian": 0.9982512087233798,
+   "lastWarmupOverMedian": 0.9996913897747102,
+   "initMs": 23.4,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse2.wasm",
+    "archFlags": "-msimd128 -msse2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 175,
+     "fromCharCodeApply": 375,
+     "concat": 605
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse2",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-sse2",
+   "label": "tdoku wasm sse2",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse2.wasm",
+    "archFlags": "-msimd128 -msse2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 170,
+     "fromCharCodeApply": 340,
+     "concat": 585
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 28,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 1,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 102.56,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.62,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 139.7,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 98.68,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 115.61999999999995,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 121.40000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 116.82000000000005,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 101.12,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 100.24000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 104.33999999999992,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 114.20000000000005,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 105.40000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 122.51999999999998,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.98000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.5,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.40000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.05999999999995,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 104.81999999999994,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 120.86000000000013,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 100.0600000000004,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 114.76000000000022,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 121.98000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.18000000000029,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.27999999999975,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.23999999999978,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 98,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.48000000000002,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 96.66000000000031,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 96.2199999999998,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 96.13999999999987,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 99.90000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 97.03999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 97.20000000000027,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 103.65999999999985,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 118.90000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 120.40000000000009,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 107.05999999999949,
+     "reps": 1
+    },
+    {
+     "phase": "timed",
+     "ms": 99.72000000000025,
+     "reps": 1
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 38,
+    "checkedPerPass": 375,
+    "what": "sum of counts (count only, no solutions written)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 2976.480000000001,
+   "warmupConverged": true,
+   "cellMs": 4220.48,
+   "medianUsPerPuzzle": 266.1600000000004,
+   "bestUsPerPuzzle": 256.373333333333,
+   "worstUsPerPuzzle": 321.0666666666669,
+   "puzzlesPerSecMedian": 3757.138563270207,
+   "puzzlesPerSecBest": 3900.5616808820523,
+   "timedSpread": 0.24306181745316274,
+   "repsFinal": 1,
+   "timedPassMsMedian": 99.81000000000017,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 22,
+   "warmupSolvesNeeded": 8250,
+   "warmupMsNeeded": 2388.640000000001,
+   "firstPassOverMedian": 1.02755234946398,
+   "lastWarmupOverMedian": 0.9684400360685316,
+   "initMs": 24.480000000000004,
+   "timerResolutionUs": 19.999999999527063,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse2.wasm",
+    "archFlags": "-msimd128 -msse2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 170,
+     "fromCharCodeApply": 340,
+     "concat": 585
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-ssse3",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-ssse3",
+   "label": "tdoku wasm ssse3",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_ssse3.wasm",
+    "archFlags": "-msimd128 -mssse3",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 180,
+     "fromCharCodeApply": 365,
+     "concat": 540
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 31,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 3,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 25.799999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 69.44,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.01999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 68.33999999999997,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 72.03999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 66.25999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 66.80000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.13999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.48000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 68.44000000000005,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.51999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.360000000000014,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 83.98000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.25999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.58000000000015,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 73.72000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.29999999999995,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 70.32000000000016,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.68000000000006,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.94000000000005,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.82000000000016,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.16000000000008,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.48000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.25999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.10000000000014,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.24000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.36000000000013,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.20000000000027,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.59999999999991,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.5,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.33999999999969,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.38000000000011,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.559999999999945,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.75999999999976,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 66.11999999999989,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 69.15999999999985,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 83.92000000000007,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 74.07999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 77.64000000000033,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 65.24000000000024,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 64.87999999999965,
+     "reps": 3
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 25.1
+   },
+   "validation": {
+    "passesValidated": 41,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 2114.480000000001,
+   "warmupConverged": true,
+   "cellMs": 3055.4,
+   "medianUsPerPuzzle": 58.38222222222227,
+   "bestUsPerPuzzle": 56.33777777777787,
+   "worstUsPerPuzzle": 74.59555555555562,
+   "puzzlesPerSecMedian": 17128.50182704018,
+   "puzzlesPerSecBest": 17750.078889239478,
+   "timedSpread": 0.31272838002435976,
+   "repsFinal": 3,
+   "timedPassMsMedian": 65.68000000000006,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 24,
+   "warmupSolvesNeeded": 26625,
+   "warmupMsNeeded": 1682.2400000000005,
+   "firstPassOverMedian": 1.1784409257003645,
+   "lastWarmupOverMedian": 0.964372716199751,
+   "initMs": 26.46,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_ssse3.wasm",
+    "archFlags": "-msimd128 -mssse3",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 180,
+     "fromCharCodeApply": 365,
+     "concat": 540
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-ssse3",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-ssse3",
+   "label": "tdoku wasm ssse3",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_ssse3.wasm",
+    "archFlags": "-msimd128 -mssse3",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 305,
+     "fromCharCodeApply": 575,
+     "concat": 705
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 28,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 34.06,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 59.17999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 59.31999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 45.140000000000015,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 48.38000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 49.18000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.460000000000036,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 43.68000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.5,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.940000000000055,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 41.860000000000014,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.54000000000008,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.95999999999992,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.40000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.34000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.15999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.25999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.24000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.639999999999986,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 43.200000000000045,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.460000000000036,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.13999999999987,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.700000000000045,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.059999999999945,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.75999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 43.460000000000036,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.5,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 42.299999999999955,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 42.200000000000045,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 42.36000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 42.63999999999987,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 41.960000000000036,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 42.36000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 42.01999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 41.86000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 42.180000000000064,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 41.899999999999864,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 42.200000000000045,
+     "reps": 2
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 38,
+    "checkedPerPass": 375,
+    "what": "sum of counts + every solution"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 1231.8200000000002,
+   "warmupConverged": true,
+   "cellMs": 1863.46,
+   "medianUsPerPuzzle": 56.2533333333334,
+   "bestUsPerPuzzle": 55.81333333333351,
+   "worstUsPerPuzzle": 56.85333333333316,
+   "puzzlesPerSecMedian": 17776.72434226118,
+   "puzzlesPerSecBest": 17916.865742952643,
+   "timedSpread": 0.01848779331594542,
+   "repsFinal": 2,
+   "timedPassMsMedian": 42.190000000000055,
+   "firstPassWithin10pct": 3,
+   "warmupPassesNeeded": 6,
+   "warmupSolvesNeeded": 4125,
+   "warmupMsNeeded": 295.2600000000001,
+   "firstPassOverMedian": 1.6146006162597752,
+   "lastWarmupOverMedian": 1.0026072529035295,
+   "initMs": 28.94,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_ssse3.wasm",
+    "archFlags": "-msimd128 -mssse3",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 305,
+     "fromCharCodeApply": 575,
+     "concat": 705
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-ssse3",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-ssse3",
+   "label": "tdoku wasm ssse3",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_ssse3.wasm",
+    "archFlags": "-msimd128 -mssse3",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 175,
+     "fromCharCodeApply": 345,
+     "concat": 395
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 16,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 39.38000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.18,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.94,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.10000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.08000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.34000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.01999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 83.94000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.22000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.48000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.42000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.55999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.31999999999994,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.15999999999985,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.51999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.27999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 78.36000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 78.98000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 79.63999999999987,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 79.55999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 78.57999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 79.01999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.53999999999996,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.45999999999981,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 81.86000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 89.05999999999995,
+     "reps": 2
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 44
+   },
+   "validation": {
+    "passesValidated": 26,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass (count only: solver returns no solution in this mode)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "warmupMs": 1239.9399999999998,
+   "warmupConverged": true,
+   "cellMs": 2226.2400000000002,
+   "medianUsPerPuzzle": 105.33333333333334,
+   "bestUsPerPuzzle": 103.27999999999975,
+   "worstUsPerPuzzle": 118.74666666666658,
+   "puzzlesPerSecMedian": 9493.670886075948,
+   "puzzlesPerSecBest": 9682.416731216135,
+   "timedSpread": 0.1468354430379763,
+   "repsFinal": 2,
+   "timedPassMsMedian": 79,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 2,
+   "warmupSolvesNeeded": 1500,
+   "warmupMsNeeded": 171.56,
+   "firstPassOverMedian": 0.9969620253164557,
+   "lastWarmupOverMedian": 0.9908860759493666,
+   "initMs": 24.76,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_ssse3.wasm",
+    "archFlags": "-msimd128 -mssse3",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 175,
+     "fromCharCodeApply": 345,
+     "concat": 395
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-ssse3",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-ssse3",
+   "label": "tdoku wasm ssse3",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_ssse3.wasm",
+    "archFlags": "-msimd128 -mssse3",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 200,
+     "fromCharCodeApply": 355,
+     "concat": 425
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 16,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 42.620000000000005,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.26,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 83.79999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.72000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.48000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.27999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.23999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.38,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.05999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.46000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.32000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.17999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.03999999999996,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.16000000000008,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.77999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.25999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 80.68000000000006,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 85.74000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 87.41999999999985,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 79.24000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 81.61999999999989,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.18000000000006,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 100.77999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 95.76000000000022,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 78.48000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.69999999999982,
+     "reps": 2
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 26,
+    "checkedPerPass": 375,
+    "what": "sum of counts (count only, no solutions written)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 1217.04,
+   "warmupConverged": true,
+   "cellMs": 2204.2200000000003,
+   "medianUsPerPuzzle": 108.19999999999996,
+   "bestUsPerPuzzle": 102.90666666666674,
+   "worstUsPerPuzzle": 134.3733333333333,
+   "puzzlesPerSecMedian": 9242.144177449172,
+   "puzzlesPerSecBest": 9717.543405027203,
+   "timedSpread": 0.2908194701170664,
+   "repsFinal": 2,
+   "timedPassMsMedian": 81.14999999999998,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 0,
+   "warmupMsNeeded": 0,
+   "firstPassOverMedian": 1.0504004929143567,
+   "lastWarmupOverMedian": 0.9520640788662971,
+   "initMs": 23.860000000000003,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_ssse3.wasm",
+    "archFlags": "-msimd128 -mssse3",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 200,
+     "fromCharCodeApply": 355,
+     "concat": 425
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse41",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-sse41",
+   "label": "tdoku wasm sse41",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse41.wasm",
+    "archFlags": "-msimd128 -msse4.1",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 200,
+     "fromCharCodeApply": 390,
+     "concat": 370
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 45,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 3,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 22.040000000000006,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.2,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 72.56,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.38,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 73.51999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.62,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.099999999999966,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.41999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.60000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.82000000000005,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.34000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.700000000000045,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.940000000000055,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.059999999999945,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.41999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.2199999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.3599999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 66.75999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.69999999999982,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 66.68000000000006,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.25999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.01999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.81999999999994,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.47999999999979,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.5,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.12000000000012,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.8599999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.65999999999985,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 89.60000000000014,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.75999999999976,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.59999999999991,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 83.73999999999978,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.36000000000013,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.320000000000164,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.31999999999971,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 73.03999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.36000000000013,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.19999999999982,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 70.26000000000022,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 66.2199999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.53999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.61999999999989,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.54000000000042,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.53999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 68.63999999999987,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 69.15999999999985,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 66.59999999999991,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.31999999999971,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 64.65999999999985,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.559999999999945,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.11999999999989,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.23999999999978,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.90000000000009,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.820000000000164,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.679999999999836,
+     "reps": 3
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 24.659999999999997
+   },
+   "validation": {
+    "passesValidated": 55,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 3040.819999999999,
+   "warmupConverged": false,
+   "cellMs": 4004.34,
+   "medianUsPerPuzzle": 56.24888888888866,
+   "bestUsPerPuzzle": 55.71555555555541,
+   "worstUsPerPuzzle": 61.475555555555424,
+   "puzzlesPerSecMedian": 17778.128950695394,
+   "puzzlesPerSecBest": 17948.30887045314,
+   "timedSpread": 0.1024020227560057,
+   "repsFinal": 3,
+   "timedPassMsMedian": 63.279999999999745,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 43,
+   "warmupSolvesNeeded": 48000,
+   "warmupMsNeeded": 2929.299999999999,
+   "firstPassOverMedian": 1.0448798988622043,
+   "lastWarmupOverMedian": 1.0847029077117596,
+   "initMs": 21.3,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse41.wasm",
+    "archFlags": "-msimd128 -msse4.1",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 200,
+     "fromCharCodeApply": 390,
+     "concat": 370
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse41",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-sse41",
+   "label": "tdoku wasm sse41",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse41.wasm",
+    "archFlags": "-msimd128 -msse4.1",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 160,
+     "fromCharCodeApply": 370,
+     "concat": 365
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 27,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 3,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 24.559999999999995,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.94,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.860000000000014,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.44,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.89999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 61.94,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.57999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.440000000000055,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.24000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.74000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.39999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.33999999999992,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.10000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 74.84000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.17999999999995,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 69.81999999999994,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.61999999999989,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.100000000000136,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.539999999999964,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.22000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 73.66000000000008,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.1400000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.940000000000055,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.51999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.68000000000006,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.88000000000011,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 65.07999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 66.5,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 64.07999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.460000000000036,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.24000000000024,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 61.92000000000007,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.7199999999998,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.57999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.98000000000002,
+     "reps": 3
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 37,
+    "checkedPerPass": 375,
+    "what": "sum of counts + every solution"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 1704.6200000000003,
+   "warmupConverged": true,
+   "cellMs": 2541.5800000000004,
+   "medianUsPerPuzzle": 55.99111111111112,
+   "bestUsPerPuzzle": 55.04000000000006,
+   "worstUsPerPuzzle": 59.111111111111114,
+   "puzzlesPerSecMedian": 17859.97777424988,
+   "puzzlesPerSecBest": 18168.60465116277,
+   "timedSpread": 0.07270995396094511,
+   "repsFinal": 3,
+   "timedPassMsMedian": 62.99000000000001,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 21,
+   "warmupSolvesNeeded": 22875,
+   "warmupMsNeeded": 1321.46,
+   "firstPassOverMedian": 1.169709477694872,
+   "lastWarmupOverMedian": 1.0319098269566598,
+   "initMs": 23.44,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse41.wasm",
+    "archFlags": "-msimd128 -msse4.1",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 160,
+     "fromCharCodeApply": 370,
+     "concat": 365
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse41",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-sse41",
+   "label": "tdoku wasm sse41",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse41.wasm",
+    "archFlags": "-msimd128 -msse4.1",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 170,
+     "fromCharCodeApply": 360,
+     "concat": 415
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 27,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 39.78,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.32000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.18,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.76000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.75999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.99999999999994,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.22000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.62,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.06000000000006,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.24000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.79999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.19999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 86.33999999999992,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 100.75999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.2199999999998,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.67999999999984,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.82000000000016,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.10000000000014,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 83,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.42000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.96000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.29999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.38000000000011,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.86000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.79999999999973,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.46000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.07999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.94000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 82.65999999999985,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.22000000000025,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.2800000000002,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 79.15999999999985,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.7199999999998,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.09999999999991,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.92000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.94000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 97.2199999999998,
+     "reps": 2
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 43.419999999999995
+   },
+   "validation": {
+    "passesValidated": 37,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass (count only: solver returns no solution in this mode)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "warmupMs": 2132.12,
+   "warmupConverged": true,
+   "cellMs": 3171.62,
+   "medianUsPerPuzzle": 102.88000000000011,
+   "bestUsPerPuzzle": 102.29333333333307,
+   "worstUsPerPuzzle": 129.62666666666638,
+   "puzzlesPerSecMedian": 9720.062208398123,
+   "puzzlesPerSecBest": 9775.808133472392,
+   "timedSpread": 0.26568170036288186,
+   "repsFinal": 2,
+   "timedPassMsMedian": 77.16000000000008,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 15,
+   "warmupSolvesNeeded": 11250,
+   "warmupMsNeeded": 1223.6799999999996,
+   "firstPassOverMedian": 1.031104199066873,
+   "lastWarmupOverMedian": 0.9989631933644356,
+   "initMs": 23.440000000000005,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse41.wasm",
+    "archFlags": "-msimd128 -msse4.1",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 170,
+     "fromCharCodeApply": 360,
+     "concat": 415
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse41",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-sse41",
+   "label": "tdoku wasm sse41",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse41.wasm",
+    "archFlags": "-msimd128 -msse4.1",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 175,
+     "fromCharCodeApply": 365,
+     "concat": 400
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 30,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 41.24000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.64,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.80000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.25999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.54000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.84000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.33999999999992,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 100.82000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 90.70000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 97.13999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.29999999999995,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 103.48000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.27999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.92000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 154.57999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 98.25999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.31999999999994,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.58000000000015,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.42000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.82000000000016,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.57999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.87999999999988,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.92000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.38000000000011,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.15999999999985,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.07999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.30000000000018,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.46000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.68000000000029,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.70000000000027,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 78.27999999999975,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.13999999999987,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.40000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.69999999999982,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.81999999999971,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.77999999999975,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.76000000000022,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.90000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 92.01999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 101.42000000000007,
+     "reps": 2
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 40,
+    "checkedPerPass": 375,
+    "what": "sum of counts (count only, no solutions written)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 2522.420000000001,
+   "warmupConverged": true,
+   "cellMs": 3549.68,
+   "medianUsPerPuzzle": 103.02666666666664,
+   "bestUsPerPuzzle": 102.34666666666696,
+   "worstUsPerPuzzle": 135.22666666666677,
+   "puzzlesPerSecMedian": 9706.224925585611,
+   "puzzlesPerSecBest": 9770.713913496584,
+   "timedSpread": 0.31914067555325304,
+   "repsFinal": 2,
+   "timedPassMsMedian": 77.26999999999998,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 16,
+   "warmupSolvesNeeded": 11625,
+   "warmupMsNeeded": 1408.14,
+   "firstPassOverMedian": 1.0674259091497351,
+   "lastWarmupOverMedian": 1.018506535524787,
+   "initMs": 23.86,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse41.wasm",
+    "archFlags": "-msimd128 -msse4.1",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 175,
+     "fromCharCodeApply": 365,
+     "concat": 400
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse42",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-sse42",
+   "label": "tdoku wasm sse42",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse42.wasm",
+    "archFlags": "-msimd128 -msse4.2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 305,
+     "fromCharCodeApply": 530,
+     "concat": 585
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 16,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 3,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 29.10000000000001,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.64,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.22,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.880000000000024,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.56,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 66.65999999999997,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.69999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 86.51999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.83999999999992,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 86.12,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 86.20000000000005,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.19999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.51999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 86.46000000000004,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.07999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.72000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 82.22000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 85.70000000000005,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 74.46000000000004,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 104.20000000000005,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.6400000000001,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.200000000000045,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.93999999999983,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 70.98000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.72000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 66.7199999999998,
+     "reps": 3
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 33.03999999999999
+   },
+   "validation": {
+    "passesValidated": 26,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1208.4199999999998,
+   "warmupConverged": true,
+   "cellMs": 2126.36,
+   "medianUsPerPuzzle": 61.19999999999992,
+   "bestUsPerPuzzle": 55.751111111111136,
+   "worstUsPerPuzzle": 92.62222222222226,
+   "puzzlesPerSecMedian": 16339.869281045774,
+   "puzzlesPerSecBest": 17936.86224489795,
+   "timedSpread": 0.6024691358024702,
+   "repsFinal": 3,
+   "timedPassMsMedian": 68.84999999999991,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 16,
+   "warmupSolvesNeeded": 17625,
+   "warmupMsNeeded": 1241.4599999999998,
+   "firstPassOverMedian": 1.2679738562091525,
+   "lastWarmupOverMedian": 1.2450254175744393,
+   "initMs": 34.7,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse42.wasm",
+    "archFlags": "-msimd128 -msse4.2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 305,
+     "fromCharCodeApply": 530,
+     "concat": 585
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse42",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-sse42",
+   "label": "tdoku wasm sse42",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse42.wasm",
+    "archFlags": "-msimd128 -msse4.2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 195,
+     "fromCharCodeApply": 330,
+     "concat": 415
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 42,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 3,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 24.200000000000003,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.52000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.74000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.20000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.58000000000004,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.879999999999995,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.90000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 75.49999999999994,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.51999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.72000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.40000000000009,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.65999999999997,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.58000000000004,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.38,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 69.38,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.51999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.25999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.57999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.36000000000013,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.26000000000022,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.960000000000036,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.98000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.77999999999997,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.840000000000146,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.25999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 68.72000000000003,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.74000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.98000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 70.27999999999997,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.57999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 71.22000000000025,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.24000000000024,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.159999999999854,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.600000000000364,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.940000000000055,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.03999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.16000000000031,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 61.7800000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 61.63999999999987,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 61.76000000000022,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.2800000000002,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.14000000000033,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.179999999999836,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 65.12000000000035,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 66.40000000000009,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.120000000000346,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 61.960000000000036,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.57999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.38000000000011,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.5,
+     "reps": 3
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 52,
+    "checkedPerPass": 375,
+    "what": "sum of counts + every solution"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 2682.0800000000017,
+   "warmupConverged": true,
+   "cellMs": 3592.1800000000003,
+   "medianUsPerPuzzle": 55.35999999999998,
+   "bestUsPerPuzzle": 55.07555555555559,
+   "worstUsPerPuzzle": 59.0222222222223,
+   "puzzlesPerSecMedian": 18063.58381502891,
+   "puzzlesPerSecBest": 18156.87540348611,
+   "timedSpread": 0.07129094412331484,
+   "repsFinal": 3,
+   "timedPassMsMedian": 62.27999999999997,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 32,
+   "warmupSolvesNeeded": 35250,
+   "warmupMsNeeded": 2055.4800000000005,
+   "firstPassOverMedian": 1.1657032755298657,
+   "lastWarmupOverMedian": 1.0000000000000038,
+   "initMs": 23.860000000000003,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse42.wasm",
+    "archFlags": "-msimd128 -msse4.2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 195,
+     "fromCharCodeApply": 330,
+     "concat": 415
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse42",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-sse42",
+   "label": "tdoku wasm sse42",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse42.wasm",
+    "archFlags": "-msimd128 -msse4.2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 170,
+     "fromCharCodeApply": 345,
+     "concat": 385
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 31,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 39.040000000000006,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.62,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.14000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.18,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.71999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.80000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.33999999999992,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.34000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.25999999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.10000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.92000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.12000000000012,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.36000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.72000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.77999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.92000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.88000000000011,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 86.17999999999984,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.8599999999999,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.57999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.12000000000012,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.10000000000014,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.92000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.34000000000015,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 82.48000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.96000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.34000000000015,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.16000000000031,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.58000000000038,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.40000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77.38000000000011,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 80.90000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 139.85999999999967,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 82.94000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 93.07999999999993,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 99.87999999999965,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 85.5,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 78.51999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 82.2199999999998,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 80.09999999999991,
+     "reps": 2
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 42.34
+   },
+   "validation": {
+    "passesValidated": 41,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass (count only: solver returns no solution in this mode)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "warmupMs": 2483.2600000000016,
+   "warmupConverged": true,
+   "cellMs": 3648.5,
+   "medianUsPerPuzzle": 110.10666666666657,
+   "bestUsPerPuzzle": 103.17333333333349,
+   "worstUsPerPuzzle": 186.47999999999956,
+   "puzzlesPerSecMedian": 9082.102203923476,
+   "puzzlesPerSecBest": 9692.426983716708,
+   "timedSpread": 0.7565996609348463,
+   "repsFinal": 2,
+   "timedPassMsMedian": 82.57999999999993,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 375,
+   "warmupMsNeeded": 42.34,
+   "firstPassOverMedian": 0.9455073867764602,
+   "lastWarmupOverMedian": 0.9372729474449037,
+   "initMs": 23.42,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse42.wasm",
+    "archFlags": "-msimd128 -msse4.2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 170,
+     "fromCharCodeApply": 345,
+     "concat": 385
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-sse42",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit2",
+   "limit": 2,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-sse42",
+   "label": "tdoku wasm sse42",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_sse42.wasm",
+    "archFlags": "-msimd128 -msse4.2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 150,
+     "fromCharCodeApply": 360,
+     "concat": 415
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 26,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 2,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 43.019999999999996,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.44,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.57999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 77.16000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.85999999999996,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 79.82000000000005,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 112.84000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 108.15999999999997,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 95.38,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 88.48000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 84.30000000000007,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.40000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 89.6400000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 85.08000000000015,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.5,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 91.13999999999987,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 81.22000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.03999999999996,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 87.72000000000003,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 80.74000000000001,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 83.01999999999998,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 78.90000000000009,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.89999999999986,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.73999999999978,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.96000000000004,
+     "reps": 2
+    },
+    {
+     "phase": "warmup",
+     "ms": 76.88000000000011,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.77999999999975,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.59999999999991,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.61999999999989,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 75.66000000000031,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 82.16000000000031,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.36000000000013,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 77,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.61999999999989,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.48000000000002,
+     "reps": 2
+    },
+    {
+     "phase": "timed",
+     "ms": 76.59999999999991,
+     "reps": 2
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 36,
+    "checkedPerPass": 375,
+    "what": "sum of counts (count only, no solutions written)"
+   },
+   "solutionReturned": false,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 2173.92,
+   "warmupConverged": true,
+   "cellMs": 3139.3599999999997,
+   "medianUsPerPuzzle": 102.14666666666653,
+   "bestUsPerPuzzle": 100.88000000000041,
+   "worstUsPerPuzzle": 109.54666666666708,
+   "puzzlesPerSecMedian": 9789.84466779795,
+   "puzzlesPerSecBest": 9912.767644726368,
+   "timedSpread": 0.08484532045424895,
+   "repsFinal": 2,
+   "timedPassMsMedian": 76.6099999999999,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 19,
+   "warmupSolvesNeeded": 13875,
+   "warmupMsNeeded": 1623.7800000000002,
+   "firstPassOverMedian": 1.1230909802897808,
+   "lastWarmupOverMedian": 1.00352434408041,
+   "initMs": 24.939999999999998,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_sse42.wasm",
+    "archFlags": "-msimd128 -msse4.2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 150,
+     "fromCharCodeApply": 360,
+     "concat": 415
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-avx2",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "api",
+   "n": 375,
+   "id": "tdoku-avx2",
+   "label": "tdoku wasm avx2",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_avx2.wasm",
+    "archFlags": "-msimd128 -mavx2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 185,
+     "fromCharCodeApply": 330,
+     "concat": 395
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 20,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 3,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 21.299999999999997,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.25999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.72,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 68.31999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65.68,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 67.58000000000004,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.66000000000008,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.91999999999996,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.879999999999995,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.639999999999986,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.960000000000036,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.33999999999992,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.25999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.66000000000008,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.32000000000016,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.659999999999854,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.48000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 64.5,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.419999999999845,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.819999999999936,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.90000000000009,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 66.01999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.319999999999936,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.700000000000045,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 65.1400000000001,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.200000000000045,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.77999999999997,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 64.01999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.92000000000007,
+     "reps": 3
+    }
+   ],
+   "probe": {
+    "puzzles": 375,
+    "ms": 25.54
+   },
+   "validation": {
+    "passesValidated": 30,
+    "checkedPerPass": 375,
+    "what": "count and solution of every puzzle, every pass"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "warmupMs": 1246.56,
+   "warmupConverged": true,
+   "cellMs": 2078.36,
+   "medianUsPerPuzzle": 56.76444444444445,
+   "bestUsPerPuzzle": 56.17777777777782,
+   "worstUsPerPuzzle": 58.68444444444443,
+   "puzzlesPerSecMedian": 17616.661446915125,
+   "puzzlesPerSecBest": 17800.632911392393,
+   "timedSpread": 0.04415909802693293,
+   "repsFinal": 3,
+   "timedPassMsMedian": 63.860000000000014,
+   "firstPassWithin10pct": 0,
+   "warmupPassesNeeded": 0,
+   "warmupSolvesNeeded": 375,
+   "warmupMsNeeded": 25.54,
+   "firstPassOverMedian": 1.0006263701847788,
+   "lastWarmupOverMedian": 0.9931099279674263,
+   "initMs": 24.3,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_avx2.wasm",
+    "archFlags": "-msimd128 -mavx2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 185,
+     "fromCharCodeApply": 330,
+     "concat": 395
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
+  },
+  {
+   "solver": "tdoku-avx2",
+   "group": "tdoku",
+   "dataset": "puzzles6_forum_hardest_1106",
+   "datasetTotal": 375,
+   "mode": "limit1",
+   "limit": 1,
+   "boundary": "batch",
+   "n": 375,
+   "id": "tdoku-avx2",
+   "label": "tdoku wasm avx2",
+   "version": "tdoku af426180 (2019+), emscripten 7.0.3",
+   "licence": "BSD-2-Clause",
+   "kind": "wasm",
+   "supportsCount": true,
+   "hasBatch": true,
+   "hasNative": false,
+   "notes": {
+    "wasm": "tdoku_avx2.wasm",
+    "archFlags": "-msimd128 -mavx2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 200,
+     "fromCharCodeApply": 330,
+     "concat": 405
+    }
+   },
+   "status": "ok",
+   "warmupRequested": 3,
+   "passesRequested": 10,
+   "warmup": 20,
+   "passes": 10,
+   "reducedPasses": false,
+   "reps": 3,
+   "pass": [
+    {
+     "phase": "warmup",
+     "ms": 25.68,
+     "reps": 1
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.81999999999999,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.80000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.95999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.920000000000016,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.39999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.32000000000005,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.74000000000001,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.559999999999945,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.19999999999993,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.60000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.620000000000005,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.360000000000014,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.940000000000055,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.559999999999945,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.799999999999955,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 65,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 63.16000000000008,
+     "reps": 3
+    },
+    {
+     "phase": "warmup",
+     "ms": 62.7800000000002,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 73.51999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 64.29999999999995,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.98000000000002,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.01999999999998,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.2800000000002,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 61.95999999999981,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.039999999999964,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.840000000000146,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 62.87999999999988,
+     "reps": 3
+    },
+    {
+     "phase": "timed",
+     "ms": 63.7199999999998,
+     "reps": 3
+    }
+   ],
+   "probe": null,
+   "validation": {
+    "passesValidated": 30,
+    "checkedPerPass": 375,
+    "what": "sum of counts + every solution"
+   },
+   "solutionReturned": true,
+   "failure": null,
+   "batchZeroCopy": true,
+   "warmupMs": 1227.2200000000003,
+   "warmupConverged": true,
+   "cellMs": 2030.4,
+   "medianUsPerPuzzle": 56,
+   "bestUsPerPuzzle": 55.07555555555539,
+   "worstUsPerPuzzle": 65.3511111111111,
+   "puzzlesPerSecMedian": 17857.14285714286,
+   "puzzlesPerSecBest": 18156.875403486174,
+   "timedSpread": 0.18349206349206618,
+   "repsFinal": 3,
+   "timedPassMsMedian": 63,
+   "firstPassWithin10pct": 1,
+   "warmupPassesNeeded": 1,
+   "warmupSolvesNeeded": 375,
+   "warmupMsNeeded": 25.68,
+   "firstPassOverMedian": 1.2228571428571429,
+   "lastWarmupOverMedian": 0.9965079365079398,
+   "initMs": 23.639999999999997,
+   "timerResolutionUs": 19.99999999998181,
+   "workerCrossOriginIsolated": true,
+   "adapterNotes": {
+    "wasm": "tdoku_avx2.wasm",
+    "archFlags": "-msimd128 -mavx2",
+    "solutionDecoder": "textDecoder",
+    "decoderNsPerCall": {
+     "textDecoder": 200,
+     "fromCharCodeApply": 330,
+     "concat": 405
+    }
+   },
+   "run": 7,
+   "date": "2026-12-05T14:11:38.856Z"
   }
  ],
  "unitsDone": {
@@ -42996,6 +49661,18 @@
   "tdoku-sse41-firstsol|puzzles5_forum_hardest_1905_11+|limit2|n=2000;b=api+batch;allN=0": 6,
   "engine-js|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 6,
   "engine-js|puzzles6_forum_hardest_1106|limit2|n=2000;b=api+batch;allN=0": 6,
-  "rust-wasm-tdoku-port-simd|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 6
+  "rust-wasm-tdoku-port-simd|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 6,
+  "rust-wasm-tdoku-port-simd|puzzles6_forum_hardest_1106|limit2|n=2000;b=api+batch;allN=0": 7,
+  "rust-wasm-tdoku-port-nosimd|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 7,
+  "rust-wasm-tdoku-port-nosimd|puzzles6_forum_hardest_1106|limit2|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-sse2|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-sse2|puzzles6_forum_hardest_1106|limit2|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-ssse3|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-ssse3|puzzles6_forum_hardest_1106|limit2|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-sse41|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-sse41|puzzles6_forum_hardest_1106|limit2|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-sse42|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-sse42|puzzles6_forum_hardest_1106|limit2|n=2000;b=api+batch;allN=0": 7,
+  "tdoku-avx2|puzzles6_forum_hardest_1106|limit1|n=2000;b=api+batch;allN=0": 7
  }
 }
