@@ -45,10 +45,12 @@ pub struct Config {
     pub min_new: u32,
     /// Stage 3 branching rule.
     pub policy: Policy,
+    /// Stage 3: assert the smaller-volume configuration first on two-configuration digits.
+    pub smaller_first: bool,
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 6, policy: Policy::Volume };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 6, policy: Policy::VolumeIfRootWeight(120), smaller_first: true };
 }
 
 pub struct ApexWith<R: Reg, const NR: usize> {
@@ -70,8 +72,10 @@ pub type Apex = ApexWith<DefaultReg, DEFAULT_NR>;
 
 impl<R: Reg, const NR: usize> ApexWith<R, NR> {
     pub fn with_config(name: &'static str, cfg: Config) -> Self {
+        let mut back = Search::new(name, cfg.policy);
+        back.smaller_first = cfg.smaller_first;
         ApexWith {
-            back: Search::new(name, cfg.policy),
+            back,
             cfg,
             name,
             stats: Stats::default(),
@@ -225,7 +229,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let mut parts = name.strip_prefix("apex_")?.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
@@ -234,6 +238,15 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     for p in parts {
         match p {
             "nob" => cfg.budget = 0,
+            "nosf" => cfg.smaller_first = false,
+            _ if p.len() > 1 && p[1..].bytes().all(|c| c.is_ascii_digit()) && matches!(p.as_bytes()[0], b'b' | b'o' | b'm') => {
+                let v: u32 = p[1..].parse().ok()?;
+                match p.as_bytes()[0] {
+                    b'b' => cfg.budget = v,
+                    b'o' => cfg.max_open = v,
+                    _ => cfg.min_new = v,
+                }
+            }
             "y2" | "x1" | "z4" => reg = p,
             _ => return None,
         }

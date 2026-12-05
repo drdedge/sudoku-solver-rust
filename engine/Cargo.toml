@@ -8,6 +8,7 @@ description = "Fast 9x9 Sudoku solvers behind one trait: a faithful port of engi
 build = "build.rs"
 
 [lib]
+doctest = false
 name = "sudoku_engine"
 
 [features]
