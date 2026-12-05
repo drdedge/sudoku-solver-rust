@@ -40,3 +40,17 @@ fei_y2                     puzzles2_17_clue                   limit=1 status="ok
 feid_y2                    puzzles2_17_clue                   limit=1 status="ok" median_us=1.2850 best_us=1.1643 guesses=0.5077
 fesd_y2                    puzzles2_17_clue                   limit=1 status="ok" median_us=1.5185 best_us=1.1673 guesses=0.6324
 fesd_z4                    puzzles2_17_clue                   limit=1 status="ok" median_us=1.0898 best_us=1.0809 guesses=0.6324
+tdoku_port                 puzzles0_kaggle                    limit=2 status="ok" median_us=1.0263 best_us=0.8280 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=2 status="ok" median_us=0.5647 best_us=0.5583 guesses=0.0000
+fes_y2                     puzzles0_kaggle                    limit=2 status="ok" median_us=0.2026 best_us=0.2009 guesses=0.0000
+fei_y2                     puzzles0_kaggle                    limit=2 status="ok" median_us=0.2016 best_us=0.2011 guesses=0.0000
+feid_y2                    puzzles0_kaggle                    limit=2 status="ok" median_us=0.2035 best_us=0.1989 guesses=0.0000
+fesd_y2                    puzzles0_kaggle                    limit=2 status="ok" median_us=0.2072 best_us=0.1992 guesses=0.0000
+fesd_z4                    puzzles0_kaggle                    limit=2 status="ok" median_us=0.1817 best_us=0.1799 guesses=0.0000
+tdoku_port                 puzzles0_kaggle                    limit=1 status="ok" median_us=1.0791 best_us=1.0719 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=1 status="ok" median_us=0.5986 best_us=0.5872 guesses=0.0000
+fes_y2                     puzzles0_kaggle                    limit=1 status="ok" median_us=0.2047 best_us=0.2009 guesses=0.0000
+fei_y2                     puzzles0_kaggle                    limit=1 status="ok" median_us=0.2022 best_us=0.1998 guesses=0.0000
+feid_y2                    puzzles0_kaggle                    limit=1 status="ok" median_us=0.2018 best_us=0.2002 guesses=0.0000
+fesd_y2                    puzzles0_kaggle                    limit=1 status="ok" median_us=0.2279 best_us=0.2030 guesses=0.0000
+fesd_z4                    puzzles0_kaggle                    limit=1 status="ok" median_us=0.1809 best_us=0.1804 guesses=0.0000
