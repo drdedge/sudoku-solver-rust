@@ -1,0 +1,125 @@
+//! Tests specific to `apex` (builds with wide SIMD only).
+//!
+//! * The front end alone never claims more than it proved: `Solved` only on puzzles with
+//!   exactly one solution (and with that solution), `Contradiction` only on puzzles with none.
+//! * Every hand-over path gives the golden answer: stage 2 forced on for every stuck puzzle,
+//!   stage 2 off, each branching rule on the injected state, each register width, and the
+//!   triad search from clues with each rule. This is the test of the direct state injection
+//!   (`tdoku/inject.rs`), which installs the front end's candidates without re-propagating.
+#![cfg(wide_simd)]
+
+use sudoku_engine::apex::front::{self, Boards, Node, Outcome};
+use sudoku_engine::apex::{DefaultReg, DEFAULT_NR};
+use sudoku_engine::{by_name, grid};
+
+type Corpus = Vec<([u8; 81], [u8; 81], u8)>;
+
+fn load(puzzles: &str, golden: &str) -> Corpus {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../bench/");
+    let p = std::fs::read_to_string(format!("{root}{puzzles}")).unwrap();
+    let g = std::fs::read_to_string(format!("{root}{golden}")).unwrap();
+    let ps: Vec<&str> = p.lines().filter(|l| l.len() >= 81 && !l.starts_with('#')).collect();
+    let gs: Vec<&str> = g.lines().filter(|l| l.len() >= 83).collect();
+    assert_eq!(ps.len(), gs.len());
+    ps.iter().zip(&gs).map(|(p, g)| (p.as_bytes()[..81].try_into().unwrap(), g.as_bytes()[..81].try_into().unwrap(), g.as_bytes()[82] - b'0')).collect()
+}
+
+fn transformed(corpus: &Corpus, seed: u64) -> Corpus {
+    let mut rng = grid::Rng::new(seed);
+    corpus
+        .iter()
+        .map(|(p, s, c)| {
+            let t = grid::Transform::random(&mut rng);
+            (t.apply(p), if *c >= 1 { t.apply(s) } else { *s }, *c)
+        })
+        .collect()
+}
+
+fn corpora() -> Vec<(&'static str, Corpus)> {
+    let props = load("data/props", "golden/props.sol");
+    let mixed = load("data/mixed", "golden/mixed.sol");
+    let tp = transformed(&props, 7);
+    let tm = transformed(&mixed, 8);
+    vec![("props", props), ("mixed", mixed), ("transformed props", tp), ("transformed mixed", tm)]
+}
+
+#[test]
+fn front_end_outcomes_are_proofs() {
+    let (mut solved, mut dead, mut stuck) = (0, 0, 0);
+    for (what, corpus) in corpora() {
+        for (i, (p, sol, count)) in corpus.iter().enumerate() {
+            unsafe {
+                let s = front::slices(p);
+                let mut node = Node::<DefaultReg, DEFAULT_NR>::root(&s);
+                let (outcome, ones, _) = node.run();
+                match outcome {
+                    Outcome::Solved => {
+                        solved += 1;
+                        assert_eq!(*count, 1, "{what} puzzle {i}: front end solved a puzzle with {count} solutions");
+                        let mut b = Boards([[0; 4]; 12]);
+                        node.store(&mut b);
+                        let mut out = [0u8; 81];
+                        front::format(&b, ones, b'0', &mut out);
+                        assert_eq!(&out, sol, "{what} puzzle {i}: front-end solution");
+                    }
+                    Outcome::Contradiction => {
+                        dead += 1;
+                        assert_eq!(*count, 0, "{what} puzzle {i}: front end refuted a puzzle with {count} solutions");
+                    }
+                    Outcome::Stuck => stuck += 1,
+                }
+            }
+        }
+    }
+    // the corpora must exercise all three outcomes
+    assert!(solved > 1000 && dead > 1000 && stuck > 1000, "{solved} {dead} {stuck}");
+}
+
+#[test]
+fn every_hand_over_path_agrees_with_golden() {
+    let names = [
+        "apex",
+        "apex_cheap",
+        "apex_vol",
+        "apex_vol_nosf",
+        "apex_cheap_nob",
+        "apex_vol_nob",
+        "apex_rw120_nob",
+        // stage 2 attempted on every stuck puzzle, with a small and a large budget
+        "apex_rw120_o81_m0_b2",
+        "apex_rw120_o81_m0_b1000000",
+        "apex_cheap_o81_m0_b1000000",
+        "apex_w100",
+        "apex_a100n8",
+        #[cfg(target_arch = "x86_64")]
+        "apex_rw120_x1",
+        #[cfg(target_arch = "x86_64")]
+        "apex_rw120_y2",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx512f", target_feature = "avx512bw", target_feature = "avx512vl"))]
+        "apex_rw120_z4",
+        "search_cheap",
+        "search_vol",
+        "search_rw120",
+    ];
+    let corpora = corpora();
+    for name in names {
+        let mut s = by_name(name).unwrap_or_else(|| panic!("no engine {name}"));
+        for (what, corpus) in &corpora {
+            for limit in [1u32, 2] {
+                for (i, (p, sol, count)) in corpus.iter().enumerate() {
+                    let mut out = [0u8; 81];
+                    let c = s.solve(p, limit, &mut out);
+                    let expect = (*count as u32).min(limit);
+                    assert_eq!(c, expect, "{name} {what} puzzle {i} limit {limit}: count");
+                    if expect >= 1 {
+                        if *count == 1 {
+                            assert_eq!(&out, sol, "{name} {what} puzzle {i} limit {limit}: solution");
+                        } else {
+                            assert!(grid::solves(p, &out), "{name} {what} puzzle {i} limit {limit}: not a solution");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

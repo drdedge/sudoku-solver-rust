@@ -214,7 +214,7 @@ fn where_(b: usize, d: usize) -> (usize, usize) {
 /// one packed half: per byte the best branch LSE over the digit's configurations, and per
 /// configuration its value (for the final choice of the configuration)
 #[inline(always)]
-fn half(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6]) -> W {
+fn half<const SF: bool>(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6], upv: &mut [W; 6]) -> W {
     let zero = W::zero();
     let ff = W::splat8(0xff);
     let q = W::load(&Q);
@@ -268,6 +268,9 @@ fn half(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6]) -> W {
             um = if p == 0 { qm } else { um.adds8(qm) };
         }
         let l = lse(up, um).and(member[c]);
+        if SF {
+            upv[c] = up;
+        }
         lv[c] = l;
         lmax = lmax.max8(l);
     }
@@ -275,8 +278,13 @@ fn half(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6]) -> W {
 }
 
 /// The split to branch on: (band 0..6, digit 0..9, configuration 0..6), or None if every band is fixed.
+///
+/// `SF` ("smaller first", from research/heuristics, idea 4): the two splits of a digit with
+/// exactly two configurations are the same split, so return the configuration whose
+/// assert arm has the smaller estimated volume; the caller asserts it first. PR #14 itself
+/// returns the lower configuration (`SF = false`).
 #[inline(always)]
-pub(super) fn choose(state: &State) -> Option<(usize, usize, usize)> {
+pub(super) fn choose<const SF: bool>(state: &State) -> Option<(usize, usize, usize)> {
     let zero = W::zero();
     let ff = W::splat8(0xff);
     // configuration sets and sizes per digit, [h_x | v_x]
@@ -346,8 +354,10 @@ pub(super) fn choose(state: &State) -> Option<(usize, usize, usize)> {
     }
     let mut lva = [zero; 6];
     let mut lvb = [zero; 6];
-    let la = half(&ea, cfg_a, n_a, &mut lva);
-    let lb = half(&eb, cfg_b, n_b, &mut lvb);
+    let mut upa = [zero; 6];
+    let mut upb = [zero; 6];
+    let la = half::<SF>(&ea, cfg_a, n_a, &mut lva, &mut upa);
+    let lb = half::<SF>(&eb, cfg_b, n_b, &mut lvb, &mut upb);
 
     // key (maximised): max(1, avg(L, 255 - B)), B = normalisation + g(n) + band term
     let g = W::load(&G);
@@ -389,6 +399,11 @@ pub(super) fn choose(state: &State) -> Option<(usize, usize, usize)> {
                 break;
             }
         }
+        if SF && cs.count_ones() == 2 {
+            let up = if hf == 1 { &upb } else { &upa };
+            let (c1, c2) = (cs.trailing_zeros() as usize, 31 - cs.leading_zeros() as usize);
+            out_c = if up[c2].to_bytes()[k] > up[c1].to_bytes()[k] { c2 } else { c1 };
+        }
         return Some((b, d, out_c));
     }
     None // unreachable
@@ -401,7 +416,7 @@ pub(super) fn choose(state: &State) -> Option<(usize, usize, usize)> {
 use super::{band_eliminate, extract_solution, init_vanilla_by_band, A8, V8};
 use crate::{Solver, Stats};
 
-static CONFIG_LANE: [A8; 6] = {
+pub(super) static CONFIG_LANE: [A8; 6] = {
     let mut t = [A8([0; 8]); 6];
     let mut c = 0;
     while c < 6 {
@@ -453,7 +468,7 @@ impl Volume {
     }
 
     fn count_solutions(&mut self, state: &mut State) {
-        match choose(state) {
+        match choose::<false>(state) {
             None => {
                 self.num_solutions += 1;
                 if self.num_solutions == 1 {

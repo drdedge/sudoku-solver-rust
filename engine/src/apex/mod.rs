@@ -1,0 +1,265 @@
+//! `apex`: our engine. Three stages, each handing over only what it could not finish:
+//!
+//! 1. **Front end** (`front.rs`): the whole 9x9x9 candidate cube as band bitboards in a few
+//!    SIMD registers; naked/hidden singles and locked candidates for every digit and band
+//!    at once, in rounds, until the grid is solved, contradicted or stuck. Most easy
+//!    puzzles end here.
+//! 2. **Short search on the front-end state**: a puzzle that is stuck but mostly decided
+//!    gets a few guesses propagated by the same rounds.
+//! 3. **Triad search** (`crate::tdoku::search`): the front end's candidates are injected into
+//!    the tdoku-style box/band state (no second pass over the clues) and searched with the
+//!    tdoku port's propagation and the branch-volume rule.
+//!
+//! Attribution: stage 3 is built on the Rust port of tdoku (BSD-2-Clause, Tom Dillon) and of
+//! the branch-volume heuristic of tdoku PR #14 (BSD-2-Clause, TonyCongqianWang); see
+//! `engine/LICENSE-tdoku`. The band-bitboard representation of stage 1 is the JCZSolve
+//! family's idea; the round-based evaluation and the code are ours.
+
+pub mod front;
+
+use crate::tdoku::search::{Policy, Search};
+use crate::{Solver, Stats};
+use front::{Boards, Node, Outcome, Reg};
+
+/// Registers of the front end: 5 x 256-bit on x86-64 (also in AVX-512 builds: a 512-bit
+/// front end is 8-12% faster on puzzles it finishes alone, but the 256-bit search behind it
+/// then ran 6-24% slower on this CPU; research/simd/REPORT.md section 1.8), 9 x 128-bit in
+/// WebAssembly.
+#[cfg(target_arch = "x86_64")]
+pub type DefaultReg = front::Y2;
+#[cfg(target_arch = "x86_64")]
+pub const DEFAULT_NR: usize = 5;
+#[cfg(target_arch = "wasm32")]
+pub type DefaultReg = front::W1;
+#[cfg(target_arch = "wasm32")]
+pub const DEFAULT_NR: usize = 9;
+
+/// Tuning knobs (see DECISIONS.md for the measurements behind the defaults).
+#[derive(Clone, Copy, Debug)]
+pub struct Config {
+    /// Stage 2: at most this many guesses on the front-end state (0 = skip stage 2) ...
+    pub budget: u32,
+    /// ... only if at most this many cells are undecided at the first fixpoint ...
+    pub max_open: u32,
+    /// ... and the front end decided at least this many cells beyond the clues.
+    pub min_new: u32,
+    /// Stage 3 branching rule.
+    pub policy: Policy,
+    /// Stage 3: assert the smaller-volume configuration first on two-configuration digits.
+    pub smaller_first: bool,
+}
+
+impl Config {
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 6, policy: Policy::VolumeIfRootWeight(120), smaller_first: true };
+}
+
+pub struct ApexWith<R: Reg, const NR: usize> {
+    back: Search,
+    cfg: Config,
+    name: &'static str,
+    stats: Stats,
+    limit: u32,
+    count: u32,
+    guesses: u32,
+    tried: u32,
+    aborted: bool,
+    first: Boards,
+    _r: core::marker::PhantomData<R>,
+}
+
+/// The engine with this build's widest front-end registers.
+pub type Apex = ApexWith<DefaultReg, DEFAULT_NR>;
+
+impl<R: Reg, const NR: usize> ApexWith<R, NR> {
+    pub fn with_config(name: &'static str, cfg: Config) -> Self {
+        let mut back = Search::new(name, cfg.policy);
+        back.smaller_first = cfg.smaller_first;
+        ApexWith {
+            back,
+            cfg,
+            name,
+            stats: Stats::default(),
+            limit: 1,
+            count: 0,
+            guesses: 0,
+            tried: 0,
+            aborted: false,
+            first: Boards([[0; 4]; 12]),
+            _r: core::marker::PhantomData,
+        }
+    }
+
+    pub fn new() -> Self {
+        Self::with_config("apex", Config::DEFAULT)
+    }
+
+    /// `node` is at a fixpoint with undecided cells: branch on a cell with the fewest
+    /// candidates (a two-candidate cell if there is one).
+    unsafe fn search(&mut self, node: &mut Node<R, NR>) {
+        if self.guesses >= self.cfg.budget {
+            self.aborted = true;
+            return;
+        }
+        self.guesses += 1;
+        let mut b = Boards([[0; 4]; 12]);
+        node.store(&mut b);
+        let (mut band, mut bit, mut best) = (0usize, 0u32, 0u32);
+        for bd in 0..3 {
+            let (mut c1, mut c2, mut c3) = (0u32, 0u32, 0u32);
+            for d in 0..9 {
+                let w = b.0[d][bd];
+                c3 |= c2 & w;
+                c2 |= c1 & w;
+                c1 |= w;
+            }
+            let two = c2 & !c3;
+            if two != 0 {
+                (band, bit, best) = (bd, two & two.wrapping_neg(), 2);
+                break;
+            }
+            if c2 != 0 && best == 0 {
+                (band, bit, best) = (bd, c2 & c2.wrapping_neg(), 3);
+            }
+        }
+        debug_assert!(best != 0);
+        let mut ds = [0usize; 9];
+        let mut nd = 0;
+        for d in 0..9 {
+            if b.0[d][band] & bit != 0 {
+                ds[nd] = d;
+                nd += 1;
+            }
+        }
+        for i in 0..nd {
+            self.tried += 1;
+            if i + 1 < nd {
+                let mut c = *node;
+                c.place(ds[i], band, bit);
+                self.descend(&mut c);
+                if self.count >= self.limit || self.aborted {
+                    return;
+                }
+                node.remove(ds[i], band, bit);
+            } else {
+                node.place(ds[i], band, bit);
+                self.descend(node);
+            }
+        }
+    }
+
+    unsafe fn descend(&mut self, node: &mut Node<R, NR>) {
+        match node.run().0 {
+            Outcome::Solved => {
+                self.count += 1;
+                if self.count == 1 {
+                    node.store(&mut self.first);
+                }
+            }
+            Outcome::Contradiction => {}
+            Outcome::Stuck => self.search(node),
+        }
+    }
+}
+
+impl<R: Reg, const NR: usize> Default for ApexWith<R, NR> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
+    fn name(&self) -> &'static str {
+        self.name
+    }
+
+    #[inline]
+    fn solve(&mut self, puzzle: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
+        unsafe {
+            let s = front::slices(puzzle);
+            let mut node = Node::<R, NR>::root(&s);
+            let (outcome, ones, _) = node.run();
+            match outcome {
+                Outcome::Solved => {
+                    let mut state = Boards([[0; 4]; 12]);
+                    node.store(&mut state);
+                    front::format(&state, ones, b'0', solution);
+                    1
+                }
+                Outcome::Contradiction => 0,
+                Outcome::Stuck => {
+                    if self.cfg.budget > 0 {
+                        let pop = |x: front::X| {
+                            let w = front::x_to_words(x);
+                            w[0].count_ones() + w[1].count_ones() + w[2].count_ones()
+                        };
+                        let (decided, clues) = (pop(ones), pop(s[0]));
+                        if 81 - decided <= self.cfg.max_open && decided - clues >= self.cfg.min_new {
+                            (self.limit, self.count, self.guesses, self.tried, self.aborted) = (limit, 0, 0, 0, false);
+                            let mut root = node;
+                            self.search(&mut root);
+                            if !self.aborted {
+                                // counted only when stage 2 finishes the puzzle: an aborted
+                                // attempt is redone by stage 3, whose nodes are counted there
+                                self.stats.branch_nodes += self.guesses as u64;
+                                self.stats.candidates_tried += self.tried as u64;
+                                if self.count > 0 {
+                                    front::format(&self.first, front::allx(), b'0', solution);
+                                }
+                                return self.count;
+                            }
+                        }
+                    }
+                    let mut state = Boards([[0; 4]; 12]);
+                    node.store(&mut state);
+                    self.back.solve_boards(&state.0, limit, solution)
+                }
+            }
+        }
+    }
+
+    fn stats(&self) -> Stats {
+        let b = self.back.stats();
+        Stats { branch_nodes: b.branch_nodes + self.stats.branch_nodes, candidates_tried: b.candidates_tried + self.stats.candidates_tried }
+    }
+    fn reset_stats(&mut self) {
+        self.back.reset_stats();
+        self.stats = Stats::default();
+    }
+}
+
+/// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
+/// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers.
+pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
+    let mut parts = name.strip_prefix("apex_")?.split('_');
+    let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
+    let mut cfg = Config { policy, ..Config::DEFAULT };
+    let mut reg = "";
+    for p in parts {
+        match p {
+            "nob" => cfg.budget = 0,
+            "nosf" => cfg.smaller_first = false,
+            _ if p.len() > 1 && p[1..].bytes().all(|c| c.is_ascii_digit()) && matches!(p.as_bytes()[0], b'b' | b'o' | b'm') => {
+                let v: u32 = p[1..].parse().ok()?;
+                match p.as_bytes()[0] {
+                    b'b' => cfg.budget = v,
+                    b'o' => cfg.max_open = v,
+                    _ => cfg.min_new = v,
+                }
+            }
+            "y2" | "x1" | "z4" => reg = p,
+            _ => return None,
+        }
+    }
+    let name: &'static str = Box::leak(name.to_string().into_boxed_str());
+    Some(match reg {
+        #[cfg(target_arch = "x86_64")]
+        "y2" => Box::new(ApexWith::<front::Y2, 5>::with_config(name, cfg)),
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx512f", target_feature = "avx512bw", target_feature = "avx512vl"))]
+        "z4" => Box::new(ApexWith::<front::Z4, 3>::with_config(name, cfg)),
+        #[cfg(target_arch = "x86_64")]
+        "x1" => Box::new(ApexWith::<front::X1, 9>::with_config(name, cfg)),
+        "" => Box::new(Apex::with_config(name, cfg)),
+        _ => return None,
+    })
+}

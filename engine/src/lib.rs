@@ -5,6 +5,8 @@
 //! `limit = 1` is "first solution" mode; `limit = 2` is "uniqueness proof" mode. The two
 //! modes are different workloads and must never be compared against each other.
 
+#[cfg(wide_simd)]
+pub mod apex;
 pub mod faithful;
 pub mod grid;
 pub mod tdoku;
@@ -35,19 +37,31 @@ pub trait Solver {
     fn reset_stats(&mut self);
 }
 
-/// Names accepted by [`by_name`].
-#[cfg(not(all(feature = "volume", any(all(target_arch = "x86_64", target_feature = "avx2"), all(target_arch = "wasm32", target_feature = "simd128")))))]
+/// Names accepted by [`by_name`]. `tdoku_volume` and `apex` need the SIMD tier (x86-64 AVX2
+/// or wasm32 simd128); other builds have the portable engines only.
+#[cfg(not(wide_simd))]
 pub const ENGINES: &[&str] = &["faithful", "tdoku_port"];
-#[cfg(all(feature = "volume", any(all(target_arch = "x86_64", target_feature = "avx2"), all(target_arch = "wasm32", target_feature = "simd128"))))]
-pub const ENGINES: &[&str] = &["faithful", "tdoku_port", "tdoku_volume"];
+#[cfg(wide_simd)]
+pub const ENGINES: &[&str] = &["faithful", "tdoku_port", "tdoku_volume", "apex"];
+
+/// The fastest engine of this build.
+#[cfg(not(wide_simd))]
+pub const BEST: &str = "tdoku_port";
+#[cfg(wide_simd)]
+pub const BEST: &str = "apex";
 
 /// Construct an engine by name, so harnesses can swap engines without code changes.
 pub fn by_name(name: &str) -> Option<Box<dyn Solver>> {
     match name {
         "faithful" => Some(Box::new(faithful::Faithful::new())),
         "tdoku_port" => Some(Box::new(tdoku::Tdoku::new())),
-        #[cfg(all(feature = "volume", any(all(target_arch = "x86_64", target_feature = "avx2"), all(target_arch = "wasm32", target_feature = "simd128"))))]
+        #[cfg(wide_simd)]
         "tdoku_volume" => Some(Box::new(tdoku::volume::Volume::new())),
+        #[cfg(wide_simd)]
+        "apex" => Some(Box::new(apex::Apex::new())),
+        #[cfg(wide_simd)]
+        n if n.starts_with("apex_") => apex::variant(n),
+        n if n.starts_with("search_") => tdoku::search::variant(n),
         #[cfg(feature = "wave")]
         "wave" => Some(Box::new(tdoku::wave::Wave::new())),
         #[cfg(feature = "lab")]
