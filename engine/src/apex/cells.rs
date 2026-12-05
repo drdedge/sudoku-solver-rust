@@ -413,6 +413,10 @@ pub(crate) unsafe fn solve<R: Reg, const NR: usize>(a: &mut ApexWith<R, NR>, p: 
         Front::Solved => 1,
         Front::Contradiction => 0,
         Front::Stuck(state, words, decided) => {
+            if a.cfg.template_clues > 0 {
+                // read by stage 3's template gate, whichever path reaches it
+                a.back.clues = clue_count(p);
+            }
             if a.cfg.budget > 0 {
                 let open = 81 - decided;
                 let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || decided - clue_count(p) >= a.cfg.min_new);

@@ -6,6 +6,8 @@
 //!   stage 2 off, each branching rule on the injected state, each register width, and the
 //!   triad search from clues with each rule. This is the test of the direct state injection
 //!   (`tdoku/inject.rs`), which installs the front end's candidates without re-propagating.
+//! * The two kernels of the root template step (scalar and AVX2) give the same live
+//!   permutations on every digit of every root state they see.
 #![cfg(wide_simd)]
 
 use sudoku_engine::apex::front::{self, Boards, Node, Outcome};
@@ -145,6 +147,10 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_rw120_rp",
         "apex_rw120_te1",
         "apex_rw120_te150",
+        "apex_rw120_te150_tc21",
+        // the template step with its scalar kernel forced (the WebAssembly path)
+        "apex_rw120_te150_tc21_ts",
+        "apex_rw120_te1_ts",
         "apex_vol_nob_rp_te1",
         "apex_cheap_te1",
         // naked rounds first; the cell-major front end with each stage-2 path
@@ -191,4 +197,27 @@ fn every_hand_over_path_agrees_with_golden() {
             }
         }
     }
+}
+
+/// The scalar and the vector kernel of the template step agree on every digit of every root
+/// state of the corpora (`_tk` runs both and panics on a difference; te1 runs the step on
+/// every root state that reaches stage 3, with stage 2 off so that more do).
+#[test]
+fn template_kernels_agree() {
+    let before = sudoku_engine::tdoku::template_kernel_checks();
+    for name in ["apex_rw120_te1_tk", "apex_rw120_nob_te1_tk"] {
+        let mut s = by_name(name).unwrap_or_else(|| panic!("no engine {name}"));
+        for (what, corpus) in &corpora() {
+            for limit in [1u32, 2] {
+                for (i, (p, _, count)) in corpus.iter().enumerate() {
+                    let mut out = [0u8; 81];
+                    let c = s.solve(p, limit, &mut out);
+                    assert_eq!(c, (*count as u32).min(limit), "{name} {what} puzzle {i} limit {limit}: count");
+                }
+            }
+        }
+    }
+    let checked = sudoku_engine::tdoku::template_kernel_checks() - before;
+    assert!(checked >= 300, "only {checked} digit results compared");
+    eprintln!("template kernels: {checked} digit results compared");
 }
