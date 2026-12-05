@@ -196,3 +196,245 @@ Scratch: `/tmp/claude-0/s/643369357025/scratchpad/round2/prune/` holds:
 - the timing jsonl files (`t_*.jsonl`);
 - `gate_cg.txt`, `te_cg.txt`, `te_nodes.txt`;
 - the unmerged experiments (stale, ns, bl, ic, dbl, ta) in `experiments.diff` and `search.rs.with_ta`.
+
+---
+
+# Second pass (same engineer, later the same day): `te150` with a clue gate, measured on the merged base 420099c (includes d665172, the jcz stage 2)
+
+**Outcome**
+1. Proposed default: keep the current `Config::DEFAULT` and add `template_w: 150, template_clues: 21` (`apex_rw120_te150_tc21`). I did not change DEFAULT. On the hard sets, tuned, it is faster than apex by 3.5–22.8% and faster than pr14_fs by 6.7–20.7%. Magictour is the exception: it is 2.1% ahead of pr14_fs at L1 and 3.2% behind it at L2.
+2. Against apex, the clue gate removes most of the cost on the easy sets. Magictour is now +1.5% / +1.1%, which meets the "within 1.5%" target. Remaining costs: gen +3.7% / +2.6%, and props +8.8% / +7.4% (3 invocations). Props is a corpus of puzzles with several solutions; the step runs on 259 such puzzles at the same weights and clue counts as the hard sets, so no cheap gate separates them.
+3. Correctness: full differential 88 + 44 runs, 0 not ok. cargo test passes in both builds. wasm build plus test.mjs: 268104 checks passed. The Sudoku Race kernel port (item 2) was not done.
+
+**Merge.** `git merge claude/ecstatic-hawking-jdqwoj` conflicted in `apex/mod.rs`: in DEFAULT and the variant doc comment, I kept both sides' fields.
+- Fixed a real bug that the merge exposed: the new jcz path (`run_jcz` falling back to `solve_boards`) entered stage 3 without setting `back.clues`, so `_tc` would have stopped the template step for those puzzles. The clue count is now set once at the start of `Outcome::Stuck`, before every stage-3 entry.
+- Commit 420099c.
+- Nodes are unchanged by the merge (1106 L2: 54.608 → 38.624).
+
+### Tuned build, 3 invocations, floors in µs per puzzle
+Each cell lists the three invocations. te150 (no clue gate) ran only on the sets the gate acts on, as a re-check.
+
+| set, limit | apex | cand | te150 | pr14_fs | sudoku_race | cand/apex | cand/pr14 |
+|---|---|---|---|---|---|---:|---:|
+| kaggle L1 | .196/.191/.194 | .198/.195/.196 | | | | 1.020 | |
+| kaggle L2 | .196/.186/.196 | .197/.190/.195 | | | | 1.023 | |
+| unbiased L1 | 1.019/1.022/1.021 | 1.020/1.020/1.017 | | | | 0.998 | |
+| unbiased L2 | 1.272/1.262/1.261 | 1.280/1.265/1.221 | | | | 0.968 | |
+| 17_clue L1 | 1.058/1.052/1.042 | 1.048/1.054/1.052 | 1.079/1.091/1.091 | | | 1.006 | |
+| 17_clue L2 | 1.146/1.148/1.226 | 1.145/1.143/1.138 | 1.160/1.173/1.176 | | | 0.994 | |
+| magictour L1 | 3.790/3.807/3.719 | 3.896/3.775/3.859 | 3.871/4.051/3.900 | 3.963/3.988/3.856 | 4.579/4.714/4.493 | 1.015 | 0.979 |
+| magictour L2 | 5.508/5.551/5.247 | 5.571/5.527/5.303 | 5.766/5.775/5.629 | 5.366/5.141/5.149 | 7.162/6.810/6.817 | 1.011 | 1.032 |
+| 1905 L1 | 11.870/11.787/11.743 | 11.312/10.811/10.976 | | 11.928/11.920/11.752 | 13.104/12.778/12.809 | 0.921 | 0.920 |
+| 1905 L2 | 21.304/21.426/21.521 | 17.752/17.554/17.686 | | 21.058/20.892/20.978 | 25.552/25.190/25.399 | 0.824 | 0.840 |
+| 1905_11+ L1 | 14.509/14.772/14.708 | 14.107/14.172/14.005 | | 15.205/15.117/15.008 | 16.576/16.480/16.341 | 0.965 | 0.933 |
+| 1905_11+ L2 | 27.923/27.535/27.961 | 23.299/22.219/23.274 | | 26.213/26.219/26.558 | 31.985/31.956/30.904 | 0.807 | 0.848 |
+| 1106 L1 | 19.963/20.950/20.444 | 17.196/17.131/16.700 | | 22.227/22.120/21.065 | 27.584/21.296/21.217 | 0.837 | 0.793 |
+| 1106 L2 | 40.705/40.726/41.766 | 31.755/31.442/31.502 | | 40.677/38.659/38.689 | 45.507/46.142/45.477 | 0.772 | 0.813 |
+| serg L1 | 1.063/1.061/1.063 | 1.071/1.066/1.068 | | | | 1.005 | |
+| serg L2 | 1.249/1.246/1.252 | 1.248/1.260/1.251 | | | | 1.002 | |
+| gen L1 | .156/.157/.155 | .161/.161/.161 | .176/.175/.174 | | | 1.037 | |
+| gen L2 | .161/.161/.161 | .166/.165/.165 | .180/.180/.181 | | | 1.026 | |
+
+**The clue gate on this base (te150 / apex):**
+- 17_clue: 1.035 / 1.013.
+- magictour: 1.041 / 1.073.
+- gen: 1.127 / 1.118.
+
+With tc21 these drop to 1.006/0.994, 1.015/1.011 and 1.037/1.026. Hard-set nodes are identical with and without the gate.
+
+**Nodes per puzzle, L2 (apex → cand):**
+- 1905: 26.384 → 17.050.
+- 1905_11+: 33.968 → 23.720.
+- 1106: 54.608 → 38.624.
+- magictour: 5.720 → 5.715.
+
+**Mixed and props, tuned.** Mixed ran once. Props ran three times (apex / cand per invocation):
+- mixed L1: 5.830 / 5.626 (0.965).
+- mixed L2: 10.766 / 9.147 (0.850).
+- props L1: 0.774/0.842, 0.790/0.842, 0.812/0.865 → floors 0.774 / 0.842 (**1.088**).
+- props L2: 0.866/0.944, 0.865/0.929, 0.885/0.939 → floors 0.865 / 0.929 (**1.074**).
+
+### Portable build, 1 invocation (apex / cand / pr14_fs / race)
+| set | L1 | L2 |
+|---|---|---|
+| kaggle | .237 / .236 | .237 / .237 |
+| unbiased | 1.181 / 1.182 | 1.427 / 1.448 |
+| 17_clue | 1.312 / 1.334 | 1.403 / 1.414 |
+| serg | 1.120 / 1.087 | 1.296 / 1.273 |
+| gen | .178 / .181 | .182 / .187 |
+| magictour | 4.112 / 4.168 / 4.353 / 4.617 | 6.136 / 6.044 / 5.905 / 7.370 |
+| 1905 | 13.381 / 12.205 / 13.844 / 12.784 | 24.055 / 19.434 / 24.424 / 26.464 |
+| 1905_11+ | 16.849 / 15.368 / 17.599 / 17.091 | 30.432 / 25.776 / 31.387 / 33.252 |
+| 1106 | 23.565 / 18.880 / 25.352 / 22.055 | 46.051 / 35.264 / 46.230 / 46.840 |
+
+### Permuted, tuned, seed 20261205, 1 invocation (apex / cand / pr14_fs)
+| set | L1 | L2 |
+|---|---|---|
+| 17_clue | 1.052 / 1.038 / 2.333 | 1.099 / 1.134 / 2.338 |
+| magictour | 3.748 / 3.807 / 3.757 | 5.419 / 5.595 / 5.419 |
+| 1905 | 11.586 / 11.092 / 11.701 | 20.619 / 17.759 / 21.203 |
+| 1905_11+ | 14.771 / 14.291 / 14.966 | 28.079 / 22.814 / 26.992 |
+| 1106 | 20.495 / 17.506 / 21.009 | 41.767 / 32.596 / 41.281 |
+| gen | .156 / .161 / .241 | .156 / .168 / .245 |
+
+### Decisions (including failures)
+- **Gate for the many-solution case (item 1): clue count ≥ 21. Kept.**
+- Trace before the merge (calls / calls that eliminate anything, w ≥ 150, L2): 17_clue 390/153 → 0; magictour 172/33 → 37/13; gen 176/18 → 35/7.
+- Hard sets keep all their calls, apart from 1106 losing 2 calls (20 clues, 0 eliminations).
+- The gate is fitted to these datasets: 17_clue has exactly 17 clues, and the hard sets have 21–27.
+- **Gate on the number of cyclic digits (nc): rejected.** nc ≥ 7 loses 15% of 1905's calls.
+- **tc22: rejected.** 1106 L2 nodes go from 38.62 to 40.44.
+- **te155: rejected.** 1905 L2 nodes go from 17.05 to 19.75.
+- **Magictour sweep (item 3).** Before the merge, magictour could not get within 1.5% of apex at L2 with any gate tried (140/150/155/160, with or without tc). After the merge, tc21 is at +1.5% / +1.1% while keeping 100% of the hard-set node gain.
+- **Many-solution cost on props (new, failure).** I made a temporary trace build and discarded it; it is not committed.
+- The 259 props puzzles that pass the gate (w ≥ 150, ≥ 21 clues) all have ≥ 2 solutions.
+- Their weights are 140–199, the same range as the hard sets. Their clue counts are 21–26 (21: 120, 22: 82, 23: 38), which overlap 1905 and 1106.
+- So neither a weight cap (`tu`) nor a clue threshold separates them. The cost is about 2.4 µs per call: 0.06 µs × 10502 puzzles / 259 calls.
+- Not solved. If props matters for the default, it needs a cheaper kernel, not a gate.
+- **Sudoku Race kernel port (item 2): not done, for time.** Nothing was ported, so no licence files are needed.
+- **Bug fix needed for the merge:** the clue count is now set before every stage-3 entry (420099c).
+- **Wrong earlier differential (failure).** I stopped the pre-merge differential partway. Its portable half had finished: 44 runs, 0 not ok. The permuted half had a filter bug that skipped the candidate; it is fixed in `diff_te2.sh`.
+
+### Correctness on 420099c
+- **Differential, tuned + permuted** (`prune_diff_mc.jsonl`): 88 runs, 0 not ok. apex and cand: 7,734,954 solves each, per flavour.
+- **Differential, portable** (`prune_diff_md.jsonl`): 44 runs, 0 not ok.
+- **cargo test --release** passes with target-cpu native (2 + 2 + 5) and x86-64-v3 (2 + 2 + 5). A plain `cargo test` without target-cpu runs 0 apex tests because of `cfg(wide_simd)`.
+- **wasm:** `build_wasm.sh` then `npm/test.mjs`: "268104 checks passed". I restored the .wasm files afterwards.
+- **Not covered:** the scalar template path is still not exercised by any test, because the wasm default does not enable the step.
+
+### Branch
+- `wt-prune`, not pushed, tree clean.
+- New commits: 485fe10 (`_tc<c>` gate), 285d2d2 (earlier merge), 3e9abe5 (tests: `apex_rw120_te150_tc21`), 420099c (merge of d665172 plus the clue-count fix).
+- Files in the scratch dir `/tmp/claude-0/s/643369357025/scratchpad/round2/prune/`:
+- Timing: `f_mfin_*.jsonl` and `perm_m_*.jsonl`.
+- Summary script: `sum2.py`.
+- Campaign script: `final2.sh`.
+- Props trace: `props_te.txt`.
+
+# Third pass (same engineer): AVX2 template kernel, scalar-path tests, wasm check; made the default by the coordinator
+
+
+**Outcome**
+1. **New AVX2 per-digit kernel; scalar kernel kept.** The kernel cost per call of the template step (portable) halves or better: props 11.1K → 4.6K instructions, 1106 15.6K → 7.3K. The scalar kernel stays as the reference and the wasm path.
+ - Props target (under +4%) is met: +2.4% / +1.5%, tuned, 3 invocations.
+ - Gen target (under +2%) is met at L1 (+0.1%) but **not at L2: +2.7%** (per-invocation ratios 1.033 / 1.025 / 1.006).
+ - The hard-set gain grew: 1106 −28% / −29%, 1905 −20% / −27% against apex.
+2. **Scalar kernel now tested.** A `_ts` variant forces it on the full apex corpora, and a new test compares scalar and vector results on 612,246 digit states (0 differences).
+3. **Wasm: enabling the step looks worth it (Node, indicative only).** Hard sets are 15–31% faster; props, magictour and gen are within ±2% apart from noisy outliers. Since the wasm simd128 build of `apex` uses `Config::DEFAULT`, it gets the step automatically when DEFAULT changes; nothing to exclude.
+
+### Item 1: the kernel
+I wrote a re-implementation rather than a port: module `avx2` in `engine/src/tdoku/template.rs`, about 150 lines.
+- **Factorisation:**
+- The 27-bit column-triple words, with 8 lanes. Lane h (6 used) is one row permutation of a band, and its word is the AND of three per-box factors.
+- The bands are combined in 8 lanes with fixed variable shifts (`translate<0/1>`). I do not use `skip_clean`.
+- **Two differences from Sudoku Race:**
+- Each per-box factor is one `vpermd` from an 8-word table per stack (`srlv` + `and` + `permd`), instead of the 48 KB factor tables.
+- The kernel outputs only the live row and column permutation sets. The cell-domain rebuild loop is gone, because `template.rs` turns those sets into band-configuration eliminations itself.
+- **Licence.** My translate tables follow theirs closely, so I treated it as derived to be safe:
+- the header carries both notices (MIT, Copyright (c) 2026 Jaykob Detar; BSD-2-Clause, Tom Dillon and rocketbombs);
+- `engine/LICENSE-sudoku-race` holds the MIT and BSD texts copied from the clone.
+- **Kernel selection.** `Kernel::{Auto, Scalar, Check}` is a new `Config` / `Search` field, `template_kernel`, with DEFAULT = `Auto`. It is a behaviour-neutral field addition; the DEFAULT values are otherwise unchanged. Tokens: `_ts` forces scalar; `_tk` runs both kernels (and both digit-mask builders) and panics on any difference.
+- **Bit-for-bit equality, before any timing.** `_tk` worker runs, tuned and portable, limits 1 and 2, for both `te150_tc21_tk` (the gated root states) and `te1_tk` (every root state):
+- sets: 1106, 1905, 1905_11+, magictour, props (10,502), gen (100,000 sample);
+- result: 48/48 runs ok — no panic, golden answers matched.
+
+**Callgrind, portable, L2.** Inclusive cost of `template::eliminate`, which includes the band propagation it triggers:
+
+| | calls | before | after (AVX2) | `_ts` (scalar, the wasm path) |
+|---|---:|---:|---:|---:|
+| props | 518 | 5.746M (11.1K/call) | 2.373M (4.6K/call) | 7.453M (14.4K/call) |
+| 1106 | 742 | 11.553M (15.6K/call) | 5.419M (7.3K/call) | not measured |
+
+The props timing regression was larger than its instruction share (2.15% of instructions vs +7–9% time). That points to mispredicts in the branchy 216-triple loop, which the branch-free kernel removes.
+
+**Timing, apex vs `apex_rw120_te150_tc21`.** Same invocation each time, µs per puzzle. Ratio = floor/floor.
+
+| set, limit | apex (tuned ×3) | cand (tuned ×3) | tuned ratio | portable apex / cand | portable ratio |
+|---|---|---|---:|---|---:|
+| props L1 | .767/.805/.802 | .785/.822/.824 | **1.024** | .935 / .972 | 1.039 |
+| props L2 | .845/.881/.887 | .857/.897/.901 | **1.015** | 1.050 / 1.069 | 1.018 |
+| gen L1 | .149/.156/.156 | .149/.158/.158 | **1.001** | .178 / .185 | 1.043 |
+| gen L2 | .153/.160/.161 | .158/.164/.162 | **1.027** | .182 / .184 | 1.012 |
+| magictour L1 | 3.596/3.824/3.801 | 3.701/3.840/3.793 | 1.029 (per run 1.029/1.004/0.998) | 4.316 / 4.190 | 0.971 |
+| magictour L2 | 5.468/5.502/5.504 | 5.362/5.497/5.519 | 0.981 | 6.032 / 6.046 | 1.002 |
+| 17_clue L1 | 1.030/1.056/1.047 | 1.037/1.069/1.062 | 1.007 | 1.351 / 1.334 | 0.987 |
+| 17_clue L2 | 1.133/1.151/1.147 | 1.136/1.149/1.123 | 0.992 | 1.432 / 1.432 | 1.000 |
+| 1106 L1 | 20.341/20.942/20.900 | 14.727/15.175/15.132 | 0.724 | 23.343 / 17.030 | 0.730 |
+| 1106 L2 | 40.555/41.670/41.292 | 28.945/30.411/30.203 | 0.714 | 48.025 / 33.732 | 0.702 |
+| 1905 L1 | 11.386/11.849/11.749 | 9.126/9.338/9.209 | 0.801 | 13.265 / 10.620 | 0.801 |
+| 1905 L2 | 21.138/21.273/21.082 | 15.395/15.860/15.499 | 0.730 | 23.579 / 17.820 | 0.756 |
+
+For comparison, box 2 had cand/apex at props 1.088 / 1.074, gen 1.037 / 1.026, 1106 0.837 / 0.772 and 1905 0.921 / 0.824. Nodes are unchanged.
+
+### Item 2: tests (`engine/tests/apex.rs`)
+- The existing golden-answer test now also runs `apex_rw120_te150_tc21_ts` and `apex_rw120_te1_ts` over props, mixed and their transformed copies, at both limits.
+- New test `template_kernels_agree` runs `apex_rw120_te1_tk` and `apex_rw120_nob_te1_tk` over the same corpora. It requires at least 300 compared digit results; it compares 612,246, with 0 differences.
+- Public hooks for the test: `tdoku::TemplateKernel` and `tdoku::template_kernel_checks()`.
+
+### Item 3: WebAssembly
+- **Method.** I built a scratch cdylib (`/tmp/claude-0/s/643369357025/scratchpad/round2/prune/wasmx/`) that copies `engine/wasm` with the engine list set to `apex` and the candidate, and compiled it with simd128. Timing script: `wasmx/time.mjs`, on `solve_batch`, Node pinned to core 1, 1 warm-up pass then 5 interleaved passes, floor taken. No .wasm files were committed.
+- **Results, cand/apex.** 2 runs; 20,000 puzzles for gen and 1905_11+:
+
+| set | L1 | L2 |
+|---|---|---|
+| 1106 | 0.686, 0.761 | 0.727, 0.785 |
+| 1905_11+ | 0.845, 0.848 | 0.757, 0.762 |
+| magictour | 1.009, 1.001 | 1.108, 1.004 |
+| props | 1.016, 0.949 | 1.015, 1.017 |
+| gen | 1.006, 0.666 | 1.502, 1.010 |
+
+- **Noise.** The 0.666 and 1.502 gen outliers come from the apex side and the cand side respectively. Treat these numbers as indicative only.
+- **Recommendation:** enable the step for wasm.
+
+### Decisions (including failures)
+- Chose a re-implementation over a port, but kept the notices and licence file because the translate structure is close to theirs.
+- Removed the old AVX2 `band_perms` shuffle: the scalar triple loop is now pure scalar on every target, which is exactly the wasm path that `_ts` exercises. As a result, `_ts` on x86 costs 14.4K per call against 11.1K for the old mixed kernel; that is irrelevant to the default.
+- Gen L2 at +2.7% does not meet the under-2% target. Its per-invocation ratios are 1.033, 1.025, 1.006, so it is borderline.
+- Not done: re-tuning the gate (te / tc) for the cheaper kernel, and no pr14_fs / sudoku_race columns, which were not requested this box.
+
+### Correctness on d8913c0
+- **Differential** (`/tmp/claude-0/s/643369357025/scratchpad/round2/prune_diff_kc.jsonl`, `prune_diff_kd.jsonl`):
+- tuned + permuted: 88 runs, 0 not ok;
+- portable: 44 runs, 0 not ok;
+- 7,734,954 solves per (flavour, solver).
+- **cargo test --release:** native 2 + 3 + 5 ok; x86-64-v3 2 + 3 + 5 ok.
+- **Wasm:** `build_wasm.sh` then `npm/test.mjs` gives "268104 checks passed" (simd=true engines include apex). I restored the .wasm files afterwards.
+
+### Branch
+`wt-prune`, not pushed, tree clean. Fast-forwarded to 2bf3816, then:
+- dfe6f00: AVX2 kernel, `_ts` / `_tk`, tests;
+- d8913c0: notices and `engine/LICENSE-sudoku-race`.
+
+Files in the scratch dir `/tmp/claude-0/s/643369357025/scratchpad/round2/prune/`:
+- Timing results: `f_kfin_*.jsonl`.
+- `_tk` equality log: `tk_eq.txt`.
+- Callgrind helper: `cgk.sh`.
+- Wasm scratch crate and Node timing script: `wasmx/`.
+
+## Coordinator's check after making the step the default (`Config::DEFAULT`: `template_w: 150, template_clues: 21`)
+
+Tests: `cargo test --release` passes with `-C target-cpu=x86-64-v3` and `-C target-cpu=native`.
+Spot check, one invocation per row, fastest pass in µs per puzzle, 20,000-puzzle samples,
+protocol of `bench/README.md`, 4-vCPU KVM guest (Xeon family 6 model 173), other jobs
+running on the other cores. `old` = `apex_rw120_fr_m6_te0` (engine before round 2),
+`no template` = `apex_rw120_te0`. All rows validated against the golden solutions.
+
+| build | dataset | limit | apex (new default) | no template | old | sudoku_race | tdoku_pr14_fs |
+|---|---|---:|---:|---:|---:|---:|---:|
+| tuned | forum_hardest_1106 | 1 | 15.136 | 20.884 | 20.881 | 21.831 | 22.097 |
+| tuned | forum_hardest_1106 | 2 | 30.379 | 41.015 | 41.695 | 47.218 | 39.574 |
+| tuned | forum_hardest_1905 | 1 | 9.443 | 11.815 | 11.661 | 12.811 | 11.996 |
+| tuned | forum_hardest_1905 | 2 | 15.929 | 21.409 | 21.397 | 25.400 | 21.018 |
+| tuned | forum_hardest_1905_11+ | 1 | 12.513 | 14.579 | 14.554 | 16.532 | 15.034 |
+| tuned | forum_hardest_1905_11+ | 2 | 21.224 | 27.695 | 28.356 | 31.506 | 27.171 |
+| tuned | magictour_top1465 | 1 | 3.828 | 3.800 | 3.860 | 4.704 | 3.997 |
+| tuned | magictour_top1465 | 2 | 5.513 | 5.414 | 5.610 | 7.164 | 5.380 |
+| tuned | gen_puzzles | 1 | 0.157 | 0.157 | 0.162 | 0.129 | 0.248 |
+| tuned | gen_puzzles | 2 | 0.159 | 0.162 | 0.165 | 0.133 | 0.248 |
+| portable | forum_hardest_1106 | 1 | 17.297 | 23.864 | 23.933 | 22.660 | 25.236 |
+| portable | forum_hardest_1106 | 2 | 34.392 | 47.598 | 46.612 | 50.134 | 46.150 |
+| portable | gen_puzzles | 1 | 0.183 | 0.181 | 0.197 | 0.141 | 0.276 |
+| portable | gen_puzzles | 2 | 0.193 | 0.187 | 0.205 | 0.143 | 0.290 |
+
+Single invocations: differences under 4% are ties (magictour and gen_puzzles against "no
+template" are inside that band). The sudoku_race limit-2 figures are count-only.
