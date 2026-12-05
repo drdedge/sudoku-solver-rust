@@ -52,7 +52,10 @@ def main():
             if ' < ' in cmd:
                 cmd, cmd_in = cmd.split(' < ')
             argv = [a.replace('{in}', cmd_in).replace('{out}', out) for a in shlex.split(cmd, posix=os.name != 'nt')]
-            with open(cmd_in, 'rb') as fi, open(out, 'wb') as fo:
+            # a program that writes {out} itself gets another file as stdout (two writers
+            # on one file are refused on some systems)
+            sink = out + '.stdout' if '{out}' in cmd else out
+            with open(cmd_in, 'rb') as fi, open(sink, 'wb') as fo:
                 t = time.perf_counter()
                 subprocess.run(argv, stdin=fi, stdout=fo, check=True)
                 res[label].append(time.perf_counter() - t)
