@@ -582,3 +582,32 @@ flags, 4.281 / 6.259 vs 4.263 / 6.174 with AVX2 flags; forum_hardest_1106 14.60 
 
 Consequence for claims: a caller that checks uniqueness on a puzzle that is still being
 built (several solutions, 19 to 26 clues) pays up to 13% for this step.
+
+## D39. Front-end switch checked per clue count on fresh puzzles (advisor phase 2): 30 kept, cost on many-solution inputs stated
+
+Two families generated for this check, 4,000 puzzles per clue count, seeds fixed. `uni<k>`:
+puzzles of the unbiased set with one solution, plus clues of the solution up to k clues (so
+still one solution). `bin<k>`: full solution grids with all but k random cells blanked
+(98% to 100% with several solutions up to 32 clues, 53% at 42). Floor of 2 invocations,
+µs per puzzle, cell-major front end (`apex_cm`) ÷ packed rounds (`apex_rw120_cc0`):
+
+| clues | uni, AVX-512 flags, limit 1 / 2 | uni, AVX2 flags | bin, AVX-512 flags | bin, AVX2 flags |
+|---:|---:|---:|---:|---:|
+| 24 | 1.04 / 1.02 | 1.02 / 1.03 | 1.04 / 1.06 | 1.01 / 1.01 |
+| 26 | 1.03 / 0.99 | 1.05 / 1.06 | 1.04 / 1.05 | 1.06 / 1.03 |
+| 28 | 1.05 / 1.01 | 1.04 / 1.04 | 1.03 / 1.05 | 1.10 / 1.06 |
+| 30 | 0.95 / 0.92 | 0.98 / 1.00 | 1.11 / 1.09 | 1.11 / 1.11 |
+| 32 | 0.89 / 0.89 | 0.89 / 0.91 | 1.11 / 1.12 | 1.17 / 1.14 |
+| 34 | 0.83 / 0.78 | 0.86 / 0.88 | 1.11 / 1.16 | 1.16 / 1.13 |
+| 36 | 0.80 / 0.76 | 0.80 / 0.80 | 1.13 / 1.11 | 1.15 / 1.13 |
+| 38 | 0.75 / 0.74 | 0.78 / 0.80 | 1.10 / 1.09 | 1.12 / 1.10 |
+| 40 | 0.72 / 0.72 | 0.74 / 0.74 | 1.05 / 1.05 | 1.06 / 1.10 |
+| 42 | 0.71 / 0.70 | 0.73 / 0.73 | 1.02 / 1.03 | 0.98 / 1.00 |
+
+Reading: for puzzles with one solution the crossover is at 30 clues in both builds, on data
+the threshold was not chosen on, and the gain grows to 29% at 42 clues. For inputs with
+several solutions the packed rounds are the better front end at every clue count, and the
+switch costs 5% to 17% from 30 to 40 clues (the same effect as on serg, D37). The clue count
+cannot tell the two kinds apart. The switch is kept because a Sudoku puzzle proper has one
+solution; the cost on inputs with several solutions or none goes into the claims. Timings
+taken on the shared machine with nothing else running; scratch data, generator in this entry.
