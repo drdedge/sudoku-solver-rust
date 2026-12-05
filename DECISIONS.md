@@ -141,3 +141,22 @@ forum_hardest_1106, limit 2, portable build, callgrind: 144.99M -> 134.59M instr
 375 puzzles (-7.2%); tdoku port 170.78M. Per decision the chooser now costs about 1,965
 instructions without GFNI (about 1,300 of them AVX2 operations) against about 4,120 for the
 propagation of one node. Kept.
+
+## D10. Lazy global unit nogoods on top of volume branching: rejected (Phase C follow-up)
+The one survivor of the SAT/CP track (`research/sat_cp/REPORT.md`, idea 1c: a decision literal
+that fails at once for the second time is tested once against the root state and, if it fails
+there, eliminated everywhere; 0.93-0.95x time on forum_hardest_1106 with tdoku's rule) was
+re-implemented inside the `tdoku_volume` engine (gate: 16 nodes, positive literals, threshold
+2) to test the composition its report left open. All answers validated (1106, 1905_11+
+sample, serg, props; both modes).
+
+| dataset, limit 2 | volume | volume + lazy units |
+|---|---|---|
+| forum_hardest_1106, branch nodes/puzzle | 54.555 | 53.229 (-2.4%) |
+| forum_hardest_1106, instructions (callgrind, portable build, 375 puzzles) | 135.01M | 134.65M (-0.27%) |
+| magictour_top1465, instructions | 70.73M | 70.22M (-0.73%) |
+| forum_hardest_1905_11+ (20,000), branch nodes/puzzle | 33.976 | 33.695 (-0.8%) |
+
+With the tree already halved by the volume rule the repeated failures are rarer, as that
+report predicted: under its own 3% kill threshold. Rejected; the code is not kept in the
+engine.
