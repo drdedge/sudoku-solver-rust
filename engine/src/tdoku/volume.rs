@@ -401,7 +401,7 @@ pub(super) fn choose(state: &State) -> Option<(usize, usize, usize)> {
 use super::{band_eliminate, extract_solution, init_vanilla_by_band, A8, V8};
 use crate::{Solver, Stats};
 
-static CONFIG_LANE: [A8; 6] = {
+pub(super) static CONFIG_LANE: [A8; 6] = {
     let mut t = [A8([0; 8]); 6];
     let mut c = 0;
     while c < 6 {
