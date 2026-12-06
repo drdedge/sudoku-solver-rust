@@ -9,10 +9,13 @@
 #   schoku_lib      Schoku's own entry point for tdoku's benchmark, unchanged: rules by limit,
 #                   and it retunes itself from its call history and the wall clock
 #   *_clang         the same source and options built with clang++ instead of g++
+#   *_plain         built with g++ without Ubuntu's default hardening (stack protector,
+#                   stack clash protection, control-flow protection, _FORTIFY_SOURCE)
 schoku           | OtherSolverSchoku        | 3  | 3 | Schoku's own guess counter | GPL-3.0
 schoku_md        | OtherSolverSchoku        | 7  | 3 | Schoku's own guess counter | GPL-3.0
 schoku_regular   | OtherSolverSchoku        | 0  | 9 | Schoku's own guess counter | GPL-3.0
 schoku_lib       | OtherSolverSchoku        | 16 | 3 | Schoku's own guess counter | GPL-3.0
 schoku_clang     | OtherSolverSchokuClang   | 3  | 3 | Schoku's own guess counter | GPL-3.0
-schoku_md_clang  | OtherSolverSchokuClang   | 7  | 3 | Schoku's own guess counter | GPL-3.0
 schoku_lib_clang | OtherSolverSchokuClang   | 16 | 3 | Schoku's own guess counter | GPL-3.0
+schoku_plain     | OtherSolverSchokuPlain   | 3  | 3 | Schoku's own guess counter | GPL-3.0
+schoku_lib_plain | OtherSolverSchokuPlain   | 16 | 3 | Schoku's own guess counter | GPL-3.0

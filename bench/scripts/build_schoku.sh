@@ -8,9 +8,10 @@
 #   build/libschoku_native_sealed.a   -O3 -march=native      ("tuned")
 #   build/libschoku_v3_sealed.a       -O3 -march=x86-64-v3   ("portable": AVX2, no AVX-512)
 #   build/SCHOKU_BUILD.txt            commit, compilers, flags, hashes
-# Each archive holds two relocatable objects, the same source built by two compilers:
-#   OtherSolverSchoku        g++, the compiler Schoku is written for
+# Each archive holds three relocatable objects, the same source built three ways:
+#   OtherSolverSchoku        g++, the compiler Schoku is written for, with the distribution's defaults
 #   OtherSolverSchokuClang   clang++, the compiler of the other C/C++ solvers in the field
+#   OtherSolverSchokuPlain   g++ without the hardening that Ubuntu's g++ switches on by default
 # Each object's only global symbol is its entry point (bench/ffi/schoku_adapter.cc, which
 # includes Schoku's unmodified src/schoku.cpp).
 # Link with -lstdc++ (std::chrono clock used by Schoku's own library entry); libgcc supplies
@@ -44,6 +45,9 @@ ADAPTER=$ROOT/bench/ffi/schoku_adapter.cc
 T="taskset -c ${BUILD_CPUS:-0-2}"
 CXX=${CXX:-g++}
 CLANGXX=${CLANGXX:-clang++}
+# Ubuntu's g++ adds hardening by default (stack protector, stack clash protection, control-flow
+# protection, _FORTIFY_SOURCE); clang++ here does not. The "plain" build switches it off.
+PLAIN="-fno-stack-protector -fno-stack-clash-protection -fcf-protection=none -U_FORTIFY_SOURCE"
 SCHOKU_DEFS=${SCHOKU_DEFS:--DNDEBUG -DOPT_DGT}
 VARIANTS=${VARIANTS:-native:native v3:x86-64-v3}
 
@@ -88,12 +92,16 @@ mklib() { # variant march
     # One object per compiler, "sealed" as in build_tdoku.sh: a relocatable object in which
     # only the entry point stays global, so Schoku's other names cannot collide with
     # anything else in the binary (or with the other compiler's copy).
-    for pair in "$CXX:OtherSolverSchoku" "$CLANGXX:OtherSolverSchokuClang"; do
-        cxx=${pair%%:*}; entry=${pair#*:}; obj=schoku_${variant}_$(basename "$cxx" | tr -c 'a-z0-9\n' _).o
-        log "compiling ($variant, $cxx): ${flags[*]}"
-        $T "$cxx" "${flags[@]}" -idirafter "$STUB" "-DSCHOKU_ENTRY=$entry" "-DSCHOKU_SRC=\"$SRC/src/schoku.cpp\"" \
+    for triple in "$CXX:OtherSolverSchoku:" "$CLANGXX:OtherSolverSchokuClang:" "$CXX:OtherSolverSchokuPlain:$PLAIN"; do
+        IFS=: read -r cxx entry extra <<< "$triple"
+        obj=schoku_${variant}_$entry.o
+        log "compiling ($variant, $entry): $cxx ${flags[*]} $extra"
+        # shellcheck disable=SC2086
+        $T "$cxx" "${flags[@]}" $extra -idirafter "$STUB" "-DSCHOKU_ENTRY=$entry" "-DSCHOKU_SRC=\"$SRC/src/schoku.cpp\"" \
             -c "$ADAPTER" -o "$tmp/adapter.o"
-        ld -r "$tmp/adapter.o" -o "$tmp/$obj"
+        # --force-group-allocation: template code sits in COMDAT groups, of which a linker keeps
+        # one copy per name; both compilers' objects must keep their own.
+        ld -r --force-group-allocation "$tmp/adapter.o" -o "$tmp/$obj"
         objcopy --keep-global-symbol="$entry" "$tmp/$obj"
         globals=$(nm --defined-only -g "$tmp/$obj" | awk '{print $3}' | tr '\n' ' ')
         [ "$globals" = "$entry " ] || { echo "unexpected global symbols: $globals" >&2; exit 1; }
@@ -101,7 +109,7 @@ mklib() { # variant march
             echo "the object references the OpenMP runtime" >&2; exit 1
         fi
         {
-            echo "  $entry: $($cxx --version | head -1)"
+            echo "  $entry: $($cxx --version | head -1)${extra:+, extra flags: $extra}"
             echo "    object sha256 $(sha256sum "$tmp/$obj" | cut -d' ' -f1)"
             echo "    undefined: $(nm -u "$tmp/$obj" | awk '{print $2}' | tr '\n' ' ')"
         } >> "$manifest"
