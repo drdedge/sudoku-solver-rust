@@ -1,0 +1,549 @@
+# Round 4: where `apex` loses time on magictour in WebAssembly, and a wasm-only change
+
+Question: in the browser `apex` (wasm simd128) is level with tdoku's wasm build on
+`puzzles3_magictour_top1465` at limit 1 and 6% to 16% slower than our own `tdoku_port` in the
+same module; natively it is the other way round. Where does the time go, and is there a
+wasm-only change that makes `apex` at least 4% faster on magictour limit 1 without costing
+more than 2% on the other four datasets at either limit, and without touching native builds?
+
+## 1. Answer
+
+- **Where the time goes.** On magictour 82% (limit 1) and 86% (limit 2) of `apex`'s time in
+  wasm is the stage 3 search, and 30% of the total is one function: the branch-volume chooser
+  (`choose_volume`, the rule of D15). One chooser call costs 0.49 to 0.56 µs in Node 22; a
+  whole search node under tdoku's rule costs 0.82 to 0.98 µs. The rule saves 33% to 41% of the
+  stage 3 nodes, which is less than it costs: on every dataset that needs search, `apex` with
+  tdoku's rule (`apex_cheap`) is as fast or faster in wasm. Natively the same switch is 7% to
+  30% slower on magictour and the two hard sets (section 6.4), so the native default is right
+  and the wasm build inherited a rule that does not pay there.
+- **Stages 1 and 2, the hand-over, the template step and the front end are not the problem.**
+  Skipping stage 2, changing its gate or budget, switching the template step off and
+  re-propagating the injected state each move magictour by less than 3%, all ties
+  (section 3.3).
+- **Change made (wasm only).** `Config::DEFAULT.policy` is `Policy::Cheap` when
+  `target_arch = "wasm32"` and stays `Policy::VolumeIfRootWeight(120)` everywhere else
+  (`engine/src/apex/mod.rs`). No threshold is involved. Shipping builds, Node 22,
+  3 invocations, old default → new default:
+
+  | dataset | limit 1 | limit 2 |
+  |---|---|---|
+  | magictour_top1465 | 7.15 → 6.32 µs (0.894, 0.890) | 10.48 → 10.16 µs (0.969, 0.970) |
+  | kaggle | 0.39 → 0.40 µs (1.002, 1.003) | 0.40 → 0.40 µs (0.991, 1.005) |
+  | 17_clue | 2.00 → 2.00 µs (0.998, 0.997) | 2.17 → 2.18 µs (1.006, 1.008) |
+  | forum_hardest_1106 | 30.26 → 28.81 µs (0.959, 0.958) | 59.66 → 50.42 µs (0.856, 0.855) |
+  | forum_hardest_1905_11+ | 19.93 → 18.51 µs (0.938, 0.940) | 34.98 → 32.54 µs (0.944, 0.944) |
+
+  (µs per puzzle: floor of 3 invocations; in brackets the middle of the three per-invocation
+  floor ratios, then of the three median ratios.) Magictour limit 1 is 10.6% faster (the three
+  invocations: 0.884, 0.894, 0.920); no dataset is slower by 2% (largest middle ratio 1.008,
+  17_clue limit 2). `apex` is then level with `tdoku_port` on magictour in the same module
+  (6.32 against 6.43 µs at limit 1, 10.16 against 10.04 µs at limit 2: ties) and 1.5 to 3.0
+  times faster on the other four sets.
+- **Browsers** (sections 6.2, 6.3): Chromium 158: magictour limit 1 0.919 (floor) / 0.906
+  (median), no dataset above 1.012. Firefox 161: magictour limit 1 0.924 / 0.923; magictour
+  limit 2 and 1106 limit 1 unchanged (1.005 / 1.001 and 1.003 / 1.001); 17_clue limit 2
+@@run cat ../reading.firefox_k17.txt
+- **What it costs.** The search tree in wasm is no longer the native tree. Mean node counts
+  rise by 49% to 70% on the three search-heavy sets and the distribution gets a longer tail:
+  the largest node count of a magictour puzzle at limit 1 goes from 48 to 172, of a 1106
+  puzzle at limit 2 from 88 to 277 (section 5.3). On the tenth of each set that is hardest
+  for tdoku's rule the new default is 1.28 to 1.56 times slower; on the tenth that is hardest
+  for the volume rule it takes 0.60 to 0.85 of the time. Whole-set times include both.
+- **The closest alternative** is the volume rule only at nodes with at least 140 band
+  configurations left (`apex_w140`, one line in the same place). On the five benchmark sets
+  the two are level within the 4% tie rule in most cells: `apex_w140` gains less on magictour
+  limit 1 (0.920 Node, 0.928 Chromium, 0.957 Firefox, against 0.890, 0.900, 0.922) and on
+  many-solution inputs, more on 1106 limit 1 and, in Firefox, on 1905_11+; it has no slower
+  cell and a shorter tail; its threshold was picked on these datasets and confirmed on the
+  held-out sets in Node. Section 7 gives both sets of numbers; the commit implements
+  `Policy::Cheap`.
+- **Other alternatives measured and not chosen** (section 4): the round-3 chooser kernel as
+  wasm default (`chooser: 1`, same tree as native: 0.953 on magictour limit 1, 0.94 on the
+  hard sets); `apex_w130`, `apex_w150`, `apex_w160`; root-weight gates 140 to 999; volume
+  after k failures or after k nodes; volume for the first k nodes; a rewrite of the chooser's
+  hot kernel for V8 (within 3% of the round-3 kernel, not kept).
+
+## 2. Method
+
+- Machine: 4 vCPUs, Intel Xeon 2.30 GHz, shared. Every timed run:
+  `flock /tmp/sudoku-bench.lock taskset -c 3 ...`, one hold of the lock per group of
+  dataset x limit jobs, 5 to 37 s per hold. Builds, tests, node counts: `taskset -c 0-2`.
+- Node v22.23.5 (V8 12.4.254.21). Chromium: Chrome for Testing 158.0.8127.88, `--headless=new`.
+  Firefox 161.0.1, `--headless`. rustc 1.97.0, flags of `engine/build_wasm.sh`
+  (`+simd128,+bulk-memory,+sign-ext,+nontrapping-fptoint`).
+- Timing loop (`wasm_magictour/wb.mjs`): one module instance per invocation; per job the
+  puzzles are copied into wasm memory (`batch_reserve`) and a pass is one `solve_batch` call
+  over the whole set; 3 warm passes per variant, then 7 to 25 timed passes (given in the job
+  spec), the variants interleaved pass by pass with the order rotated every pass. Floor =
+  fastest pass, median = median pass, µs per puzzle. `bw.mjs` is the same loop inside a page
+  (cross-origin isolated; a pass is repeated until it lasts 30 ms; 5 s of solving before the
+  first job of a page so that Firefox has finished its optimising tier).
+- Every matrix below was run as 3 separate invocations (a, b, c) unless its heading says 1.
+  Cell format: floor tables give the smallest of the 3 invocation floors, median tables the
+  middle of the 3 invocation medians, in µs per puzzle; in brackets the middle of the three
+  per-invocation ratios to the first row, each ratio taken inside one invocation; `!` = the
+  three ratios span more than 0.03. A difference under 4% is a tie on this machine.
+- Datasets as the browser harness uses them: `mt` = magictour_top1465 (all 1,465), `kag` =
+  kaggle, `k17` = 17_clue, `h1905` = forum_hardest_1905_11+ (first 2,000 each), `h1106` =
+  forum_hardest_1106 (all 375). L1 / L2 = limit 1 / limit 2.
+- Held-out sets (`gen.mjs`, `top.mjs`, `stride.mjs`; the files themselves are not in git):
+  `mtp`, `k17p`, `h1106p`, `h1905p` = the same puzzles under a random validity-preserving
+  transformation (digits, rows in bands, bands, columns in stacks, stacks, transpose);
+  `mtm1` = magictour with one clue removed per puzzle (1,462 of 1,465 have several
+  solutions); `serg2k`, `unb2k`, `gen2k` = first 2,000 of serg_benchmark, unbiased,
+  gen_puzzles; `kags`, `unbs`, `k17s`, `h1905s`, `sergs`, `gens`, `h1905fs` = 2,000-puzzle
+  stride samples of kaggle, unbiased, 17_clue, 1905_11+, serg, gen_puzzles and the full
+  forum_hardest_1905; `*top` = the tenth of a set with the most nodes under `apex_cheap` at
+  limit 2, `*topv` = the tenth with the most nodes under `apex_rw120`.
+- Modules: `ship0` = build of the parent commit 1419a9f (sha256 aebc3d62..., the module that
+  was in `engine/npm`); `new1` = build of this commit (sha256 26645bec..., byte-identical to
+  the `engine/npm/sudoku_engine.simd.wasm` committed here); `lab1` to `lab4` = parent commit
+  built with `--features lab` (run-time `by_name`, section 9) plus the experiment-only
+  patches in `wasm_magictour/lab/`. The same engine in a lab module and in the shipped module
+  differs by -1% to +2% (rows `ship0:apex` and `lab2:apex` of table 4.1).
+- Variant names (`engine/src/apex/mod.rs`, `variant`): `apex` = default, which is `rw120` in
+  `ship0` and the lab modules; `apex_cheap` = tdoku's rule at every node; `apex_rw<N>` =
+  volume rule if the root has at least N band configurations left, or after a failed branch;
+  `apex_vol` = volume always; `apex_vf<k>` / `apex_vn<k>` = volume after k failed branches /
+  after k nodes; `apex_w<k>` = volume at nodes with at least k configurations left; `_cv1` =
+  round-3 chooser kernel; `_nob` = no stage 2; `_o<n>` / `_b<n>` = stage 2 gate / budget;
+  `_te999` = no template step; `_rp` = re-propagate the injected state; `search_<rule>` =
+  stage 3 alone, started from the clues; lab only: `apex_fn<k>` = volume for the first k
+  nodes of a puzzle, `apex_burn0` / `apex_burn1` = tdoku's rule, with the chooser (kernel
+  0 / 1) called and its result discarded at every entry of the search function, `_stop1` /
+  `_stop2` / `_stop3` = return after stage 1 / after stage 2 / after injection and the
+  template step.
+
+## 3. Decomposition
+
+### 3.1 Stages (Node 22, lab2, floor µs per puzzle, 3 invocations)
+
+| | mt L1 | mt L2 | k17 L1 | k17 L2 | h1106 L1 | h1106 L2 | h1905 L1 | h1905 L2 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| stage 1 only (`apex_rw120_stop1`) | 0.60 | 0.62 | 1.60 | 1.60 | 0.29 | 0.30 | 0.19 | 0.19 |
+| + stage 2 (`_stop2`) | 1.04 | 1.23 | 1.83 | 1.92 | 0.30 | 0.30 | 0.19 | 0.18 |
+| + injection and template step (`_stop3`) | 1.30 | 1.50 | 1.85 | 1.93 | 1.71 | 1.66 | 1.56 | 1.56 |
+| whole engine (`apex`) | 7.24 | 10.52 | 2.00 | 2.15 | 30.37 | 58.33 | 19.50 | 35.75 |
+| stage 3 search, by difference | 5.94 (82%) | 9.02 (86%) | 0.15 (8%) | 0.22 (10%) | 28.65 (94%) | 56.67 (97%) | 17.94 (92%) | 34.18 (96%) |
+| `tdoku_port`, whole | 6.57 | 9.84 | 3.22 | 3.33 | 48.46 | 85.52 | 27.99 | 56.16 |
+
+(Tables 4.1 and 4.1b; the `_stop1` and `_stop2` cells of the two hard sets are from the
+second series.) Kaggle: every puzzle is solved by stage 1 (0 nodes, 0.40 µs); all variants are
+within noise there. On magictour stage 2 costs 0.44 µs (limit 1) and 0.61 µs (limit 2) per
+puzzle and spends 0.59 and 0.62 nodes per puzzle; injection plus the template step cost
+0.26 µs. On the hard sets stage 2 does not run (more than 50 undecided cells) and injection
+plus the template step cost 1.4 µs.
+
+### 3.2 Stage 3: the chooser
+
+Counts are per puzzle and exact (untimed counting builds, `lab/patch_cnt.py`); times are
+floors from table 4.1. "µs per call" = (`apex_burn0` or `apex_burn1` minus `apex_cheap`)
+divided by the number of entries of the search function under tdoku's rule, i.e. the cost of
+one discarded chooser call on the same tree. "chooser µs" = calls under `rw120` times the
+kernel-0 cost per call (measured on the other tree, so an estimate).
+
+@@run python3 ../decomp.py
+
+- The chooser is 30% of `apex`'s time on magictour and 32% to 37% on the two hard sets.
+- The volume rule cuts stage 3 nodes by 37% and 41% (magictour), 41% and 33% (1106), 38% and
+  36% (1905_11+), and its nodes are each 10% to 18% more expensive even without the chooser
+  (last two µs-per-node columns), so the net is negative on all six rows.
+- Break-even: with these node counts `rw120` would equal `apex_cheap` if the chooser were
+  cheaper by 35% (mt L1), 17% (mt L2), 17% (1106 L1), 41% (1106 L2), 21% (1905 L1), 20%
+  (1905 L2). The round-3 kernel (`_cv1`) is 17% to 19% cheaper per call, which is why
+  `apex_rw120_cv1` lands between the two (table 4.2).
+- The same tree with the chooser called and discarded (`apex_burn0`): magictour 6.48 → 9.70 µs
+  (limit 1), 9.98 → 15.04 µs (limit 2); 1106 28.44 → 47.30 and 49.68 → 80.85 µs.
+
+Why the call is expensive in V8 (`node --no-liftoff --print-wasm-code`, `pc.mjs`,
+`pcstat.py`; optimised x86-64 code of the wasm module):
+
+- `choose_volume` (kernel 0): 3,699 instructions of straight-line code, 43 calls, 366 loads
+  from and 178 stores to the stack frame. 15 of the calls are `memory.fill` of 96 to 288
+  bytes (zero-initialised arrays of vectors): with `+bulk-memory` LLVM emits `memory.fill` /
+  `memory.copy` for anything larger than one store, and V8 compiles each as an out-of-line C
+  call (about 18 instructions of set-up plus the callee).
+- Every `i8x16.shuffle` control and every `v128.const` is rebuilt at each use from two 64-bit
+  immediates (4 to 5 instructions: `movq imm64`, `vmovq`, `movq imm64`, `vpinsrq`); a swizzle
+  with a computed index costs `paddusb` + `pshufb`.
+- `choose_volume_r3` (kernel 1): 5,125 instructions, 19 calls (5 `memory.fill`), 839 stack
+  loads and 506 stack stores: fewer calls, more spills.
+- A rewrite of the kernel's `crossing_sets` for wasm that avoids every fill and reads its
+  shuffle controls from memory (`lab/patch_k1.py`; both kernels run side by side on 15 sets
+  without a difference, node counts identical) compiled to 6,953 instructions of which 2,784 are
+  `vmovups` spills, and measured +1% to -2% on `apex_rw120_cv1` and -1% to -3% on
+  `apex_burn1` (table 4.5, 1 invocation: ties). Not kept.
+
+There is no PMU on this VM, so the split inside the chooser is from the code dump, not from a
+profile. Natively (section 6.4) the chooser is cheap enough for the rule to pay: `apex_cheap` ÷
+`apex` is 1.07 to 1.30 on magictour and the hard sets.
+
+### 3.3 The other hypotheses
+
+Ratios to `apex` in the same module (floor ratio, median ratio), from table 4.1 (lab2,
+3 invocations).
+
+| hypothesis | variant | mt L1 | mt L2 | reading |
+|---|---|---|---|---|
+| (a) the volume chooser costs more than it saves | `apex_cheap` | 0.898, 0.892 | 0.948, 0.971 | confirmed (3.2) |
+| (b) stage 2 is wasted on puzzles that need search | `apex_rw120_nob` | 1.024, 1.006 | 0.992, 0.993 | no: tie |
+| | `apex_cheap_nob` against `apex_cheap` | 6.43 against 6.48 µs | 10.02 against 9.98 µs | no: tie |
+| | `apex_rw120_o40` (gate 40 cells) | 1.012, 1.011 | 0.991, 0.999 | tie |
+| | `apex_rw120_b8` (budget 8) | 1.013, 1.009 | 1.009, 1.007 | tie |
+| (c) hand-over (injection) | `_stop3` minus `_stop2` | 0.26 µs (3.6%) | 0.27 µs (2.6%) | small |
+| | `apex_rw120_rp` (re-propagate) | 1.010, 0.999 | 0.971, 0.989 | tie |
+| (d) template step fires on magictour | `apex_rw120_te999` | 0.998, 0.995 | 0.995, 0.998 | no: tie |
+| | `apex_cheap_te999` against `apex_cheap` | 6.33 against 6.48 µs | 9.98 against 9.98 µs | tie |
+| (e) front end against tdoku's own initialisation | `apex_cheap_nob` against `search_cheap` | 6.43 against 6.40 µs | 10.02 against 9.86 µs | equal |
+
+For (d): the template step is essential on the hard sets whatever the rule (`apex_rw120_te999`
+1.393 / 1.378 on 1106, `apex_cheap_te999` 1.584 / 1.476), so it stays. For (e): on magictour
+the front end plus injection costs what tdoku's initialisation costs and stage 2 pays for
+itself, so `apex` with tdoku's rule equals `tdoku_port` there (6.48 against 6.57 µs). Removing
+stages cannot make it faster than `tdoku_port` on this set; only a cheaper chooser or a better
+rule could.
+
+## 4. Variants
+
+### 4.1 Verification matrix (Node 22, lab2 unless prefixed, 3 invocations)
+
+Floor µs (ratio of floors):
+
+@@piv m2.jsonl --base lab2:apex --sets mt,kag,k17,h1106,h1905 --strip 0
+
+Median µs (ratio of medians):
+
+@@piv m2.jsonl --base lab2:apex --sets mt,kag,k17,h1106,h1905 --strip 0 --what med
+
+Nodes per puzzle (stage 2 and stage 3 together; the shipped module does not export them):
+
+@@piv m2.jsonl --base lab2:apex --sets mt,kag,k17,h1106,h1905 --strip 0 --what nodes
+
+### 4.1b The cells of the two hard sets left empty above (Node 22, lab2, 3 invocations)
+
+Floor µs (ratio of floors), median µs (ratio of medians), nodes per puzzle:
+
+@@piv m6.jsonl --base lab2:apex
+
+@@piv m6.jsonl --base lab2:apex --what med
+
+@@piv m6.jsonl --base lab2:apex --what nodes
+
+### 4.2 Candidates (Node 22, lab4, 3 invocations)
+
+Floor µs (ratio of floors):
+
+@@piv m3.jsonl --base lab4:apex --sets mt,kag,k17,h1106,h1905
+
+Median µs (ratio of medians):
+
+@@piv m3.jsonl --base lab4:apex --sets mt,kag,k17,h1106,h1905 --what med
+
+Nodes per puzzle:
+
+@@piv m3.jsonl --base lab4:apex --sets mt,kag,k17,h1106,h1905 --what nodes
+
+### 4.3 Other gates (Node 22, lab4, 3 invocations)
+
+Floor µs (ratio of floors):
+
+@@piv m4.jsonl --base lab4:apex --sets mt,kag,k17,h1106,h1905
+
+Median µs (ratio of medians):
+
+@@piv m4.jsonl --base lab4:apex --sets mt,kag,k17,h1106,h1905 --what med
+
+Nodes per puzzle:
+
+@@piv m4.jsonl --base lab4:apex --sets mt,kag,k17,h1106,h1905 --what nodes
+
+- Root-weight gates above 120 (`rw140` to `rw999`): magictour 0.954 to 0.990 at limit 1 but
+  1.025 to 1.059 at limit 2, 1106 up to 1.128, 1905_11+ up to 1.108. A gate on the root does
+  not remove the cost, because the rule still switches on after the first failed branch.
+- Volume always (`vol`): within 2.2% of the default everywhere.
+- Volume after 2 or 3 failed branches, after 4 or 8 nodes (`vf2`, `vf3`, `vn4`, `vn8`):
+  magictour limit 1 0.912 to 0.954, but 1106 +6% to +13% and 1905_11+ +7% to +12%.
+- Volume after 16, 32, 64 nodes: converges to `apex_cheap` (`vn64`: magictour 0.884 / 0.967,
+  1106 0.937 / 0.866, 1905_11+ 0.935 / 0.937).
+- Volume for the first k nodes (`fn1` to `fn16`): 1106 0.913 to 0.938 / 0.861 to 0.887,
+  1905_11+ 0.895 to 0.970 / 0.902 to 0.949, magictour limit 1 0.933 to 0.990.
+- Volume at heavy nodes (`w130` to `w160`): magictour limit 1 0.924, 0.905, 0.894, 0.892;
+  1106 limit 2 0.930, 0.905, 0.868, 0.849; 1905_11+ limit 1 0.914, 0.905, 0.917, 0.947. The
+  higher the threshold, the closer to `apex_cheap`.
+
+### 4.4 Screening runs (1 invocation each: indicative only)
+
+Volume after k nodes, k = 16 to 96 (lab2, floor µs, ratio of floors):
+
+@@piv vn.jsonl --base lab2:apex --solvers lab2:apex,lab2:apex_cheap,lab2:apex_vn16,lab2:apex_vn24,lab2:apex_vn32,lab2:apex_vn48,lab2:apex_vn64,lab2:apex_vn96 --sets mt,k17,h1106,h1905
+
+Volume for the first k nodes, k = 1 to 16 (lab4, floor µs, ratio of floors):
+
+@@piv fn.jsonl --base lab4:apex --solvers lab4:apex,lab4:apex_fn1,lab4:apex_fn2,lab4:apex_fn3,lab4:apex_fn4,lab4:apex_fn6,lab4:apex_fn8,lab4:apex_fn12,lab4:apex_fn16 --sets mt,k17,h1106,h1905
+
+The first screening matrix (25 variants, lab1) is `results/m1.jsonl`; every variant in it was
+measured again with 3 invocations in tables 4.1 to 4.3.
+
+### 4.5 Chooser kernel rewrite (1 invocation: indicative only)
+
+lab3 = lab2 plus `lab/patch_k1.py` (kernel 1 with the rewritten `crossing_sets`). Floor µs,
+ratio to `lab2:apex`:
+
+@@piv k1.jsonl --base lab2:apex --strip 0 --solvers lab2:apex,lab2:apex_rw120_cv1,lab3:apex_rw120_cv1,lab2:apex_burn1,lab3:apex_burn1,lab3:apex_cheap
+
+## 5. Held-out checks
+
+No threshold was chosen, so nothing in the change itself is fitted to magictour; the checks
+below ask whether the direction holds off the five benchmark sets.
+
+### 5.1 Transformed and many-solution sets (Node 22, lab4, 3 invocations)
+
+Floor µs (ratio of floors):
+
+@@piv m3.jsonl --base lab4:apex --sets mtp,mtm1,k17p,h1106p,h1905p
+
+@@piv m3.jsonl --base lab4:apex --sets serg2k,unb2k,gen2k
+
+Median µs (ratio of medians):
+
+@@piv m3.jsonl --base lab4:apex --sets mtp,mtm1,k17p,h1106p,h1905p --what med
+
+@@piv m3.jsonl --base lab4:apex --sets serg2k,unb2k,gen2k --what med
+
+Nodes per puzzle:
+
+@@piv m3.jsonl --base lab4:apex --sets mtp,mtm1,k17p,h1106p,h1905p,serg2k,unb2k,gen2k --what nodes
+
+- `apex_cheap` on transformed magictour: 0.893 (L1), 0.959 (L2); in-sample 0.890 and 0.965.
+- Largest loss of `apex_cheap` in these tables: `k17p` L2 1.005 (floor); on the shipping
+  builds (6.1) the three invocations give 1.009, 1.013, 1.013 (floor) and 1.023, 1.009, 1.010
+  (median). `h1905p` gains less than `h1905` (0.988 / 0.964 against 0.934 / 0.943).
+- Many-solution inputs gain most: `mtm1` 0.564 / 0.557, `gen2k` 0.667 / 0.649. The chooser
+  runs at almost every node there and saves 22% (`mtm1`) and about 18% (`gen2k`) of the nodes.
+
+### 5.2 Tails: the hardest tenth for either rule (Node 22, lab4, 3 invocations)
+
+Floor µs (ratio of floors):
+
+@@piv m5.jsonl --base lab4:apex_rw120
+
+Median µs (ratio of medians):
+
+@@piv m5.jsonl --base lab4:apex_rw120 --what med
+
+Nodes per puzzle:
+
+@@piv m5.jsonl --base lab4:apex_rw120 --what nodes
+
+The selection decides the sign: on the tenth chosen by `apex_cheap`'s node count the cheap
+rule loses 28% to 56%, on the tenth chosen by `apex_rw120`'s node count it gains 15% to 40%.
+Each rule has its own hard puzzles; `apex_w140` and `apex_w150` sit between the two on both.
+
+### 5.3 Node-count distribution (untimed, whole sets, lab4)
+
+| set | limit | variant | mean | median | p90 | p99 | max |
+|---|---|---|--:|--:|--:|--:|--:|
+@@run cat tail2.txt
+
+With tdoku's rule the mean rises by 51% and 62% (magictour), 70% and 49% (1106), 60% and 57%
+(1905_11+); p99 grows 1.6 to 2.3 times and the maximum up to 3.6 times (magictour limit 1:
+48 → 172). At 0.9 µs per node the slowest magictour puzzle costs about 0.15 ms instead of
+0.05 ms.
+
+## 6. Final confirmation on the shipping builds
+
+`ship0:apex` = parent commit, `new1:apex` = this commit, `ship0:tdoku_port` for reference.
+
+### 6.1 Node 22 (3 invocations)
+
+Floor µs (ratio of floors):
+
+@@piv f.jsonl --base ship0:apex --strip 0 --sets mt,kag,k17,h1106,h1905
+
+@@piv f.jsonl --base ship0:apex --strip 0 --sets mtp,mtm1,k17p,h1106p,h1905p
+
+@@piv f.jsonl --base ship0:apex --strip 0 --sets serg2k,unb2k,gen2k
+
+Median µs (ratio of medians):
+
+@@piv f.jsonl --base ship0:apex --strip 0 --sets mt,kag,k17,h1106,h1905 --what med
+
+@@piv f.jsonl --base ship0:apex --strip 0 --sets mtp,mtm1,k17p,h1106p,h1905p --what med
+
+@@piv f.jsonl --base ship0:apex --strip 0 --sets serg2k,unb2k,gen2k --what med
+
+All three per-invocation ratios of `new1:apex` to `ship0:apex`:
+
+@@run python3 ../agg.py f.jsonl --base ship0:apex --solvers new1:apex --md --mod none
+
+Stride samples of the large sets (the benchmark uses the first 2,000 puzzles of each; this
+asks whether those are special). Floor µs (ratio of floors), then median:
+
+@@piv f2.jsonl --base ship0:apex --strip 0
+
+@@piv f2.jsonl --base ship0:apex --strip 0 --what med
+
+On stride samples nothing is slower than 1.007 (serg limit 1, floor); 17_clue is 0.988 / 0.993,
+unbiased 0.985 / 0.991, 1905_11+ 0.942 / 0.909, gen_puzzles 0.720 / 0.706, and the full
+forum_hardest_1905 (2,135,371 puzzles, easier on average than its 11+ subset) 0.992 / 0.989.
+
+### 6.2 Browsers (shipping builds, 3 invocations each)
+
+Chromium 158, floor µs (ratio of floors), then median:
+
+@@piv fb2.jsonl --browser chromium --base ship0:apex --strip 0
+
+@@piv fb2.jsonl --browser chromium --base ship0:apex --strip 0 --what med
+
+Firefox 161, floor µs (ratio of floors), then median:
+
+@@piv fb2.jsonl --browser firefox --base ship0:apex --strip 0
+
+@@piv fb2.jsonl --browser firefox --base ship0:apex --strip 0 --what med
+
+A first browser series without the 5 s warm-up is kept in `results/fb.jsonl`: its Chromium
+numbers agree with the above (magictour limit 1 0.903 / 0.902); in Firefox the first job of
+each page (magictour limit 1, 1106 limit 1) was timed while the optimising compiler was still
+running on the one core available (medians 40% to 50% above the floors) and is not used.
+
+17_clue and kaggle again with 25 and 15 passes and 5 invocations (the cells closest to the 2%
+limit); all per-invocation ratios of `new1:apex` to `ship0:apex`, Chromium, then Firefox:
+
+@@run python3 ../agg.py fb3.jsonl --browser chromium --base ship0:apex --solvers new1:apex --md --mod none
+
+@@run python3 ../agg.py fb3.jsonl --browser firefox --base ship0:apex --solvers new1:apex --md --mod none
+
+@@run cat ../reading.fb3.txt
+
+### 6.3 Candidates in the browsers (lab4, 3 invocations)
+
+Chromium 158, floor µs (ratio of floors), then median:
+
+@@piv fb4.jsonl --browser chromium --base lab4:apex_rw120
+
+@@piv fb4.jsonl --browser chromium --base lab4:apex_rw120 --what med
+
+Firefox 161, floor µs (ratio of floors), then median:
+
+@@piv fb4.jsonl --browser firefox --base lab4:apex_rw120
+
+@@piv fb4.jsonl --browser firefox --base lab4:apex_rw120 --what med
+
+@@run cat ../reading.fb4.txt
+
+### 6.4 Native control (not changed by this commit; 3 invocations)
+
+`wasm_magictour/nat`: the same loop natively, engines by name. Floor µs (ratio of floors),
+then median, for `-C target-cpu=native`, then the same two tables for
+`-C target-cpu=x86-64-v3`:
+
+@@piv n.jsonl --base native:apex --solvers native:apex,native:apex_cheap,native:apex_w150,native:tdoku_port --strip 0
+
+@@piv n.jsonl --base native:apex --solvers native:apex,native:apex_cheap,native:apex_w150,native:tdoku_port --strip 0 --what med
+
+@@piv n.jsonl --base x86-64-v3:apex --solvers x86-64-v3:apex,x86-64-v3:apex_cheap,x86-64-v3:apex_w150,x86-64-v3:tdoku_port --strip 0
+
+@@piv n.jsonl --base x86-64-v3:apex --solvers x86-64-v3:apex,x86-64-v3:apex_cheap,x86-64-v3:apex_w150,x86-64-v3:tdoku_port --strip 0 --what med
+
+Native node counts (untimed, `results/n.nodes.jsonl`; identical to the wasm counts of the same
+variant; the `nodes` field of `n.jsonl` itself is cumulative and must not be used):
+
+@@piv n.nodes.jsonl --base x86-64-v3:apex --what nodes
+
+Natively tdoku's rule is slower by 12% and 21% (magictour), 30% and 18% (1106), 23% and 24%
+(1905_11+) with `target-cpu=native`, and by 7% to 24% with `x86-64-v3`; 17_clue +2% to +4%.
+So the change must not be made natively, and it is not: the `cfg` is on `target_arch`. Seen in
+passing and outside this question: natively the many-solution sets prefer tdoku's rule too
+(`mtm1` 0.79 to 0.85, `gen2k` 0.80 to 0.88).
+
+## 7. Recommendation
+
+Adopt the wasm-only default `Policy::Cheap` (this commit). Measured effect on the shipping
+build in Node 22: magictour limit 1 -10.6% (7.15 → 6.32 µs floor, 7.48 → 6.66 µs median),
+limit 2 -3.1%; 1106 -4.1% / -14.4%; 1905_11+ -6.2% / -5.6%; kaggle and 17_clue within ±1%
+(largest: 17_clue limit 2 +0.6% floor, +0.8% median). Chromium agrees. Firefox gains 7.6% on
+magictour limit 1, 10.5% on 1106 limit 2, 2% on 1905_11+ and nothing on magictour limit 2 and
+1106 limit 1.
+
+Reasons for this variant rather than the others that pass the same test:
+
+1. It has no parameter, so nothing is fitted to the benchmark sets; `apex_w140` / `apex_w150`
+   carry a node-weight threshold chosen on them.
+2. It has the largest gain on the target (magictour limit 1 in Node: 0.890 against 0.920 for
+   `w140`, 0.899 for `w150`, 0.953 for `rw120_cv1`) and on many-solution inputs (`mtm1` 0.564
+   against 0.645, 0.607, 0.917).
+3. It removes the dependence of the wasm build on how each engine compiles the chooser.
+
+What speaks against it, for the caller to weigh:
+
+- 17_clue limit 2 gets slower: +0.6% (Node), +1.1% (Chromium), +0.5% to +2.0% (Firefox); on
+  the transformed 17_clue set up to +2.5% (Firefox median). Inside the 2% allowance on the
+  benchmark set, at it on the held-out one (6.2).
+- The tail (5.2, 5.3).
+- In Firefox the gain is confined to magictour limit 1 and 1106 limit 2 (6.3).
+
+`apex_w140` (`Policy::VolumeIfWeight(140)` in the wasm `DEFAULT_POLICY`, one line) answers
+all three and gives up part of the target. Ratios to the default, floor, limit 1 / limit 2:
+
+| | `apex_cheap` Node | `apex_w140` Node | `apex_cheap` Chromium | `apex_w140` Chromium | `apex_cheap` Firefox | `apex_w140` Firefox |
+|---|---|---|---|---|---|---|
+| magictour | 0.890 / 0.965 | 0.920 / 0.981 | 0.900 / 0.977 | 0.928 / 0.984 | 0.922 / 1.008 | 0.957 / 1.004 |
+| 17_clue | 1.002 / 0.997 | 0.989 / 0.992 | 1.002 / 1.010 | 0.995 / 0.988 | 0.988 / 1.014 | 0.972 / 0.996 |
+| forum_hardest_1106 | 0.959 / 0.864 | 0.909 / 0.911 | 0.972 / 0.875 | 0.916 / 0.914 | 1.010 / 0.895 | 0.940 / 0.954 |
+| forum_hardest_1905_11+ | 0.934 / 0.943 | 0.902 / 0.923 | 0.947 / 0.963 | 0.912 / 0.928 | 0.979 / 0.993 | 0.929 / 0.954 |
+| `mtm1` (many solutions) | 0.564 / 0.557 | 0.645 / 0.633 | | | | |
+| hardest tenth for the cheap rule, limit 2: mt, 1106, 1905_11+ | 1.447, 1.556, 1.372 | 1.289, 1.105, 1.011 | | | | |
+| hardest tenth for the volume rule, limit 2: mt, 1106, 1905_11+ | 0.789, 0.602, 0.664 | 0.853, 0.857, 0.800 | | | | |
+
+(Tables 4.2, 5.1, 5.2, 6.3; kaggle in Node: 0.992 / 0.999 and 1.003 / 0.999.) By the 4% tie rule the two are
+level on magictour limit 1 in all three engines; `apex_w140` is ahead on 1106 limit 1 (all
+three) and on 1905_11+ limit 1 in Firefox, `apex_cheap` on 1106 limit 2 (Node, Firefox) and on
+many-solution inputs. `apex_w140` passes the 4% target in Firefox by 0.3 points (floor; 1.0 by the median) and its
+threshold was picked among 130, 140, 150, 160 on the benchmark sets (held-out sets in Node:
+0.917 to 0.998, `gen2k` 0.728 / 0.714, table 5.1). The commit implements `Policy::Cheap`
+because it has no parameter and the larger effect on the cell the question is about; if no
+slower cell and the shorter tail matter more, switch the one line.
+
+Further points:
+
+- Node counts reported by the wasm package now differ from the native engine's for the same
+  puzzle (they equal native `apex_cheap`). `branch_nodes` in stored wasm differential results
+  change accordingly; counts, and solutions of puzzles with one solution, do not. For a
+  puzzle with several solutions at limit 1 the solution returned may be a different valid one.
+- The volume rule would pay in wasm again if the chooser were about 40% cheaper there (3.2).
+  That is a code-generation project (no fills, no rebuilt constants, fewer live vectors) whose
+  first attempt was a tie; not recommended without a profiler.
+
+Not changed: native builds (same constant as before under `cfg(not(target_arch = "wasm32"))`),
+the scalar wasm module (byte-identical: it has no `apex`), `ENGINES`, `DECISIONS.md` (left to
+the caller; this would be a new entry next to D15 and D44).
+
+## 8. Correctness
+
+- `RUSTFLAGS="-C target-cpu=x86-64-v3" taskset -c 0-2 cargo test --release -p sudoku-engine`:
+  3 + 4 + 5 tests passed.
+- `cd engine/npm && taskset -c 0-2 node test.mjs` with the rebuilt modules: 268,104 checks
+  passed (both builds, every engine, both limits, props and mixed).
+- Full wasm differential of `apex` in the rebuilt SIMD module (`bench/scripts/differential_wasm.mjs`
+  run from a copy that reads the data and golden files of the main checkout;
+  `results/diffw.jsonl`): the 9 tdoku datasets complete plus mixed and props, both limits,
+  22 rows, 7,734,954 answers, 0 not ok.
+@@run cat ../reading.check.txt
+
+## 9. What is in the commit
+
+- `engine/src/apex/mod.rs`: the wasm-only default (the change).
+- `engine/npm/sudoku_engine.simd.wasm`: rebuilt with `engine/build_wasm.sh`; the scalar module
+  is unchanged. `engine/README.md`, `engine/npm/README.md`: one sentence each.
+- `engine/wasm/Cargo.toml`, `engine/wasm/src/lib.rs`: feature `lab` (off by default) with two
+  extra exports, `make_engine` (any `by_name` variant at run time) and `engine_nodes`.
+  Experiment-only and harmless: a build without the feature is byte-identical to a build
+  without these lines (checked against the parent commit's module before the engine change).
+  `ENGINES` is untouched.
+- `research/round4/WASM_MAGICTOUR.md` (this file, assembled by `mkreport.py` from
+  `report.tmpl.txt` and the result files) and `research/round4/wasm_magictour/`: the timing
+  and analysis scripts, the native control (`nat/`), the experiment-only patches against the
+  parent commit (`lab/lab.patch`: burn, stop and first-k-nodes policies; `lab/patch_k1.py`:
+  kernel rewrite; `lab/patch_cnt.py`: counting builds) and the raw result lines (`results/`).
+  The scripts contain the absolute paths of the session they ran in. No puzzle files and no
+  experiment modules are committed.

@@ -97,9 +97,24 @@ pub struct Config {
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0 };
+    /// Stage 3 branching rule of `DEFAULT`. Everywhere but WebAssembly: the volume rule gated
+    /// by root weight (D15).
+    #[cfg(not(target_arch = "wasm32"))]
+    const DEFAULT_POLICY: Policy = Policy::VolumeIfRootWeight(120);
+    /// WebAssembly: tdoku's rule at every node. One call of the volume chooser costs more than
+    /// half a search node there (0.49 to 0.56 µs against 0.82 to 0.98 µs per node, Node 22),
+    /// more than the nodes it saves are worth on every dataset measured; natively the same
+    /// switch costs 7% to 30% on the hard sets (`research/round4/WASM_MAGICTOUR.md`). So the
+    /// wasm tree is `apex_cheap`'s native tree, and `apex_rw120` is the native tree in wasm.
+    #[cfg(target_arch = "wasm32")]
+    const DEFAULT_POLICY: Policy = Policy::Cheap;
+
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Self::DEFAULT_POLICY, smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0 };
     /// `policy_by_name` spelling of `DEFAULT.policy`.
+    #[cfg(not(target_arch = "wasm32"))]
     pub const DEFAULT_RULE: &'static str = "rw120";
+    #[cfg(target_arch = "wasm32")]
+    pub const DEFAULT_RULE: &'static str = "cheap";
 }
 
 pub struct ApexWith<R: Reg, const NR: usize> {

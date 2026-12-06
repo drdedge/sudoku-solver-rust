@@ -13,3 +13,5 @@ sudoku-engine = { path = ".." }
 
 [features]
 volume = ["sudoku-engine/volume"]
+# Experiments only: export `make_engine` (any `by_name` variant at run time). Not in the shipped module.
+lab = []

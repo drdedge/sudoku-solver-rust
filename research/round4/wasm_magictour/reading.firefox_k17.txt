@@ -1,0 +1,2 @@
+  costs 0.5% to 2.0% there (5 invocations; Chromium 0.8% to 1.2%, Node 0.4% to 0.9%), the
+  one benchmark cell that gets slower and the one closest to the 2% limit.

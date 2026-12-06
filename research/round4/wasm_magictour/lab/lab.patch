@@ -1,0 +1,141 @@
+diff --git a/engine/src/apex/mod.rs b/engine/src/apex/mod.rs
+index cf11108..9929b3c 100644
+--- a/engine/src/apex/mod.rs
++++ b/engine/src/apex/mod.rs
+@@ -94,10 +94,12 @@ pub struct Config {
+     /// 3's (`_cv1`: same choices, 11-12% fewer chooser instructions with AVX2 flags; timed as a
+     /// tie, so not the default), 2 = both, panicking if they differ (`_cvk`).
+     pub chooser: u8,
++    /// LAB: 1 = stop after stage 1, 2 = after stage 2, 3 = after injection and template step.
++    pub lab_stop: u8,
+ }
+ 
+ impl Config {
+-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0 };
++    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0, lab_stop: 0 };
+     /// `policy_by_name` spelling of `DEFAULT.policy`.
+     pub const DEFAULT_RULE: &'static str = "rw120";
+ }
+@@ -129,6 +131,7 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
+         back.template_hi = cfg.template_hi;
+         back.template_clues = cfg.template_clues;
+         back.template_kernel = cfg.template_kernel;
++        back.lab_stop = cfg.lab_stop == 3;
+         ApexWith {
+             back,
+             cfg,
+@@ -279,6 +282,9 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
+             }
+             Outcome::Contradiction => 0,
+             Outcome::Stuck => {
++                if self.cfg.lab_stop == 1 {
++                    return 1;
++                }
+                 if self.cfg.template_clues > 0 {
+                     // read by stage 3's template gate, whichever path reaches it
+                     self.back.clues = clues;
+@@ -296,6 +302,9 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
+                         if let Some(c) = self.run_jcz_state(st, limit, solution) {
+                             return c;
+                         }
++                        if self.cfg.lab_stop == 2 {
++                            return 1;
++                        }
+                         return self.back.solve_boards(&state.0, limit, solution);
+                     }
+                     if gate2 {
+@@ -304,6 +313,9 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
+                         }
+                     }
+                 }
++                if self.cfg.lab_stop == 2 {
++                    return 1;
++                }
+                 let mut state = Boards([[0; 4]; 12]);
+                 node.store(&mut state);
+                 self.back.solve_boards(&state.0, limit, solution)
+@@ -451,6 +463,9 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
+             "cmu" => cfg.front = 3,
+             "cmh" => cfg.front = 4,
+             "nob" => cfg.budget = 0,
++            "stop1" => cfg.lab_stop = 1,
++            "stop2" => cfg.lab_stop = 2,
++            "stop3" => cfg.lab_stop = 3,
+             "nosf" => cfg.smaller_first = false,
+             "cv1" => cfg.chooser = 1,
+             "cvk" => cfg.chooser = 2,
+diff --git a/engine/src/tdoku/search.rs b/engine/src/tdoku/search.rs
+index 3437b2b..06741f8 100644
+--- a/engine/src/tdoku/search.rs
++++ b/engine/src/tdoku/search.rs
+@@ -31,6 +31,13 @@ pub enum Policy {
+     /// The volume rule if the root position has between `lo` (inclusive) and `hi`
+     /// (exclusive) band configurations left, or once a branch of the puzzle has failed.
+     RootBand { lo: u32, hi: u32 },
++    /// LAB: the volume rule for the first k nodes of a puzzle, tdoku's rule after that.
++    VolumeFirstNodes(u32),
++    /// LAB: the volume rule at nodes with at least this many band configurations left, among
++    /// the first k nodes only.
++    VolumeHeavyFirst(u32, u32),
++    /// LAB: tdoku's rule, but the volume chooser (kernel k) is run and discarded at every node.
++    Burn(u8),
+ }
+ 
+ /// Band configurations still possible, summed over the 6 bands and 9 digits.
+@@ -107,6 +114,8 @@ pub struct Search {
+     pub template_kernel: super::TemplateKernel,
+     /// number of clues of the current puzzle (set by `apex` before `solve_boards`)
+     pub clues: u32,
++    /// LAB: return after injection and the template step
++    pub lab_stop: bool,
+     /// inject with the portable code (`inject_ref`) instead of the build's (name token `_ir`)
+     inject_ref: bool,
+     /// copy states with `*state` (a libc memcpy call) instead of `State::dup` (token `_lc`)
+@@ -117,7 +126,7 @@ pub struct Search {
+ 
+ impl Search {
+     pub fn new(name: &'static str, policy: Policy) -> Self {
+-        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, chooser: 0, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: super::TemplateKernel::Auto, clues: 0, inject_ref: name.split('_').any(|t| t == "ir"), lcopy: name.split('_').any(|t| t == "lc"), name, stats: Stats::default() }
++        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, chooser: 0, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: super::TemplateKernel::Auto, clues: 0, lab_stop: false, inject_ref: name.split('_').any(|t| t == "ir"), lcopy: name.split('_').any(|t| t == "lc"), name, stats: Stats::default() }
+     }
+ 
+     #[inline(always)]
+@@ -155,6 +164,13 @@ impl Search {
+             Policy::Adaptive { min_weight, free_nodes } => (self.fails >= 1 || self.nodes < free_nodes) && weight_of(state) >= min_weight,
+             Policy::RootBand { lo, hi } => self.fails >= 1 || (self.root_weight >= lo && self.root_weight < hi),
+             Policy::Cheap => false,
++            Policy::VolumeFirstNodes(k) => self.nodes < k,
++            Policy::VolumeHeavyFirst(w, k) => self.nodes < k && weight_of(state) >= w,
++            Policy::Burn(k) => {
++                let r = if k == 0 { choose_volume(state) } else { choose_volume_r3(state) };
++                core::hint::black_box(r);
++                false
++            }
+             Policy::Volume => true,
+             Policy::VolumeAfterFails(k) => self.fails >= k,
+             Policy::VolumeAfterNodes(k) => self.nodes >= k,
+@@ -228,6 +244,10 @@ impl Search {
+         if self.template_w > 0 && w >= self.template_w && w < self.template_hi && self.clues >= self.template_clues && !super::template::eliminate(&mut state, self.template_kernel) {
+             return 0;
+         }
++        if self.lab_stop {
++            core::hint::black_box(&state);
++            return 1;
++        }
+         self.count_solutions(&mut state);
+         if self.num_solutions > 0 {
+             extract_solution(&self.solution, solution);
+@@ -270,6 +290,13 @@ pub fn policy_by_name(s: &str) -> Option<Policy> {
+     match s {
+         "cheap" => Some(Policy::Cheap),
+         "vol" => Some(Policy::Volume),
++        "burn0" => Some(Policy::Burn(0)),
++        "burn1" => Some(Policy::Burn(1)),
++        _ if s.starts_with("fn") => s[2..].parse().ok().map(Policy::VolumeFirstNodes),
++        _ if s.starts_with("hw") && s.contains('n') => {
++            let (w, n) = s[2..].split_once('n')?;
++            Some(Policy::VolumeHeavyFirst(w.parse().ok()?, n.parse().ok()?))
++        }
+         _ if s.starts_with("vf") => s[2..].parse().ok().map(Policy::VolumeAfterFails),
+         _ if s.starts_with("vn") => s[2..].parse().ok().map(Policy::VolumeAfterNodes),
+         _ if s.starts_with('a') && s.contains('n') => {

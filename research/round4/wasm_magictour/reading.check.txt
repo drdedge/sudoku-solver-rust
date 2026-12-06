@@ -1,0 +1,6 @@
+- Lab variants: `check.mjs` (count equal to `tdoku_port`'s, valid solution, equal solution when
+  the puzzle has one) for all 47 solving variants timed, on 15 sets at both limits (the five
+  benchmark sets, the held-out sets, all of props and mixed): 9,163,778 checks, 0 mismatches
+  (`results/check.lab4.txt`). The same check for `new1:apex`: 50,290 checks, 0 mismatches. The
+  rewritten kernel was compared with kernel 1 position by position (`_cvk`, panics on a
+  difference): no difference.
