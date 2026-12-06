@@ -208,6 +208,19 @@ impl State {
         State { poss, dirty: 0, unsolved, pairs: [0; 3] }
     }
 
+    /// [`Self::from_boards`] when the undecided cells are known (the round front end's
+    /// complement of `ones`): a transposition only.
+    #[inline(always)]
+    pub fn from_boards_open(b: &[[u32; 4]; 12], unsolved: [u32; 3]) -> State {
+        let mut poss = [0u32; 27];
+        for band in 0..3 {
+            for d in 0..9 {
+                poss[9 * band + d] = b[d][band];
+            }
+        }
+        State { poss, dirty: 0, unsolved, pairs: [0; 3] }
+    }
+
     /// From band words `poss[9 * band + digit]` at a fixpoint and the undecided cells of each
     /// band (the cell-major front end's direct hand-over; same state as [`Self::from_boards`]).
     #[inline(always)]

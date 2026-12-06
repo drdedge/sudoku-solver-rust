@@ -211,7 +211,12 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
     /// budget (the caller hands the same state to stage 3).
     #[inline(always)]
     unsafe fn run_jcz(&mut self, state: &Boards, limit: u32, solution: &mut [u8; 81]) -> Option<u32> {
-        let mut st = jcz::State::from_boards(&state.0);
+        self.run_jcz_state(jcz::State::from_boards(&state.0), limit, solution)
+    }
+
+    /// [`Self::run_jcz`] from a prepared state.
+    #[inline(always)]
+    unsafe fn run_jcz_state(&mut self, mut st: jcz::State, limit: u32, solution: &mut [u8; 81]) -> Option<u32> {
         let mut j = jcz::Jcz { limit, count: 0, first: [0; 27], guesses: 0, tried: 0, budget: self.cfg.budget, aborted: false };
         j.run(&mut st);
         if j.aborted {
@@ -276,7 +281,9 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
                     if (gate2 && self.cfg.jcz) || (!gate2 && open <= self.cfg.jcz_open) {
                         let mut state = Boards([[0; 4]; 12]);
                         node.store(&mut state);
-                        if let Some(c) = self.run_jcz(&state, limit, solution) {
+                        // at a stuck fixpoint `ones` is exactly the cells with one candidate
+                        let st = jcz::State::from_boards_open(&state.0, [front::ALL & !w[0], front::ALL & !w[1], front::ALL & !w[2]]);
+                        if let Some(c) = self.run_jcz_state(st, limit, solution) {
                             return c;
                         }
                         return self.back.solve_boards(&state.0, limit, solution);
