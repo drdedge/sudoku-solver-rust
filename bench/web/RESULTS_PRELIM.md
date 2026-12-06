@@ -20,11 +20,11 @@ Read "How to read these tables" before quoting any number.
 | hardwareConcurrency | 1 | 4 |
 | CPU pin (Cpus_allowed_list) | 3 | 3 |
 | CPU | Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs, KVM | Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs, KVM |
-| browser sessions merged into the file (one per hold of the benchmark lock) | 149 sessions from 2026-12-05 13:39Z to 2026-12-06 06:49Z; 113 min in total, longest 77 s, median 43 s | 143 sessions from 2026-12-05 13:40Z to 2026-12-06 06:50Z; 121 min in total, longest 77 s, median 48 s |
+| browser sessions merged into the file (one per hold of the benchmark lock) | 210 sessions from 2026-12-05 13:39Z to 2026-12-06 09:09Z; 156 min in total, longest 77 s, median 41 s | 204 sessions from 2026-12-05 13:40Z to 2026-12-06 09:08Z; 170 min in total, longest 77 s, median 48 s |
 | schedules used (requested warm-up + timed passes; pass / cell budget) | W3+N10, warm-up 1.2-3 s, budgets 5/10 s; W3+N10, warm-up 1-2.5 s, budgets 3/8 s | W3+N10, warm-up 1.2-3 s, budgets 5/10 s; W3+N10, warm-up 1-2.5 s, budgets 3/8 s |
 | tdoku commit | af426180dc53aef89b82868e7b3fdfcf42165654 | af426180dc53aef89b82868e7b3fdfcf42165654 |
 | Emscripten | emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce) | emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.3 (6503d1c639b451875dddf2391902505bc7a1f3ce) |
-| our Rust wasm builds measured (sha256 of the .wasm the adapter loaded) | sudoku_engine.simd.wasm aebc3d62c166315f… engine "apex"; sudoku_engine.simd.wasm aebc3d62c166315f… engine "tdoku_port"; sudoku_engine.nosimd.wasm 52e13140d34ae1e1… engine "tdoku_port" | sudoku_engine.simd.wasm aebc3d62c166315f… engine "apex"; sudoku_engine.simd.wasm aebc3d62c166315f… engine "tdoku_port"; sudoku_engine.nosimd.wasm 52e13140d34ae1e1… engine "tdoku_port" |
+| our Rust wasm builds measured (sha256 of the .wasm the adapter loaded) | sudoku_engine.simd.wasm 26645becb7a2d24c… engine "apex"; sudoku_engine.simd.wasm 26645becb7a2d24c… engine "tdoku_port"; sudoku_engine.nosimd.wasm 52e13140d34ae1e1… engine "tdoku_port" | sudoku_engine.simd.wasm 26645becb7a2d24c… engine "apex"; sudoku_engine.simd.wasm 26645becb7a2d24c… engine "tdoku_port"; sudoku_engine.nosimd.wasm 52e13140d34ae1e1… engine "tdoku_port" |
 | launch flags | `--headless=new --no-sandbox --user-data-dir=<tmp profile> --no-first-run --no-default-browser-check --disable-extensions --disable-sync --disable-default-apps --disable-background-networking --disable-component-update --disable-domain-reliability --metrics-recording-only --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --no-proxy-server --host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1 <url>` | `--headless --no-remote --profile <tmp profile> <url>` |
 
 Full launch arguments, Firefox prefs, sha256 of every wasm file / harness file / reference file, kernel, load average
@@ -101,33 +101,33 @@ and skips every unit that is already in the result file; add `--redo` to measure
 
 | dataset | mode | n | fastest by median (µs) | fastest by best (µs) | fastest non-batch by median (µs) | rows |
 |---|---|--:|---|---|---|---|
-| `puzzles0_kaggle` | limit1 | 2000 | `rust-wasm-apex-simd` batch 0.40 | `rust-wasm-apex-simd` batch 0.39 | `rust-wasm-apex-simd` 0.81 | 114 ok, 4 failed/skipped |
-| `puzzles0_kaggle` | limit1 | 200 | `rust-wasm-apex-simd` api 0.81 | `rust-wasm-apex-simd` api 0.80 | `rust-wasm-apex-simd` 0.81 | 4 ok, 1 failed/skipped |
-| `puzzles0_kaggle` | limit2 | 2000 | `rust-wasm-apex-simd` batch 0.39 | `rust-wasm-apex-simd` batch 0.39 | `rust-wasm-apex-simd` 0.78 | 112 ok, 0 failed/skipped |
-| `puzzles0_kaggle` | limit2 | 200 | `rust-wasm-apex-simd` api 0.99 | `rust-wasm-apex-simd` api 0.79 | `rust-wasm-apex-simd` 0.99 | 4 ok, 0 failed/skipped |
-| `puzzles2_17_clue` | limit1 | 2000 | `rust-wasm-apex-simd` batch 2.00 | `rust-wasm-apex-simd` batch 1.99 | `rust-wasm-apex-simd` 2.44 | 97 ok, 18 failed/skipped |
-| `puzzles2_17_clue` | limit1 | 200 | `rust-wasm-apex-simd` api 2.51 | `rust-wasm-apex-simd` api 2.38 | `rust-wasm-apex-simd` 2.51 | 7 ok, 8 failed/skipped |
-| `puzzles2_17_clue` | limit2 | 2000 | `rust-wasm-apex-simd` batch 2.14 | `rust-wasm-apex-simd` batch 2.10 | `rust-wasm-apex-simd` 2.59 | 107 ok, 1 failed/skipped |
-| `puzzles2_17_clue` | limit2 | 200 | `rust-wasm-apex-simd` api 2.43 | `rust-wasm-apex-simd` api 2.42 | `rust-wasm-apex-simd` 2.43 | 5 ok, 0 failed/skipped |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | `rust-wasm-tdoku-port-simd` batch 6.58 | `rust-wasm-tdoku-port-simd` batch 6.47 | `rust-wasm-tdoku-port-simd` 6.92 | 94 ok, 4 failed/skipped |
-| `puzzles3_magictour_top1465` | limit1 | 200 | `rust-wasm-apex-simd` api 10.1 | `rust-wasm-apex-simd` api 9.95 | `rust-wasm-apex-simd` 10.1 | 7 ok, 0 failed/skipped |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | `rust-wasm-tdoku-port-simd` batch 9.82 | `rust-wasm-tdoku-port-simd` batch 9.58 | `rust-wasm-tdoku-port-simd` 10.5 | 105 ok, 2 failed/skipped |
-| `puzzles3_magictour_top1465` | limit2 | 200 | `rust-wasm-apex-simd` api 14.2 | `rust-wasm-apex-simd` api 13.8 | `rust-wasm-apex-simd` 14.2 | 5 ok, 1 failed/skipped |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | `rust-wasm-apex-simd` batch 19.8 | `rust-wasm-apex-simd` batch 19.2 | `rust-wasm-apex-simd` 19.9 | 93 ok, 4 failed/skipped |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | `rust-wasm-apex-simd` api 22.7 | `rust-wasm-apex-simd` api 22.6 | `rust-wasm-apex-simd` 22.7 | 6 ok, 1 failed/skipped |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | `rust-wasm-apex-simd` batch 34.2 | `rust-wasm-apex-simd` batch 33.6 | `rust-wasm-apex-simd` 34.7 | 104 ok, 3 failed/skipped |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | `rust-wasm-apex-simd` api 41.5 | `rust-wasm-apex-simd` api 39.7 | `rust-wasm-apex-simd` 41.5 | 7 ok, 0 failed/skipped |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | `rust-wasm-apex-simd` batch 28.4 | `rust-wasm-apex-simd` batch 27.9 | `rust-wasm-apex-simd` 29.2 | 94 ok, 2 failed/skipped |
-| `puzzles6_forum_hardest_1106` | limit1 | 200 | `rust-wasm-apex-simd` api 34.4 | `rust-wasm-apex-simd` api 34.1 | `rust-wasm-apex-simd` 34.4 | 4 ok, 1 failed/skipped |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | `rust-wasm-apex-simd` batch 57.3 | `rust-wasm-apex-simd` batch 56.7 | `rust-wasm-apex-simd` 58.5 | 104 ok, 2 failed/skipped |
-| `puzzles6_forum_hardest_1106` | limit2 | 200 | `rust-wasm-apex-simd` api 63.8 | `rust-wasm-apex-simd` api 60.8 | `rust-wasm-apex-simd` 63.8 | 4 ok, 2 failed/skipped |
+| `puzzles0_kaggle` | limit1 | 2000 | `rust-wasm-apex-simd` batch 0.41 | `rust-wasm-apex-simd` batch 0.40 | `rust-wasm-apex-simd` 0.79 | 114 ok, 4 failed/skipped |
+| `puzzles0_kaggle` | limit1 | 200 | `rust-wasm-apex-simd` api 0.83 | `rust-wasm-apex-simd` api 0.79 | `rust-wasm-apex-simd` 0.83 | 4 ok, 1 failed/skipped |
+| `puzzles0_kaggle` | limit2 | 2000 | `rust-wasm-apex-simd` batch 0.41 | `rust-wasm-apex-simd` batch 0.41 | `rust-wasm-apex-simd` 0.82 | 112 ok, 0 failed/skipped |
+| `puzzles0_kaggle` | limit2 | 200 | `rust-wasm-apex-simd` api 0.84 | `rust-wasm-apex-simd` api 0.82 | `rust-wasm-apex-simd` 0.84 | 4 ok, 0 failed/skipped |
+| `puzzles2_17_clue` | limit1 | 2000 | `rust-wasm-apex-simd` batch 2.10 | `rust-wasm-apex-simd` batch 2.06 | `rust-wasm-apex-simd` 2.55 | 97 ok, 18 failed/skipped |
+| `puzzles2_17_clue` | limit1 | 200 | `rust-wasm-apex-simd` api 2.44 | `rust-wasm-apex-simd` api 2.34 | `rust-wasm-apex-simd` 2.44 | 7 ok, 8 failed/skipped |
+| `puzzles2_17_clue` | limit2 | 2000 | `rust-wasm-apex-simd` batch 2.25 | `rust-wasm-apex-simd` batch 2.22 | `rust-wasm-apex-simd` 2.68 | 107 ok, 1 failed/skipped |
+| `puzzles2_17_clue` | limit2 | 200 | `rust-wasm-apex-simd` api 2.42 | `rust-wasm-apex-simd` api 2.41 | `rust-wasm-apex-simd` 2.42 | 5 ok, 0 failed/skipped |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | `rust-wasm-tdoku-port-simd` batch 6.69 | `rust-wasm-tdoku-port-simd` batch 6.40 | `rust-wasm-tdoku-port-simd` 7.22 | 94 ok, 4 failed/skipped |
+| `puzzles3_magictour_top1465` | limit1 | 200 | `rust-wasm-apex-simd` api 9.02 | `rust-wasm-apex-simd` api 8.99 | `rust-wasm-apex-simd` 9.02 | 7 ok, 0 failed/skipped |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | `rust-wasm-tdoku-port-simd` batch 10.1 | `rust-wasm-tdoku-port-simd` batch 9.77 | `rust-wasm-tdoku-port-simd` 10.7 | 105 ok, 2 failed/skipped |
+| `puzzles3_magictour_top1465` | limit2 | 200 | `rust-wasm-apex-simd` api 14.1 | `rust-wasm-apex-simd` api 13.8 | `rust-wasm-apex-simd` 14.1 | 5 ok, 1 failed/skipped |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | `rust-wasm-apex-simd` batch 18.9 | `rust-wasm-apex-simd` batch 18.6 | `rust-wasm-apex-simd` 19.8 | 93 ok, 4 failed/skipped |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | `rust-wasm-apex-simd` api 33.2 | `rust-wasm-apex-simd` api 30.3 | `rust-wasm-apex-simd` 33.2 | 6 ok, 1 failed/skipped |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | `rust-wasm-apex-simd` batch 33.9 | `rust-wasm-apex-simd` batch 33.7 | `rust-wasm-apex-simd` 34.5 | 104 ok, 3 failed/skipped |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | `rust-wasm-apex-simd` api 34.6 | `rust-wasm-apex-simd` api 34.3 | `rust-wasm-apex-simd` 34.6 | 7 ok, 0 failed/skipped |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | `rust-wasm-apex-simd` batch 29.2 | `rust-wasm-apex-simd` api 28.3 | `rust-wasm-apex-simd` 29.2 | 94 ok, 2 failed/skipped |
+| `puzzles6_forum_hardest_1106` | limit1 | 200 | `rust-wasm-apex-simd` api 31.2 | `rust-wasm-apex-simd` api 31.0 | `rust-wasm-apex-simd` 31.2 | 4 ok, 1 failed/skipped |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | `rust-wasm-apex-simd` batch 52.0 | `rust-wasm-apex-simd` batch 51.9 | `rust-wasm-apex-simd` 53.0 | 104 ok, 2 failed/skipped |
+| `puzzles6_forum_hardest_1106` | limit2 | 200 | `rust-wasm-apex-simd` api 56.4 | `rust-wasm-apex-simd` api 56.1 | `rust-wasm-apex-simd` 56.4 | 4 ok, 2 failed/skipped |
 
 **Builds of our wasm package in this file** (`engine/npm` was rebuilt while the matrix ran; only the newest build of each file is used in the facts below):
 
 | .wasm file | sha256 | head-to-head rounds measured with it | sessions from / to (UTC) | cells | used below |
 |---|---|---|---|--:|---|
-| `sudoku_engine.simd.wasm` | `aebc3d62c166315f…` | 0, 1, 2, 3, 4, 5 | 04:19 / 06:42 | 240 | **yes** |
-| `sudoku_engine.nosimd.wasm` | `52e13140d34ae1e1…` | 0, 1, 2, 3, 4, 5 | 04:19 / 06:42 | 120 | **yes** |
+| `sudoku_engine.simd.wasm` | `26645becb7a2d24c…` | 0, 1, 2, 3, 4, 5 | 07:37 / 09:07 | 240 | **yes** |
+| `sudoku_engine.nosimd.wasm` | `52e13140d34ae1e1…` | 0, 1, 2, 3, 4, 5 | 07:37 / 09:07 | 120 | **yes** |
 
 **Head to head, per table.** The directly compared wasm solvers were measured in up to 6 rounds; every round is one browser session per
 dataset and mode, with a different solver order. Each cell: `api / batch`; the number is the **lowest round median** in µs/puzzle,
@@ -143,26 +143,26 @@ Only the rounds measured with the newest build of our package count, for ours an
 
 | dataset | mode | n | engine.js (ours, JS) api | ours: apex simd | ours: tdoku_port simd | ours: tdoku_port scalar | best tdoku wasm (pristine) | tdoku firstsol (grid + count) | rival: hydrosudoku wasm | rival: fastdoku wasm | fastest npm package |
 |---|---|--:|--:|---|---|---|---|---|---|---|---|
-| `puzzles0_kaggle` | limit1 | 2000 | 10.3 (8.47) | 0.81 (0.79) [6] / 0.40 (0.39) [6] | 1.60 (1.58) [6] / 1.17 (1.14) [6] | 3.49 (3.34) [6] / 2.87 (2.80) [6] | `tdoku-ssse3` 1.68 (1.67) [6] / 1.27 (1.26) [6] |  | 1.23 (1.20) [6] / 0.81 (0.80) [6] | 1.28 (1.25) [6] / 0.85 (0.84) [6] | `rustoku-wasm` 14.0 (11.2) (api; fastest of 23) = 17.3x ours |
-| `puzzles0_kaggle` | limit1 | 200 | 12.5 (10.6) | 0.81 (0.80) / - |  |  | `tdoku-sse41` 2.25 (1.70) / - |  |  |  | `sudogame` 2848 (2219) (package types; fastest of 1) = 3510x ours |
-| `puzzles0_kaggle` | limit2 | 2000 | 9.38 (8.25) | 0.78 (0.77) [6] / 0.39 (0.39) [6] | 1.59 (1.56) [6] / 1.15 (1.14) [6] | 3.28 (3.26) [6] / 2.79 (2.74) [6] | `tdoku-ssse3` 1.40 (1.39) [6] / 1.24 (1.19) [6] count only | `tdoku-sse41-firstsol` 1.73 (1.68) [6] / 1.30 (1.30) [6] | 1.26 (1.22) [6] / 0.82 (0.80) [6] | 1.31 (1.27) [6] / 0.86 (0.84) [6] | `rustoku-wasm` 12.1 (10.6) (api; fastest of 9) = 15.5x ours |
-| `puzzles0_kaggle` | limit2 | 200 | 10.4 (8.24) | 0.99 (0.79) / - |  |  | `tdoku-sse41` 1.46 (1.38) / - count only | `tdoku-sse41-firstsol` 1.83 (1.64) / - |  |  | none timed at this n |
-| `puzzles2_17_clue` | limit1 | 2000 | 20.4 (16.0) | 2.44 (2.39) [6] / 2.00 (1.99) [6] | 3.56 (3.47) [6] / 3.20 (3.12) [6] | 7.84 (7.75) [6] / 7.34 (7.29) [6] | `tdoku-ssse3` 3.94 (3.88) [6] / 3.68 (3.60) [6] |  | 3.20 (3.16) [6] / 2.79 (2.76) [6] | 3.22 (3.18) [6] / 2.79 (2.78) [6] | `algorithm-ts-sudoku` 103 (83.8) (package types; fastest of 6) = 42.2x ours |
-| `puzzles2_17_clue` | limit1 | 200 | 23.4 (15.9) | 2.51 (2.38) / - |  |  | `tdoku-sse41` 6.26 (3.89) / - |  |  |  | `cedwards036-sudoku-solver` 1358 (1251) (package types; fastest of 4) = 542x ours |
-| `puzzles2_17_clue` | limit2 | 2000 | 21.0 (16.7) | 2.59 (2.56) [6] / 2.14 (2.10) [6] | 3.72 (3.65) [6] / 3.33 (3.16) [6] | 8.30 (8.11) [6] / 7.70 (7.64) [6] | `tdoku-sse41` 3.86 (3.79) [6] / 3.83 (3.77) [6] count only | `tdoku-sse41-firstsol` 4.25 (4.10) [6] / 3.84 (3.71) [6] | 3.95 (3.84) [6] / 3.49 (3.37) [6] | 4.06 (3.93) [6] / 3.43 (3.41) [6] | `sudoku-dlx` 105 (94.8) (package types; fastest of 4) = 40.5x ours |
-| `puzzles2_17_clue` | limit2 | 200 | 22.6 (15.3) | 2.43 (2.42) / - |  |  | `tdoku-sse41` 3.59 (3.55) / - count only | `tdoku-sse41-firstsol` 3.92 (3.86) / - |  |  | `cedwards036-sudoku-solver` 1268 (1164) (package types; fastest of 1) = 522x ours |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | 53.8 (50.8) | 7.68 (7.55) [6] / 7.08 (7.03) [6] | 6.92 (6.87) [6] / 6.58 (6.47) [6] | 15.2 (15.0) [6] / 14.6 (14.6) [6] | `tdoku-ssse3` 7.55 (7.52) [6] / 7.11 (7.08) [6] |  | 8.45 (8.35) [6] / 7.80 (7.79) [6] | 8.42 (8.39) [6] / 7.85 (7.83) [6] | `sudoku-dlx` 207 (172) (package types; fastest of 3) = 27.0x ours |
-| `puzzles3_magictour_top1465` | limit1 | 200 | 117 (117) | 10.1 (9.95) / - |  |  | `tdoku-sse41` 15.6 (15.2) / - |  |  |  | `lisudoku-solver` 3817 (3434) (package types; fastest of 4) = 377x ours |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | 82.7 (77.9) | 10.6 (10.6) [6] / 9.96 (9.91) [6] | 10.5 (10.4) [6] / 9.82 (9.58) [6] | 22.6 (22.4) [6] / 22.0 (21.9) [6] | `tdoku-ssse3` 10.9 (10.8) [6] / 10.7 (10.6) [6] count only | `tdoku-sse41-firstsol` 11.5 (11.4) [6] / 11.0 (11.0) [6] | 13.4 (13.4) [6] / 13.3 (13.1) [6] | 13.8 (13.7) [6] / 13.2 (13.1) [6] | `sudoku-dlx` 303 (287) (package types; fastest of 2) = 28.5x ours |
-| `puzzles3_magictour_top1465` | limit2 | 200 | 192 (186) | 14.2 (13.8) / - |  |  | `tdoku-sse41` 15.7 (15.6) / - count only | `tdoku-sse41-firstsol` 16.1 (15.9) / - |  |  | `rustoku-wasm` 6892 (6482) (api; fastest of 1) = 485x ours |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | 225 (213) | 19.9 (19.6) [6] / 19.8 (19.2) [6] | 28.7 (28.6) [6] / 28.4 (28.1) [6] | 66.6 (64.5) [6] / 63.3 (62.5) [6] | `tdoku-ssse3` 33.2 (32.5) [6] / 31.4 (31.1) [6] |  | 37.1 (37.1) [6] / 36.4 (36.3) [6] | 37.8 (37.0) [6] / 37.3 (36.7) [6] | `sudoku-dlx` 485 (455) (package types; fastest of 2) = 24.3x ours |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | 338 (220) | 22.7 (22.6) / - |  |  | `tdoku-sse41` 52.9 (38.2) / - |  |  |  | `rustoku-wasm` 3442 (3175) (api; fastest of 3) = 152x ours |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | 424 (421) | 34.7 (34.5) [6] / 34.2 (33.6) [6] | 54.2 (54.1) [6] / 53.9 (53.6) [6] | 124 (122) [6] / 126 (121) [6] | `tdoku-ssse3` 60.2 (59.9) [6] / 60.7 (59.6) [6] count only | `tdoku-sse41-firstsol` 63.3 (62.7) [6] / 63.1 (61.7) [6] | 76.3 (75.8) [6] / 75.2 (74.9) [6] | 79.3 (76.0) [6] / 76.7 (75.1) [6] | `sudoku-dlx` 935 (891) (package types; fastest of 1) = 26.9x ours |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | 464 (458) | 41.5 (39.7) / - |  |  | `tdoku-sse41` 68.8 (68.3) / - count only | `tdoku-sse41-firstsol` 115 (114) / - |  |  | `rustoku-wasm` 6737 (6479) (api; fastest of 3) = 163x ours |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | 388 (384) | 29.2 (28.6) [6] / 28.4 (27.9) [6] | 46.6 (45.8) [6] / 46.2 (45.9) [6] | 106 (106) [6] / 105 (105) [6] | `tdoku-ssse3` 52.2 (52.0) [6] / 51.2 (51.1) [6] |  | 50.6 (49.6) [6] / 48.9 (48.7) [6] | 51.3 (49.7) [6] / 48.9 (48.6) [6] | `sudoku-dlx` 986 (953) (package types; fastest of 3) = 33.8x ours |
-| `puzzles6_forum_hardest_1106` | limit1 | 200 | 629 (583) | 34.4 (34.1) / - |  |  | `tdoku-sse41` 72.1 (47.2) / - |  |  |  | `qqwing` 5881 (5608) (package types; fastest of 1) = 171x ours |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | 872 (868) | 58.5 (57.1) [6] / 57.3 (56.7) [6] | 86.9 (85.4) [6] / 86.3 (85.6) [6] | 195 (193) [6] / 194 (194) [6] | `tdoku-ssse3` 95.2 (94.0) [6] / 95.0 (94.7) [6] count only | `tdoku-sse41-firstsol` 97.7 (96.6) [6] / 97.5 (96.2) [6] | 149 (148) [6] / 147 (144) [6] | 148 (147) [6] / 147 (144) [6] | `sudoku-dlx` 2018 (1982) (package types; fastest of 1) = 34.5x ours |
-| `puzzles6_forum_hardest_1106` | limit2 | 200 | 1039 (714) | 63.8 (60.8) / - |  |  | `tdoku-sse41` 86.6 (86.0) / - count only | `tdoku-sse41-firstsol` 88.0 (86.0) / - |  |  | none timed at this n |
+| `puzzles0_kaggle` | limit1 | 2000 | 10.3 (8.47) | 0.79 (0.79) [6] / 0.41 (0.40) [6] | 1.67 (1.64) [6] / 1.20 (1.18) [6] | 3.43 (3.31) [6] / 2.92 (2.83) [6] | `tdoku-sse41` 1.75 (1.71) [6] / 1.37 (1.35) [6] |  | 1.28 (1.23) [6] / 0.84 (0.81) [6] | 1.32 (1.30) [6] / 0.86 (0.85) [6] | `rustoku-wasm` 14.0 (11.2) (api; fastest of 23) = 17.6x ours |
+| `puzzles0_kaggle` | limit1 | 200 | 12.5 (10.6) | 0.83 (0.79) / - |  |  | `tdoku-sse41` 2.25 (1.70) / - |  |  |  | `sudogame` 2848 (2219) (package types; fastest of 1) = 3435x ours |
+| `puzzles0_kaggle` | limit2 | 2000 | 9.38 (8.25) | 0.82 (0.80) [6] / 0.41 (0.41) [6] | 1.64 (1.60) [6] / 1.20 (1.20) [6] | 3.48 (3.38) [6] / 2.89 (2.84) [6] | `tdoku-ssse3` 1.47 (1.42) [6] / 1.28 (1.28) [6] count only | `tdoku-sse41-firstsol` 1.84 (1.78) [6] / 1.39 (1.37) [6] | 1.26 (1.24) [6] / 0.85 (0.84) [6] | 1.30 (1.29) [6] / 0.88 (0.86) [6] | `rustoku-wasm` 12.1 (10.6) (api; fastest of 9) = 14.9x ours |
+| `puzzles0_kaggle` | limit2 | 200 | 10.4 (8.24) | 0.84 (0.82) / - |  |  | `tdoku-sse41` 1.46 (1.38) / - count only | `tdoku-sse41-firstsol` 1.83 (1.64) / - |  |  | none timed at this n |
+| `puzzles2_17_clue` | limit1 | 2000 | 20.4 (16.0) | 2.55 (2.52) [6] / 2.10 (2.06) [6] | 3.74 (3.64) [6] / 3.16 (3.09) [6] | 8.41 (8.25) [6] / 7.52 (7.34) [6] | `tdoku-ssse3` 4.11 (4.01) [6] / 3.69 (3.65) [6] |  | 3.37 (3.26) [6] / 2.91 (2.89) [6] | 3.40 (3.34) [6] / 2.95 (2.87) [6] | `algorithm-ts-sudoku` 103 (83.8) (package types; fastest of 6) = 40.3x ours |
+| `puzzles2_17_clue` | limit1 | 200 | 23.4 (15.9) | 2.44 (2.34) / - |  |  | `tdoku-sse41` 6.26 (3.89) / - |  |  |  | `cedwards036-sudoku-solver` 1358 (1251) (package types; fastest of 4) = 557x ours |
+| `puzzles2_17_clue` | limit2 | 2000 | 21.0 (16.7) | 2.68 (2.64) [6] / 2.25 (2.22) [6] | 3.81 (3.77) [6] / 3.34 (3.32) [6] | 8.57 (8.49) [6] / 7.92 (7.56) [6] | `tdoku-ssse3` 3.89 (3.87) [6] / 3.73 (3.66) [6] count only | `tdoku-sse41-firstsol` 4.37 (4.26) [6] / 3.91 (3.90) [6] | 3.87 (3.82) [6] / 3.45 (3.42) [6] | 4.08 (4.02) [6] / 3.58 (3.57) [6] | `sudoku-dlx` 105 (94.8) (package types; fastest of 4) = 39.0x ours |
+| `puzzles2_17_clue` | limit2 | 200 | 22.6 (15.3) | 2.42 (2.41) / - |  |  | `tdoku-sse41` 3.59 (3.55) / - count only | `tdoku-sse41-firstsol` 3.92 (3.86) / - |  |  | `cedwards036-sudoku-solver` 1268 (1164) (package types; fastest of 1) = 523x ours |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | 53.8 (50.8) | 7.25 (7.17) [6] / 6.70 (6.61) [6] | 7.22 (7.00) [6] / 6.69 (6.40) [6] | 16.1 (15.9) [6] / 15.5 (15.0) [6] | `tdoku-ssse3` 7.90 (7.76) [6] / 7.48 (7.42) [6] |  | 8.68 (8.38) [6] / 7.96 (7.85) [6] | 8.79 (8.48) [6] / 8.00 (7.86) [6] | `sudoku-dlx` 207 (172) (package types; fastest of 3) = 28.5x ours |
+| `puzzles3_magictour_top1465` | limit1 | 200 | 117 (117) | 9.02 (8.99) / - |  |  | `tdoku-sse41` 15.6 (15.2) / - |  |  |  | `lisudoku-solver` 3817 (3434) (package types; fastest of 4) = 423x ours |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | 82.7 (77.9) | 10.7 (10.5) [6] / 10.3 (9.87) [6] | 10.7 (10.4) [6] / 10.1 (9.77) [6] | 24.0 (23.9) [6] / 23.0 (22.2) [6] | `tdoku-ssse3` 11.4 (11.2) [6] / 11.2 (10.8) [6] count only | `tdoku-sse41-firstsol` 11.8 (11.4) [6] / 11.5 (11.2) [6] | 14.4 (14.2) [6] / 13.8 (13.7) [6] | 14.6 (14.5) [6] / 13.8 (13.7) [6] | `sudoku-dlx` 303 (287) (package types; fastest of 2) = 28.3x ours |
+| `puzzles3_magictour_top1465` | limit2 | 200 | 192 (186) | 14.1 (13.8) / - |  |  | `tdoku-sse41` 15.7 (15.6) / - count only | `tdoku-sse41-firstsol` 16.1 (15.9) / - |  |  | `rustoku-wasm` 6892 (6482) (api; fastest of 1) = 488x ours |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | 225 (213) | 19.8 (19.5) [6] / 18.9 (18.6) [6] | 29.6 (29.0) [6] / 29.5 (28.5) [6] | 67.3 (64.5) [6] / 67.2 (66.6) [6] | `tdoku-ssse3` 33.3 (32.7) [6] / 32.7 (31.6) [6] |  | 39.1 (38.3) [6] / 38.2 (37.3) [6] | 39.4 (38.8) [6] / 38.3 (37.5) [6] | `sudoku-dlx` 485 (455) (package types; fastest of 2) = 24.5x ours |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | 338 (220) | 33.2 (30.3) / - |  |  | `tdoku-sse41` 52.9 (38.2) / - |  |  |  | `rustoku-wasm` 3442 (3175) (api; fastest of 3) = 104x ours |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | 424 (421) | 34.5 (34.4) [6] / 33.9 (33.7) [6] | 57.3 (56.2) [6] / 56.4 (55.0) [6] | 128 (127) [6] / 127 (123) [6] | `tdoku-ssse3` 61.5 (60.5) [6] / 60.1 (59.4) [6] count only | `tdoku-sse41-firstsol` 64.8 (61.8) [6] / 64.5 (62.2) [6] | 80.0 (79.4) [6] / 78.8 (77.8) [6] | 80.6 (78.9) [6] / 78.8 (78.0) [6] | `sudoku-dlx` 935 (891) (package types; fastest of 1) = 27.1x ours |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | 464 (458) | 34.6 (34.3) / - |  |  | `tdoku-sse41` 68.8 (68.3) / - count only | `tdoku-sse41-firstsol` 115 (114) / - |  |  | `rustoku-wasm` 6737 (6479) (api; fastest of 3) = 195x ours |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | 388 (384) | 29.2 (28.3) [6] / 29.2 (28.9) [6] | 49.0 (47.7) [6] / 47.5 (46.5) [6] | 109 (108) [6] / 111 (106) [6] | `tdoku-sse41` 53.8 (53.1) [6] / 55.1 (53.8) [6] |  | 52.4 (51.8) [6] / 52.1 (50.0) [6] | 52.3 (51.5) [6] / 51.2 (49.3) [6] | `sudoku-dlx` 986 (953) (package types; fastest of 3) = 33.7x ours |
+| `puzzles6_forum_hardest_1106` | limit1 | 200 | 629 (583) | 31.2 (31.0) / - |  |  | `tdoku-sse41` 72.1 (47.2) / - |  |  |  | `qqwing` 5881 (5608) (package types; fastest of 1) = 188x ours |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | 872 (868) | 53.0 (52.6) [6] / 52.0 (51.9) [6] | 91.0 (89.6) [6] / 90.3 (88.6) [6] | 204 (202) [6] / 197 (194) [6] | `tdoku-sse41` 98.8 (98.4) [6] / 99.2 (97.5) [6] count only | `tdoku-sse41-firstsol` 104 (103) [6] / 103 (103) [6] | 157 (155) [6] / 155 (153) [6] | 156 (155) [6] / 155 (154) [6] | `sudoku-dlx` 2018 (1982) (package types; fastest of 1) = 38.1x ours |
+| `puzzles6_forum_hardest_1106` | limit2 | 200 | 1039 (714) | 56.4 (56.1) / - |  |  | `tdoku-sse41` 86.6 (86.0) / - count only | `tdoku-sse41-firstsol` 88.0 (86.0) / - |  |  | none timed at this n |
 
 **`rust-wasm-apex-simd` against each directly compared row, round by round.** ratio = their median / our median **inside the same round**
 (same browser session; `*` = not the same session), so **above 1 means ours is faster**; one number per round, then in brackets
@@ -172,51 +172,51 @@ A ratio within a few percent of 1 is inside the noise of this machine. At limit=
 
 | dataset | mode | n | boundary | ours: median per round (best) µs | tdoku-sse41 | tdoku-ssse3 | tdoku-sse41-firstsol (grid + count) | rival hydrosudoku wasm | rival fastdoku wasm | ours: tdoku_port simd | reading |
 |---|---|--:|---|---|---|---|---|---|---|---|---|
-| `puzzles0_kaggle` | limit1 | 2000 | api | 0.82, 0.81, 0.81, 0.82, 0.85, 0.82 (best 0.79) | 2.14, 2.12, 2.25, 2.16, 2.06, 2.19 (best: 2.17) | 2.12, 2.15, 2.08, 2.19, 2.09, 2.15 (best: 2.12) |  | 1.56, 1.53, 1.53, 1.60, 1.53, 1.57 (best: 1.53) | 1.56, 1.57, 1.69, 1.59, 1.56, 1.62 (best: 1.59) | 2.04, 2.08, 1.98, 2.01, 2.00, 2.13 (best: 2.02) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles0_kaggle` | limit1 | 2000 | batch | 0.42, 0.40, 0.41, 0.41, 0.42, 0.41 (best 0.39) | 3.31, 3.41, 3.25, 3.36, 3.19, 3.32 (best: 3.36) | 3.05, 3.20, 3.11, 3.22, 3.16, 3.20 (best: 3.22) |  | 1.99, 2.04, 2.06, 2.05, 2.03, 2.13 (best: 2.07) | 2.04, 2.16, 2.15, 2.14, 2.13, 2.14 (best: 2.15) | 2.89, 2.96, 2.88, 2.96, 2.89, 2.91 (best: 2.94) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles0_kaggle` | limit1 | 200 | api | 0.81 (best 0.80) | 2.77* (best: 2.14) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles0_kaggle` | limit2 | 2000 | api | 0.87, 0.81, 0.78, 0.81, 0.82, 0.82 (best 0.77) | 1.71, 1.82, 1.88, 1.88, 1.84, 1.86 (best: 1.88) | 1.66, 1.72, 1.87, 1.88, 1.79, 1.81 (best: 1.82) | 2.00, 2.14, 2.41, 2.19, 2.16, 2.27 (best: 2.19) | 1.49, 1.55, 1.67, 1.57, 1.60, 1.59 (best: 1.59) | 1.54, 1.66, 1.67, 1.63, 1.61, 1.62 (best: 1.65) | 1.94, 2.09, 2.08, 1.97, 2.01, 2.03 (best: 2.04) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles0_kaggle` | limit2 | 2000 | batch | 0.41, 0.39, 0.41, 0.41, 0.41, 0.43 (best 0.39) | 3.24, 3.38, 3.13, 3.23, 3.25, 3.12 (best: 3.26) | 3.15, 3.18, 3.03, 3.11, 3.12, 3.06 (best: 3.06) | 3.18, 3.59, 3.32, 3.40, 3.47, 3.31 (best: 3.33) | 2.02, 2.10, 2.07, 2.05, 2.07, 2.02 (best: 2.07) | 2.14, 2.20, 2.08, 2.13, 2.16, 2.06 (best: 2.15) | 3.05, 3.02, 2.77, 2.88, 2.99, 2.90 (best: 2.93) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles0_kaggle` | limit2 | 200 | api | 0.99 (best 0.79) | 1.48* (best: 1.74) |  | 1.86* (best: 2.07) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles2_17_clue` | limit1 | 2000 | api | 2.45, 2.54, 2.44, 2.56, 2.73, 2.57 (best 2.39) | 1.73, 1.67, 1.78, 1.61, 1.55, 1.74 (best: 1.69) | 1.75, 1.56, 1.70, 1.54, 1.52, 1.53 (best: 1.62) |  | 1.31, 1.35, 1.42, 1.34, 1.23, 1.33 (best: 1.32) | 1.33, 1.27, 1.36, 1.32, 1.29, 1.39 (best: 1.33) | 1.45, 1.44, 1.58, 1.45, 1.97, 1.47 (best: 1.45) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles2_17_clue` | limit1 | 2000 | batch | 2.00, 2.10, 2.08, 2.27, 2.15, 2.11 (best 1.99) | 1.92, 1.73, 1.83, 1.69, 1.81, 1.81 (best: 1.82) | 1.84, 1.79, 1.80, 1.64, 1.74, 1.75 (best: 1.81) |  | 1.40, 1.33, 1.42, 1.30, 1.45, 1.38 (best: 1.39) | 1.39, 1.41, 1.43, 1.33, 1.40, 1.39 (best: 1.40) | 1.61, 1.52, 1.59, 1.43, 1.54, 1.56 (best: 1.57) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles2_17_clue` | limit1 | 200 | api | 2.51 (best 2.38) | 2.50* (best: 1.63) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles2_17_clue` | limit2 | 2000 | api | 2.65, 2.66, 2.64, 2.59, 2.71, 2.83 (best 2.56) | 1.50, 1.45, 1.53, 1.57, 1.48, 1.42 (best: 1.48) | 1.50, 1.46, 1.48, 1.58, 1.45, 1.37 (best: 1.49) | 1.62, 1.64, 1.63, 1.64, 1.58, 1.58 (best: 1.60) | 1.52, 1.48, 1.59, 1.55, 1.47, 1.43 (best: 1.50) | 1.53, 1.54, 1.57, 1.61, 1.52, 1.45 (best: 1.54) | 1.40, 1.42, 1.46, 1.48, 1.45, 1.38 (best: 1.43) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles2_17_clue` | limit2 | 2000 | batch | 2.14, 2.22, 2.35, 2.28, 2.38, 2.23 (best 2.10) | 1.80, 1.76, 1.65, 1.68, 1.69, 1.72 (best: 1.79) | 1.74, 1.67, 1.58, 1.77, 1.63, 1.67 (best: 1.72) | 1.83, 1.73, 1.70, 1.69, 1.78, 1.76 (best: 1.76) | 1.66, 1.57, 1.51, 1.54, 1.50, 1.59 (best: 1.60) | 1.64, 1.54, 1.55, 1.57, 1.52, 1.60 (best: 1.62) | 1.56, 1.50, 1.43, 1.46, 1.41, 1.49 (best: 1.50) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles2_17_clue` | limit2 | 200 | api | 2.43 (best 2.42) | 1.48* (best: 1.47) |  | 1.61* (best: 1.60) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | api | 7.68, 8.24, 8.22, 8.09, 8.19, 8.07 (best 7.55) | 1.01, 0.96, 1.00, 1.02, 1.04, 1.00 (best: 1.02) | 0.99, 0.92, 0.94, 1.00, 0.97, 1.01 (best: 1.00) |  | 1.11, 1.11, 1.08, 1.04, 1.09, 1.12 (best: 1.11) | 1.10, 1.07, 1.08, 1.10, 1.08, 1.11 (best: 1.11) | 0.93, 0.84, 0.86, 0.90, 0.91, 0.91 (best: 0.91) | not established or slower against: tdoku-sse41 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.02); tdoku-ssse3 (ours faster in 1 of 6 rounds by median; best-pass ratio 1.00) |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | batch | 7.08, 7.49, 7.39, 7.34, 7.49, 7.46 (best 7.03) | 1.03, 1.00, 1.05, 1.05, 1.05, 1.02 (best: 1.04) | 1.00, 0.99, 0.98, 1.02, 1.01, 1.01 (best: 1.01) |  | 1.10, 1.12, 1.13, 1.11, 1.10, 1.09 (best: 1.11) | 1.11, 1.11, 1.12, 1.11, 1.10, 1.13 (best: 1.11) | 0.94, 0.89, 0.89, 0.91, 0.90, 0.90 (best: 0.92) | not established or slower against: tdoku-ssse3 (ours faster in 4 of 6 rounds by median; best-pass ratio 1.01) |
-| `puzzles3_magictour_top1465` | limit1 | 200 | api | 10.1 (best 9.95) | 1.54* (best: 1.53) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | api | 10.6, 10.9, 11.0, 11.1, 11.2, 11.4 (best 10.6) | 1.07, 1.07, 1.05, 1.06, 1.04, 1.03 (best: 1.05) | 1.03, 1.05, 1.20, 1.10, 1.01, 1.00 (best: 1.02) | 1.08, 1.11, 1.09, 1.07, 1.09, 1.10 (best: 1.08) | 1.26, 1.33, 1.32, 1.29, 1.35, 1.31 (best: 1.26) | 1.29, 1.32, 1.32, 1.26, 1.31, 1.28 (best: 1.30) | 0.99, 0.97, 0.98, 0.96, 0.96, 0.95 (best: 0.98) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | batch | 9.96, 10.6, 10.4, 10.5, 10.5, 10.6 (best 9.91) | 1.16, 1.09, 1.12, 1.08, 1.10, 1.10 (best: 1.11) | 1.08, 1.06, 1.08, 1.08, 1.16, 1.07 (best: 1.07) | 1.10, 1.13, 1.11, 1.09, 1.10, 1.09 (best: 1.11) | 1.34, 1.28, 1.32, 1.32, 1.32, 1.32 (best: 1.33) | 1.32, 1.25, 1.34, 1.32, 1.32, 1.31 (best: 1.32) | 1.02, 0.93, 0.97, 0.97, 0.97, 0.96 (best: 0.97) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles3_magictour_top1465` | limit2 | 200 | api | 14.2 (best 13.8) | 1.10* (best: 1.13) |  | 1.14* (best: 1.15) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | api | 19.9, 20.7, 20.1, 20.9, 23.0, 22.6 (best 19.6) | 1.72, 1.65, 1.74, 1.69, 1.50, 1.52 (best: 1.71) | 1.68, 1.60, 1.67, 1.59, 1.49, 1.53 (best: 1.66) |  | 1.89, 1.79, 1.96, 2.01, 1.75, 1.75 (best: 1.89) | 1.89, 1.91, 1.98, 1.88, 1.72, 1.84 (best: 1.89) | 1.44, 1.47, 1.50, 1.45, 1.32, 1.51 (best: 1.46) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | batch | 19.8, 19.9, 21.6, 20.1, 20.1, 20.0 (best 19.2) | 1.70, 1.69, 1.56, 1.70, 1.70, 1.70 (best: 1.69) | 1.59, 1.64, 1.50, 1.64, 1.65, 1.63 (best: 1.62) |  | 1.84, 1.83, 1.77, 2.02, 1.92, 1.91 (best: 1.89) | 1.93, 1.87, 1.78, 1.93, 1.91, 1.95 (best: 1.91) | 1.44, 1.49, 1.42, 1.47, 1.48, 1.48 (best: 1.46) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | api | 22.7 (best 22.6) | 2.33* (best: 1.69) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | api | 34.7, 35.7, 37.1, 36.4, 36.9, 36.8 (best 34.5) | 1.81, 1.92, 1.75, 1.78, 1.76, 1.78 (best: 1.80) | 1.73, 1.74, 1.70, 1.72, 1.71, 1.75 (best: 1.74) | 1.82, 1.82, 1.75, 1.90, 1.74, 1.83 (best: 1.82) | 2.20, 2.22, 2.16, 2.23, 2.18, 2.25 (best: 2.20) | 2.29, 2.22, 2.23, 2.22, 2.17, 2.18 (best: 2.20) | 1.56, 1.62, 1.55, 1.56, 1.55, 1.56 (best: 1.57) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | batch | 34.2, 35.5, 35.6, 35.5, 36.5, 35.6 (best 33.6) | 1.87, 1.75, 1.88, 1.82, 1.77, 1.81 (best: 1.81) | 1.78, 1.75, 1.76, 1.77, 1.84, 1.80 (best: 1.77) | 1.85, 1.82, 1.97, 1.81, 1.76, 1.88 (best: 1.84) | 2.20, 2.24, 2.34, 2.23, 2.22, 2.23 (best: 2.23) | 2.24, 2.23, 2.23, 2.39, 2.17, 2.22 (best: 2.23) | 1.58, 1.60, 1.59, 1.59, 1.57, 1.60 (best: 1.59) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | api | 41.5 (best 39.7) | 1.66* (best: 1.72) |  | 2.78* (best: 2.88) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | api | 29.2, 29.9, 30.2, 31.3, 31.1, 30.7 (best 28.6) | 1.85, 1.86, 1.85, 1.81, 1.83, 1.85 (best: 1.87) | 1.79, 1.82, 1.83, 1.72, 1.78, 1.80 (best: 1.82) |  | 1.73, 1.71, 1.73, 1.71, 1.72, 1.72 (best: 1.73) | 1.82, 1.75, 1.74, 1.64, 1.70, 1.67 (best: 1.74) | 1.60, 1.65, 1.65, 1.59, 1.61, 1.60 (best: 1.60) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | batch | 28.4, 28.4, 29.4, 30.3, 30.3, 30.0 (best 27.9) | 1.86, 1.88, 1.89, 1.77, 1.84, 1.86 (best: 1.88) | 1.80, 1.91, 1.84, 1.78, 1.78, 1.82 (best: 1.83) |  | 1.72, 1.74, 1.76, 1.74, 1.73, 1.72 (best: 1.75) | 1.72, 1.75, 1.74, 1.66, 1.76, 1.74 (best: 1.74) | 1.63, 1.73, 1.66, 1.63, 1.61, 1.65 (best: 1.64) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles6_forum_hardest_1106` | limit1 | 200 | api | 34.4 (best 34.1) | 2.10* (best: 1.38) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | api | 58.5, 61.0, 61.0, 61.3, 62.5, 62.0 (best 57.1) | 1.69, 1.61, 1.69, 1.70, 1.67, 1.67 (best: 1.71) | 1.63, 1.57, 1.60, 1.63, 1.62, 1.62 (best: 1.65) | 1.67, 1.71, 1.73, 1.80, 1.67, 1.69 (best: 1.69) | 2.54, 2.45, 2.48, 2.64, 2.52, 2.57 (best: 2.59) | 2.54, 2.49, 2.50, 2.55, 2.57, 2.61 (best: 2.58) | 1.49, 1.49, 1.46, 1.52, 1.46, 1.46 (best: 1.50) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | batch | 57.3, 60.1, 60.3, 59.9, 60.5, 59.7 (best 56.7) | 1.71, 1.69, 1.70, 1.72, 1.71, 1.74 (best: 1.72) | 1.66, 1.65, 1.67, 1.66, 1.67, 1.74 (best: 1.67) | 1.70, 1.74, 1.71, 1.74, 1.70, 1.74 (best: 1.70) | 2.56, 2.52, 2.47, 2.55, 2.57, 2.60 (best: 2.55) | 2.56, 2.49, 2.55, 2.66, 2.57, 2.59 (best: 2.55) | 1.51, 1.64, 1.47, 1.52, 1.50, 1.50 (best: 1.51) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles6_forum_hardest_1106` | limit2 | 200 | api | 63.8 (best 60.8) | 1.36* (best: 1.41) |  | 1.38* (best: 1.42) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles0_kaggle` | limit1 | 2000 | api | 0.85, 0.79, 0.84, 0.83, 0.83, 0.83 (best 0.79) | 2.05, 2.28, 2.21, 2.43, 2.28, 2.22 (best: 2.18) | 2.08, 2.55, 2.37, 2.46, 2.13, 2.76 (best: 2.23) |  | 1.50, 1.64, 1.56, 1.56, 1.55, 2.39 (best: 1.57) | 1.55, 1.66, 1.59, 1.61, 1.68, 1.64 (best: 1.66) | 2.04, 2.23, 1.99, 2.06, 2.06, 2.17 (best: 2.08) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles0_kaggle` | limit1 | 2000 | batch | 0.41, 0.41, 0.41, 0.41, 0.42, 0.47 (best 0.40) | 3.36, 3.35, 3.30, 3.44, 3.34, 4.54 (best: 3.36) | 3.10, 3.25, 3.38, 3.27, 3.16, 3.16 (best: 3.13) |  | 2.03, 2.10, 2.38, 2.08, 2.08, 1.84 (best: 2.01) | 2.07, 2.20, 2.18, 2.15, 2.17, 1.88 (best: 2.10) | 2.92, 3.05, 2.91, 2.94, 2.86, 2.59 (best: 2.94) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles0_kaggle` | limit1 | 200 | api | 0.83 (best 0.79) | 2.71* (best: 2.16) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles0_kaggle` | limit2 | 2000 | api | 0.82, 0.82, 0.95, 0.83, 0.82, 0.87 (best 0.80) | 1.96, 1.86, 1.60, 1.82, 2.78, 2.85 (best: 1.88) | 1.83, 1.92, 1.73, 1.77, 2.92, 2.69 (best: 1.77) | 2.27, 2.29, 1.94, 2.32, 2.26, 3.07 (best: 2.22) | 1.58, 1.62, 1.35, 1.52, 1.62, 1.49 (best: 1.55) | 1.60, 1.60, 1.45, 1.59, 1.63, 1.58 (best: 1.60) | 2.02, 2.03, 1.88, 2.05, 2.10, 1.96 (best: 1.99) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles0_kaggle` | limit2 | 2000 | batch | 0.43, 0.41, 0.43, 0.41, 0.44, 0.42 (best 0.41) | 3.06, 3.47, 3.10, 3.23, 3.11, 3.15 (best: 3.13) | 3.02, 3.19, 2.96, 3.17, 3.02, 3.05 (best: 3.13) | 3.25, 3.90, 3.32, 3.45, 3.25, 6.11 (best: 3.35) | 2.03, 2.10, 1.99, 2.07, 1.99, 2.02 (best: 2.06) | 2.08, 2.18, 2.05, 2.13, 2.03, 2.12 (best: 2.11) | 2.82, 2.95, 2.83, 3.06, 2.85, 3.27 (best: 2.94) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles0_kaggle` | limit2 | 200 | api | 0.84 (best 0.82) | 1.73* (best: 1.69) |  | 2.17* (best: 2.01) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles2_17_clue` | limit1 | 2000 | api | 2.59, 2.55, 3.34, 2.61, 2.60, 2.92 (best 2.52) | 1.70, 1.67, 1.35, 1.82, 1.65, 1.52 (best: 1.68) | 1.81, 1.64, 1.86, 1.57, 1.60, 1.87 (best: 1.59) |  | 1.32, 1.32, 1.03, 1.30, 1.34, 1.18 (best: 1.29) | 1.33, 1.33, 1.05, 1.33, 1.33, 1.47 (best: 1.32) | 1.44, 1.55, 1.60, 1.58, 1.56, 1.31 (best: 1.44) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles2_17_clue` | limit1 | 2000 | batch | 2.10, 2.11, 2.57, 2.11, 2.19, 2.19 (best 2.06) | 1.91, 1.82, 1.90, 1.90, 1.97, 1.74 (best: 1.84) | 1.80, 1.77, 1.49, 1.76, 1.68, 2.14 (best: 1.77) |  | 1.48, 1.38, 1.16, 1.38, 1.33, 1.47 (best: 1.40) | 1.41, 1.40, 1.16, 1.43, 1.44, 1.34 (best: 1.39) | 1.60, 1.50, 1.40, 1.58, 1.49, 1.49 (best: 1.50) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles2_17_clue` | limit1 | 200 | api | 2.44 (best 2.34) | 2.56* (best: 1.66) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles2_17_clue` | limit2 | 2000 | api | 2.72, 2.68, 3.26, 2.79, 2.76, 2.73 (best 2.64) | 1.50, 1.47, 1.31, 1.43, 1.45, 1.46 (best: 1.46) | 1.47, 1.45, 1.49, 1.40, 1.43, 1.45 (best: 1.47) | 1.67, 1.64, 1.35, 1.57, 1.59, 1.64 (best: 1.62) | 1.50, 1.49, 1.30, 1.39, 1.48, 1.49 (best: 1.45) | 1.50, 1.53, 1.33, 1.52, 1.48, 2.16 (best: 1.52) | 1.44, 1.45, 1.19, 1.37, 1.55, 1.42 (best: 1.43) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles2_17_clue` | limit2 | 2000 | batch | 2.27, 2.27, 2.27, 2.32, 2.28, 2.25 (best 2.22) | 1.69, 1.69, 1.71, 1.66, 1.79, 2.76 (best: 1.67) | 1.64, 1.65, 1.65, 1.61, 1.68, 1.69 (best: 1.65) | 1.75, 1.78, 1.74, 1.69, 2.22, 2.42 (best: 1.76) | 1.56, 1.52, 1.60, 1.53, 1.57, 1.59 (best: 1.54) | 1.59, 1.59, 1.92, 1.69, 1.57, 1.64 (best: 1.61) | 1.47, 1.47, 1.53, 1.45, 1.47, 1.49 (best: 1.49) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles2_17_clue` | limit2 | 200 | api | 2.42 (best 2.41) | 1.48* (best: 1.47) |  | 1.62* (best: 1.60) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | api | 7.25, 7.27, 12.0, 7.27, 7.39, 7.28 (best 7.17) | 1.13, 1.13, 0.69, 1.13, 1.13, 1.68 (best: 1.11) | 1.10, 1.10, 0.96, 1.10, 1.07, 1.45 (best: 1.08) |  | 1.22, 1.20, 0.74, 1.19, 1.19, 1.59 (best: 1.17) | 1.22, 1.21, 0.73, 1.24, 1.24, 1.25 (best: 1.18) | 1.01, 0.99, 0.70, 1.01, 0.99, 1.02 (best: 0.98) | not established or slower against: tdoku-sse41 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.11); tdoku-ssse3 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.08); rival-hydrosudoku-wasm (ours faster in 5 of 6 rounds by median; best-pass ratio 1.17); rival-fastdoku-wasm (ours faster in 5 of 6 rounds by median; best-pass ratio 1.18) |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | batch | 6.96, 6.70, 6.75, 6.84, 6.86, 6.73 (best 6.61) | 1.10, 1.16, 1.25, 1.12, 1.16, 1.15 (best: 1.14) | 1.08, 1.12, 1.14, 1.10, 1.11, 1.13 (best: 1.12) |  | 1.22, 1.19, 1.23, 1.21, 1.29, 1.24 (best: 1.19) | 1.19, 1.23, 1.23, 1.17, 1.22, 1.58 (best: 1.19) | 0.98, 1.01, 1.01, 0.98, 0.99, 0.99 (best: 0.97) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles3_magictour_top1465` | limit1 | 200 | api | 9.02 (best 8.99) | 1.73* (best: 1.69) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | api | 10.7, 10.9, 11.0, 11.0, 11.0, 11.1 (best 10.5) | 1.09, 1.07, 1.06, 1.06, 1.11, 1.09 (best: 1.08) | 1.07, 1.05, 1.05, 1.06, 1.05, 1.03 (best: 1.07) | 1.13, 1.10, 1.07, 1.07, 1.16, 1.65 (best: 1.09) | 1.38, 1.33, 1.51, 1.34, 1.34, 1.33 (best: 1.35) | 1.37, 1.34, 1.53, 1.34, 1.80, 1.31 (best: 1.38) | 1.01, 1.00, 0.97, 0.98, 0.99, 0.97 (best: 0.99) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | batch | 10.3, 10.3, 12.8, 10.3, 10.3, 10.4 (best 9.87) | 1.19, 1.12, 0.93, 1.12, 1.12, 1.12 (best: 1.14) | 1.09, 1.09, 0.88, 1.13, 1.10, 1.08 (best: 1.10) | 1.12, 1.19, 0.92, 1.11, 1.12, 1.12 (best: 1.14) | 1.35, 1.34, 1.15, 1.36, 1.41, 1.35 (best: 1.39) | 1.35, 1.34, 1.40, 1.35, 1.96, 1.34 (best: 1.39) | 0.99, 0.98, 0.86, 0.98, 0.99, 0.98 (best: 0.99) | not established or slower against: tdoku-sse41 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.14); tdoku-ssse3 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.10); tdoku-sse41-firstsol (ours faster in 5 of 6 rounds by median; best-pass ratio 1.14) |
+| `puzzles3_magictour_top1465` | limit2 | 200 | api | 14.1 (best 13.8) | 1.11* (best: 1.13) |  | 1.14* (best: 1.15) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | api | 20.7, 19.9, 19.8, 19.9, 20.1, 22.8 (best 19.5) | 1.68, 1.73, 2.45, 1.80, 1.79, 1.57 (best: 1.75) | 1.62, 1.69, 1.76, 1.72, 1.65, 1.60 (best: 1.68) |  | 1.90, 1.96, 2.04, 2.02, 2.16, 1.74 (best: 1.97) | 1.90, 1.99, 2.20, 2.28, 1.96, 1.73 (best: 1.99) | 1.49, 1.49, 1.72, 1.55, 1.57, 1.35 (best: 1.49) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | batch | 19.2, 19.2, 19.3, 19.0, 25.8, 18.9 (best 18.6) | 1.78, 1.76, 1.78, 1.79, 1.36, 1.79 (best: 1.75) | 1.71, 1.71, 1.83, 1.76, 1.27, 1.74 (best: 1.69) |  | 2.00, 2.00, 2.00, 2.05, 1.52, 2.06 (best: 2.00) | 1.99, 2.02, 2.00, 2.07, 1.50, 2.07 (best: 2.01) | 1.56, 1.54, 1.66, 1.56, 1.15, 1.57 (best: 1.53) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | api | 33.2 (best 30.3) | 1.59* (best: 1.26) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | api | 35.6, 34.5, 34.8, 34.6, 35.6, 34.9 (best 34.4) | 1.85, 1.89, 1.88, 1.87, 2.16, 2.69 (best: 1.80) | 1.80, 1.78, 1.83, 1.87, 1.79, 2.25 (best: 1.76) | 1.88, 1.90, 2.40, 1.91, 1.82, 1.89 (best: 1.80) | 2.26, 2.32, 2.30, 2.32, 2.29, 2.32 (best: 2.31) | 2.32, 2.34, 2.32, 2.36, 2.33, 2.31 (best: 2.29) | 1.63, 1.67, 1.65, 1.68, 1.72, 1.71 (best: 1.63) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | batch | 34.4, 34.2, 36.0, 35.7, 33.9, 34.2 (best 33.7) | 1.93, 1.90, 1.79, 1.80, 1.92, 1.91 (best: 1.87) | 1.99, 1.76, 1.80, 1.87, 1.89, 1.96 (best: 1.76) | 1.98, 1.89, 1.82, 1.81, 2.38, 1.89 (best: 1.84) | 2.32, 2.31, 2.26, 2.23, 3.00, 2.45 (best: 2.31) | 2.33, 2.31, 2.20, 2.21, 3.00, 2.36 (best: 2.31) | 1.68, 1.65, 1.56, 1.58, 2.05, 1.67 (best: 1.63) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | api | 34.6 (best 34.3) | 1.99* (best: 1.99) |  | 3.32* (best: 3.33) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | api | 30.2, 29.2, 30.8, 30.2, 30.1, 30.4 (best 28.3) | 1.79, 1.90, 1.86, 1.89, 1.87, 2.52 (best: 1.87) | 1.91, 1.91, 1.76, 1.82, 2.38, 2.48 (best: 1.88) |  | 1.79, 1.79, 2.19, 1.77, 1.75, 2.22 (best: 1.83) | 1.74, 1.86, 1.75, 1.74, 1.78, 1.73 (best: 1.82) | 1.67, 1.68, 1.59, 1.70, 1.67, 1.65 (best: 1.68) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | batch | 29.3, 30.4, 29.2, 29.3, 29.4, 29.2 (best 28.9) | 1.88, 1.84, 2.28, 1.90, 1.93, 2.26 (best: 1.86) | 1.84, 1.87, 1.86, 1.85, 1.84, 2.05 (best: 1.85) |  | 1.89, 1.74, 2.28, 1.78, 1.82, 1.78 (best: 1.73) | 1.75, 1.68, 2.31, 1.79, 1.75, 1.81 (best: 1.71) | 1.83, 1.56, 1.68, 1.67, 2.06, 1.68 (best: 1.61) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles6_forum_hardest_1106` | limit1 | 200 | api | 31.2 (best 31.0) | 2.31* (best: 1.52) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | api | 54.6, 53.2, 53.1, 53.0, 53.0, 53.3 (best 52.6) | 1.89, 1.86, 1.98, 1.95, 1.96, 1.99 (best: 1.87) | 1.84, 1.88, 1.95, 1.90, 1.93, 2.12 (best: 1.88) | 1.93, 1.95, 2.00, 2.00, 1.97, 1.94 (best: 1.96) | 2.88, 2.95, 2.99, 3.00, 3.00, 3.16 (best: 2.94) | 2.86, 2.95, 3.00, 3.16, 3.16, 3.50 (best: 2.95) | 1.87, 1.71, 1.80, 1.75, 1.72, 1.82 (best: 1.70) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | batch | 53.1, 52.6, 52.5, 53.1, 52.0, 68.3 (best 51.9) | 1.94, 1.89, 2.02, 1.93, 2.00, 1.53 (best: 1.88) | 1.88, 1.93, 1.92, 1.88, 1.94, 1.69 (best: 1.92) | 1.94, 1.96, 1.97, 1.97, 2.74, 1.67 (best: 1.98) | 2.97, 2.96, 2.99, 3.07, 2.97, 2.29 (best: 2.95) | 2.92, 3.19, 2.96, 2.93, 3.82, 2.43 (best: 2.97) | 1.74, 1.72, 1.75, 1.70, 1.75, 1.43 (best: 1.71) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles6_forum_hardest_1106` | limit2 | 200 | api | 56.4 (best 56.1) | 1.54* (best: 1.53) |  | 1.56* (best: 1.53) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
 
 **tdoku-wasm vs engine.js** (same table, `api` boundary for both, largest n; ratio = engine.js median / tdoku median):
 
 | dataset | mode | n | engine.js median (best) µs | fastest pristine tdoku `api`: median (best) µs | ratio | fastest `-firstsol` tdoku `api` (grid + count): median (best) µs | ratio |
 |---|---|--:|--:|---|--:|---|--:|
-| `puzzles0_kaggle` | limit1 | 2000 | 10.3 (8.47) | `tdoku-ssse3` 1.68 (1.67) | 6.15x |  |  |
-| `puzzles0_kaggle` | limit2 | 2000 | 9.38 (8.25) | `tdoku-ssse3` 1.40 (1.39) count only | 6.71x | `tdoku-sse41-firstsol` 1.73 (1.70) | 5.41x |
-| `puzzles2_17_clue` | limit1 | 2000 | 20.4 (16.0) | `tdoku-ssse3` 3.94 (3.88) | 5.19x |  |  |
-| `puzzles2_17_clue` | limit2 | 2000 | 21.0 (16.7) | `tdoku-sse41` 3.86 (3.79) count only | 5.45x | `tdoku-sse41-firstsol` 4.25 (4.10) | 4.95x |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | 53.8 (50.8) | `tdoku-ssse3` 7.55 (7.52) | 7.12x |  |  |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | 82.7 (77.9) | `tdoku-ssse3` 10.9 (10.8) count only | 7.58x | `tdoku-sse41-firstsol` 11.5 (11.4) | 7.17x |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | 225 (213) | `tdoku-ssse3` 33.2 (32.6) | 6.77x |  |  |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | 424 (421) | `tdoku-ssse3` 60.2 (59.9) count only | 7.05x | `tdoku-sse41-firstsol` 63.3 (62.7) | 6.70x |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | 388 (384) | `tdoku-ssse3` 52.2 (52.0) | 7.43x |  |  |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | 872 (868) | `tdoku-ssse3` 95.2 (94.0) count only | 9.16x | `tdoku-sse41-firstsol` 97.7 (96.6) | 8.92x |
+| `puzzles0_kaggle` | limit1 | 2000 | 10.3 (8.47) | `tdoku-sse41` 1.75 (1.71) | 5.90x |  |  |
+| `puzzles0_kaggle` | limit2 | 2000 | 9.38 (8.25) | `tdoku-ssse3` 1.47 (1.42) count only | 6.40x | `tdoku-sse41-firstsol` 1.84 (1.78) | 5.09x |
+| `puzzles2_17_clue` | limit1 | 2000 | 20.4 (16.0) | `tdoku-ssse3` 4.11 (4.01) | 4.97x |  |  |
+| `puzzles2_17_clue` | limit2 | 2000 | 21.0 (16.7) | `tdoku-ssse3` 3.89 (3.87) count only | 5.41x | `tdoku-sse41-firstsol` 4.37 (4.33) | 4.81x |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | 53.8 (50.8) | `tdoku-ssse3` 7.90 (7.76) | 6.80x |  |  |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | 82.7 (77.9) | `tdoku-ssse3` 11.4 (11.4) count only | 7.24x | `tdoku-sse41-firstsol` 11.8 (11.7) | 7.04x |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | 225 (213) | `tdoku-ssse3` 33.3 (33.2) | 6.75x |  |  |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | 424 (421) | `tdoku-ssse3` 61.5 (60.5) count only | 6.89x | `tdoku-sse41-firstsol` 64.8 (64.6) | 6.55x |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | 388 (384) | `tdoku-sse41` 53.8 (53.1) | 7.20x |  |  |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | 872 (868) | `tdoku-sse41` 98.8 (98.4) count only | 8.82x | `tdoku-sse41-firstsol` 104 (103) | 8.42x |
 
 **Every tdoku-wasm variant** (median µs/puzzle, best in brackets; largest n). `api-batch` = api median minus batch median = cost of the JS boundary per call:
 
@@ -225,48 +225,48 @@ A ratio within a few percent of 1 is inside the noise of this machine. At limit=
 | `puzzles0_kaggle` n=2000 | `tdoku-sse2` | 4.17 (4.03) | 3.64 (3.58) | 0.53 (0.45) | 3.77 (3.74) | 3.60 (3.57) |  |  |
 | `puzzles0_kaggle` n=2000 | `tdoku-sse42` | 2.84 (1.87) | 1.94 (1.38) | 0.90 (0.49) | 1.52 (1.51) | 1.42 (1.33) |  |  |
 | `puzzles0_kaggle` n=2000 | `tdoku-avx2` | 2.53 (1.99) | 1.50 (1.45) | 1.03 (0.54) | 1.82 (1.63) | 1.54 (1.47) |  |  |
-| `puzzles0_kaggle` n=2000 | `tdoku-sse41` | 1.72 (1.70) | 1.33 (1.31) | 0.39 (0.40) | 1.47 (1.45) | 1.30 (1.27) | 1.73 (1.70) | 1.30 (1.30) |
-| `puzzles0_kaggle` n=2000 | `tdoku-ssse3` | 1.68 (1.67) | 1.27 (1.26) | 0.41 (0.41) | 1.40 (1.39) | 1.24 (1.19) |  |  |
+| `puzzles0_kaggle` n=2000 | `tdoku-sse41` | 1.75 (1.71) | 1.37 (1.36) | 0.38 (0.35) | 1.51 (1.51) | 1.31 (1.28) | 1.84 (1.78) | 1.39 (1.38) |
+| `puzzles0_kaggle` n=2000 | `tdoku-ssse3` | 1.77 (1.76) | 1.28 (1.26) | 0.49 (0.50) | 1.47 (1.42) | 1.28 (1.28) |  |  |
 | `puzzles2_17_clue` n=2000 | `tdoku-sse2` | 11.7 (10.9) | 12.5 (10.6) | -0.80 (0.27) | 11.6 (10.8) | 12.1 (10.6) |  |  |
 | `puzzles2_17_clue` n=2000 | `tdoku-sse42` | 4.39 (4.24) | 4.03 (3.90) | 0.36 (0.34) | 4.00 (3.99) | 5.00 (3.84) |  |  |
 | `puzzles2_17_clue` n=2000 | `tdoku-avx2` | 5.05 (4.41) | 4.01 (3.96) | 1.04 (0.45) | 4.32 (4.25) | 4.20 (4.07) |  |  |
-| `puzzles2_17_clue` n=2000 | `tdoku-sse41` | 4.12 (4.05) | 3.62 (3.61) | 0.50 (0.44) | 3.86 (3.79) | 3.83 (3.80) | 4.25 (4.10) | 3.84 (3.71) |
-| `puzzles2_17_clue` n=2000 | `tdoku-ssse3` | 3.94 (3.88) | 3.68 (3.66) | 0.26 (0.22) | 3.88 (3.81) | 3.71 (3.66) |  |  |
+| `puzzles2_17_clue` n=2000 | `tdoku-sse41` | 4.27 (4.25) | 3.83 (3.81) | 0.44 (0.44) | 3.96 (3.86) | 3.82 (3.71) | 4.37 (4.33) | 3.91 (3.90) |
+| `puzzles2_17_clue` n=2000 | `tdoku-ssse3` | 4.11 (4.01) | 3.69 (3.68) | 0.42 (0.33) | 3.89 (3.87) | 3.73 (3.72) |  |  |
 | `puzzles3_magictour_top1465` n=1465 | `tdoku-sse2` | 34.5 (25.7) | 24.7 (21.0) | 9.79 (4.69) | 33.8 (31.9) | 32.2 (31.9) |  |  |
 | `puzzles3_magictour_top1465` n=1465 | `tdoku-sse42` | 8.48 (8.15) | 7.86 (7.70) | 0.62 (0.45) | 11.7 (11.7) | 14.8 (12.1) |  |  |
 | `puzzles3_magictour_top1465` n=1465 | `tdoku-avx2` | 8.75 (8.62) | 8.20 (8.15) | 0.54 (0.47) | 19.0 (12.4) | 12.6 (12.2) |  |  |
-| `puzzles3_magictour_top1465` n=1465 | `tdoku-sse41` | 7.79 (7.74) | 7.32 (7.30) | 0.47 (0.44) | 11.4 (11.1) | 11.3 (11.0) | 11.5 (11.4) | 11.0 (11.0) |
-| `puzzles3_magictour_top1465` n=1465 | `tdoku-ssse3` | 7.55 (7.52) | 7.11 (7.08) | 0.45 (0.44) | 10.9 (10.8) | 10.7 (10.6) |  |  |
+| `puzzles3_magictour_top1465` n=1465 | `tdoku-sse41` | 8.17 (7.97) | 7.67 (7.64) | 0.50 (0.33) | 11.6 (11.3) | 11.6 (11.2) | 11.8 (11.7) | 11.5 (11.4) |
+| `puzzles3_magictour_top1465` n=1465 | `tdoku-ssse3` | 7.90 (7.76) | 7.48 (7.46) | 0.42 (0.30) | 11.4 (11.4) | 11.2 (11.2) |  |  |
 | `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-sse2` | 96.5 (94.0) | 101 (94.1) | -4.21 (-0.09) | 180 (180) | 191 (186) |  |  |
 | `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-sse42` | 35.6 (34.6) | 33.7 (33.4) | 1.89 (1.18) | 64.8 (64.5) | 64.7 (64.4) |  |  |
 | `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-avx2` | 36.0 (35.8) | 35.6 (35.3) | 0.34 (0.52) | 73.8 (69.3) | 71.4 (67.9) |  |  |
-| `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-sse41` | 34.1 (34.0) | 33.6 (33.1) | 0.55 (0.95) | 62.7 (62.2) | 62.3 (61.0) | 63.3 (62.7) | 63.1 (61.7) |
-| `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-ssse3` | 33.2 (32.6) | 31.4 (31.1) | 1.79 (1.50) | 60.2 (59.9) | 60.7 (59.6) |  |  |
+| `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-sse41` | 34.4 (34.3) | 33.8 (32.7) | 0.61 (1.60) | 64.7 (64.5) | 64.4 (64.2) | 64.8 (64.6) | 64.5 (64.3) |
+| `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-ssse3` | 33.3 (33.2) | 32.7 (32.6) | 0.58 (0.60) | 61.5 (60.5) | 60.1 (59.4) |  |  |
 | `puzzles6_forum_hardest_1106` n=375 | `tdoku-sse2` | 187 (159) | 156 (156) | 30.82 (3.36) | 305 (294) | 353 (294) |  |  |
 | `puzzles6_forum_hardest_1106` n=375 | `tdoku-sse42` | 60.3 (56.1) | 60.5 (55.3) | -0.24 (0.75) | 108 (102) | 107 (103) |  |  |
 | `puzzles6_forum_hardest_1106` n=375 | `tdoku-avx2` | 59.4 (58.9) | 62.3 (61.2) | -2.88 (-2.26) | 111 (108) | 110 (108) |  |  |
-| `puzzles6_forum_hardest_1106` n=375 | `tdoku-sse41` | 53.8 (53.5) | 52.8 (52.6) | 1.06 (0.90) | 98.2 (97.8) | 97.9 (97.6) | 97.7 (96.6) | 97.5 (96.2) |
-| `puzzles6_forum_hardest_1106` n=375 | `tdoku-ssse3` | 52.2 (52.0) | 51.2 (51.1) | 0.99 (0.94) | 95.2 (94.0) | 95.0 (94.7) |  |  |
+| `puzzles6_forum_hardest_1106` n=375 | `tdoku-sse41` | 53.8 (53.1) | 55.1 (53.8) | -1.24 (-0.73) | 98.8 (98.4) | 99.2 (97.5) | 104 (103) | 103 (103) |
+| `puzzles6_forum_hardest_1106` n=375 | `tdoku-ssse3` | 54.4 (53.2) | 54.0 (53.9) | 0.32 (-0.64) | 100 (99.1) | 100 (99.9) |  |  |
 
-api-vs-batch overhead, limit=1: on `puzzles0_kaggle` (cheapest puzzles, so the boundary is the largest share) the difference of medians is sse2 0.53, sse42 0.90, avx2 1.03, sse41 0.39, ssse3 0.41 µs/call; difference of best passes: sse2 0.45, sse42 0.49, avx2 0.54, sse41 0.40, ssse3 0.41 µs/call. Over all datasets and variants the difference of best passes has median 0.45 µs/call (min -2.26, max 4.69); negative or large values on the hard datasets are noise, because there the boundary is far below the pass-to-pass spread.
+api-vs-batch overhead, limit=1: on `puzzles0_kaggle` (cheapest puzzles, so the boundary is the largest share) the difference of medians is sse2 0.53, sse42 0.90, avx2 1.03, sse41 0.38, ssse3 0.49 µs/call; difference of best passes: sse2 0.45, sse42 0.49, avx2 0.54, sse41 0.35, ssse3 0.50 µs/call. Over all datasets and variants the difference of best passes has median 0.45 µs/call (min -2.26, max 4.69); negative or large values on the hard datasets are noise, because there the boundary is far below the pass-to-pass spread.
 
 **Warm-up** (passes / seconds of solving until pass times stayed within 10 % of the final median; "cold" = first pass / median):
 
 | group | cells | warm-up passes needed: median / max | seconds needed: median / max | cold first pass / median: median / max | cells that hit the warm-up cap (`!`) |
 |---|--:|---|---|---|--:|
 | engine.js (api) | 19 | 3 / 40 | 0.3 / 3.2 | 1 / 4.7 | 3 |
-| our Rust wasm, api | 190 | 8 / 45 | 0.6 / 3.6 | 1.3 / 16.5 | 9 |
-| our Rust wasm, batch | 180 | 11 / 51 | 0.7 / 3 | 1.7 / 8.4 | 6 |
-| tdoku wasm, api | 195 | 10 / 61 | 0.8 / 3.3 | 1.2 / 3.9 | 12 |
-| tdoku wasm, batch | 180 | 10 / 45 | 0.8 / 3.1 | 1.6 / 8.8 | 5 |
-| rivals compiled to wasm, api | 120 | 11 / 44 | 0.7 / 2.9 | 1.1 / 4.3 | 2 |
-| rivals compiled to wasm, batch | 120 | 8 / 41 | 0.6 / 3.1 | 1.4 / 4.8 | 1 |
+| our Rust wasm, api | 190 | 16 / 51 | 1.1 / 3.6 | 1.3 / 31.4 | 25 |
+| our Rust wasm, batch | 180 | 14 / 62 | 0.9 / 3.1 | 1.8 / 12.3 | 13 |
+| tdoku wasm, api | 195 | 15 / 61 | 1 / 3.3 | 1.2 / 3.9 | 19 |
+| tdoku wasm, batch | 180 | 15 / 52 | 1 / 3.1 | 1.6 / 5.8 | 12 |
+| rivals compiled to wasm, api | 120 | 15 / 47 | 1.1 / 3.4 | 1.2 / 7.9 | 10 |
+| rivals compiled to wasm, batch | 120 | 16.5 / 48 | 1 / 3.2 | 1.4 / 4.9 | 10 |
 | npm competitors, JS | 31 | 6 / 32 | 1.6 / 3.1 | 1 / 1.5 | 21 |
 | npm competitors, wasm | 8 | 13.5 / 41 | 1.3 / 2.8 | 1.2 / 2.1 | 6 |
 
 (cells that ran the reduced schedule are left out of this table; their warm-up was cut by the time budget.)
 
-Noise: 331 of 1077 timed cells have a spread above 20 %; median of spreads 9.9%; median of (median / best) 1.017.
+Noise: 473 of 1077 timed cells have a spread above 20 %; median of spreads 17%; median of (median / best) 1.019.
 
 ### Firefox
 
@@ -274,33 +274,33 @@ Noise: 331 of 1077 timed cells have a spread above 20 %; median of spreads 9.9%;
 
 | dataset | mode | n | fastest by median (µs) | fastest by best (µs) | fastest non-batch by median (µs) | rows |
 |---|---|--:|---|---|---|---|
-| `puzzles0_kaggle` | limit1 | 2000 | `rust-wasm-apex-simd` batch 0.38 | `rust-wasm-apex-simd` batch 0.38 | `rust-wasm-apex-simd` 0.73 | 113 ok, 5 failed/skipped |
-| `puzzles0_kaggle` | limit1 | 200 | `rust-wasm-apex-simd` api 1.15 | `rust-wasm-apex-simd` api 1.00 | `rust-wasm-apex-simd` 1.15 | 5 ok, 1 failed/skipped |
-| `puzzles0_kaggle` | limit2 | 2000 | `rust-wasm-apex-simd` batch 0.39 | `rust-wasm-apex-simd` batch 0.39 | `rust-wasm-apex-simd` 0.73 | 111 ok, 1 failed/skipped |
-| `puzzles0_kaggle` | limit2 | 200 | `rust-wasm-apex-simd` api 0.84 | `rust-wasm-apex-simd` api 0.78 | `rust-wasm-apex-simd` 0.84 | 5 ok, 0 failed/skipped |
-| `puzzles2_17_clue` | limit1 | 2000 | `rust-wasm-apex-simd` batch 1.99 | `rust-wasm-apex-simd` batch 1.98 | `rust-wasm-apex-simd` 2.42 | 96 ok, 14 failed/skipped |
-| `puzzles2_17_clue` | limit1 | 200 | `rust-wasm-apex-simd` api 2.41 | `rust-wasm-apex-simd` api 2.38 | `rust-wasm-apex-simd` 2.41 | 6 ok, 6 failed/skipped |
-| `puzzles2_17_clue` | limit2 | 2000 | `rust-wasm-apex-simd` batch 2.14 | `rust-wasm-apex-simd` batch 2.10 | `rust-wasm-apex-simd` 2.66 | 107 ok, 0 failed/skipped |
-| `puzzles2_17_clue` | limit2 | 200 | `rust-wasm-apex-simd` api 2.43 | `rust-wasm-apex-simd` api 2.41 | `rust-wasm-apex-simd` 2.43 | 4 ok, 0 failed/skipped |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | `rust-wasm-tdoku-port-simd` batch 6.60 | `rust-wasm-tdoku-port-simd` batch 6.51 | `rust-wasm-tdoku-port-simd` 7.18 | 94 ok, 3 failed/skipped |
-| `puzzles3_magictour_top1465` | limit1 | 200 | `rust-wasm-apex-simd` api 9.84 | `rust-wasm-apex-simd` api 9.65 | `rust-wasm-apex-simd` 9.84 | 5 ok, 1 failed/skipped |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | `rust-wasm-tdoku-port-simd` batch 9.57 | `rust-wasm-tdoku-port-simd` batch 9.55 | `rust-wasm-tdoku-port-simd` 10.3 | 104 ok, 3 failed/skipped |
-| `puzzles3_magictour_top1465` | limit2 | 200 | `rust-wasm-apex-simd` api 13.7 | `rust-wasm-apex-simd` api 13.2 | `rust-wasm-apex-simd` 13.7 | 6 ok, 1 failed/skipped |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | `rust-wasm-apex-simd` batch 18.4 | `rust-wasm-apex-simd` batch 18.3 | `rust-wasm-apex-simd` 20.3 | 93 ok, 3 failed/skipped |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | `rust-wasm-apex-simd` api 22.0 | `rust-wasm-apex-simd` api 21.0 | `rust-wasm-apex-simd` 22.0 | 5 ok, 1 failed/skipped |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | `rust-wasm-apex-simd` batch 32.6 | `rust-wasm-apex-simd` batch 32.3 | `rust-wasm-apex-simd` 35.3 | 104 ok, 2 failed/skipped |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | `rust-wasm-apex-simd` api 39.9 | `rust-wasm-apex-simd` api 38.4 | `rust-wasm-apex-simd` 39.9 | 5 ok, 1 failed/skipped |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | `rust-wasm-apex-simd` batch 27.6 | `rust-wasm-apex-simd` batch 27.4 | `rust-wasm-apex-simd` 28.7 | 94 ok, 1 failed/skipped |
-| `puzzles6_forum_hardest_1106` | limit1 | 200 | `rust-wasm-apex-simd` api 33.0 | `rust-wasm-apex-simd` api 31.6 | `rust-wasm-apex-simd` 33.0 | 4 ok, 0 failed/skipped |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | `rust-wasm-apex-simd` batch 55.2 | `rust-wasm-apex-simd` batch 53.7 | `rust-wasm-apex-simd` 55.8 | 104 ok, 2 failed/skipped |
-| `puzzles6_forum_hardest_1106` | limit2 | 200 | `rust-wasm-apex-simd` api 68.4 | `rust-wasm-apex-simd` api 61.3 | `rust-wasm-apex-simd` 68.4 | 4 ok, 2 failed/skipped |
+| `puzzles0_kaggle` | limit1 | 2000 | `rust-wasm-apex-simd` batch 0.40 | `rust-wasm-apex-simd` batch 0.39 | `rust-wasm-apex-simd` 0.82 | 113 ok, 5 failed/skipped |
+| `puzzles0_kaggle` | limit1 | 200 | `rust-wasm-apex-simd` api 0.99 | `rust-wasm-apex-simd` api 0.82 | `rust-wasm-apex-simd` 0.99 | 5 ok, 1 failed/skipped |
+| `puzzles0_kaggle` | limit2 | 2000 | `rust-wasm-apex-simd` batch 0.41 | `rust-wasm-apex-simd` batch 0.40 | `rust-wasm-apex-simd` 0.81 | 111 ok, 1 failed/skipped |
+| `puzzles0_kaggle` | limit2 | 200 | `rust-wasm-apex-simd` api 1.25 | `rust-wasm-apex-simd` api 0.92 | `rust-wasm-apex-simd` 1.25 | 5 ok, 0 failed/skipped |
+| `puzzles2_17_clue` | limit1 | 2000 | `rust-wasm-apex-simd` batch 2.12 | `rust-wasm-apex-simd` batch 2.07 | `rust-wasm-apex-simd` 2.58 | 96 ok, 14 failed/skipped |
+| `puzzles2_17_clue` | limit1 | 200 | `rust-wasm-apex-simd` api 2.73 | `rust-wasm-apex-simd` api 2.47 | `rust-wasm-apex-simd` 2.73 | 6 ok, 6 failed/skipped |
+| `puzzles2_17_clue` | limit2 | 2000 | `rust-wasm-apex-simd` batch 2.26 | `rust-wasm-apex-simd` batch 2.25 | `rust-wasm-apex-simd` 2.73 | 107 ok, 0 failed/skipped |
+| `puzzles2_17_clue` | limit2 | 200 | `rust-wasm-apex-simd` api 2.50 | `rust-wasm-apex-simd` api 2.44 | `rust-wasm-apex-simd` 2.50 | 4 ok, 0 failed/skipped |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | `rust-wasm-tdoku-port-simd` batch 6.55 | `rust-wasm-tdoku-port-simd` batch 6.48 | `rust-wasm-tdoku-port-simd` 7.16 | 94 ok, 3 failed/skipped |
+| `puzzles3_magictour_top1465` | limit1 | 200 | `rust-wasm-apex-simd` api 9.31 | `rust-wasm-apex-simd` api 9.05 | `rust-wasm-apex-simd` 9.31 | 5 ok, 1 failed/skipped |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | `rust-wasm-tdoku-port-simd` batch 10.1 | `rust-wasm-apex-simd` batch 9.81 | `rust-wasm-apex-simd` 10.7 | 104 ok, 3 failed/skipped |
+| `puzzles3_magictour_top1465` | limit2 | 200 | `rust-wasm-apex-simd` api 15.6 | `rust-wasm-apex-simd` api 13.6 | `rust-wasm-apex-simd` 15.6 | 6 ok, 1 failed/skipped |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | `rust-wasm-apex-simd` batch 19.0 | `rust-wasm-apex-simd` batch 18.1 | `rust-wasm-apex-simd` 19.9 | 93 ok, 3 failed/skipped |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | `rust-wasm-apex-simd` api 20.1 | `rust-wasm-apex-simd` api 19.5 | `rust-wasm-apex-simd` 20.1 | 5 ok, 1 failed/skipped |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | `rust-wasm-apex-simd` batch 32.8 | `rust-wasm-apex-simd` batch 32.0 | `rust-wasm-apex-simd` 34.3 | 104 ok, 2 failed/skipped |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | `rust-wasm-apex-simd` api 44.0 | `rust-wasm-apex-simd` api 33.9 | `rust-wasm-apex-simd` 44.0 | 5 ok, 1 failed/skipped |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | `rust-wasm-apex-simd` batch 29.1 | `rust-wasm-apex-simd` batch 28.9 | `rust-wasm-apex-simd` 29.9 | 94 ok, 1 failed/skipped |
+| `puzzles6_forum_hardest_1106` | limit1 | 200 | `rust-wasm-apex-simd` api 33.4 | `rust-wasm-apex-simd` api 30.8 | `rust-wasm-apex-simd` 33.4 | 4 ok, 0 failed/skipped |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | `rust-wasm-apex-simd` batch 51.5 | `rust-wasm-apex-simd` batch 49.2 | `rust-wasm-apex-simd` 52.3 | 104 ok, 2 failed/skipped |
+| `puzzles6_forum_hardest_1106` | limit2 | 200 | `rust-wasm-apex-simd` api 82.1 | `rust-wasm-apex-simd` api 78.6 | `rust-wasm-apex-simd` 82.1 | 4 ok, 2 failed/skipped |
 
 **Builds of our wasm package in this file** (`engine/npm` was rebuilt while the matrix ran; only the newest build of each file is used in the facts below):
 
 | .wasm file | sha256 | head-to-head rounds measured with it | sessions from / to (UTC) | cells | used below |
 |---|---|---|---|--:|---|
-| `sudoku_engine.simd.wasm` | `aebc3d62c166315f…` | 0, 1, 2, 3, 4, 5 | 04:19 / 06:43 | 240 | **yes** |
-| `sudoku_engine.nosimd.wasm` | `52e13140d34ae1e1…` | 0, 1, 2, 3, 4, 5 | 04:19 / 06:43 | 120 | **yes** |
+| `sudoku_engine.simd.wasm` | `26645becb7a2d24c…` | 0, 1, 2, 3, 4, 5 | 07:36 / 09:06 | 240 | **yes** |
+| `sudoku_engine.nosimd.wasm` | `52e13140d34ae1e1…` | 0, 1, 2, 3, 4, 5 | 07:36 / 09:06 | 120 | **yes** |
 
 **Head to head, per table.** The directly compared wasm solvers were measured in up to 6 rounds; every round is one browser session per
 dataset and mode, with a different solver order. Each cell: `api / batch`; the number is the **lowest round median** in µs/puzzle,
@@ -316,26 +316,26 @@ Only the rounds measured with the newest build of our package count, for ours an
 
 | dataset | mode | n | engine.js (ours, JS) api | ours: apex simd | ours: tdoku_port simd | ours: tdoku_port scalar | best tdoku wasm (pristine) | tdoku firstsol (grid + count) | rival: hydrosudoku wasm | rival: fastdoku wasm | fastest npm package |
 |---|---|--:|--:|---|---|---|---|---|---|---|---|
-| `puzzles0_kaggle` | limit1 | 2000 | 9.51 (9.37) | 0.73 (0.70) [6] / 0.38 (0.38) [6] | 1.72 (1.60) [6] / 1.15 (1.14) [6] | 3.77 (3.68) [6] / 3.20 (3.13) [6] | `tdoku-sse41` 1.82 (1.75) [6] / 1.36 (1.32) [6] |  | 1.19 (1.15) [6] / 0.80 (0.78) [6] | 1.29 (1.20) [6] / 0.82 (0.80) [6] | `sudokublitz` 14.2 (13.8) (api; fastest of 22) = 19.6x ours |
-| `puzzles0_kaggle` | limit1 | 200 | 11.0 (9.52) | 1.15 (1.00) / - |  |  | `tdoku-sse41` 1.78 (1.66) / - |  |  |  | `sudoku-umd` 2773 (2235) (api; fastest of 2) = 2406x ours |
-| `puzzles0_kaggle` | limit2 | 2000 | 9.26 (9.03) | 0.73 (0.72) [6] / 0.39 (0.39) [6] | 1.71 (1.58) [6] / 1.19 (1.14) [6] | 3.77 (3.60) [6] / 3.13 (3.09) [6] | `tdoku-ssse3` 1.34 (1.33) [6] / 1.30 (1.28) [6] count only | `tdoku-sse41-firstsol` 1.80 (1.68) [6] / 1.32 (1.32) [6] | 1.15 (1.12) [6] / 0.77 (0.76) [6] | 1.28 (1.19) [6] / 0.82 (0.81) [6] | `rustoku-wasm` 10.7 (10.5) (api; fastest of 8) = 14.6x ours |
-| `puzzles0_kaggle` | limit2 | 200 | 10.2 (9.40) | 0.84 (0.78) / - |  |  | `tdoku-sse41` 1.49 (1.32) / - count only | `tdoku-sse41-firstsol` 1.96 (1.73) / - |  |  | `forfuns-sudoku` 290 (273) (package types; fastest of 1) = 347x ours |
-| `puzzles2_17_clue` | limit1 | 2000 | 18.0 (17.4) | 2.42 (2.39) [6] / 1.99 (1.98) [6] | 3.63 (3.45) [6] / 3.09 (3.07) [6] | 9.18 (9.01) [6] / 8.33 (8.31) [6] | `tdoku-ssse3` 4.09 (4.03) [6] / 3.69 (3.59) [6] |  | 3.25 (3.05) [6] / 2.73 (2.63) [6] | 3.21 (3.09) [6] / 2.80 (2.71) [6] | `sudoku-dlx` 72.2 (63.6) (package types; fastest of 5) = 29.8x ours |
-| `puzzles2_17_clue` | limit1 | 200 | 17.3 (17.0) | 2.41 (2.38) / - |  |  | `tdoku-sse41` 4.03 (3.88) / - |  |  |  | `lisudoku-solver` 576 (552) (package types; fastest of 3) = 239x ours |
-| `puzzles2_17_clue` | limit2 | 2000 | 19.6 (19.2) | 2.66 (2.51) [6] / 2.14 (2.10) [6] | 3.85 (3.58) [6] / 3.17 (3.15) [6] | 9.30 (9.16) [6] / 8.52 (8.51) [6] | `tdoku-sse41` 3.72 (3.71) [6] / 3.64 (3.63) [6] count only | `tdoku-sse41-firstsol` 4.15 (4.08) [6] / 3.72 (3.70) [6] | 3.67 (3.64) [6] / 3.22 (3.21) [6] | 3.75 (3.71) [6] / 3.25 (3.25) [6] | `sudoku-dlx` 102 (88.0) (package types; fastest of 4) = 38.3x ours |
-| `puzzles2_17_clue` | limit2 | 200 | 17.9 (17.3) | 2.43 (2.41) / - |  |  | `tdoku-sse41` 5.08 (3.53) / - count only | `tdoku-sse41-firstsol` 3.96 (3.90) / - |  |  | none timed at this n |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | 78.0 (60.3) | 7.52 (7.38) [6] / 7.12 (6.87) [6] | 7.18 (7.02) [6] / 6.60 (6.51) [6] | 17.9 (17.8) [6] / 16.9 (16.7) [6] | `tdoku-sse41` 7.83 (7.75) [6] / 7.49 (7.31) [6] |  | 8.19 (7.94) [6] / 7.59 (7.51) [6] | 8.24 (8.00) [6] / 7.90 (7.76) [6] | `sudoku-dlx` 172 (159) (package types; fastest of 3) = 22.8x ours |
-| `puzzles3_magictour_top1465` | limit1 | 200 | 86.5 (85.6) | 9.84 (9.65) / - |  |  | `tdoku-sse41` 13.5 (10.6) / - |  |  |  | `lisudoku-solver` 4070 (3914) (package types; fastest of 2) = 413x ours |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | 89.3 (87.1) | 10.6 (10.4) [6] / 9.97 (9.76) [6] | 10.3 (10.0) [6] / 9.57 (9.55) [6] | 25.7 (25.6) [6] / 24.9 (24.8) [6] | `tdoku-sse41` 11.3 (11.0) [6] / 11.0 (10.9) [6] count only | `tdoku-sse41-firstsol` 11.7 (11.4) [6] / 11.2 (10.9) [6] | 13.1 (13.0) [6] / 12.7 (12.6) [6] | 13.5 (13.2) [6] / 12.9 (12.7) [6] | `sudoku-dlx` 289 (269) (package types; fastest of 1) = 27.4x ours |
-| `puzzles3_magictour_top1465` | limit2 | 200 | 138 (137) | 13.7 (13.2) / - |  |  | `tdoku-sse41` 18.0 (15.6) / - count only | `tdoku-sse41-firstsol` 16.0 (15.9) / - |  |  | `qqwing` 1654 (1612) (package types; fastest of 2) = 121x ours |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | 254 (243) | 20.3 (19.9) [6] / 18.4 (18.3) [6] | 30.1 (29.5) [6] / 29.1 (28.6) [6] | 72.9 (72.8) [6] / 71.8 (70.5) [6] | `tdoku-sse41` 31.8 (31.6) [6] / 32.0 (31.6) [6] |  | 37.0 (35.8) [6] / 35.3 (34.8) [6] | 36.7 (36.1) [6] / 35.6 (34.3) [6] | `sudoku-dlx` 659 (506) (package types; fastest of 2) = 32.5x ours |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | 251 (249) | 22.0 (21.0) / - |  |  | `tdoku-sse41` 37.7 (37.6) / - |  |  |  | `rustoku-wasm` 4950 (3711) (api; fastest of 2) = 225x ours |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | 508 (487) | 35.3 (34.4) [6] / 32.6 (32.3) [6] | 53.8 (53.7) [6] / 54.5 (53.1) [6] | 141 (139) [6] / 138 (138) [6] | `tdoku-ssse3` 60.8 (60.7) [6] / 60.6 (60.6) [6] count only | `tdoku-sse41-firstsol` 62.1 (61.2) [6] / 60.9 (60.8) [6] | 72.8 (72.5) [6] / 73.5 (72.2) [6] | 73.4 (72.5) [6] / 72.2 (71.8) [6] | `sudoku-dlx` 1069 (859) (package types; fastest of 1) = 30.3x ours |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | 530 (522) | 39.9 (38.4) / - |  |  | `tdoku-sse41` 69.4 (67.6) / - count only | `tdoku-sse41-firstsol` 89.0 (75.9) / - |  |  | `rustoku-wasm` 7621 (6748) (api; fastest of 1) = 191x ours |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | 440 (429) | 28.7 (28.1) [6] / 27.6 (27.4) [6] | 47.3 (46.5) [6] / 48.6 (46.3) [6] | 121 (120) [6] / 120 (118) [6] | `tdoku-sse41` 53.1 (53.0) [6] / 53.0 (52.3) [6] |  | 49.8 (49.0) [6] / 47.3 (46.9) [6] | 50.1 (47.7) [6] / 47.0 (46.6) [6] | `sudoku-dlx` 922 (908) (package types; fastest of 3) = 32.1x ours |
-| `puzzles6_forum_hardest_1106` | limit1 | 200 | 520 (427) | 33.0 (31.6) / - |  |  | `tdoku-sse41` 50.9 (46.4) / - |  |  |  | `qqwing` 10322 (10123) (package types; fastest of 1) = 313x ours |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | 985 (943) | 55.8 (54.6) [6] / 55.2 (53.7) [6] | 86.0 (85.4) [6] / 84.0 (82.6) [6] | 227 (224) [6] / 223 (222) [6] | `tdoku-sse41` 97.0 (95.8) [6] / 96.0 (95.0) [6] count only | `tdoku-sse41-firstsol` 98.0 (97.3) [6] / 96.8 (96.3) [6] | 142 (137) [6] / 140 (137) [6] | 141 (137) [6] / 141 (139) [6] | `sudoku-dlx` 2438 (1911) (package types; fastest of 1) = 43.7x ours |
-| `puzzles6_forum_hardest_1106` | limit2 | 200 | 844 (795) | 68.4 (61.3) / - |  |  | `tdoku-sse41` 95.9 (85.0) / - count only | `tdoku-sse41-firstsol` 93.4 (86.4) / - |  |  | none timed at this n |
+| `puzzles0_kaggle` | limit1 | 2000 | 9.51 (9.37) | 0.82 (0.78) [6] / 0.40 (0.39) [6] | 1.72 (1.62) [6] / 1.20 (1.19) [6] | 3.91 (3.64) [6] / 3.17 (3.15) [6] | `tdoku-ssse3` 1.81 (1.76) [6] / 1.36 (1.33) [6] |  | 1.28 (1.18) [6] / 0.81 (0.78) [6] | 1.27 (1.23) [6] / 0.86 (0.84) [6] | `sudokublitz` 14.2 (13.8) (api; fastest of 22) = 17.3x ours |
+| `puzzles0_kaggle` | limit1 | 200 | 11.0 (9.52) | 0.99 (0.82) / - |  |  | `tdoku-sse41` 1.78 (1.66) / - |  |  |  | `sudoku-umd` 2773 (2235) (api; fastest of 2) = 2810x ours |
+| `puzzles0_kaggle` | limit2 | 2000 | 9.26 (9.03) | 0.81 (0.78) [6] / 0.41 (0.40) [6] | 1.81 (1.67) [6] / 1.19 (1.16) [6] | 3.92 (3.81) [6] / 3.27 (3.25) [6] | `tdoku-ssse3` 1.42 (1.40) [6] / 1.34 (1.31) [6] count only | `tdoku-sse41-firstsol` 1.86 (1.79) [6] / 1.40 (1.36) [6] | 1.30 (1.18) [6] / 0.81 (0.79) [6] | 1.33 (1.28) [6] / 0.85 (0.83) [6] | `rustoku-wasm` 10.7 (10.5) (api; fastest of 8) = 13.1x ours |
+| `puzzles0_kaggle` | limit2 | 200 | 10.2 (9.40) | 1.25 (0.92) / - |  |  | `tdoku-sse41` 1.49 (1.32) / - count only | `tdoku-sse41-firstsol` 1.96 (1.73) / - |  |  | `forfuns-sudoku` 290 (273) (package types; fastest of 1) = 233x ours |
+| `puzzles2_17_clue` | limit1 | 2000 | 18.0 (17.4) | 2.58 (2.43) [6] / 2.12 (2.07) [6] | 3.67 (3.49) [6] / 3.11 (3.07) [6] | 9.50 (8.85) [6] / 8.59 (8.38) [6] | `tdoku-sse41` 4.23 (4.06) [6] / 3.77 (3.74) [6] |  | 3.45 (3.18) [6] / 2.77 (2.76) [6] | 3.38 (3.25) [6] / 2.79 (2.71) [6] | `sudoku-dlx` 72.2 (63.6) (package types; fastest of 5) = 28.0x ours |
+| `puzzles2_17_clue` | limit1 | 200 | 17.3 (17.0) | 2.73 (2.47) / - |  |  | `tdoku-sse41` 4.03 (3.88) / - |  |  |  | `lisudoku-solver` 576 (552) (package types; fastest of 3) = 211x ours |
+| `puzzles2_17_clue` | limit2 | 2000 | 19.6 (19.2) | 2.73 (2.63) [6] / 2.26 (2.25) [6] | 3.98 (3.80) [6] / 3.31 (3.24) [6] | 9.77 (9.62) [6] / 9.06 (8.95) [6] | `tdoku-ssse3` 3.75 (3.73) [6] / 3.83 (3.69) [6] count only | `tdoku-sse41-firstsol` 4.26 (4.13) [6] / 3.90 (3.88) [6] | 3.71 (3.60) [6] / 3.38 (3.37) [6] | 3.96 (3.71) [6] / 3.43 (3.40) [6] | `sudoku-dlx` 102 (88.0) (package types; fastest of 4) = 37.3x ours |
+| `puzzles2_17_clue` | limit2 | 200 | 17.9 (17.3) | 2.50 (2.44) / - |  |  | `tdoku-sse41` 5.08 (3.53) / - count only | `tdoku-sse41-firstsol` 3.96 (3.90) / - |  |  | none timed at this n |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | 78.0 (60.3) | 7.21 (7.00) [6] / 6.68 (6.51) [6] | 7.16 (7.04) [6] / 6.55 (6.48) [6] | 18.0 (17.8) [6] / 17.3 (16.6) [6] | `tdoku-ssse3` 8.19 (8.03) [6] / 7.72 (7.58) [6] |  | 8.51 (8.19) [6] / 7.71 (7.54) [6] | 8.43 (8.23) [6] / 7.97 (7.72) [6] | `sudoku-dlx` 172 (159) (package types; fastest of 3) = 23.8x ours |
+| `puzzles3_magictour_top1465` | limit1 | 200 | 86.5 (85.6) | 9.31 (9.05) / - |  |  | `tdoku-sse41` 13.5 (10.6) / - |  |  |  | `lisudoku-solver` 4070 (3914) (package types; fastest of 2) = 437x ours |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | 89.3 (87.1) | 10.7 (10.5) [6] / 10.3 (9.81) [6] | 10.9 (10.5) [6] / 10.1 (10.1) [6] | 27.0 (26.6) [6] / 26.2 (25.7) [6] | `tdoku-ssse3` 11.4 (11.2) [6] / 11.5 (11.2) [6] count only | `tdoku-sse41-firstsol` 11.9 (11.6) [6] / 11.5 (11.1) [6] | 13.4 (13.2) [6] / 12.9 (12.7) [6] | 13.9 (13.4) [6] / 13.3 (13.0) [6] | `sudoku-dlx` 289 (269) (package types; fastest of 1) = 27.0x ours |
+| `puzzles3_magictour_top1465` | limit2 | 200 | 138 (137) | 15.6 (13.6) / - |  |  | `tdoku-sse41` 18.0 (15.6) / - count only | `tdoku-sse41-firstsol` 16.0 (15.9) / - |  |  | `qqwing` 1654 (1612) (package types; fastest of 2) = 106x ours |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | 254 (243) | 19.9 (19.6) [6] / 19.0 (18.1) [6] | 30.0 (30.0) [6] / 28.7 (27.8) [6] | 77.2 (76.2) [6] / 76.2 (72.5) [6] | `tdoku-sse41` 33.2 (32.4) [6] / 33.6 (33.4) [6] |  | 36.3 (35.7) [6] / 36.8 (36.4) [6] | 36.9 (36.3) [6] / 36.1 (34.8) [6] | `sudoku-dlx` 659 (506) (package types; fastest of 2) = 33.1x ours |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | 251 (249) | 20.1 (19.5) / - |  |  | `tdoku-sse41` 37.7 (37.6) / - |  |  |  | `rustoku-wasm` 4950 (3711) (api; fastest of 2) = 246x ours |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | 508 (487) | 34.3 (34.2) [6] / 32.8 (32.0) [6] | 57.1 (56.5) [6] / 55.9 (55.0) [6] | 147 (145) [6] / 146 (139) [6] | `tdoku-ssse3` 63.4 (62.1) [6] / 63.9 (62.8) [6] count only | `tdoku-sse41-firstsol` 64.1 (62.9) [6] / 64.3 (61.6) [6] | 77.1 (76.3) [6] / 75.7 (74.4) [6] | 75.9 (72.9) [6] / 75.7 (73.3) [6] | `sudoku-dlx` 1069 (859) (package types; fastest of 1) = 31.1x ours |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | 530 (522) | 44.0 (33.9) / - |  |  | `tdoku-sse41` 69.4 (67.6) / - count only | `tdoku-sse41-firstsol` 89.0 (75.9) / - |  |  | `rustoku-wasm` 7621 (6748) (api; fastest of 1) = 173x ours |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | 440 (429) | 29.9 (29.6) [6] / 29.1 (28.9) [6] | 49.4 (48.7) [6] / 48.4 (48.2) [6] | 128 (127) [6] / 127 (126) [6] | `tdoku-sse41` 55.7 (55.4) [6] / 54.3 (52.5) [6] |  | 50.2 (49.0) [6] / 49.4 (47.8) [6] | 48.8 (47.6) [6] / 49.4 (47.5) [6] | `sudoku-dlx` 922 (908) (package types; fastest of 3) = 30.8x ours |
+| `puzzles6_forum_hardest_1106` | limit1 | 200 | 520 (427) | 33.4 (30.8) / - |  |  | `tdoku-sse41` 50.9 (46.4) / - |  |  |  | `qqwing` 10322 (10123) (package types; fastest of 1) = 309x ours |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | 985 (943) | 52.3 (52.2) [6] / 51.5 (49.2) [6] | 90.3 (89.9) [6] / 89.2 (88.9) [6] | 236 (235) [6] / 235 (234) [6] | `tdoku-sse41` 99.5 (98.3) [6] / 102 (101) [6] count only | `tdoku-sse41-firstsol` 102 (100) [6] / 102 (101) [6] | 149 (148) [6] / 148 (144) [6] | 144 (143) [6] / 148 (144) [6] | `sudoku-dlx` 2438 (1911) (package types; fastest of 1) = 46.6x ours |
+| `puzzles6_forum_hardest_1106` | limit2 | 200 | 844 (795) | 82.1 (78.6) / - |  |  | `tdoku-sse41` 95.9 (85.0) / - count only | `tdoku-sse41-firstsol` 93.4 (86.4) / - |  |  | none timed at this n |
 
 **`rust-wasm-apex-simd` against each directly compared row, round by round.** ratio = their median / our median **inside the same round**
 (same browser session; `*` = not the same session), so **above 1 means ours is faster**; one number per round, then in brackets
@@ -345,51 +345,51 @@ A ratio within a few percent of 1 is inside the noise of this machine. At limit=
 
 | dataset | mode | n | boundary | ours: median per round (best) µs | tdoku-sse41 | tdoku-ssse3 | tdoku-sse41-firstsol (grid + count) | rival hydrosudoku wasm | rival fastdoku wasm | ours: tdoku_port simd | reading |
 |---|---|--:|---|---|---|---|---|---|---|---|---|
-| `puzzles0_kaggle` | limit1 | 2000 | api | 1.00, 0.73, 0.89, 0.84, 0.84, 0.86 (best 0.70) | 1.82, 2.63, 2.30, 2.20, 2.27, 2.29 (best: 2.51) | 1.90, 2.58, 2.13, 2.21, 2.27, 2.36 (best: 2.52) |  | 1.44, 1.63, 1.57, 1.68, 1.66, 1.57 (best: 1.66) | 1.37, 1.77, 1.45, 1.61, 1.75, 1.81 (best: 1.72) | 1.74, 2.49, 2.13, 2.15, 2.30, 2.00 (best: 2.29) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles0_kaggle` | limit1 | 2000 | batch | 0.41, 0.38, 0.41, 0.41, 0.41, 0.41 (best 0.38) | 3.33, 3.70, 3.39, 3.38, 3.85, 3.56 (best: 3.52) | 3.28, 3.79, 3.43, 3.29, 3.53, 3.45 (best: 3.54) |  | 1.97, 2.13, 1.97, 1.97, 2.02, 1.98 (best: 2.08) | 2.00, 2.15, 2.02, 2.13, 2.11, 2.13 (best: 2.13) | 2.81, 3.13, 2.98, 2.93, 3.04, 2.91 (best: 3.02) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles0_kaggle` | limit1 | 200 | api | 1.15 (best 1.00) | 1.55* (best: 1.67) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles0_kaggle` | limit2 | 2000 | api | 0.73, 0.88, 0.84, 0.90, 0.79, 0.94 (best 0.72) | 1.92, 1.60, 2.13, 1.61, 1.84, 1.68 (best: 1.88) | 1.89, 1.52, 1.72, 1.60, 1.89, 1.55 (best: 1.85) | 2.46, 2.14, 2.57, 2.14, 2.48, 1.95 (best: 2.34) | 1.73, 1.31, 1.42, 1.44, 1.58, 1.48 (best: 1.55) | 1.94, 1.46, 1.64, 1.42, 1.78, 1.52 (best: 1.65) | 2.33, 2.20, 2.20, 1.97, 2.37, 2.01 (best: 2.19) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles0_kaggle` | limit2 | 2000 | batch | 0.39, 0.40, 0.41, 0.41, 0.41, 0.41 (best 0.39) | 3.32, 3.17, 3.27, 3.29, 3.36, 3.32 (best: 3.28) | 3.31, 3.47, 3.27, 3.30, 3.28, 3.36 (best: 3.29) | 3.35, 3.29, 3.31, 3.42, 3.42, 3.73 (best: 3.40) | 1.95, 1.96, 1.95, 1.98, 1.96, 2.00 (best: 1.97) | 2.13, 2.07, 2.10, 2.00, 2.08, 2.12 (best: 2.09) | 3.01, 2.99, 2.93, 2.91, 2.90, 3.13 (best: 2.93) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles0_kaggle` | limit2 | 200 | api | 0.84 (best 0.78) | 1.78* (best: 1.69) |  | 2.35* (best: 2.21) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles2_17_clue` | limit1 | 2000 | api | 2.42, 2.55, 2.92, 2.82, 3.59, 2.73 (best 2.39) | 1.71, 1.68, 1.56, 1.68, 1.26, 1.68 (best: 1.71) | 1.69, 1.67, 1.57, 1.52, 1.27, 1.56 (best: 1.69) |  | 1.34, 1.36, 1.17, 1.26, 1.25, 1.29 (best: 1.28) | 1.34, 1.26, 1.21, 1.19, 1.06, 1.37 (best: 1.30) | 1.52, 1.55, 1.24, 1.44, 1.07, 1.45 (best: 1.44) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles2_17_clue` | limit1 | 2000 | batch | 1.99, 2.15, 2.23, 2.09, 2.11, 2.16 (best 1.98) | 1.87, 1.78, 1.74, 1.83, 1.87, 1.74 (best: 1.82) | 1.85, 1.76, 1.70, 1.91, 1.80, 1.84 (best: 1.81) |  | 1.44, 1.28, 1.23, 1.35, 1.33, 1.31 (best: 1.33) | 1.41, 1.34, 1.28, 1.36, 1.82, 1.31 (best: 1.37) | 1.56, 1.51, 1.45, 1.54, 1.56, 1.57 (best: 1.55) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles2_17_clue` | limit1 | 200 | api | 2.41 (best 2.38) | 1.67* (best: 1.63) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles2_17_clue` | limit2 | 2000 | api | 2.66, 2.71, 2.91, 2.83, 2.69, 3.01 (best 2.51) | 1.40, 1.40, 1.37, 1.39, 1.58, 1.33 (best: 1.48) | 1.41, 1.46, 1.39, 1.37, 1.47, 1.32 (best: 1.49) | 1.56, 1.56, 1.50, 1.54, 1.70, 1.46 (best: 1.63) | 1.38, 1.47, 1.37, 1.50, 1.48, 1.30 (best: 1.45) | 1.41, 1.46, 1.39, 1.43, 1.57, 1.48 (best: 1.48) | 1.45, 1.42, 1.33, 1.47, 1.58, 1.28 (best: 1.43) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles2_17_clue` | limit2 | 2000 | batch | 2.14, 2.16, 2.24, 2.21, 2.22, 2.22 (best 2.10) | 1.70, 1.68, 1.70, 1.76, 1.73, 1.76 (best: 1.73) | 1.77, 1.73, 1.88, 1.72, 1.75, 1.79 (best: 1.74) | 1.75, 1.72, 1.72, 1.74, 1.75, 1.74 (best: 1.77) | 1.50, 1.58, 1.51, 1.59, 1.49, 1.52 (best: 1.53) | 1.53, 1.50, 1.53, 1.49, 1.57, 1.54 (best: 1.55) | 1.48, 1.48, 1.49, 1.52, 1.52, 1.48 (best: 1.50) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles2_17_clue` | limit2 | 200 | api | 2.43 (best 2.41) | 2.09* (best: 1.47) |  | 1.63* (best: 1.62) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | api | 9.29, 7.93, 7.95, 7.52, 8.20, 8.03 (best 7.38) | 0.88, 1.00, 0.99, 1.07, 1.00, 1.05 (best: 1.05) | 0.91, 1.01, 1.01, 1.07, 1.01, 1.05 (best: 1.05) |  | 0.92, 1.03, 1.05, 1.09, 1.05, 1.11 (best: 1.08) | 0.92, 1.04, 1.05, 1.13, 1.03, 1.06 (best: 1.08) | 0.80, 0.93, 0.91, 0.95, 0.91, 0.92 (best: 0.95) | not established or slower against: tdoku-sse41 (ours faster in 3 of 6 rounds by median; best-pass ratio 1.05); tdoku-ssse3 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.05); rival-hydrosudoku-wasm (ours faster in 5 of 6 rounds by median; best-pass ratio 1.08); rival-fastdoku-wasm (ours faster in 5 of 6 rounds by median; best-pass ratio 1.08) |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | batch | 7.33, 7.12, 7.24, 7.21, 7.51, 7.38 (best 6.87) | 1.04, 1.06, 1.08, 1.04, 1.03, 1.06 (best: 1.06) | 1.07, 1.07, 1.05, 1.06, 1.03, 1.06 (best: 1.08) |  | 1.07, 1.07, 1.14, 1.09, 1.06, 1.07 (best: 1.09) | 1.09, 1.11, 1.10, 1.12, 1.07, 1.09 (best: 1.13) | 0.90, 0.95, 0.94, 0.93, 1.29, 0.95 (best: 0.95) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles3_magictour_top1465` | limit1 | 200 | api | 9.84 (best 9.65) | 1.37* (best: 1.10) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | api | 10.6, 10.9, 11.1, 10.9, 11.4, 11.6 (best 10.4) | 1.07, 1.06, 1.06, 1.08, 1.02, 1.03 (best: 1.06) | 1.08, 1.06, 1.05, 1.05, 1.02, 1.04 (best: 1.06) | 1.10, 1.08, 1.11, 1.11, 1.06, 1.07 (best: 1.10) | 1.24, 1.29, 1.23, 1.30, 1.28, 1.20 (best: 1.25) | 1.28, 1.27, 1.32, 1.34, 1.25, 1.20 (best: 1.27) | 0.97, 1.02, 0.96, 0.98, 1.01, 0.94 (best: 0.97) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | batch | 9.97, 10.3, 10.4, 10.3, 10.3, 10.3 (best 9.76) | 1.11, 1.11, 1.13, 1.07, 1.11, 1.11 (best: 1.11) | 1.13, 1.11, 1.14, 1.12, 1.14, 1.12 (best: 1.12) | 1.12, 1.12, 1.11, 1.10, 1.12, 1.12 (best: 1.12) | 1.27, 1.30, 1.26, 1.30, 1.29, 1.30 (best: 1.29) | 1.33, 1.30, 1.24, 1.29, 1.30, 1.29 (best: 1.30) | 0.96, 0.98, 0.98, 0.97, 0.97, 0.98 (best: 0.98) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles3_magictour_top1465` | limit2 | 200 | api | 13.7 (best 13.2) | 1.31* (best: 1.18) |  | 1.17* (best: 1.21) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | api | 22.8, 20.3, 20.6, 20.3, 20.4, 20.8 (best 19.9) | 1.39, 1.66, 2.05, 1.70, 1.70, 1.66 (best: 1.58) | 1.43, 1.67, 1.71, 1.70, 1.70, 1.66 (best: 1.63) |  | 1.62, 1.83, 1.86, 1.91, 1.89, 1.82 (best: 1.80) | 1.61, 1.91, 1.84, 1.85, 1.87, 1.86 (best: 1.81) | 1.40, 1.48, 1.47, 1.48, 1.61, 1.45 (best: 1.48) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | batch | 18.4, 19.5, 19.5, 19.5, 19.4, 19.4 (best 18.3) | 1.74, 1.71, 1.72, 1.73, 1.72, 1.73 (best: 1.72) | 1.77, 1.74, 1.72, 1.74, 1.70, 1.86 (best: 1.75) |  | 1.97, 1.82, 1.88, 1.89, 1.91, 1.91 (best: 1.90) | 1.94, 1.89, 1.92, 1.91, 1.92, 1.91 (best: 1.87) | 1.75, 1.49, 1.51, 1.58, 1.52, 1.88 (best: 1.56) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | api | 22.0 (best 21.0) | 1.71* (best: 1.80) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | api | 43.7, 35.3, 35.5, 35.3, 46.7, 35.3 (best 34.4) | 1.40, 1.81, 1.81, 1.84, 1.41, 1.88 (best: 1.77) | 1.39, 1.82, 1.81, 1.81, 1.37, 1.85 (best: 1.76) | 1.42, 1.85, 1.83, 1.82, 1.39, 1.87 (best: 1.78) | 1.67, 2.19, 2.16, 2.24, 1.66, 2.17 (best: 2.11) | 1.68, 2.23, 2.18, 2.24, 1.66, 2.22 (best: 2.11) | 1.23, 1.59, 1.64, 1.62, 1.22, 1.61 (best: 1.56) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | batch | 32.6, 32.7, 35.0, 34.9, 36.1, 35.1 (best 32.3) | 1.89, 1.97, 1.83, 1.86, 1.79, 1.83 (best: 1.88) | 1.86, 1.99, 1.96, 1.87, 1.85, 1.83 (best: 1.88) | 1.87, 1.94, 1.83, 1.84, 1.93, 1.85 (best: 1.88) | 2.26, 2.29, 2.16, 2.22, 2.18, 2.16 (best: 2.24) | 2.22, 2.31, 2.17, 2.17, 2.21, 2.14 (best: 2.22) | 1.67, 1.70, 1.60, 1.62, 1.83, 1.67 (best: 1.64) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | api | 39.9 (best 38.4) | 1.74* (best: 1.76) |  | 2.23* (best: 1.98) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | api | 28.7, 30.0, 32.1, 29.7, 30.6, 30.5 (best 28.1) | 1.85, 1.96, 1.78, 1.88, 1.83, 1.85 (best: 1.89) | 1.88, 1.78, 1.82, 1.87, 1.82, 1.87 (best: 1.88) |  | 1.74, 1.68, 1.57, 1.75, 1.65, 1.66 (best: 1.75) | 1.74, 1.67, 1.57, 1.74, 1.70, 1.70 (best: 1.70) | 1.65, 1.66, 1.54, 1.78, 1.68, 1.65 (best: 1.66) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | batch | 27.6, 27.6, 29.3, 28.9, 29.2, 29.4 (best 27.4) | 1.92, 2.01, 1.88, 1.90, 1.89, 1.87 (best: 1.91) | 1.99, 1.98, 1.89, 1.93, 1.90, 1.99 (best: 1.93) |  | 1.71, 1.78, 1.69, 1.71, 1.70, 1.70 (best: 1.71) | 1.70, 1.79, 1.72, 1.70, 1.70, 1.68 (best: 1.70) | 1.76, 1.80, 1.68, 1.68, 1.88, 1.69 (best: 1.69) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles6_forum_hardest_1106` | limit1 | 200 | api | 33.0 (best 31.6) | 1.54* (best: 1.47) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | api | 55.8, 60.7, 60.5, 66.5, 72.9, 60.2 (best 54.6) | 1.74, 1.62, 1.62, 1.53, 1.40, 1.75 (best: 1.75) | 1.77, 1.69, 1.69, 1.55, 1.42, 1.72 (best: 1.78) | 1.76, 1.71, 1.70, 1.58, 1.45, 1.69 (best: 1.78) | 2.54, 2.44, 2.44, 2.27, 2.04, 2.49 (best: 2.51) | 2.52, 2.42, 2.37, 2.71, 2.04, 2.47 (best: 2.52) | 1.54, 1.48, 1.47, 1.35, 1.24, 1.50 (best: 1.56) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | batch | 55.2, 57.9, 57.8, 63.2, 60.3, 59.9 (best 53.7) | 1.74, 1.76, 1.77, 1.61, 1.76, 1.72 (best: 1.77) | 1.77, 1.69, 1.77, 1.64, 1.72, 1.75 (best: 1.81) | 1.75, 1.78, 1.78, 1.61, 1.70, 1.70 (best: 1.79) | 2.54, 2.52, 2.55, 2.37, 2.56, 2.48 (best: 2.55) | 2.56, 2.50, 2.43, 2.36, 2.43, 2.45 (best: 2.58) | 1.52, 1.54, 1.51, 1.42, 1.50, 1.52 (best: 1.54) | ours faster than every row listed, in every round (6) and by best pass |
-| `puzzles6_forum_hardest_1106` | limit2 | 200 | api | 68.4 (best 61.3) | 1.40* (best: 1.39) |  | 1.37* (best: 1.41) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles0_kaggle` | limit1 | 2000 | api | 0.82, 0.82, 0.84, 0.91, 1.07, 1.47 (best 0.78) | 2.41, 2.26, 2.82, 2.16, 2.09, 1.82 (best: 2.28) | 2.20, 2.55, 2.42, 2.02, 1.71, 1.41 (best: 2.27) |  | 1.74, 1.75, 1.53, 1.47, 1.20, 1.16 (best: 1.51) | 1.68, 2.28, 1.77, 1.44, 1.18, 1.52 (best: 1.58) | 2.09, 2.21, 2.43, 2.29, 1.70, 2.05 (best: 2.08) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles0_kaggle` | limit1 | 2000 | batch | 0.40, 0.43, 0.41, 0.44, 0.41, 0.41 (best 0.39) | 3.45, 3.29, 3.47, 3.35, 3.42, 4.14 (best: 3.37) | 3.37, 3.41, 3.45, 3.18, 3.53, 4.82 (best: 3.40) |  | 2.00, 2.61, 1.96, 1.85, 1.96, 2.52 (best: 1.99) | 2.12, 3.04, 2.10, 1.95, 2.07, 3.11 (best: 2.13) | 2.96, 2.87, 2.94, 3.77, 2.97, 3.08 (best: 3.03) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles0_kaggle` | limit1 | 200 | api | 0.99 (best 0.82) | 1.81* (best: 2.03) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles0_kaggle` | limit2 | 2000 | api | 0.83, 1.16, 0.96, 0.81, 0.98, 1.43 (best 0.78) | 1.75, 1.29, 1.52, 1.82, 1.62, 1.08 (best: 1.84) | 1.74, 1.23, 1.52, 1.74, 1.52, 1.02 (best: 1.79) | 2.24, 1.65, 2.05, 2.38, 2.18, 1.95 (best: 2.30) | 1.58, 1.12, 1.49, 1.65, 1.49, 1.23 (best: 1.52) | 1.76, 1.36, 1.86, 1.63, 1.56, 1.02 (best: 1.64) | 2.18, 1.77, 1.97, 2.40, 2.00, 1.33 (best: 2.15) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles0_kaggle` | limit2 | 2000 | batch | 0.41, 0.41, 0.41, 0.41, 0.44, 0.54 (best 0.40) | 3.26, 3.30, 3.27, 3.30, 3.68, 2.51 (best: 3.25) | 3.27, 3.32, 3.26, 3.28, 3.13, 2.54 (best: 3.28) | 3.44, 4.18, 3.40, 3.41, 3.24, 2.67 (best: 3.39) | 1.96, 1.98, 1.95, 1.98, 2.17, 2.39 (best: 1.97) | 2.19, 2.13, 2.10, 2.18, 2.01, 1.59 (best: 2.08) | 2.89, 3.14, 3.73, 3.02, 2.89, 2.25 (best: 2.89) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles0_kaggle` | limit2 | 200 | api | 1.25 (best 0.92) | 1.19* (best: 1.44) |  | 1.58* (best: 1.88) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles2_17_clue` | limit1 | 2000 | api | 2.58, 2.77, 3.10, 2.63, 2.61, 2.81 (best 2.43) | 1.67, 1.56, 1.40, 1.61, 1.65, 1.78 (best: 1.67) | 1.75, 1.61, 1.87, 1.62, 1.70, 2.22 (best: 1.73) |  | 1.34, 1.31, 1.16, 1.36, 1.37, 1.37 (best: 1.31) | 1.31, 1.32, 1.10, 1.30, 1.77, 1.71 (best: 1.34) | 1.49, 1.33, 1.25, 1.43, 1.51, 1.36 (best: 1.43) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles2_17_clue` | limit1 | 2000 | batch | 2.17, 2.12, 2.45, 2.13, 2.12, 2.22 (best 2.07) | 1.78, 1.80, 1.54, 1.84, 1.81, 2.24 (best: 1.81) | 1.75, 1.80, 2.13, 1.80, 1.84, 2.51 (best: 1.75) |  | 1.29, 1.33, 1.48, 1.30, 1.33, 1.26 (best: 1.34) | 1.34, 1.34, 1.65, 1.33, 1.32, 1.80 (best: 1.31) | 1.49, 1.47, 1.67, 1.53, 1.53, 1.49 (best: 1.49) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles2_17_clue` | limit1 | 200 | api | 2.73 (best 2.47) | 1.48* (best: 1.57) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles2_17_clue` | limit2 | 2000 | api | 2.76, 3.02, 3.13, 2.73, 4.50, 2.98 (best 2.63) | 1.47, 2.00, 1.77, 1.55, 1.21, 1.78 (best: 1.50) | 1.44, 1.24, 1.26, 1.45, 0.88, 1.35 (best: 1.42) | 1.61, 1.46, 1.43, 1.56, 1.02, 2.09 (best: 1.57) | 1.48, 1.23, 1.47, 1.47, 0.99, 1.30 (best: 1.37) | 1.50, 1.35, 1.61, 1.45, 0.96, 1.54 (best: 1.41) | 1.54, 1.34, 1.42, 1.46, 0.97, 1.40 (best: 1.45) | not established or slower against: tdoku-ssse3 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.42); rival-hydrosudoku-wasm (ours faster in 5 of 6 rounds by median; best-pass ratio 1.37); rival-fastdoku-wasm (ours faster in 5 of 6 rounds by median; best-pass ratio 1.41) |
+| `puzzles2_17_clue` | limit2 | 2000 | batch | 2.26, 2.26, 2.72, 2.27, 2.26, 2.26 (best 2.25) | 1.72, 1.72, 2.12, 1.70, 1.80, 1.70 (best: 1.70) | 1.78, 1.70, 1.42, 1.69, 1.71, 1.75 (best: 1.64) | 1.73, 1.73, 1.72, 1.72, 1.92, 1.74 (best: 1.73) | 1.53, 1.50, 1.30, 1.60, 1.56, 1.50 (best: 1.50) | 1.52, 1.52, 1.27, 1.56, 1.89, 1.56 (best: 1.52) | 1.50, 1.48, 1.23, 1.46, 1.47, 1.47 (best: 1.44) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles2_17_clue` | limit2 | 200 | api | 2.50 (best 2.44) | 2.03* (best: 1.45) |  | 1.58* (best: 1.60) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | api | 7.26, 10.3, 7.24, 7.21, 9.66, 7.88 (best 7.00) | 1.15, 0.79, 1.16, 1.19, 0.87, 1.10 (best: 1.11) | 1.15, 0.86, 1.22, 1.13, 0.85, 1.07 (best: 1.15) |  | 1.17, 0.86, 1.22, 1.23, 0.91, 1.08 (best: 1.17) | 1.16, 0.82, 1.17, 1.27, 0.88, 1.13 (best: 1.18) | 0.99, 0.70, 1.07, 1.03, 0.80, 1.00 (best: 1.01) | not established or slower against: tdoku-sse41 (ours faster in 4 of 6 rounds by median; best-pass ratio 1.11); tdoku-ssse3 (ours faster in 4 of 6 rounds by median; best-pass ratio 1.15); rival-hydrosudoku-wasm (ours faster in 4 of 6 rounds by median; best-pass ratio 1.17); rival-fastdoku-wasm (ours faster in 4 of 6 rounds by median; best-pass ratio 1.18) |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | batch | 6.90, 6.78, 6.71, 6.68, 6.82, 6.86 (best 6.51) | 1.12, 1.11, 1.30, 1.22, 1.15, 1.13 (best: 1.15) | 1.12, 1.16, 1.16, 1.57, 1.14, 1.13 (best: 1.16) |  | 1.12, 1.18, 1.17, 1.20, 1.20, 1.16 (best: 1.16) | 1.16, 1.18, 1.23, 1.21, 1.17, 1.17 (best: 1.18) | 1.05, 1.00, 1.02, 0.98, 0.99, 1.00 (best: 0.99) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles3_magictour_top1465` | limit1 | 200 | api | 9.31 (best 9.05) | 1.45* (best: 1.17) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | api | 10.7, 11.2, 11.3, 10.7, 12.5, 11.2 (best 10.5) | 1.11, 1.02, 1.27, 1.08, 0.96, 1.05 (best: 1.05) | 1.10, 1.02, 1.14, 1.10, 0.97, 1.06 (best: 1.06) | 1.12, 1.07, 1.07, 1.11, 0.96, 1.08 (best: 1.10) | 1.29, 1.20, 1.41, 1.44, 1.11, 1.24 (best: 1.25) | 1.32, 1.25, 1.23, 1.31, 1.12, 1.41 (best: 1.27) | 1.02, 0.98, 1.03, 1.03, 0.87, 1.04 (best: 1.00) | not established or slower against: tdoku-sse41 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.05); tdoku-ssse3 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.06); tdoku-sse41-firstsol (ours faster in 5 of 6 rounds by median; best-pass ratio 1.10) |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | batch | 10.4, 10.3, 12.9, 10.3, 10.5, 10.3 (best 9.81) | 1.12, 1.09, 0.89, 1.11, 1.09, 1.14 (best: 1.14) | 1.15, 1.11, 0.90, 1.12, 1.16, 1.18 (best: 1.14) | 1.12, 1.11, 0.95, 1.12, 1.09, 1.16 (best: 1.13) | 1.30, 1.26, 1.44, 1.30, 1.25, 1.30 (best: 1.29) | 1.28, 1.30, 1.18, 1.29, 1.28, 1.34 (best: 1.33) | 0.98, 0.98, 0.80, 0.99, 0.96, 1.04 (best: 1.03) | not established or slower against: tdoku-sse41 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.14); tdoku-ssse3 (ours faster in 5 of 6 rounds by median; best-pass ratio 1.14); tdoku-sse41-firstsol (ours faster in 5 of 6 rounds by median; best-pass ratio 1.13) |
+| `puzzles3_magictour_top1465` | limit2 | 200 | api | 15.6 (best 13.6) | 1.15* (best: 1.14) |  | 1.02* (best: 1.17) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | api | 20.0, 20.2, 20.0, 19.9, 30.4, 21.8 (best 19.6) | 1.71, 1.65, 2.26, 1.73, 1.12, 1.61 (best: 1.65) | 1.73, 1.75, 1.75, 1.75, 1.14, 1.63 (best: 1.73) |  | 1.90, 1.80, 1.90, 1.97, 1.30, 2.06 (best: 1.82) | 1.90, 1.83, 1.87, 1.90, 1.27, 1.75 (best: 1.85) | 1.50, 1.51, 1.52, 1.53, 1.03, 1.39 (best: 1.53) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | batch | 19.0, 19.1, 19.7, 19.1, 21.2, 19.1 (best 18.1) | 2.20, 1.76, 1.85, 1.76, 1.69, 1.78 (best: 1.85) | 1.80, 1.75, 1.72, 1.78, 1.59, 2.33 (best: 1.82) |  | 1.97, 1.92, 1.88, 1.96, 1.76, 1.94 (best: 2.02) | 1.97, 1.89, 1.92, 1.95, 1.97, 2.04 (best: 1.93) | 1.56, 1.50, 1.52, 1.54, 1.45, 2.02 (best: 1.54) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 200 | api | 20.1 (best 19.5) | 1.87* (best: 1.93) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | api | 41.7, 34.5, 34.6, 34.3, 37.2, 39.1 (best 34.2) | 1.55, 1.84, 1.95, 1.91, 1.75, 1.77 (best: 1.85) | 1.54, 1.84, 1.86, 1.89, 1.75, 1.70 (best: 1.82) | 1.57, 1.86, 1.91, 1.89, 1.92, 1.69 (best: 1.84) | 1.99, 2.27, 2.23, 2.29, 2.12, 2.03 (best: 2.23) | 1.85, 2.22, 2.20, 2.61, 2.13, 2.01 (best: 2.13) | 1.42, 1.65, 1.83, 2.04, 1.56, 1.82 (best: 1.65) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | batch | 33.6, 32.8, 33.7, 33.6, 42.6, 33.8 (best 32.0) | 1.92, 1.94, 1.90, 1.90, 1.50, 2.19 (best: 1.95) | 1.90, 1.95, 1.94, 1.90, 1.52, 2.24 (best: 1.96) | 1.98, 1.96, 1.94, 1.92, 1.69, 2.18 (best: 1.93) | 2.34, 2.33, 2.25, 2.32, 1.94, 2.39 (best: 2.33) | 2.33, 2.40, 2.25, 2.26, 1.80, 2.28 (best: 2.29) | 1.92, 1.70, 1.66, 1.66, 1.31, 2.15 (best: 1.72) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 200 | api | 44.0 (best 33.9) | 1.58* (best: 2.00) |  | 2.02* (best: 2.24) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | api | 30.5, 29.9, 30.0, 30.9, 30.5, 38.8 (best 29.6) | 1.83, 1.89, 2.48, 1.82, 1.95, 1.57 (best: 1.87) | 1.90, 1.89, 1.88, 1.86, 1.84, 1.98 (best: 1.88) |  | 1.70, 1.69, 1.68, 1.62, 1.68, 1.69 (best: 1.65) | 1.66, 1.63, 1.85, 1.67, 1.68, 1.43 (best: 1.61) | 1.62, 1.67, 1.72, 1.61, 1.97, 1.35 (best: 1.64) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | batch | 31.1, 29.1, 29.2, 32.0, 29.3, 29.3 (best 28.9) | 1.78, 1.87, 2.30, 1.72, 2.04, 1.89 (best: 1.81) | 1.79, 1.91, 2.13, 1.79, 1.97, 1.96 (best: 1.91) |  | 1.63, 1.70, 1.70, 1.58, 1.71, 2.24 (best: 1.65) | 1.61, 1.70, 1.72, 1.58, 1.69, 2.06 (best: 1.64) | 1.56, 1.68, 1.66, 1.52, 1.66, 1.66 (best: 1.67) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles6_forum_hardest_1106` | limit1 | 200 | api | 33.4 (best 30.8) | 1.53* (best: 1.50) |  |  |  |  |  | only 1 round with the newest build: no reading (numbers only) |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | api | 55.8, 64.2, 52.6, 58.9, 67.4, 52.3 (best 52.2) | 1.85, 1.55, 2.45, 1.78, 1.53, 2.84 (best: 1.88) | 1.86, 1.61, 2.45, 1.74, 1.56, 1.97 (best: 1.96) | 1.87, 1.60, 2.15, 1.74, 1.53, 2.00 (best: 1.92) | 3.70, 2.31, 3.06, 2.58, 2.42, 2.98 (best: 2.83) | 2.82, 2.25, 2.91, 2.56, 2.24, 2.96 (best: 2.73) | 1.65, 1.41, 1.77, 1.58, 1.34, 2.10 (best: 1.72) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | batch | 58.4, 51.5, 52.4, 51.8, 51.7, 52.2 (best 49.2) | 1.79, 1.98, 2.27, 1.99, 1.98, 2.11 (best: 2.04) | 1.82, 1.99, 2.00, 1.99, 2.01, 1.97 (best: 2.03) | 1.75, 1.98, 1.96, 1.99, 2.09, 2.02 (best: 2.05) | 2.53, 2.91, 2.89, 2.87, 2.91, 2.99 (best: 2.92) | 2.54, 2.86, 2.84, 3.04, 3.11, 2.86 (best: 2.92) | 1.54, 1.73, 1.72, 1.80, 1.88, 1.91 (best: 1.81) | ours faster than every row listed, in every round (6) and by best pass |
+| `puzzles6_forum_hardest_1106` | limit2 | 200 | api | 82.1 (best 78.6) | 1.17* (best: 1.08) |  | 1.14* (best: 1.10) |  |  |  | only 1 round with the newest build: no reading (numbers only) |
 
 **tdoku-wasm vs engine.js** (same table, `api` boundary for both, largest n; ratio = engine.js median / tdoku median):
 
 | dataset | mode | n | engine.js median (best) µs | fastest pristine tdoku `api`: median (best) µs | ratio | fastest `-firstsol` tdoku `api` (grid + count): median (best) µs | ratio |
 |---|---|--:|--:|---|--:|---|--:|
-| `puzzles0_kaggle` | limit1 | 2000 | 9.51 (9.37) | `tdoku-sse41` 1.82 (1.78) | 5.23x |  |  |
-| `puzzles0_kaggle` | limit2 | 2000 | 9.26 (9.03) | `tdoku-ssse3` 1.34 (1.33) count only | 6.91x | `tdoku-sse41-firstsol` 1.80 (1.71) | 5.15x |
-| `puzzles2_17_clue` | limit1 | 2000 | 18.0 (17.4) | `tdoku-ssse3` 4.09 (4.03) | 4.39x |  |  |
-| `puzzles2_17_clue` | limit2 | 2000 | 19.6 (19.2) | `tdoku-sse41` 3.72 (3.71) count only | 5.27x | `tdoku-sse41-firstsol` 4.15 (4.08) | 4.73x |
-| `puzzles3_magictour_top1465` | limit1 | 1465 | 78.0 (60.3) | `tdoku-sse41` 7.83 (7.78) | 9.96x |  |  |
-| `puzzles3_magictour_top1465` | limit2 | 1465 | 89.3 (87.1) | `tdoku-sse41` 11.3 (11.0) count only | 7.92x | `tdoku-sse41-firstsol` 11.7 (11.5) | 7.66x |
-| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | 254 (243) | `tdoku-sse41` 31.8 (31.6) | 7.97x |  |  |
-| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | 508 (487) | `tdoku-ssse3` 60.8 (60.7) count only | 8.36x | `tdoku-sse41-firstsol` 62.1 (61.2) | 8.19x |
-| `puzzles6_forum_hardest_1106` | limit1 | 375 | 440 (429) | `tdoku-sse41` 53.1 (53.0) | 8.28x |  |  |
-| `puzzles6_forum_hardest_1106` | limit2 | 375 | 985 (943) | `tdoku-sse41` 97.0 (95.8) count only | 10.2x | `tdoku-sse41-firstsol` 98.0 (97.3) | 10.0x |
+| `puzzles0_kaggle` | limit1 | 2000 | 9.51 (9.37) | `tdoku-ssse3` 1.81 (1.76) | 5.25x |  |  |
+| `puzzles0_kaggle` | limit2 | 2000 | 9.26 (9.03) | `tdoku-ssse3` 1.42 (1.41) count only | 6.53x | `tdoku-sse41-firstsol` 1.86 (1.82) | 4.98x |
+| `puzzles2_17_clue` | limit1 | 2000 | 18.0 (17.4) | `tdoku-sse41` 4.23 (4.21) | 4.25x |  |  |
+| `puzzles2_17_clue` | limit2 | 2000 | 19.6 (19.2) | `tdoku-ssse3` 3.75 (3.73) count only | 5.24x | `tdoku-sse41-firstsol` 4.26 (4.13) | 4.61x |
+| `puzzles3_magictour_top1465` | limit1 | 1465 | 78.0 (60.3) | `tdoku-ssse3` 8.19 (8.03) | 9.53x |  |  |
+| `puzzles3_magictour_top1465` | limit2 | 1465 | 89.3 (87.1) | `tdoku-ssse3` 11.4 (11.2) count only | 7.83x | `tdoku-sse41-firstsol` 11.9 (11.9) | 7.49x |
+| `puzzles5_forum_hardest_1905_11+` | limit1 | 2000 | 254 (243) | `tdoku-sse41` 33.2 (32.4) | 7.64x |  |  |
+| `puzzles5_forum_hardest_1905_11+` | limit2 | 2000 | 508 (487) | `tdoku-ssse3` 63.4 (62.1) count only | 8.01x | `tdoku-sse41-firstsol` 64.1 (62.9) | 7.93x |
+| `puzzles6_forum_hardest_1106` | limit1 | 375 | 440 (429) | `tdoku-sse41` 55.7 (55.4) | 7.90x |  |  |
+| `puzzles6_forum_hardest_1106` | limit2 | 375 | 985 (943) | `tdoku-sse41` 99.5 (98.3) count only | 9.89x | `tdoku-sse41-firstsol` 102 (101) | 9.63x |
 
 **Every tdoku-wasm variant** (median µs/puzzle, best in brackets; largest n). `api-batch` = api median minus batch median = cost of the JS boundary per call:
 
@@ -398,48 +398,48 @@ A ratio within a few percent of 1 is inside the noise of this machine. At limit=
 | `puzzles0_kaggle` n=2000 | `tdoku-sse2` | 4.02 (3.73) | 3.82 (3.50) | 0.20 (0.22) | 3.72 (3.54) | 3.31 (3.16) |  |  |
 | `puzzles0_kaggle` n=2000 | `tdoku-sse42` | 2.83 (2.15) | 1.51 (1.39) | 1.33 (0.76) | 1.61 (1.46) | 1.38 (1.35) |  |  |
 | `puzzles0_kaggle` n=2000 | `tdoku-avx2` | 2.12 (1.86) | 1.62 (1.43) | 0.50 (0.43) | 1.52 (1.49) | 1.95 (1.42) |  |  |
-| `puzzles0_kaggle` n=2000 | `tdoku-sse41` | 1.82 (1.78) | 1.36 (1.33) | 0.46 (0.45) | 1.40 (1.35) | 1.28 (1.27) | 1.80 (1.71) | 1.32 (1.32) |
-| `puzzles0_kaggle` n=2000 | `tdoku-ssse3` | 1.85 (1.79) | 1.34 (1.33) | 0.51 (0.46) | 1.34 (1.33) | 1.30 (1.28) |  |  |
+| `puzzles0_kaggle` n=2000 | `tdoku-sse41` | 1.86 (1.81) | 1.39 (1.32) | 0.47 (0.49) | 1.45 (1.44) | 1.34 (1.30) | 1.86 (1.82) | 1.40 (1.36) |
+| `puzzles0_kaggle` n=2000 | `tdoku-ssse3` | 1.81 (1.76) | 1.36 (1.33) | 0.45 (0.43) | 1.42 (1.41) | 1.34 (1.31) |  |  |
 | `puzzles2_17_clue` n=2000 | `tdoku-sse2` | 10.3 (9.79) | 9.34 (9.29) | 0.95 (0.49) | 10.1 (9.76) | 13.3 (9.37) |  |  |
 | `puzzles2_17_clue` n=2000 | `tdoku-sse42` | 4.69 (4.34) | 3.89 (3.80) | 0.79 (0.54) | 3.93 (3.93) | 5.71 (3.84) |  |  |
 | `puzzles2_17_clue` n=2000 | `tdoku-avx2` | 4.55 (4.30) | 4.00 (3.91) | 0.55 (0.39) | 4.67 (3.99) | 3.91 (3.89) |  |  |
-| `puzzles2_17_clue` n=2000 | `tdoku-sse41` | 4.15 (4.08) | 3.72 (3.61) | 0.42 (0.47) | 3.72 (3.71) | 3.64 (3.63) | 4.15 (4.08) | 3.72 (3.70) |
-| `puzzles2_17_clue` n=2000 | `tdoku-ssse3` | 4.09 (4.03) | 3.69 (3.59) | 0.41 (0.44) | 3.75 (3.73) | 3.74 (3.70) |  |  |
+| `puzzles2_17_clue` n=2000 | `tdoku-sse41` | 4.23 (4.21) | 3.77 (3.74) | 0.46 (0.47) | 4.05 (3.98) | 3.85 (3.82) | 4.26 (4.13) | 3.90 (3.88) |
+| `puzzles2_17_clue` n=2000 | `tdoku-ssse3` | 4.28 (4.24) | 3.80 (3.76) | 0.48 (0.48) | 3.75 (3.73) | 3.83 (3.83) |  |  |
 | `puzzles3_magictour_top1465` n=1465 | `tdoku-sse2` | 29.1 (27.2) | 21.7 (19.3) | 7.40 (7.84) | 29.2 (28.3) | 28.2 (28.1) |  |  |
 | `puzzles3_magictour_top1465` n=1465 | `tdoku-sse42` | 8.73 (8.16) | 8.04 (7.72) | 0.69 (0.44) | 11.8 (11.6) | 11.4 (11.1) |  |  |
 | `puzzles3_magictour_top1465` n=1465 | `tdoku-avx2` | 8.43 (8.35) | 7.85 (7.80) | 0.58 (0.55) | 13.7 (11.8) | 11.7 (11.6) |  |  |
-| `puzzles3_magictour_top1465` n=1465 | `tdoku-sse41` | 7.83 (7.78) | 7.49 (7.31) | 0.34 (0.47) | 11.3 (11.0) | 11.0 (10.9) | 11.7 (11.5) | 11.2 (10.9) |
-| `puzzles3_magictour_top1465` n=1465 | `tdoku-ssse3` | 7.98 (7.86) | 7.61 (7.55) | 0.37 (0.31) | 11.4 (11.0) | 11.3 (10.9) |  |  |
+| `puzzles3_magictour_top1465` n=1465 | `tdoku-sse41` | 8.19 (8.13) | 7.51 (7.48) | 0.68 (0.65) | 11.4 (11.1) | 11.2 (11.1) | 11.9 (11.9) | 11.5 (11.1) |
+| `puzzles3_magictour_top1465` n=1465 | `tdoku-ssse3` | 8.19 (8.03) | 7.72 (7.60) | 0.47 (0.43) | 11.4 (11.2) | 11.5 (11.2) |  |  |
 | `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-sse2` | 84.4 (83.7) | 87.6 (83.3) | -3.23 (0.35) | 193 (167) | 172 (159) |  |  |
 | `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-sse42` | 36.2 (34.3) | 35.2 (33.6) | 1.06 (0.76) | 66.1 (64.5) | 65.9 (64.1) |  |  |
 | `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-avx2` | 36.7 (34.5) | 36.1 (33.9) | 0.56 (0.65) | 72.3 (64.5) | 65.5 (64.2) |  |  |
-| `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-sse41` | 31.8 (31.6) | 32.0 (31.6) | -0.15 (-0.02) | 61.3 (61.0) | 61.6 (60.8) | 62.1 (61.2) | 60.9 (60.8) |
-| `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-ssse3` | 32.7 (32.6) | 32.5 (32.4) | 0.19 (0.15) | 60.8 (60.7) | 60.6 (60.6) |  |  |
+| `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-sse41` | 33.2 (32.4) | 33.6 (33.4) | -0.41 (-1.07) | 63.7 (63.2) | 63.7 (62.3) | 64.1 (62.9) | 64.3 (61.6) |
+| `puzzles5_forum_hardest_1905_11+` n=2000 | `tdoku-ssse3` | 34.5 (34.3) | 33.6 (33.0) | 0.97 (1.29) | 63.4 (62.1) | 63.9 (63.8) |  |  |
 | `puzzles6_forum_hardest_1106` n=375 | `tdoku-sse2` | 138 (138) | 137 (137) | 0.53 (0.53) | 259 (257) | 266 (256) |  |  |
 | `puzzles6_forum_hardest_1106` n=375 | `tdoku-sse42` | 61.2 (55.8) | 55.4 (55.1) | 5.84 (0.68) | 110 (103) | 102 (101) |  |  |
 | `puzzles6_forum_hardest_1106` n=375 | `tdoku-avx2` | 56.8 (56.2) | 56.0 (55.1) | 0.76 (1.10) | 105 (104) | 108 (104) |  |  |
-| `puzzles6_forum_hardest_1106` n=375 | `tdoku-sse41` | 53.1 (53.0) | 53.0 (52.3) | 0.12 (0.68) | 97.0 (95.8) | 96.0 (95.0) | 98.0 (97.3) | 96.8 (96.3) |
-| `puzzles6_forum_hardest_1106` n=375 | `tdoku-ssse3` | 53.3 (52.9) | 54.6 (52.9) | -1.37 (0.04) | 98.5 (97.4) | 97.8 (97.3) |  |  |
+| `puzzles6_forum_hardest_1106` n=375 | `tdoku-sse41` | 55.7 (55.4) | 54.3 (52.5) | 1.33 (2.92) | 99.5 (98.3) | 102 (101) | 102 (101) | 102 (101) |
+| `puzzles6_forum_hardest_1106` n=375 | `tdoku-ssse3` | 56.2 (55.9) | 55.6 (55.4) | 0.62 (0.50) | 103 (103) | 102 (100) |  |  |
 
-api-vs-batch overhead, limit=1: on `puzzles0_kaggle` (cheapest puzzles, so the boundary is the largest share) the difference of medians is sse2 0.20, sse42 1.33, avx2 0.50, sse41 0.46, ssse3 0.51 µs/call; difference of best passes: sse2 0.22, sse42 0.76, avx2 0.43, sse41 0.45, ssse3 0.46 µs/call. Over all datasets and variants the difference of best passes has median 0.47 µs/call (min -0.02, max 7.84); negative or large values on the hard datasets are noise, because there the boundary is far below the pass-to-pass spread.
+api-vs-batch overhead, limit=1: on `puzzles0_kaggle` (cheapest puzzles, so the boundary is the largest share) the difference of medians is sse2 0.20, sse42 1.33, avx2 0.50, sse41 0.47, ssse3 0.45 µs/call; difference of best passes: sse2 0.22, sse42 0.76, avx2 0.43, sse41 0.49, ssse3 0.43 µs/call. Over all datasets and variants the difference of best passes has median 0.50 µs/call (min -1.07, max 7.84); negative or large values on the hard datasets are noise, because there the boundary is far below the pass-to-pass spread.
 
 **Warm-up** (passes / seconds of solving until pass times stayed within 10 % of the final median; "cold" = first pass / median):
 
 | group | cells | warm-up passes needed: median / max | seconds needed: median / max | cold first pass / median: median / max | cells that hit the warm-up cap (`!`) |
 |---|--:|---|---|---|--:|
 | engine.js (api) | 19 | 14 / 100 | 1 / 3.1 | 1 / 3.5 | 6 |
-| our Rust wasm, api | 189 | 21 / 179 | 1.5 / 3.5 | 1.2 / 9.3 | 64 |
-| our Rust wasm, batch | 180 | 9 / 59 | 0.7 / 3.1 | 1.5 / 3.6 | 6 |
-| tdoku wasm, api | 195 | 16 / 101 | 1.1 / 3.1 | 1.1 / 4.6 | 45 |
-| tdoku wasm, batch | 180 | 8.5 / 62 | 0.6 / 3.1 | 1.3 / 3.2 | 10 |
-| rivals compiled to wasm, api | 120 | 19 / 119 | 1.5 / 3.3 | 1.1 / 6.2 | 43 |
-| rivals compiled to wasm, batch | 120 | 8 / 42 | 0.5 / 2.7 | 1.3 / 2.7 | 2 |
+| our Rust wasm, api | 188 | 26.5 / 138 | 2.3 / 3.4 | 1.2 / 6.9 | 83 |
+| our Rust wasm, batch | 180 | 12.5 / 52 | 0.8 / 3.1 | 1.4 / 3.8 | 16 |
+| tdoku wasm, api | 195 | 18 / 83 | 1.4 / 3.3 | 1.1 / 5.7 | 53 |
+| tdoku wasm, batch | 180 | 13.5 / 62 | 0.9 / 3.1 | 1.2 / 2.9 | 15 |
+| rivals compiled to wasm, api | 120 | 28 / 134 | 2.2 / 3.3 | 1.1 / 6.3 | 53 |
+| rivals compiled to wasm, batch | 120 | 13 / 50 | 0.8 / 3 | 1.3 / 3.3 | 6 |
 | npm competitors, JS | 30 | 7.5 / 34 | 2.1 / 3.5 | 1 / 7.9 | 25 |
 | npm competitors, wasm | 9 | 10 / 46 | 2.1 / 2.4 | 1.5 / 4.4 | 6 |
 
 (cells that ran the reduced schedule are left out of this table; their warm-up was cut by the time budget.)
 
-Noise: 449 of 1069 timed cells have a spread above 20 %; median of spreads 16%; median of (median / best) 1.022.
+Noise: 573 of 1069 timed cells have a spread above 20 %; median of spreads 22%; median of (median / best) 1.026.
 
 ### Wrong answers, exceptions and DNFs (every browser)
 
@@ -470,96 +470,96 @@ Google Chrome for Testing 158.0.8127.88.
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.40 | 0.39 | 2,526,678 | 3.7% | 24 (16 p, 0.8 s) | 10 x 66 | grid | 97 (round 1) |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,444,766 | 5.2% | 22 (1 p, 0.0 s) | 10 x 74 | grid | 107 (round 2) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,426,329 | 9.6% | 22 (1 p, 0.0 s) | 10 x 74 | grid | 117 (round 3) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,409,738 | 28% | 26 (20 p, 1.1 s) | 10 x 73 | grid | 137 (round 5) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.42 | 0.41 | 2,403,378 | 13% | 21 (3 p, 0.1 s) | 10 x 74 | grid | 87 |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.42 | 0.41 | 2,390,406 | 13% | 37 (30 p, 1.8 s) | 10 x 73 | grid | 127 (round 4) |
-| 7 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.80 | 1,239,427 | 3.7% | 22 (1 p, 0.0 s) | 10 x 37 | grid | 97 (round 1) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 0.81 | 0.81 | 1,238,497 | 4.6% | 22 (6 p, 0.3 s) | 10 x 36 | grid | 107 (round 2) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 0.81 | 0.79 | 1,229,122 | 44% | 35 (2 p, 0.1 s) | 10 x 31 | grid | 97 (round 1) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.82 | 1,221,219 | 61% | 39 (33 p, 2.0 s) | 10 x 36 | grid | 117 (round 3) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.82 | 1,218,733 | 1.4% | 32 (23 p, 1.2 s) | 10 x 31 | grid | 137 (round 5) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.81 | 1,218,583 | 19% | 35 (30 p, 1.4 s) | 10 x 28 | grid | 87 |
-| 13 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.83 | 0.82 | 1,208,065 | 2.6% | 22 (1 p, 0.0 s) | 10 x 37 | grid | 87 |
-| 14 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.84 | 0.80 | 1,186,611 | 6.2% | 24 (1 p, 0.0 s) | 10 x 37 | grid | 107 (round 2) |
-| 15 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.85 | 0.84 | 1,180,812 | 2.1% | 28 (23 p, 1.3 s) | 10 x 32 | grid | 117 (round 3) |
-| 16 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.85 | 0.82 | 1,180,299 | 30% | 22 (2 p, 0.0 s) | 10 x 34 | grid | 127 (round 4) |
-| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.85 | 0.84 | 1,177,015 | 2.8% | 22 (1 p, 0.0 s) | 10 x 35 | grid | 87 |
-| 18 | `rust-wasm-apex-simd` | ours | wasm | api | 0.85 | 0.81 | 1,174,366 | 41% | 22 (16 p, 0.9 s) | 10 x 32 | grid | 127 (round 4) |
-| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.85 | 0.84 | 1,171,205 | 6.0% | 22 (1 p, 0.0 s) | 10 x 35 | grid | 97 (round 1) |
-| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.88 | 1,135,205 | 0.9% | 37 (32 p, 1.9 s) | 10 x 32 | grid | 107 (round 2) |
-| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.88 | 1,134,752 | 7.3% | 35 (30 p, 1.8 s) | 10 x 33 | grid | 117 (round 3) |
-| 22 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.85 | 1,133,853 | 45% | 47 (32 p, 1.9 s) | 10 x 34 | grid | 137 (round 5) |
-| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.89 | 0.88 | 1,128,591 | 4.7% | 22 (13 p, 0.7 s) | 10 x 33 | grid | 137 (round 5) |
-| 24 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.89 | 0.87 | 1,123,165 | 2.8% | 21 (12 p, 0.7 s) | 10 x 33 | grid | 127 (round 4) |
-| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.17 | 1.14 | 852,878 | 14% | 23 (1 p, 0.0 s) | 10 x 26 | grid | 97 (round 1) |
-| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.18 | 1.15 | 847,665 | 5.0% | 21 (16 p, 0.9 s) | 10 x 26 | grid | 107 (round 2) |
-| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.20 | 1.20 | 830,289 | 1.7% | 22 (17 p, 1.0 s) | 10 x 25 | grid | 87 |
-| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.20 | 828,466 | 3.6% | 21 (11 p, 0.6 s) | 10 x 25 | grid | 127 (round 4) |
-| 29 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.20 | 828,329 | 31% | 32 (27 p, 1.7 s) | 10 x 25 | grid | 137 (round 5) |
-| 30 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.22 | 1.20 | 820,546 | 11% | 21 (12 p, 0.7 s) | 10 x 25 | grid | 117 (round 3) |
-| 31 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.23 | 1.20 | 811,524 | 9.3% | 25 (13 p, 0.6 s) | 10 x 20 | grid | 107 (round 2) |
-| 32 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.24 | 1.22 | 803,318 | 5.4% | 25 (17 p, 1.0 s) | 10 x 23 | grid | 97 (round 1) |
-| 33 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.27 | 1.26 | 790,106 | 9.1% | 28 (23 p, 1.4 s) | 10 x 23 | grid | 97 (round 1) |
-| 34 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.27 | 1.26 | 789,202 | 3.4% | 25 (10 p, 0.5 s) | 10 x 22 | grid | 87 |
-| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.27 | 1.26 | 785,955 | 26% | 25 (20 p, 1.1 s) | 10 x 23 | grid | 107 (round 2) |
-| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.28 | 1.25 | 782,894 | 19% | 29 (14 p, 0.7 s) | 10 x 20 | grid | 97 (round 1) |
-| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.28 | 1.23 | 780,145 | 44% | 24 (5 p, 0.2 s) | 10 x 20 | grid | 87 |
-| 38 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.28 | 1.25 | 779,632 | 5.1% | 21 (12 p, 0.7 s) | 10 x 24 | grid | 87 |
-| 39 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.28 | 773,864 | 2.5% | 22 (1 p, 0.0 s) | 10 x 22 | grid | 137 (round 5) |
-| 40 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.30 | 1.27 | 769,971 | 4.1% | 30 (25 p, 1.1 s) | 10 x 16 | grid | 127 (round 4) |
-| 41 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.30 | 1.28 | 768,898 | 13% | 30 (14 p, 0.7 s) | 10 x 20 | grid | 117 (round 3) |
-| 42 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.31 | 1.28 | 763,577 | 35% | 41 (36 p, 1.9 s) | 10 x 20 | grid | 117 (round 3) |
-| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.32 | 1.28 | 756,989 | 3.8% | 23 (1 p, 0.0 s) | 10 x 22 | grid | 127 (round 4) |
-| 44 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.33 | 1.27 | 754,191 | 29% | 30 (23 p, 1.5 s) | 10 x 23 | grid | 117 (round 3) |
-| 45 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.33 | 1.32 | 753,876 | 5.6% | 26 (21 p, 1.3 s) | 10 x 22 | grid | 137 (round 5) |
-| 46 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.33 | 1.29 | 753,594 | 3.4% | 27 (13 p, 0.7 s) | 10 x 19 | grid | 137 (round 5) |
-| 47 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.33 | 1.31 | 753,337 | 5.4% | 27 (15 p, 0.7 s) | 10 x 17 | grid | 107 (round 2) |
-| 48 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.33 | 1.29 | 753,296 | 3.9% | 24 (19 p, 1.2 s) | 10 x 24 | grid | 127 (round 4) |
-| 49 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.34 | 1.31 | 748,400 | 4.5% | 26 (2 p, 0.0 s) | 10 x 19 | grid | 127 (round 4) |
-| 50 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.35 | 1.32 | 740,616 | 3.9% | 23 (1 p, 0.0 s) | 10 x 22 | grid | 97 (round 1) |
-| 51 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.36 | 1.31 | 733,485 | 24% | 25 (14 p, 0.7 s) | 10 x 19 | grid | 107 (round 2) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.38 | 1.35 | 726,612 | 65% | 22 (1 p, 0.0 s) | 10 x 23 | grid | 87 |
-| 53 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.38 | 1.37 | 725,765 | 0.5% | 26 (20 p, 1.1 s) | 10 x 21 | grid | 137 (round 5) |
-| 54 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.38 | 1.37 | 722,466 | 59% | 27 (22 p, 1.3 s) | 10 x 22 | grid | 117 (round 3) |
-| 55 | `tdoku-avx2` | tdoku wasm | wasm | batch | 1.50 | 1.45 | 665,350 | 17% | 27 (21 p, 1.1 s) | 10 x 16 | grid | 1 |
-| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.60 | 1.58 | 624,285 | 5.6% | 40 (35 p, 1.8 s) | 10 x 15 | grid | 107 (round 2) |
-| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.65 | 1.63 | 606,551 | 1.5% | 25 (2 p, 0.1 s) | 10 x 15 | grid | 117 (round 3) |
-| 58 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.67 | 1.66 | 597,848 | 4.9% | 25 (20 p, 1.0 s) | 10 x 15 | grid | 87 |
-| 59 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.68 | 1.67 | 595,859 | 21% | 25 (2 p, 0.1 s) | 10 x 15 | grid | 107 (round 2) |
-| 60 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.69 | 1.61 | 591,607 | 62% | 28 (2 p, 0.1 s) | 10 x 16 | grid | 97 (round 1) |
-| 61 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.70 | 1.68 | 587,084 | 7.2% | 47! (45 p, 2.9 s) | 10 x 18 | grid | 127 (round 4) |
-| 62 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.72 | 1.70 | 581,003 | 14% | 25 (19 p, 1.0 s) | 10 x 14 | grid | 97 (round 1) |
-| 63 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.74 | 1.71 | 575,471 | 19% | 21 (5 p, 0.2 s) | 10 x 18 | grid | 87 |
-| 64 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.75 | 1.69 | 572,681 | 21% | 22 (16 p, 0.9 s) | 10 x 16 | grid | 137 (round 5) |
-| 65 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.75 | 1.67 | 571,516 | 11% | 24 (12 p, 0.7 s) | 10 x 14 | grid | 97 (round 1) |
-| 66 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.76 | 1.75 | 569,279 | 1.6% | 25 (2 p, 0.1 s) | 10 x 14 | grid | 87 |
-| 67 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.76 | 1.71 | 568,759 | 6.6% | 31 (26 p, 1.4 s) | 10 x 14 | grid | 127 (round 4) |
-| 68 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.77 | 1.75 | 566,372 | 1.6% | 38 (33 p, 1.8 s) | 10 x 14 | grid | 137 (round 5) |
-| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.77 | 1.74 | 564,630 | 21% | 31 (2 p, 0.1 s) | 10 x 14 | grid | 117 (round 3) |
-| 70 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.78 | 1.76 | 562,108 | 16% | 24 (18 p, 1.0 s) | 10 x 14 | grid | 127 (round 4) |
-| 71 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.79 | 1.76 | 558,063 | 15% | 22 (2 p, 0.1 s) | 10 x 17 | grid | 117 (round 3) |
-| 72 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.80 | 1.75 | 555,914 | 20% | 24 (10 p, 0.6 s) | 10 x 14 | grid | 137 (round 5) |
-| 73 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.82 | 1.80 | 549,606 | 17% | 21 (5 p, 0.3 s) | 10 x 17 | grid | 107 (round 2) |
-| 74 | `tdoku-sse42` | tdoku wasm | wasm | batch | 1.94 | 1.38 | 516,385 | 58% | 23 (23 p, 1.3 s) | 10 x 13 | grid | 0 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.40 | 2,449,172 | 19% | 21 (16 p, 1.0 s) | 10 x 78 | grid | 159 (round 1) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,435,559 | 1.8% | 39 (34 p, 2.1 s) | 10 x 75 | grid | 179 (round 3) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,415,419 | 15% | 33 (28 p, 1.7 s) | 10 x 73 | grid | 169 (round 2) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,414,487 | 3.0% | 23 (16 p, 0.9 s) | 10 x 72 | grid | 149 |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.42 | 0.41 | 2,381,335 | 22% | 20 (10 p, 0.6 s) | 10 x 74 | grid | 189 (round 4) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.47 | 0.45 | 2,131,387 | 4.5% | 43 (27 p, 1.6 s) | 10 x 73 | grid | 199 (round 5) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 0.79 | 0.79 | 1,258,636 | 1.8% | 32 (12 p, 0.5 s) | 10 x 23 | grid | 159 (round 1) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 0.83 | 0.82 | 1,210,098 | 11% | 25 (20 p, 1.1 s) | 10 x 29 | grid | 199 (round 5) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 0.83 | 0.81 | 1,208,989 | 16% | 24 (17 p, 0.9 s) | 10 x 31 | grid | 179 (round 3) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 0.83 | 0.81 | 1,199,284 | 17% | 37 (32 p, 1.7 s) | 10 x 31 | grid | 189 (round 4) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 0.84 | 0.82 | 1,192,422 | 6.2% | 22 (15 p, 0.9 s) | 10 x 31 | grid | 169 (round 2) |
+| 12 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.84 | 0.81 | 1,192,047 | 4.3% | 28 (23 p, 1.3 s) | 10 x 35 | grid | 149 |
+| 13 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.85 | 0.84 | 1,169,842 | 3.8% | 35 (30 p, 1.8 s) | 10 x 34 | grid | 179 (round 3) |
+| 14 | `rust-wasm-apex-simd` | ours | wasm | api | 0.85 | 0.84 | 1,169,835 | 8.0% | 28 (9 p, 0.5 s) | 10 x 35 | grid | 149 |
+| 15 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.85 | 1,166,026 | 7.2% | 28 (23 p, 1.3 s) | 10 x 33 | grid | 149 |
+| 16 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.85 | 1,165,598 | 23% | 22 (1 p, 0.0 s) | 10 x 35 | grid | 159 (round 1) |
+| 17 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.85 | 1,155,433 | 2.8% | 39 (34 p, 1.4 s) | 10 x 21 | grid | 199 (round 5) |
+| 18 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.86 | 1,143,530 | 21% | 26 (20 p, 1.1 s) | 10 x 34 | grid | 189 (round 4) |
+| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.88 | 1,134,856 | 1.2% | 29 (24 p, 1.3 s) | 10 x 31 | grid | 179 (round 3) |
+| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.88 | 1,131,357 | 45% | 26 (15 p, 0.7 s) | 10 x 26 | grid | 199 (round 5) |
+| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.90 | 0.89 | 1,113,924 | 4.1% | 24 (19 p, 1.1 s) | 10 x 33 | grid | 159 (round 1) |
+| 22 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.90 | 0.89 | 1,105,514 | 22% | 20 (20 p, 1.2 s) | 10 x 31 | grid | 169 (round 2) |
+| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.91 | 0.89 | 1,095,648 | 8.6% | 25 (20 p, 1.0 s) | 10 x 31 | grid | 189 (round 4) |
+| 24 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.99 | 0.92 | 1,015,081 | 37% | 25 (20 p, 1.2 s) | 10 x 35 | grid | 169 (round 2) |
+| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.20 | 1.19 | 832,258 | 23% | 22 (1 p, 0.0 s) | 10 x 25 | grid | 189 (round 4) |
+| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.19 | 829,412 | 3.0% | 21 (1 p, 0.0 s) | 10 x 26 | grid | 169 (round 2) |
+| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.19 | 829,082 | 7.9% | 31 (25 p, 1.6 s) | 10 x 26 | grid | 179 (round 3) |
+| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.18 | 828,260 | 4.5% | 22 (17 p, 1.0 s) | 10 x 25 | grid | 149 |
+| 29 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.22 | 1.21 | 822,707 | 24% | 27 (22 p, 1.4 s) | 10 x 25 | grid | 199 (round 5) |
+| 30 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.24 | 1.21 | 803,245 | 7.2% | 44! (43 p, 3.0 s) | 10 x 25 | grid | 159 (round 1) |
+| 31 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.28 | 1.23 | 780,065 | 9.0% | 26 (15 p, 0.7 s) | 10 x 18 | grid | 149 |
+| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.28 | 1.26 | 778,313 | 54% | 26 (2 p, 0.0 s) | 10 x 22 | grid | 149 |
+| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.27 | 775,987 | 12% | 39 (27 p, 1.4 s) | 10 x 18 | grid | 179 (round 3) |
+| 34 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.28 | 774,325 | 27% | 25 (14 p, 0.7 s) | 10 x 19 | grid | 189 (round 4) |
+| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.30 | 1.29 | 768,943 | 14% | 27 (22 p, 1.1 s) | 10 x 18 | grid | 159 (round 1) |
+| 36 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.31 | 1.29 | 763,532 | 37% | 27 (22 p, 1.3 s) | 10 x 21 | grid | 169 (round 2) |
+| 37 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.32 | 1.32 | 756,828 | 2.7% | 21 (12 p, 0.7 s) | 10 x 23 | grid | 159 (round 1) |
+| 38 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.32 | 1.32 | 756,394 | 3.4% | 36 (31 p, 1.7 s) | 10 x 20 | grid | 149 |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.33 | 1.32 | 754,717 | 1.0% | 21 (16 p, 1.0 s) | 10 x 20 | grid | 159 (round 1) |
+| 40 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.33 | 1.32 | 754,232 | 7.7% | 22 (1 p, 0.0 s) | 10 x 22 | grid | 189 (round 4) |
+| 41 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.33 | 1.32 | 749,396 | 4.2% | 25 (2 p, 0.0 s) | 10 x 19 | grid | 169 (round 2) |
+| 42 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.34 | 1.30 | 748,853 | 4.7% | 49 (37 p, 1.1 s) | 10 x 10 | grid | 179 (round 3) |
+| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.34 | 1.29 | 745,037 | 19% | 21 (11 p, 0.6 s) | 10 x 22 | grid | 179 (round 3) |
+| 44 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.35 | 1.32 | 738,981 | 25% | 30 (25 p, 1.1 s) | 10 x 14 | grid | 199 (round 5) |
+| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.37 | 1.36 | 732,387 | 0.6% | 31 (26 p, 1.8 s) | 10 x 22 | grid | 169 (round 2) |
+| 46 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.37 | 1.35 | 731,809 | 1.7% | 31 (25 p, 1.5 s) | 10 x 22 | grid | 159 (round 1) |
+| 47 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.39 | 1.38 | 718,896 | 8.6% | 21 (8 p, 0.4 s) | 10 x 22 | grid | 149 |
+| 48 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.40 | 1.36 | 715,508 | 22% | 21 (16 p, 0.9 s) | 10 x 23 | grid | 169 (round 2) |
+| 49 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.40 | 1.32 | 714,508 | 30% | 21 (12 p, 0.7 s) | 10 x 23 | grid | 189 (round 4) |
+| 50 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.40 | 1.38 | 713,770 | 17% | 37 (30 p, 1.8 s) | 10 x 21 | grid | 189 (round 4) |
+| 51 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.41 | 1.37 | 707,197 | 27% | 28 (23 p, 1.4 s) | 10 x 22 | grid | 179 (round 3) |
+| 52 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.48 | 1.32 | 674,413 | 47% | 20 (11 p, 0.6 s) | 10 x 23 | grid | 199 (round 5) |
+| 53 | `tdoku-avx2` | tdoku wasm | wasm | batch | 1.50 | 1.45 | 665,350 | 17% | 27 (21 p, 1.1 s) | 10 x 16 | grid | 1 |
+| 54 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.67 | 1.64 | 599,167 | 6.0% | 23 (7 p, 0.4 s) | 10 x 16 | grid | 169 (round 2) |
+| 55 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.70 | 1.67 | 588,264 | 9.8% | 34 (29 p, 1.5 s) | 10 x 15 | grid | 179 (round 3) |
+| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.72 | 1.69 | 582,807 | 3.4% | 45 (40 p, 2.6 s) | 10 x 18 | grid | 189 (round 4) |
+| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.74 | 1.66 | 573,985 | 33% | 22 (17 p, 1.0 s) | 10 x 17 | grid | 149 |
+| 58 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.75 | 1.71 | 571,374 | 19% | 23 (10 p, 0.5 s) | 10 x 15 | grid | 149 |
+| 59 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.77 | 1.71 | 564,523 | 47% | 40 (34 p, 2.1 s) | 10 x 16 | grid | 159 (round 1) |
+| 60 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.77 | 1.76 | 563,664 | 25% | 25 (6 p, 0.3 s) | 10 x 14 | grid | 149 |
+| 61 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.78 | 1.77 | 562,372 | 9.2% | 29 (17 p, 0.7 s) | 10 x 11 | grid | 189 (round 4) |
+| 62 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.80 | 1.66 | 557,103 | 37% | 23 (15 p, 1.0 s) | 10 x 17 | grid | 199 (round 5) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.81 | 1.80 | 552,078 | 19% | 25 (7 p, 0.3 s) | 10 x 14 | grid | 159 (round 1) |
+| 64 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.83 | 1.81 | 545,596 | 18% | 24 (12 p, 0.6 s) | 10 x 14 | grid | 199 (round 5) |
+| 65 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.85 | 1.83 | 539,544 | 26% | 29 (23 p, 1.3 s) | 10 x 15 | grid | 169 (round 2) |
+| 66 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.90 | 1.88 | 525,651 | 15% | 25 (3 p, 0.1 s) | 10 x 13 | grid | 189 (round 4) |
+| 67 | `tdoku-sse42` | tdoku wasm | wasm | batch | 1.94 | 1.38 | 516,385 | 58% | 23 (23 p, 1.3 s) | 10 x 13 | grid | 0 |
+| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.97 | 1.31 | 507,308 | 36% | 36 (31 p, 2.4 s) | 10 x 20 | grid | 199 (round 5) |
+| 69 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.98 | 1.75 | 503,984 | 55% | 22 (17 p, 1.0 s) | 10 x 17 | grid | 169 (round 2) |
+| 70 | `tdoku-sse41` | tdoku wasm | wasm | api | 2.01 | 1.80 | 498,420 | 52% | 30 (18 p, 0.9 s) | 10 x 14 | grid | 179 (round 3) |
+| 71 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.02 | 1.76 | 494,370 | 39% | 23 (16 p, 1.0 s) | 10 x 18 | grid | 159 (round 1) |
+| 72 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.03 | 1.77 | 492,121 | 38% | 26 (19 p, 0.9 s) | 10 x 13 | grid | 179 (round 3) |
+| 73 | `tdoku-sse41` | tdoku wasm | wasm | batch | 2.13 | 2.12 | 469,326 | 0.7% | 27 (1 p, 0.0 s) | 10 x 14 | grid | 199 (round 5) |
+| 74 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.28 | 1.75 | 438,998 | 39% | 27 (21 p, 1.3 s) | 10 x 12 | grid | 199 (round 5) |
 | 75 | `tdoku-avx2` | tdoku wasm | wasm | api | 2.53 | 1.99 | 394,564 | 65% | 71! (61 p, 2.6 s) | 10 x 9 | grid | 1 |
 | 76 | `tdoku-sse42` | tdoku wasm | wasm | api | 2.84 | 1.87 | 352,268 | 38% | 37 (2 p, 0.1 s) | 10 x 9 | grid | 0 |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.87 | 2.83 | 348,389 | 4.6% | 31 (3 p, 0.1 s) | 10 x 7 | grid | 127 (round 4) |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.91 | 2.80 | 343,281 | 5.1% | 19 (11 p, 0.7 s) | 10 x 11 | grid | 97 (round 1) |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.93 | 2.90 | 341,165 | 38% | 43 (28 p, 1.9 s) | 10 x 11 | grid | 137 (round 5) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.94 | 2.92 | 340,716 | 23% | 24 (18 p, 1.1 s) | 10 x 11 | grid | 87 |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.95 | 2.92 | 339,084 | 2.1% | 22 (1 p, 0.0 s) | 10 x 10 | grid | 107 (round 2) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.97 | 2.92 | 337,242 | 31% | 37 (28 p, 1.8 s) | 10 x 11 | grid | 117 (round 3) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.49 | 3.34 | 286,416 | 5.7% | 38 (33 p, 1.7 s) | 10 x 7 | grid | 97 (round 1) |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.52 | 3.47 | 283,699 | 8.8% | 20 (5 p, 0.3 s) | 10 x 9 | grid | 87 |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.55 | 3.46 | 282,013 | 26% | 22 (16 p, 0.9 s) | 10 x 8 | grid | 127 (round 4) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.55 | 3.51 | 281,470 | 27% | 20 (5 p, 0.3 s) | 10 x 9 | grid | 117 (round 3) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.64 | 3.55 | 274,973 | 30% | 22 (2 p, 0.1 s) | 10 x 8 | grid | 137 (round 5) |
-| 88 | `tdoku-sse2` | tdoku wasm | wasm | batch | 3.64 | 3.58 | 274,820 | 12% | 19 (8 p, 0.5 s) | 10 x 9 | grid | 0 |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.64 | 3.51 | 274,631 | 18% | 33 (28 p, 1.3 s) | 10 x 6 | grid | 107 (round 2) |
-| 90 | `tdoku-sse2` | tdoku wasm | wasm | api | 4.17 | 4.03 | 239,880 | 48% | 24 (18 p, 1.3 s) | 10 x 8 | grid | 0 |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.92 | 2.83 | 342,833 | 3.6% | 34 (11 p, 0.4 s) | 10 x 6 | grid | 159 (round 1) |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.92 | 2.89 | 342,686 | 2.0% | 39 (31 p, 1.8 s) | 10 x 10 | grid | 149 |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.06 | 2.92 | 326,886 | 11% | 43 (38 p, 2.2 s) | 10 x 9 | grid | 169 (round 2) |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.07 | 2.97 | 325,745 | 6.0% | 28 (23 p, 1.8 s) | 10 x 11 | grid | 189 (round 4) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.09 | 3.02 | 323,546 | 17% | 46! (46 p, 3.0 s) | 10 x 10 | grid | 179 (round 3) |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.09 | 2.92 | 323,494 | 47% | 46 (40 p, 2.1 s) | 10 x 7 | grid | 199 (round 5) |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.43 | 3.31 | 291,359 | 33% | 45 (40 p, 2.3 s) | 10 x 8 | grid | 149 |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.48 | 3.44 | 287,628 | 9.8% | 40 (29 p, 1.8 s) | 10 x 8 | grid | 169 (round 2) |
+| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.52 | 3.48 | 284,232 | 4.0% | 57 (51 p, 2.1 s) | 10 x 5 | grid | 189 (round 4) |
+| 86 | `tdoku-sse2` | tdoku wasm | wasm | batch | 3.64 | 3.58 | 274,820 | 12% | 19 (8 p, 0.5 s) | 10 x 9 | grid | 0 |
+| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.74 | 3.50 | 267,048 | 68% | 30 (11 p, 0.6 s) | 10 x 7 | grid | 179 (round 3) |
+| 88 | `tdoku-sse2` | tdoku wasm | wasm | api | 4.17 | 4.03 | 239,880 | 48% | 24 (18 p, 1.3 s) | 10 x 8 | grid | 0 |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.26 | 3.82 | 234,734 | 35% | 41! (41 p, 3.1 s) | 10 x 9 | grid | 159 (round 1) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.86 | 3.55 | 205,846 | 55% | 21 (21 p, 1.3 s) | 10 x 5 | grid | 199 (round 5) |
 | 91 | `engine-js` | ours | js | api | 10.3 | 8.47 | 96,879 | 34% | 40! (40 p, 3.2 s) | 10 x 4 | grid | 148 |
 | 92 | `rustoku-wasm` | npm package | wasm | api | 14.0 | 11.2 | 71,659 | 38% | 34! (19 p, 1.6 s) | 10 x 3 | grid | 9 |
 | 93 | `sudokublitz` | npm package | js | api | 18.8 | 16.3 | 53,176 | 56% | 35! (32 p, 2.4 s) | 10 x 2 | grid | 9 |
@@ -596,7 +596,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 0.81 | 0.80 | 1,232,527 | 3.2% | 32 (27 p, 1.6 s) | 10 x 356 | grid | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 0.83 | 0.79 | 1,206,004 | 23% | 36 (19 p, 0.9 s) | 10 x 236 | grid | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 2.25 | 1.70 | 444,700 | 51% | 17 (17 p, 1.3 s) | 10 x 184 | grid | 49 |
 | 3 | `engine-js` | ours | js | api | 12.5 | 10.6 | 79,767 | 157% | 81 (4 p, 0.2 s) | 10 x 12 | grid | 49 |
 | 4 | `sudogame` | npm package | js | package types | 2848 | 2219 | 351 | 42% | 9! (0 p, 0.3 s) | 10 x 1 | grid | 10 |
@@ -609,108 +609,108 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.39 | 0.39 | 2,560,569 | 82% | 23 (2 p, 0.0 s) | 10 x 72 | grid + count | 98 (round 1) |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.40 | 2,442,493 | 4.2% | 21 (15 p, 0.9 s) | 10 x 73 | grid + count | 88 |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,437,706 | 2.8% | 27 (2 p, 0.0 s) | 10 x 62 | grid + count | 118 (round 3) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,437,326 | 3.1% | 21 (15 p, 0.9 s) | 10 x 70 | grid + count | 128 (round 4) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.40 | 2,410,487 | 21% | 21 (1 p, 0.0 s) | 10 x 77 | grid + count | 108 (round 2) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.43 | 0.41 | 2,344,276 | 5.3% | 25 (1 p, 0.0 s) | 10 x 74 | grid + count | 138 (round 5) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 0.78 | 0.77 | 1,276,539 | 6.1% | 23 (11 p, 0.7 s) | 10 x 36 | grid + count | 108 (round 2) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 0.81 | 0.79 | 1,237,645 | 6.5% | 23 (18 p, 1.1 s) | 10 x 36 | grid + count | 118 (round 3) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 0.81 | 0.78 | 1,232,460 | 11% | 42 (26 p, 1.6 s) | 10 x 37 | grid + count | 98 (round 1) |
-| 10 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.82 | 0.82 | 1,218,687 | 2.8% | 38 (33 p, 1.9 s) | 10 x 36 | grid + count | 98 (round 1) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.81 | 1,214,985 | 57% | 29 (13 p, 0.8 s) | 10 x 36 | grid + count | 128 (round 4) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.81 | 1,212,376 | 6.4% | 22 (2 p, 0.0 s) | 10 x 36 | grid + count | 138 (round 5) |
-| 13 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.83 | 0.80 | 1,209,588 | 15% | 33 (23 p, 1.3 s) | 10 x 34 | grid + count | 88 |
-| 14 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.84 | 0.82 | 1,187,296 | 9.7% | 22 (14 p, 0.8 s) | 10 x 35 | grid + count | 118 (round 3) |
-| 15 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.85 | 0.85 | 1,174,891 | 2.7% | 35 (26 p, 1.6 s) | 10 x 35 | grid + count | 128 (round 4) |
-| 16 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.85 | 1,166,035 | 27% | 29 (22 p, 1.3 s) | 10 x 35 | grid + count | 108 (round 2) |
-| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.84 | 1,164,695 | 10% | 23 (2 p, 0.0 s) | 10 x 32 | grid + count | 98 (round 1) |
-| 18 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.85 | 1,162,990 | 19% | 29 (24 p, 1.4 s) | 10 x 34 | grid + count | 138 (round 5) |
-| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.84 | 1,156,373 | 7.6% | 23 (2 p, 0.0 s) | 10 x 33 | grid + count | 108 (round 2) |
-| 20 | `rust-wasm-apex-simd` | ours | wasm | api | 0.87 | 0.84 | 1,155,343 | 23% | 32 (12 p, 0.5 s) | 10 x 23 | grid + count | 88 |
-| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.86 | 1,144,947 | 3.2% | 21 (2 p, 0.1 s) | 10 x 36 | grid + count | 118 (round 3) |
-| 22 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.87 | 1,140,882 | 2.5% | 23 (1 p, 0.0 s) | 10 x 33 | grid + count | 88 |
-| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.86 | 1,138,913 | 3.6% | 22 (2 p, 0.0 s) | 10 x 33 | grid + count | 138 (round 5) |
-| 24 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.87 | 1,130,923 | 5.5% | 24 (8 p, 0.4 s) | 10 x 31 | grid + count | 128 (round 4) |
-| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.15 | 1.14 | 870,621 | 2.4% | 21 (12 p, 0.7 s) | 10 x 26 | grid + count | 108 (round 2) |
-| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.18 | 1.15 | 847,389 | 43% | 22 (12 p, 0.7 s) | 10 x 26 | grid + count | 98 (round 1) |
-| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.18 | 1.14 | 846,196 | 8.5% | 20 (15 p, 0.9 s) | 10 x 27 | grid + count | 118 (round 3) |
-| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.23 | 1.22 | 815,062 | 2.0% | 25 (18 p, 1.1 s) | 10 x 25 | grid + count | 128 (round 4) |
-| 29 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.24 | 1.20 | 808,898 | 17% | 23 (18 p, 1.1 s) | 10 x 25 | grid + count | 138 (round 5) |
-| 30 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.24 | 1.19 | 806,384 | 8.7% | 22 (1 p, 0.0 s) | 10 x 24 | count only | 98 (round 1) |
-| 31 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.25 | 1.21 | 799,733 | 44% | 25 (20 p, 1.1 s) | 10 x 24 | grid + count | 88 |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.26 | 1.21 | 795,650 | 6.2% | 39 (34 p, 1.3 s) | 10 x 15 | count only | 108 (round 2) |
-| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.26 | 1.23 | 792,789 | 4.9% | 35 (30 p, 1.6 s) | 10 x 21 | grid + count | 98 (round 1) |
-| 34 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.27 | 1.22 | 787,907 | 6.4% | 25 (1 p, 0.0 s) | 10 x 23 | grid + count | 118 (round 3) |
-| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.28 | 1.26 | 783,045 | 78% | 21 (14 p, 0.8 s) | 10 x 23 | count only | 118 (round 3) |
-| 36 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.28 | 1.26 | 781,250 | 3.1% | 22 (2 p, 0.0 s) | 10 x 23 | count only | 128 (round 4) |
-| 37 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.29 | 1.28 | 775,977 | 2.9% | 22 (1 p, 0.0 s) | 10 x 24 | count only | 88 |
-| 38 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.27 | 775,471 | 9.3% | 29 (5 p, 0.2 s) | 10 x 19 | grid + count | 88 |
-| 39 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.30 | 1.27 | 770,156 | 8.2% | 21 (12 p, 0.7 s) | 10 x 24 | count only | 108 (round 2) |
-| 40 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.30 | 1.30 | 767,466 | 25% | 25 (20 p, 1.2 s) | 10 x 23 | grid + count | 88 |
-| 41 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.30 | 1.29 | 766,584 | 3.1% | 22 (17 p, 1.0 s) | 10 x 22 | count only | 138 (round 5) |
-| 42 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.31 | 1.27 | 765,859 | 7.5% | 24 (17 p, 0.9 s) | 10 x 19 | grid + count | 108 (round 2) |
-| 43 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.31 | 1.28 | 764,544 | 44% | 26 (18 p, 0.9 s) | 10 x 16 | grid + count | 138 (round 5) |
-| 44 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.31 | 1.26 | 763,213 | 7.8% | 34 (22 p, 1.1 s) | 10 x 20 | grid + count | 108 (round 2) |
-| 45 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.31 | 1.29 | 760,890 | 3.4% | 39 (26 p, 1.3 s) | 10 x 20 | grid + count | 118 (round 3) |
-| 46 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.32 | 1.27 | 757,888 | 26% | 22 (1 p, 0.0 s) | 10 x 23 | count only | 98 (round 1) |
-| 47 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.32 | 1.29 | 757,361 | 21% | 33 (28 p, 1.5 s) | 10 x 20 | grid + count | 128 (round 4) |
-| 48 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.32 | 1.32 | 755,880 | 1.4% | 25 (14 p, 0.7 s) | 10 x 19 | grid + count | 128 (round 4) |
-| 49 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.33 | 1.31 | 754,523 | 28% | 23 (16 p, 0.9 s) | 10 x 22 | count only | 118 (round 3) |
-| 50 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.33 | 1.27 | 753,882 | 4.5% | 22 (1 p, 0.0 s) | 10 x 23 | count only | 88 |
-| 51 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.33 | 1.32 | 750,597 | 11% | 24 (19 p, 1.1 s) | 10 x 22 | count only | 138 (round 5) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.33 | 1.31 | 750,543 | 6.4% | 25 (8 p, 0.4 s) | 10 x 19 | count only | 128 (round 4) |
-| 53 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.33 | 1.32 | 750,539 | 6.2% | 24 (2 p, 0.0 s) | 10 x 20 | grid + count | 88 |
-| 54 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.33 | 1.29 | 750,506 | 13% | 34 (22 p, 1.1 s) | 10 x 19 | grid + count | 138 (round 5) |
-| 55 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.34 | 1.31 | 744,343 | 43% | 27 (13 p, 0.7 s) | 10 x 22 | grid + count | 98 (round 1) |
-| 56 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.38 | 1.37 | 725,953 | 2.3% | 22 (3 p, 0.1 s) | 10 x 21 | grid + count | 108 (round 2) |
-| 57 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.39 | 1.37 | 717,618 | 5.8% | 24 (3 p, 0.1 s) | 10 x 20 | grid + count | 118 (round 3) |
-| 58 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.40 | 1.39 | 715,848 | 4.5% | 25 (2 p, 0.1 s) | 10 x 18 | count only | 98 (round 1) |
-| 59 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.40 | 1.39 | 712,320 | 3.8% | 31 (25 p, 1.5 s) | 10 x 22 | grid + count | 98 (round 1) |
-| 60 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.41 | 1.38 | 708,677 | 38% | 21 (13 p, 0.7 s) | 10 x 22 | grid + count | 138 (round 5) |
-| 61 | `tdoku-sse42` | tdoku wasm | wasm | batch | 1.42 | 1.33 | 702,880 | 26% | 23 (18 p, 1.2 s) | 10 x 23 | count only | 0 |
-| 62 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.42 | 1.37 | 701,866 | 19% | 22 (1 p, 0.0 s) | 10 x 22 | grid + count | 128 (round 4) |
-| 63 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.43 | 1.42 | 697,527 | 3.7% | 21 (2 p, 0.1 s) | 10 x 22 | count only | 88 |
-| 64 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.46 | 1.44 | 683,097 | 3.4% | 21 (5 p, 0.2 s) | 10 x 22 | count only | 108 (round 2) |
-| 65 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.47 | 1.45 | 680,167 | 3.9% | 21 (2 p, 0.1 s) | 10 x 22 | count only | 108 (round 2) |
-| 66 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.48 | 1.46 | 677,966 | 4.6% | 23 (18 p, 1.1 s) | 10 x 20 | count only | 128 (round 4) |
-| 67 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.48 | 1.44 | 676,006 | 23% | 37 (32 p, 1.9 s) | 10 x 19 | count only | 98 (round 1) |
-| 68 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.48 | 1.47 | 674,963 | 2.9% | 26 (5 p, 0.2 s) | 10 x 16 | count only | 88 |
-| 69 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.49 | 1.47 | 670,083 | 12% | 24 (16 p, 0.8 s) | 10 x 17 | count only | 138 (round 5) |
-| 70 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.52 | 1.51 | 658,828 | 5.5% | 38 (29 p, 1.6 s) | 10 x 18 | count only | 128 (round 4) |
-| 71 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.52 | 1.50 | 658,596 | 3.9% | 30 (24 p, 1.2 s) | 10 x 17 | count only | 118 (round 3) |
-| 72 | `tdoku-sse42` | tdoku wasm | wasm | api | 1.52 | 1.51 | 658,127 | 9.7% | 38 (33 p, 2.2 s) | 10 x 21 | count only | 0 |
-| 73 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.52 | 1.48 | 656,609 | 56% | 22 (17 p, 1.1 s) | 10 x 21 | count only | 118 (round 3) |
-| 74 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.53 | 1.52 | 651,678 | 4.8% | 30 (25 p, 1.2 s) | 10 x 15 | count only | 138 (round 5) |
-| 75 | `tdoku-avx2` | tdoku wasm | wasm | batch | 1.54 | 1.47 | 650,156 | 58% | 22 (15 p, 0.9 s) | 10 x 19 | count only | 1 |
-| 76 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.59 | 1.56 | 629,791 | 5.9% | 21 (2 p, 0.1 s) | 10 x 19 | grid + count | 118 (round 3) |
-| 77 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.63 | 1.60 | 612,557 | 4.4% | 24 (5 p, 0.3 s) | 10 x 17 | grid + count | 108 (round 2) |
-| 78 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.66 | 1.61 | 603,622 | 7.7% | 34 (17 p, 0.8 s) | 10 x 15 | grid + count | 128 (round 4) |
-| 79 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.67 | 1.66 | 597,848 | 5.5% | 24 (17 p, 0.9 s) | 10 x 15 | grid + count | 138 (round 5) |
-| 80 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.67 | 1.65 | 597,049 | 13% | 40 (29 p, 1.3 s) | 10 x 13 | grid + count | 88 |
-| 81 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.70 | 1.67 | 588,641 | 2.7% | 26 (21 p, 1.2 s) | 10 x 16 | grid + count | 98 (round 1) |
-| 82 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.73 | 1.70 | 576,951 | 8.6% | 23 (17 p, 0.9 s) | 10 x 15 | grid + count | 88 |
-| 83 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.74 | 1.68 | 576,341 | 61% | 28 (2 p, 0.1 s) | 10 x 15 | grid + count | 98 (round 1) |
-| 84 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.77 | 1.74 | 564,728 | 56% | 21 (2 p, 0.1 s) | 10 x 18 | grid + count | 118 (round 3) |
-| 85 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.78 | 1.75 | 561,854 | 17% | 29 (24 p, 1.3 s) | 10 x 14 | grid + count | 128 (round 4) |
-| 86 | `tdoku-avx2` | tdoku wasm | wasm | api | 1.82 | 1.63 | 548,274 | 61% | 28 (18 p, 1.0 s) | 10 x 16 | count only | 1 |
-| 87 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.87 | 1.84 | 534,581 | 15% | 28 (23 p, 1.2 s) | 10 x 14 | grid + count | 138 (round 5) |
-| 88 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.89 | 1.86 | 529,426 | 97% | 25 (9 p, 0.4 s) | 10 x 14 | grid + count | 108 (round 2) |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.79 | 2.75 | 358,190 | 4.9% | 22 (1 p, 0.0 s) | 10 x 11 | grid + count | 88 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.80 | 2.76 | 357,041 | 5.8% | 21 (11 p, 0.6 s) | 10 x 11 | grid + count | 98 (round 1) |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.81 | 2.74 | 356,463 | 9.2% | 27 (20 p, 1.2 s) | 10 x 11 | grid + count | 118 (round 3) |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.94 | 2.92 | 340,294 | 3.6% | 25 (17 p, 1.2 s) | 10 x 11 | grid + count | 138 (round 5) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.95 | 2.92 | 339,074 | 11% | 20 (1 p, 0.0 s) | 10 x 11 | grid + count | 128 (round 4) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.96 | 2.93 | 337,881 | 5.0% | 22 (1 p, 0.0 s) | 10 x 10 | grid + count | 108 (round 2) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.28 | 3.26 | 305,082 | 8.1% | 27 (4 p, 0.2 s) | 10 x 8 | grid + count | 98 (round 1) |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.33 | 3.27 | 300,230 | 17% | 24 (2 p, 0.1 s) | 10 x 8 | grid + count | 88 |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.50 | 3.45 | 285,345 | 8.0% | 23 (4 p, 0.2 s) | 10 x 8 | grid + count | 128 (round 4) |
-| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.52 | 3.42 | 284,371 | 15% | 21 (2 p, 0.1 s) | 10 x 9 | grid + count | 138 (round 5) |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.56 | 3.48 | 280,910 | 9.7% | 20 (2 p, 0.1 s) | 10 x 9 | grid + count | 108 (round 2) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,432,016 | 5.1% | 22 (17 p, 1.0 s) | 10 x 73 | grid + count | 160 (round 1) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,417,241 | 6.3% | 27 (22 p, 1.2 s) | 10 x 68 | grid + count | 180 (round 3) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.42 | 0.41 | 2,370,698 | 27% | 22 (1 p, 0.0 s) | 10 x 75 | grid + count | 200 (round 5) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.43 | 0.41 | 2,341,865 | 24% | 30 (13 p, 0.7 s) | 10 x 74 | grid + count | 150 |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.43 | 0.41 | 2,306,693 | 41% | 28 (22 p, 1.5 s) | 10 x 71 | grid + count | 170 (round 2) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.44 | 0.41 | 2,293,789 | 18% | 27 (15 p, 0.7 s) | 10 x 56 | grid + count | 190 (round 4) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.81 | 1,226,700 | 5.3% | 25 (20 p, 1.1 s) | 10 x 32 | grid + count | 150 |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.81 | 1,226,524 | 8.9% | 25 (20 p, 1.1 s) | 10 x 32 | grid + count | 190 (round 4) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.80 | 1,214,937 | 6.7% | 22 (13 p, 0.7 s) | 10 x 34 | grid + count | 160 (round 1) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 0.83 | 0.82 | 1,204,517 | 45% | 26 (15 p, 0.8 s) | 10 x 30 | grid + count | 180 (round 3) |
+| 11 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.85 | 0.85 | 1,176,075 | 1.3% | 22 (17 p, 1.0 s) | 10 x 35 | grid + count | 200 (round 5) |
+| 12 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.85 | 1,167,252 | 1.6% | 29 (24 p, 1.1 s) | 10 x 27 | grid + count | 180 (round 3) |
+| 13 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.86 | 1,157,324 | 2.7% | 28 (22 p, 1.5 s) | 10 x 36 | grid + count | 170 (round 2) |
+| 14 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.85 | 1,155,783 | 25% | 25 (20 p, 1.2 s) | 10 x 35 | grid + count | 160 (round 1) |
+| 15 | `rust-wasm-apex-simd` | ours | wasm | api | 0.87 | 0.83 | 1,153,716 | 63% | 43! (43 p, 3.1 s) | 10 x 34 | grid + count | 200 (round 5) |
+| 16 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.84 | 1,151,410 | 6.0% | 21 (1 p, 0.0 s) | 10 x 35 | grid + count | 150 |
+| 17 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.85 | 1,150,252 | 22% | 26 (21 p, 1.2 s) | 10 x 28 | grid + count | 190 (round 4) |
+| 18 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.86 | 1,136,162 | 6.6% | 23 (18 p, 1.0 s) | 10 x 32 | grid + count | 180 (round 3) |
+| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.88 | 1,131,593 | 3.7% | 24 (2 p, 0.0 s) | 10 x 31 | grid + count | 190 (round 4) |
+| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.89 | 0.87 | 1,128,350 | 3.1% | 31 (4 p, 0.1 s) | 10 x 23 | grid + count | 150 |
+| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.89 | 0.86 | 1,123,479 | 41% | 53 (47 p, 2.4 s) | 10 x 27 | grid + count | 170 (round 2) |
+| 22 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.89 | 0.89 | 1,120,876 | 30% | 22 (1 p, 0.0 s) | 10 x 33 | grid + count | 200 (round 5) |
+| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.89 | 0.89 | 1,117,934 | 29% | 32 (27 p, 1.6 s) | 10 x 33 | grid + count | 160 (round 1) |
+| 24 | `rust-wasm-apex-simd` | ours | wasm | api | 0.95 | 0.82 | 1,055,491 | 37% | 30 (17 p, 1.1 s) | 10 x 34 | grid + count | 170 (round 2) |
+| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.20 | 1.20 | 831,117 | 2.8% | 22 (12 p, 0.6 s) | 10 x 25 | grid + count | 150 |
+| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.20 | 824,063 | 6.7% | 26 (1 p, 0.0 s) | 10 x 25 | grid + count | 160 (round 1) |
+| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.23 | 1.22 | 813,873 | 1.7% | 29 (23 p, 1.2 s) | 10 x 22 | grid + count | 170 (round 2) |
+| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.24 | 1.22 | 805,867 | 9.8% | 21 (13 p, 0.7 s) | 10 x 25 | grid + count | 190 (round 4) |
+| 29 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.26 | 1.24 | 790,514 | 2.5% | 38 (33 p, 1.7 s) | 10 x 19 | grid + count | 180 (round 3) |
+| 30 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.27 | 1.20 | 789,079 | 46% | 23 (18 p, 1.0 s) | 10 x 25 | grid + count | 180 (round 3) |
+| 31 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.28 | 1.27 | 780,247 | 3.0% | 47 (42 p, 2.3 s) | 10 x 19 | grid + count | 170 (round 2) |
+| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.28 | 1.28 | 778,841 | 0.6% | 29 (24 p, 1.6 s) | 10 x 24 | count only | 170 (round 2) |
+| 33 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.29 | 1.28 | 777,179 | 0.5% | 32 (27 p, 1.9 s) | 10 x 22 | count only | 200 (round 5) |
+| 34 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.28 | 775,523 | 0.9% | 50! (47 p, 2.9 s) | 10 x 16 | grid + count | 200 (round 5) |
+| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.29 | 1.28 | 775,226 | 54% | 29 (24 p, 1.5 s) | 10 x 23 | count only | 150 |
+| 36 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.26 | 774,716 | 46% | 22 (2 p, 0.1 s) | 10 x 22 | grid + count | 150 |
+| 37 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.30 | 1.29 | 766,773 | 7.5% | 36 (31 p, 1.7 s) | 10 x 21 | grid + count | 150 |
+| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.31 | 1.28 | 764,752 | 8.4% | 25 (1 p, 0.0 s) | 10 x 22 | count only | 150 |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.31 | 1.29 | 762,598 | 22% | 33 (28 p, 1.7 s) | 10 x 22 | count only | 160 (round 1) |
+| 40 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.31 | 1.28 | 762,189 | 42% | 26 (21 p, 1.3 s) | 10 x 23 | count only | 180 (round 3) |
+| 41 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.32 | 1.29 | 760,123 | 27% | 24 (18 p, 1.0 s) | 10 x 13 | count only | 190 (round 4) |
+| 42 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.32 | 1.29 | 758,833 | 4.0% | 24 (2 p, 0.0 s) | 10 x 20 | grid + count | 160 (round 1) |
+| 43 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.32 | 1.30 | 757,771 | 17% | 39 (23 p, 0.8 s) | 10 x 11 | grid + count | 180 (round 3) |
+| 44 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.32 | 1.31 | 755,628 | 2.9% | 25 (17 p, 0.8 s) | 10 x 18 | grid + count | 190 (round 4) |
+| 45 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.33 | 1.32 | 753,701 | 1.7% | 31 (26 p, 1.4 s) | 10 x 21 | grid + count | 190 (round 4) |
+| 46 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.33 | 1.32 | 752,587 | 34% | 23 (23 p, 1.4 s) | 10 x 20 | count only | 200 (round 5) |
+| 47 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.33 | 1.28 | 751,209 | 37% | 30 (30 p, 1.7 s) | 10 x 20 | grid + count | 160 (round 1) |
+| 48 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.34 | 1.32 | 747,600 | 2.1% | 21 (13 p, 0.8 s) | 10 x 22 | count only | 180 (round 3) |
+| 49 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.34 | 1.34 | 744,948 | 11% | 34 (29 p, 1.5 s) | 10 x 20 | count only | 170 (round 2) |
+| 50 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.36 | 1.34 | 737,667 | 2.5% | 29 (24 p, 1.4 s) | 10 x 16 | count only | 190 (round 4) |
+| 51 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.37 | 1.31 | 731,669 | 51% | 33 (28 p, 1.9 s) | 10 x 23 | grid + count | 200 (round 5) |
+| 52 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.37 | 1.31 | 729,782 | 39% | 47! (47 p, 3.1 s) | 10 x 23 | grid + count | 170 (round 2) |
+| 53 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.38 | 1.20 | 725,032 | 121% | 29 (23 p, 1.6 s) | 10 x 25 | grid + count | 200 (round 5) |
+| 54 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.39 | 1.38 | 719,949 | 19% | 27 (22 p, 1.3 s) | 10 x 21 | grid + count | 150 |
+| 55 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.42 | 1.37 | 706,565 | 54% | 28 (23 p, 1.6 s) | 10 x 21 | grid + count | 190 (round 4) |
+| 56 | `tdoku-sse42` | tdoku wasm | wasm | batch | 1.42 | 1.33 | 702,880 | 26% | 23 (18 p, 1.2 s) | 10 x 23 | count only | 0 |
+| 57 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.43 | 1.35 | 701,300 | 28% | 24 (19 p, 1.2 s) | 10 x 23 | count only | 160 (round 1) |
+| 58 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.43 | 1.37 | 699,942 | 22% | 26 (21 p, 1.2 s) | 10 x 21 | grid + count | 180 (round 3) |
+| 59 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.44 | 1.41 | 694,875 | 11% | 22 (17 p, 1.0 s) | 10 x 21 | grid + count | 170 (round 2) |
+| 60 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.47 | 1.42 | 682,012 | 25% | 45 (40 p, 2.1 s) | 10 x 17 | count only | 180 (round 3) |
+| 61 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.49 | 1.48 | 671,141 | 3.0% | 34 (4 p, 0.2 s) | 10 x 12 | count only | 150 |
+| 62 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.51 | 1.51 | 662,017 | 1.0% | 19 (14 p, 0.9 s) | 10 x 21 | count only | 180 (round 3) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.51 | 1.51 | 660,202 | 1.6% | 26 (21 p, 1.3 s) | 10 x 20 | count only | 170 (round 2) |
+| 64 | `tdoku-sse42` | tdoku wasm | wasm | api | 1.52 | 1.51 | 658,127 | 9.7% | 38 (33 p, 2.2 s) | 10 x 21 | count only | 0 |
+| 65 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.53 | 1.51 | 653,702 | 33% | 32 (22 p, 1.1 s) | 10 x 15 | count only | 160 (round 1) |
+| 66 | `tdoku-avx2` | tdoku wasm | wasm | batch | 1.54 | 1.47 | 650,156 | 58% | 22 (15 p, 0.9 s) | 10 x 19 | count only | 1 |
+| 67 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.58 | 1.49 | 631,325 | 36% | 25 (9 p, 0.4 s) | 10 x 17 | count only | 160 (round 1) |
+| 68 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.60 | 1.52 | 625,748 | 13% | 23 (16 p, 0.9 s) | 10 x 17 | count only | 150 |
+| 69 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.61 | 1.38 | 622,924 | 43% | 27 (8 p, 0.4 s) | 10 x 15 | grid + count | 160 (round 1) |
+| 70 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.64 | 1.49 | 609,893 | 46% | 31 (26 p, 1.3 s) | 10 x 17 | count only | 170 (round 2) |
+| 71 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.64 | 1.60 | 608,519 | 3.4% | 25 (20 p, 1.2 s) | 10 x 18 | grid + count | 150 |
+| 72 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.67 | 1.65 | 597,431 | 19% | 23 (18 p, 1.0 s) | 10 x 15 | grid + count | 160 (round 1) |
+| 73 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.70 | 1.68 | 588,644 | 7.3% | 20 (15 p, 1.0 s) | 10 x 18 | grid + count | 200 (round 5) |
+| 74 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.70 | 1.67 | 586,988 | 40% | 21 (16 p, 1.0 s) | 10 x 18 | grid + count | 180 (round 3) |
+| 75 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.72 | 1.68 | 582,722 | 41% | 50! (46 p, 2.8 s) | 10 x 15 | grid + count | 190 (round 4) |
+| 76 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.78 | 1.75 | 561,010 | 37% | 50! (50 p, 3.1 s) | 10 x 16 | grid + count | 170 (round 2) |
+| 77 | `tdoku-avx2` | tdoku wasm | wasm | api | 1.82 | 1.63 | 548,274 | 61% | 28 (18 p, 1.0 s) | 10 x 16 | count only | 1 |
+| 78 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.84 | 1.78 | 543,267 | 20% | 30 (21 p, 1.1 s) | 10 x 14 | grid + count | 170 (round 2) |
+| 79 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.84 | 1.82 | 542,514 | 36% | 30 (25 p, 1.4 s) | 10 x 13 | grid + count | 190 (round 4) |
+| 80 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.85 | 1.84 | 539,421 | 6.4% | 25 (2 p, 0.1 s) | 10 x 14 | grid + count | 150 |
+| 81 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.88 | 1.82 | 530,906 | 26% | 38 (33 p, 1.9 s) | 10 x 14 | grid + count | 160 (round 1) |
+| 82 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.92 | 1.81 | 519,577 | 56% | 24 (24 p, 1.4 s) | 10 x 14 | grid + count | 180 (round 3) |
+| 83 | `tdoku-sse41` | tdoku wasm | wasm | api | 2.27 | 1.86 | 441,401 | 51% | 30 (1 p, 0.0 s) | 10 x 17 | count only | 190 (round 4) |
+| 84 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.33 | 1.48 | 429,646 | 65% | 18 (18 p, 1.2 s) | 10 x 13 | count only | 200 (round 5) |
+| 85 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.38 | 2.38 | 419,606 | 0.6% | 15 (0 p, 0.0 s) | 10 x 20 | count only | 190 (round 4) |
+| 86 | `tdoku-sse41` | tdoku wasm | wasm | api | 2.47 | 1.52 | 405,312 | 42% | 22 (0 p, 0.0 s) | 10 x 19 | count only | 200 (round 5) |
+| 87 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 2.58 | 1.95 | 388,080 | 30% | 42 (1 p, 0.0 s) | 10 x 14 | grid + count | 200 (round 5) |
+| 88 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 2.66 | 2.01 | 375,763 | 41% | 38 (2 p, 0.1 s) | 10 x 17 | grid + count | 200 (round 5) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.89 | 2.84 | 345,722 | 15% | 24 (7 p, 0.3 s) | 10 x 9 | grid + count | 150 |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.90 | 2.90 | 345,075 | 0.6% | 32 (17 p, 0.7 s) | 10 x 6 | grid + count | 190 (round 4) |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.98 | 2.89 | 335,366 | 68% | 20 (14 p, 0.9 s) | 10 x 11 | grid + count | 160 (round 1) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.99 | 2.93 | 334,181 | 15% | 26 (15 p, 1.2 s) | 10 x 11 | grid + count | 170 (round 2) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 2.99 | 2.94 | 333,940 | 2.9% | 23 (1 p, 0.0 s) | 10 x 11 | grid + count | 180 (round 3) |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.10 | 2.92 | 322,167 | 75% | 25 (25 p, 1.9 s) | 10 x 11 | grid + count | 200 (round 5) |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.48 | 3.38 | 287,414 | 5.4% | 22 (17 p, 1.1 s) | 10 x 9 | grid + count | 160 (round 1) |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.52 | 3.48 | 284,012 | 4.6% | 24 (15 p, 1.0 s) | 10 x 9 | grid + count | 180 (round 3) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.55 | 3.45 | 281,889 | 93% | 53 (48 p, 1.7 s) | 10 x 4 | grid + count | 150 |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.56 | 3.50 | 280,691 | 25% | 23 (8 p, 0.5 s) | 10 x 9 | grid + count | 170 (round 2) |
+| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.60 | 3.51 | 277,778 | 80% | 42! (40 p, 3.0 s) | 10 x 9 | grid + count | 200 (round 5) |
 | 100 | `tdoku-sse2` | tdoku wasm | wasm | batch | 3.60 | 3.57 | 277,564 | 33% | 20 (14 p, 0.9 s) | 10 x 9 | count only | 0 |
-| 101 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.70 | 3.60 | 270,057 | 35% | 21 (16 p, 1.0 s) | 10 x 9 | grid + count | 118 (round 3) |
-| 102 | `tdoku-sse2` | tdoku wasm | wasm | api | 3.77 | 3.74 | 265,193 | 2.8% | 21 (15 p, 1.0 s) | 10 x 9 | count only | 0 |
+| 101 | `tdoku-sse2` | tdoku wasm | wasm | api | 3.77 | 3.74 | 265,193 | 2.8% | 21 (15 p, 1.0 s) | 10 x 9 | count only | 0 |
+| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.14 | 3.56 | 241,455 | 56% | 36 (21 p, 0.8 s) | 10 x 4 | grid + count | 190 (round 4) |
 | 103 | `engine-js` | ours | js | api | 9.38 | 8.25 | 106,633 | 47% | 40 (40 p, 2.3 s) | 10 x 3 | grid + count | 148 |
 | 104 | `rustoku-wasm` | npm package | wasm | api | 12.1 | 10.6 | 82,483 | 27% | 35! (33 p, 2.5 s) | 10 x 3 | count only | 9 |
 | 105 | `sudokublitz` | npm package | js | api | 21.9 | 18.2 | 45,701 | 54% | 26 (18 p, 0.9 s) | 10 x 1 | grid + count | 9 |
@@ -726,7 +726,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 0.99 | 0.79 | 1,013,645 | 43% | 45 (33 p, 0.9 s) | 10 x 156 | grid + count | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 0.84 | 0.82 | 1,184,273 | 9.5% | 32 (20 p, 1.0 s) | 10 x 279 | grid + count | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.46 | 1.38 | 683,002 | 43% | 22 (2 p, 0.0 s) | 10 x 223 | count only | 49 |
 | 3 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.83 | 1.64 | 546,158 | 72% | 44! (44 p, 3.0 s) | 10 x 180 | grid + count | 49 |
 | 4 | `engine-js` | ours | js | api | 10.4 | 8.24 | 96,255 | 29% | 43 (27 p, 1.2 s) | 10 x 24 | grid + count | 49 |
@@ -735,96 +735,96 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.00 | 1.99 | 500,352 | 3.0% | 20 (13 p, 0.7 s) | 10 x 16 | grid | 89 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.08 | 2.01 | 480,192 | 40% | 25 (14 p, 0.7 s) | 10 x 12 | grid | 109 (round 2) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.10 | 2.08 | 476,777 | 1.9% | 26 (21 p, 1.3 s) | 10 x 15 | grid | 99 (round 1) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.11 | 2.03 | 474,338 | 16% | 25 (20 p, 1.3 s) | 10 x 16 | grid | 139 (round 5) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.15 | 2.09 | 465,631 | 129% | 35 (35 p, 1.7 s) | 10 x 10 | grid | 129 (round 4) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.27 | 2.10 | 440,741 | 50% | 27 (19 p, 1.2 s) | 10 x 16 | grid | 119 (round 3) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 2.44 | 2.41 | 410,256 | 5.4% | 20 (2 p, 0.1 s) | 10 x 13 | grid | 109 (round 2) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 2.45 | 2.39 | 408,719 | 10% | 22 (2 p, 0.1 s) | 10 x 12 | grid | 89 |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 2.54 | 2.52 | 393,454 | 2.8% | 27 (22 p, 1.3 s) | 10 x 11 | grid | 99 (round 1) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 2.56 | 2.52 | 390,069 | 28% | 25 (20 p, 1.2 s) | 10 x 12 | grid | 119 (round 3) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 2.57 | 2.44 | 388,580 | 14% | 45 (38 p, 1.9 s) | 10 x 9 | grid | 139 (round 5) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 2.73 | 2.64 | 365,965 | 48% | 19 (19 p, 1.3 s) | 10 x 10 | grid | 129 (round 4) |
-| 13 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.79 | 2.78 | 358,701 | 1.1% | 21 (1 p, 0.0 s) | 10 x 11 | grid | 89 |
-| 14 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.79 | 2.77 | 357,853 | 12% | 24 (18 p, 0.9 s) | 10 x 9 | grid | 99 (round 1) |
-| 15 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.80 | 2.76 | 357,542 | 6.1% | 24 (19 p, 1.2 s) | 10 x 12 | grid | 89 |
-| 16 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.92 | 2.89 | 343,026 | 8.2% | 20 (1 p, 0.0 s) | 10 x 11 | grid | 139 (round 5) |
-| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.93 | 2.89 | 340,795 | 8.4% | 20 (1 p, 0.0 s) | 10 x 11 | grid | 139 (round 5) |
-| 18 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.95 | 2.87 | 339,271 | 11% | 21 (1 p, 0.0 s) | 10 x 11 | grid | 99 (round 1) |
-| 19 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.95 | 2.90 | 338,813 | 33% | 20 (1 p, 0.0 s) | 10 x 11 | grid | 109 (round 2) |
-| 20 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.95 | 2.93 | 338,787 | 6.9% | 27 (22 p, 1.4 s) | 10 x 11 | grid | 119 (round 3) |
-| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.98 | 2.82 | 335,891 | 39% | 20 (14 p, 0.9 s) | 10 x 11 | grid | 109 (round 2) |
-| 22 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.01 | 2.97 | 332,613 | 15% | 21 (15 p, 0.9 s) | 10 x 10 | grid | 129 (round 4) |
-| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.03 | 2.94 | 330,360 | 15% | 25 (7 p, 0.4 s) | 10 x 10 | grid | 119 (round 3) |
-| 24 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.12 | 2.90 | 320,454 | 45% | 25 (20 p, 1.3 s) | 10 x 11 | grid | 129 (round 4) |
-| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.20 | 3.16 | 312,854 | 22% | 23 (1 p, 0.0 s) | 10 x 10 | grid | 99 (round 1) |
-| 26 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.20 | 3.16 | 312,025 | 3.2% | 20 (7 p, 0.4 s) | 10 x 10 | grid | 89 |
-| 27 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.22 | 3.18 | 310,728 | 6.1% | 30 (24 p, 1.5 s) | 10 x 10 | grid | 99 (round 1) |
-| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.23 | 3.12 | 309,993 | 6.1% | 24 (5 p, 0.3 s) | 10 x 10 | grid | 89 |
-| 29 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.24 | 3.17 | 308,642 | 3.6% | 20 (1 p, 0.0 s) | 10 x 10 | grid | 119 (round 3) |
-| 30 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.25 | 3.20 | 307,763 | 47% | 21 (16 p, 1.1 s) | 10 x 10 | grid | 89 |
-| 31 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.28 | 3.24 | 304,878 | 14% | 24 (19 p, 1.3 s) | 10 x 10 | grid | 139 (round 5) |
-| 32 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.30 | 3.27 | 302,725 | 11% | 21 (8 p, 0.5 s) | 10 x 9 | grid | 109 (round 2) |
-| 33 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.31 | 3.28 | 302,229 | 9.2% | 51! (51 p, 3.0 s) | 10 x 8 | grid | 129 (round 4) |
-| 34 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.32 | 3.28 | 301,591 | 3.9% | 19 (8 p, 0.5 s) | 10 x 10 | grid | 109 (round 2) |
-| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.37 | 3.34 | 296,479 | 2.2% | 44 (39 p, 1.7 s) | 10 x 6 | grid | 129 (round 4) |
-| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.39 | 3.36 | 295,167 | 7.8% | 27 (21 p, 1.3 s) | 10 x 9 | grid | 119 (round 3) |
-| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.42 | 3.39 | 292,376 | 37% | 41 (36 p, 2.4 s) | 10 x 10 | grid | 139 (round 5) |
-| 38 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.42 | 3.37 | 292,047 | 20% | 28 (19 p, 1.0 s) | 10 x 7 | grid | 119 (round 3) |
-| 39 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.43 | 3.21 | 291,928 | 43% | 19 (2 p, 0.1 s) | 10 x 10 | grid | 99 (round 1) |
-| 40 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.46 | 3.34 | 288,600 | 15% | 27 (21 p, 1.3 s) | 10 x 9 | grid | 109 (round 2) |
-| 41 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.52 | 3.40 | 284,028 | 14% | 22 (8 p, 0.5 s) | 10 x 8 | grid | 129 (round 4) |
-| 42 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.56 | 3.47 | 281,239 | 16% | 20 (2 p, 0.1 s) | 10 x 9 | grid | 89 |
-| 43 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.57 | 3.40 | 280,330 | 19% | 21 (2 p, 0.1 s) | 10 x 9 | grid | 139 (round 5) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.62 | 3.61 | 275,933 | 43% | 21 (16 p, 0.9 s) | 10 x 8 | grid | 99 (round 1) |
-| 45 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.67 | 3.59 | 272,541 | 4.3% | 31 (26 p, 1.7 s) | 10 x 9 | grid | 99 (round 1) |
-| 46 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.68 | 3.66 | 271,955 | 1.6% | 21 (16 p, 1.0 s) | 10 x 9 | grid | 89 |
-| 47 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.70 | 3.60 | 270,605 | 25% | 20 (1 p, 0.0 s) | 10 x 9 | grid | 139 (round 5) |
-| 48 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.71 | 3.65 | 269,283 | 5.5% | 39 (34 p, 1.9 s) | 10 x 7 | grid | 119 (round 3) |
-| 49 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.72 | 3.69 | 268,867 | 1.2% | 19 (10 p, 0.6 s) | 10 x 9 | grid | 119 (round 3) |
-| 50 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.74 | 3.69 | 267,499 | 19% | 29 (24 p, 1.6 s) | 10 x 9 | grid | 129 (round 4) |
-| 51 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.75 | 3.72 | 266,973 | 7.2% | 19 (13 p, 0.8 s) | 10 x 9 | grid | 109 (round 2) |
-| 52 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.75 | 3.72 | 266,489 | 5.2% | 36 (31 p, 2.1 s) | 10 x 9 | grid | 99 (round 1) |
-| 53 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.79 | 3.63 | 263,689 | 18% | 30 (25 p, 1.5 s) | 10 x 8 | grid | 139 (round 5) |
-| 54 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.81 | 3.75 | 262,478 | 7.4% | 21 (4 p, 0.2 s) | 10 x 8 | grid | 139 (round 5) |
-| 55 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.81 | 3.80 | 262,231 | 6.6% | 20 (10 p, 0.6 s) | 10 x 8 | grid | 109 (round 2) |
-| 56 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.84 | 3.81 | 260,692 | 8.1% | 20 (14 p, 0.8 s) | 10 x 8 | grid | 89 |
-| 57 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.84 | 3.83 | 260,078 | 42% | 21 (1 p, 0.0 s) | 10 x 8 | grid | 119 (round 3) |
-| 58 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.85 | 3.76 | 259,862 | 5.1% | 25 (16 p, 1.1 s) | 10 x 9 | grid | 109 (round 2) |
-| 59 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.88 | 3.87 | 257,421 | 11% | 38 (33 p, 2.0 s) | 10 x 8 | grid | 129 (round 4) |
-| 60 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.94 | 3.88 | 253,706 | 44% | 22 (9 p, 0.6 s) | 10 x 8 | grid | 119 (round 3) |
-| 61 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.95 | 3.90 | 253,445 | 4.4% | 20 (2 p, 0.1 s) | 10 x 8 | grid | 139 (round 5) |
-| 62 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.96 | 3.88 | 252,548 | 32% | 23 (2 p, 0.1 s) | 10 x 7 | grid | 99 (round 1) |
-| 63 | `tdoku-avx2` | tdoku wasm | wasm | batch | 4.01 | 3.96 | 249,173 | 46% | 35 (35 p, 2.5 s) | 10 x 8 | grid | 2 |
-| 64 | `tdoku-sse42` | tdoku wasm | wasm | batch | 4.03 | 3.90 | 248,081 | 7.6% | 31 (25 p, 1.6 s) | 10 x 8 | grid | 2 |
-| 65 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.12 | 4.05 | 242,764 | 43% | 22 (17 p, 1.1 s) | 10 x 8 | grid | 119 (round 3) |
-| 66 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.15 | 4.10 | 240,773 | 38% | 43! (38 p, 2.7 s) | 10 x 8 | grid | 129 (round 4) |
-| 67 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.15 | 4.09 | 240,746 | 3.2% | 22 (5 p, 0.3 s) | 10 x 7 | grid | 109 (round 2) |
-| 68 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.23 | 4.19 | 236,485 | 1.4% | 30 (24 p, 1.5 s) | 10 x 8 | grid | 89 |
-| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.23 | 4.21 | 236,377 | 0.8% | 37 (32 p, 2.0 s) | 10 x 7 | grid | 129 (round 4) |
-| 70 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.24 | 4.21 | 235,710 | 3.4% | 24 (11 p, 0.6 s) | 10 x 6 | grid | 99 (round 1) |
-| 71 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.29 | 4.12 | 233,041 | 25% | 27 (22 p, 1.5 s) | 10 x 8 | grid | 89 |
-| 72 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.35 | 4.28 | 229,893 | 33% | 19 (9 p, 0.6 s) | 10 x 8 | grid | 109 (round 2) |
-| 73 | `tdoku-sse42` | tdoku wasm | wasm | api | 4.39 | 4.24 | 227,550 | 18% | 27 (22 p, 1.4 s) | 10 x 7 | grid | 2 |
-| 74 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.47 | 4.10 | 223,482 | 16% | 22 (17 p, 1.0 s) | 10 x 7 | grid | 139 (round 5) |
-| 75 | `tdoku-avx2` | tdoku wasm | wasm | api | 5.05 | 4.41 | 197,894 | 25% | 27 (2 p, 0.1 s) | 10 x 7 | grid | 2 |
-| 76 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 5.40 | 4.90 | 185,328 | 39% | 24 (0 p, 0.0 s) | 10 x 6 | grid | 129 (round 4) |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.34 | 7.32 | 136,235 | 5.0% | 18 (1 p, 0.0 s) | 10 x 5 | grid | 89 |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.37 | 7.29 | 135,602 | 5.2% | 17 (11 p, 0.8 s) | 10 x 5 | grid | 99 (round 1) |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.67 | 7.49 | 130,437 | 5.2% | 20 (12 p, 0.7 s) | 10 x 4 | grid | 139 (round 5) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.74 | 7.58 | 129,282 | 2.9% | 24 (10 p, 0.6 s) | 10 x 4 | grid | 109 (round 2) |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.84 | 7.70 | 127,521 | 12% | 27 (21 p, 1.3 s) | 10 x 4 | grid | 119 (round 3) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 7.84 | 7.75 | 127,490 | 3.9% | 20 (3 p, 0.2 s) | 10 x 4 | grid | 99 (round 1) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.18 | 7.99 | 122,315 | 14% | 30 (25 p, 1.8 s) | 10 x 4 | grid | 89 |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.24 | 7.76 | 121,387 | 17% | 45! (45 p, 3.0 s) | 10 x 4 | grid | 129 (round 4) |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.34 | 8.16 | 119,864 | 5.8% | 19 (3 p, 0.2 s) | 10 x 4 | grid | 139 (round 5) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.50 | 8.38 | 117,705 | 73% | 23 (12 p, 0.7 s) | 10 x 3 | grid | 119 (round 3) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.60 | 8.46 | 116,285 | 16% | 24 (16 p, 0.8 s) | 10 x 3 | grid | 109 (round 2) |
-| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.82 | 8.40 | 113,387 | 17% | 42 (36 p, 1.4 s) | 10 x 2 | grid | 129 (round 4) |
-| 89 | `tdoku-sse2` | tdoku wasm | wasm | api | 11.7 | 10.9 | 85,236 | 14% | 17 (10 p, 0.8 s) | 10 x 3 | grid | 1 |
-| 90 | `tdoku-sse2` | tdoku wasm | wasm | batch | 12.5 | 10.6 | 79,771 | 26% | 18 (18 p, 1.3 s) | 10 x 3 | grid | 1 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.10 | 2.08 | 476,995 | 2.0% | 25 (20 p, 1.0 s) | 10 x 12 | grid | 151 |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.11 | 2.10 | 474,777 | 20% | 24 (18 p, 0.9 s) | 10 x 12 | grid | 181 (round 3) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.11 | 2.06 | 473,887 | 3.5% | 26 (21 p, 1.1 s) | 10 x 12 | grid | 161 (round 1) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.19 | 2.12 | 455,949 | 7.4% | 25 (2 p, 0.0 s) | 10 x 12 | grid | 191 (round 4) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.19 | 2.11 | 455,689 | 9.2% | 25 (20 p, 1.0 s) | 10 x 12 | grid | 201 (round 5) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 2.55 | 2.52 | 391,773 | 5.1% | 25 (20 p, 1.2 s) | 10 x 12 | grid | 161 (round 1) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.57 | 2.55 | 389,499 | 2.3% | 20 (2 p, 0.0 s) | 10 x 13 | grid | 171 (round 2) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 2.59 | 2.57 | 386,209 | 2.8% | 29 (21 p, 1.3 s) | 10 x 12 | grid | 151 |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 2.60 | 2.55 | 385,078 | 2.9% | 33 (17 p, 1.0 s) | 10 x 12 | grid | 191 (round 4) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 2.61 | 2.52 | 382,592 | 39% | 23 (4 p, 0.2 s) | 10 x 12 | grid | 181 (round 3) |
+| 11 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.91 | 2.90 | 343,441 | 1.6% | 21 (1 p, 0.0 s) | 10 x 11 | grid | 161 (round 1) |
+| 12 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.91 | 2.90 | 343,254 | 1.9% | 20 (8 p, 0.4 s) | 10 x 11 | grid | 181 (round 3) |
+| 13 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.92 | 2.89 | 342,973 | 8.9% | 20 (8 p, 0.5 s) | 10 x 11 | grid | 191 (round 4) |
+| 14 | `rust-wasm-apex-simd` | ours | wasm | api | 2.92 | 2.58 | 341,978 | 52% | 46! (46 p, 3.1 s) | 10 x 12 | grid | 201 (round 5) |
+| 15 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.95 | 2.93 | 339,379 | 30% | 26 (7 p, 0.4 s) | 10 x 8 | grid | 201 (round 5) |
+| 16 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.95 | 2.93 | 338,449 | 30% | 20 (1 p, 0.0 s) | 10 x 11 | grid | 161 (round 1) |
+| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.96 | 2.87 | 338,071 | 24% | 20 (5 p, 0.3 s) | 10 x 11 | grid | 151 |
+| 18 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.97 | 2.95 | 336,456 | 23% | 20 (12 p, 0.7 s) | 10 x 11 | grid | 171 (round 2) |
+| 19 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.97 | 2.92 | 336,250 | 30% | 22 (16 p, 1.0 s) | 10 x 11 | grid | 171 (round 2) |
+| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.01 | 2.94 | 332,364 | 33% | 30 (25 p, 1.6 s) | 10 x 11 | grid | 181 (round 3) |
+| 21 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.10 | 2.91 | 323,054 | 36% | 20 (10 p, 0.6 s) | 10 x 11 | grid | 151 |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.16 | 3.09 | 316,221 | 5.4% | 23 (5 p, 0.3 s) | 10 x 8 | grid | 161 (round 1) |
+| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.16 | 2.96 | 316,171 | 23% | 20 (1 p, 0.0 s) | 10 x 11 | grid | 191 (round 4) |
+| 24 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.22 | 2.91 | 311,020 | 26% | 27 (18 p, 1.2 s) | 10 x 11 | grid | 201 (round 5) |
+| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.27 | 3.25 | 306,030 | 23% | 24 (16 p, 0.8 s) | 10 x 8 | grid | 191 (round 4) |
+| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.27 | 3.26 | 305,402 | 35% | 19 (10 p, 0.6 s) | 10 x 10 | grid | 201 (round 5) |
+| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.33 | 3.26 | 300,515 | 19% | 24 (18 p, 1.2 s) | 10 x 10 | grid | 181 (round 3) |
+| 28 | `rust-wasm-apex-simd` | ours | wasm | api | 3.34 | 3.28 | 299,576 | 17% | 23 (2 p, 0.1 s) | 10 x 9 | grid | 171 (round 2) |
+| 29 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.36 | 3.24 | 297,885 | 7.8% | 19 (11 p, 0.7 s) | 10 x 10 | grid | 151 |
+| 30 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.37 | 3.26 | 296,907 | 19% | 21 (2 p, 0.1 s) | 10 x 9 | grid | 161 (round 1) |
+| 31 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.40 | 3.34 | 294,154 | 3.1% | 32 (27 p, 1.7 s) | 10 x 9 | grid | 161 (round 1) |
+| 32 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.40 | 3.34 | 293,848 | 41% | 19 (2 p, 0.1 s) | 10 x 10 | grid | 181 (round 3) |
+| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.41 | 3.32 | 293,067 | 20% | 23 (15 p, 0.8 s) | 10 x 8 | grid | 151 |
+| 34 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.42 | 3.38 | 291,971 | 12% | 33 (25 p, 1.1 s) | 10 x 6 | grid | 171 (round 2) |
+| 35 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.45 | 3.38 | 290,206 | 28% | 23 (18 p, 1.2 s) | 10 x 9 | grid | 191 (round 4) |
+| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.45 | 3.34 | 289,776 | 45% | 28 (23 p, 1.3 s) | 10 x 8 | grid | 151 |
+| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.46 | 3.38 | 288,739 | 25% | 41 (35 p, 2.4 s) | 10 x 9 | grid | 201 (round 5) |
+| 38 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.48 | 3.41 | 287,408 | 8.8% | 28 (22 p, 1.2 s) | 10 x 8 | grid | 181 (round 3) |
+| 39 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.48 | 3.33 | 287,099 | 34% | 21 (2 p, 0.1 s) | 10 x 10 | grid | 191 (round 4) |
+| 40 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.51 | 3.41 | 285,154 | 31% | 23 (2 p, 0.1 s) | 10 x 8 | grid | 171 (round 2) |
+| 41 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.59 | 3.31 | 278,346 | 23% | 24 (5 p, 0.2 s) | 10 x 8 | grid | 171 (round 2) |
+| 42 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.69 | 3.68 | 270,789 | 22% | 26 (21 p, 1.1 s) | 10 x 6 | grid | 191 (round 4) |
+| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.71 | 3.69 | 269,815 | 1.7% | 22 (15 p, 1.0 s) | 10 x 9 | grid | 181 (round 3) |
+| 44 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.73 | 3.71 | 268,416 | 0.5% | 20 (1 p, 0.0 s) | 10 x 9 | grid | 161 (round 1) |
+| 45 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.74 | 3.72 | 267,390 | 10.0% | 31 (23 p, 1.6 s) | 10 x 9 | grid | 151 |
+| 46 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.77 | 3.65 | 265,066 | 7.1% | 32 (27 p, 1.9 s) | 10 x 9 | grid | 151 |
+| 47 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.82 | 3.72 | 261,952 | 41% | 45! (43 p, 2.9 s) | 10 x 8 | grid | 201 (round 5) |
+| 48 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.83 | 3.81 | 261,193 | 50% | 34 (34 p, 2.5 s) | 10 x 8 | grid | 201 (round 5) |
+| 49 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.84 | 3.70 | 260,718 | 30% | 19 (8 p, 0.5 s) | 10 x 9 | grid | 171 (round 2) |
+| 50 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.84 | 3.82 | 260,491 | 7.3% | 21 (1 p, 0.0 s) | 10 x 8 | grid | 161 (round 1) |
+| 51 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.97 | 3.69 | 251,951 | 46% | 19 (2 p, 0.1 s) | 10 x 9 | grid | 161 (round 1) |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | batch | 4.00 | 3.85 | 249,776 | 52% | 47! (43 p, 2.8 s) | 10 x 8 | grid | 181 (round 3) |
+| 53 | `tdoku-sse41` | tdoku wasm | wasm | batch | 4.01 | 3.85 | 249,532 | 39% | 24 (19 p, 1.2 s) | 10 x 8 | grid | 151 |
+| 54 | `tdoku-avx2` | tdoku wasm | wasm | batch | 4.01 | 3.96 | 249,173 | 46% | 35 (35 p, 2.5 s) | 10 x 8 | grid | 2 |
+| 55 | `tdoku-sse42` | tdoku wasm | wasm | batch | 4.03 | 3.90 | 248,081 | 7.6% | 31 (25 p, 1.6 s) | 10 x 8 | grid | 2 |
+| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.04 | 3.75 | 247,353 | 105% | 43! (43 p, 3.0 s) | 10 x 8 | grid | 191 (round 4) |
+| 57 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.11 | 4.01 | 243,203 | 4.5% | 27 (3 p, 0.2 s) | 10 x 7 | grid | 181 (round 3) |
+| 58 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.12 | 3.64 | 242,473 | 43% | 20 (1 p, 0.0 s) | 10 x 9 | grid | 181 (round 3) |
+| 59 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.15 | 4.09 | 240,976 | 33% | 23 (18 p, 1.1 s) | 10 x 6 | grid | 191 (round 4) |
+| 60 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.18 | 4.13 | 239,503 | 3.6% | 20 (15 p, 1.1 s) | 10 x 8 | grid | 161 (round 1) |
+| 61 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.27 | 4.25 | 234,201 | 1.1% | 19 (8 p, 0.5 s) | 10 x 8 | grid | 161 (round 1) |
+| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.28 | 3.48 | 233,382 | 34% | 39 (33 p, 1.8 s) | 10 x 7 | grid | 201 (round 5) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.29 | 4.24 | 232,846 | 8.0% | 28 (22 p, 1.5 s) | 10 x 8 | grid | 191 (round 4) |
+| 64 | `tdoku-sse41` | tdoku wasm | wasm | batch | 4.32 | 3.82 | 231,540 | 28% | 37 (32 p, 2.3 s) | 10 x 8 | grid | 191 (round 4) |
+| 65 | `tdoku-sse42` | tdoku wasm | wasm | api | 4.39 | 4.24 | 227,550 | 18% | 27 (22 p, 1.4 s) | 10 x 7 | grid | 2 |
+| 66 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.40 | 4.27 | 227,128 | 47% | 32 (21 p, 1.4 s) | 10 x 8 | grid | 151 |
+| 67 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.43 | 4.28 | 225,702 | 50% | 22 (22 p, 1.5 s) | 10 x 6 | grid | 201 (round 5) |
+| 68 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.50 | 4.46 | 221,976 | 30% | 25 (10 p, 0.6 s) | 10 x 5 | grid | 171 (round 2) |
+| 69 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.69 | 4.10 | 213,184 | 46% | 30 (23 p, 1.5 s) | 10 x 8 | grid | 151 |
+| 70 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 4.69 | 3.77 | 213,056 | 39% | 21 (21 p, 1.5 s) | 10 x 8 | grid | 201 (round 5) |
+| 71 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.75 | 4.31 | 210,388 | 43% | 24 (19 p, 1.3 s) | 10 x 8 | grid | 181 (round 3) |
+| 72 | `tdoku-sse41` | tdoku wasm | wasm | batch | 4.88 | 3.99 | 204,813 | 34% | 30 (14 p, 0.8 s) | 10 x 7 | grid | 171 (round 2) |
+| 73 | `tdoku-avx2` | tdoku wasm | wasm | api | 5.05 | 4.41 | 197,894 | 25% | 27 (2 p, 0.1 s) | 10 x 7 | grid | 2 |
+| 74 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 5.34 | 4.09 | 187,161 | 25% | 23 (2 p, 0.1 s) | 10 x 5 | grid | 171 (round 2) |
+| 75 | `tdoku-ssse3` | tdoku wasm | wasm | api | 5.46 | 4.31 | 183,239 | 44% | 18 (8 p, 0.6 s) | 10 x 8 | grid | 201 (round 5) |
+| 76 | `tdoku-ssse3` | tdoku wasm | wasm | api | 6.19 | 4.17 | 161,437 | 34% | 29 (1 p, 0.0 s) | 10 x 4 | grid | 171 (round 2) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.52 | 7.34 | 132,939 | 4.4% | 18 (10 p, 0.7 s) | 10 x 5 | grid | 161 (round 1) |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.66 | 7.50 | 130,602 | 53% | 21 (2 p, 0.1 s) | 10 x 4 | grid | 151 |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.79 | 7.74 | 128,452 | 3.6% | 22 (17 p, 1.1 s) | 10 x 4 | grid | 181 (round 3) |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.89 | 7.72 | 126,713 | 15% | 28 (23 p, 1.7 s) | 10 x 4 | grid | 191 (round 4) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.41 | 8.32 | 118,844 | 43% | 18 (13 p, 0.9 s) | 10 x 4 | grid | 161 (round 1) |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.43 | 8.40 | 118,671 | 37% | 33 (22 p, 1.3 s) | 10 x 3 | grid | 191 (round 4) |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.88 | 8.40 | 112,671 | 56% | 30 (23 p, 1.2 s) | 10 x 3 | grid | 181 (round 3) |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.88 | 8.25 | 112,589 | 38% | 19 (10 p, 0.8 s) | 10 x 4 | grid | 151 |
+| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 11.0 | 7.76 | 90,935 | 46% | 58 (52 p, 2.3 s) | 10 x 2 | grid | 201 (round 5) |
+| 86 | `tdoku-sse2` | tdoku wasm | wasm | api | 11.7 | 10.9 | 85,236 | 14% | 17 (10 p, 0.8 s) | 10 x 3 | grid | 1 |
+| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 12.3 | 8.90 | 81,450 | 45% | 27 (27 p, 1.7 s) | 10 x 3 | grid | 171 (round 2) |
+| 88 | `tdoku-sse2` | tdoku wasm | wasm | batch | 12.5 | 10.6 | 79,771 | 26% | 18 (18 p, 1.3 s) | 10 x 3 | grid | 1 |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 13.3 | 13.1 | 75,422 | 13% | 22 (17 p, 1.1 s) | 10 x 3 | grid | 171 (round 2) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 14.3 | 13.7 | 70,148 | 6.8% | 34 (3 p, 0.3 s) | 10 x 2 | grid | 201 (round 5) |
 | 91 | `engine-js` | ours | js | api | 20.4 | 16.0 | 48,924 | 43% | 29 (0 p, 0.1 s) | 10 x 2 | grid | 148 |
 | 92 | `algorithm-ts-sudoku` | npm package | js | package types | 103 | 83.8 | 9,726 | 22% | 14! (0 p, 0.2 s) | 10 x 1 | grid | 11 |
 | 93 | `sudoku-dlx` | npm package | js | package types | 104 | 101 | 9,636 | 6.9% | 15! (0 p, 0.2 s) | 10 x 1 | grid | 11 |
@@ -858,7 +858,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 2.51 | 2.38 | 399,115 | 42% | 46! (43 p, 2.9 s) | 10 x 124 | grid | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 2.44 | 2.34 | 409,889 | 17% | 44 (39 p, 1.4 s) | 10 x 63 | grid | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 6.26 | 3.89 | 159,871 | 38% | 23 (18 p, 1.2 s) | 10 x 57 | grid | 49 |
 | 3 | `engine-js` | ours | js | api | 23.4 | 15.9 | 42,774 | 33% | 47! (0 p, 0.0 s) | 10 x 19 | grid | 49 |
 | 4 | `cedwards036-sudoku-solver` | npm package | js | package types | 1358 | 1251 | 736 | 16% | 10! (2 p, 0.9 s) | 10 x 1 | grid | 14 |
@@ -881,106 +881,106 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.14 | 2.10 | 467,680 | 6.0% | 22 (2 p, 0.0 s) | 10 x 14 | grid + count | 90 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.22 | 2.10 | 449,708 | 9.0% | 20 (2 p, 0.0 s) | 10 x 15 | grid + count | 100 (round 1) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.23 | 2.20 | 448,959 | 1.6% | 30 (25 p, 1.1 s) | 10 x 10 | grid + count | 140 (round 5) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.28 | 2.22 | 437,746 | 16% | 38 (28 p, 1.3 s) | 10 x 11 | grid + count | 120 (round 3) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.35 | 2.20 | 426,026 | 18% | 36 (28 p, 1.4 s) | 10 x 11 | grid + count | 110 (round 2) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.38 | 2.23 | 420,426 | 27% | 26 (16 p, 0.8 s) | 10 x 12 | grid + count | 130 (round 4) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 2.59 | 2.56 | 386,828 | 9.7% | 35 (30 p, 1.6 s) | 10 x 10 | grid + count | 120 (round 3) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 2.64 | 2.62 | 378,400 | 3.4% | 24 (2 p, 0.1 s) | 10 x 12 | grid + count | 110 (round 2) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 2.65 | 2.62 | 376,944 | 57% | 33 (6 p, 0.4 s) | 10 x 12 | grid + count | 90 |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 2.66 | 2.62 | 375,293 | 33% | 28 (2 p, 0.1 s) | 10 x 12 | grid + count | 100 (round 1) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 2.71 | 2.59 | 368,626 | 40% | 24 (17 p, 0.9 s) | 10 x 9 | grid + count | 130 (round 4) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 2.83 | 2.71 | 353,925 | 22% | 21 (5 p, 0.3 s) | 10 x 11 | grid + count | 140 (round 5) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.33 | 3.32 | 300,667 | 1.4% | 24 (2 p, 0.1 s) | 10 x 8 | grid + count | 140 (round 5) |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.33 | 3.28 | 300,053 | 13% | 20 (1 p, 0.0 s) | 10 x 10 | grid + count | 120 (round 3) |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.34 | 3.16 | 299,188 | 21% | 21 (1 p, 0.0 s) | 10 x 10 | grid + count | 90 |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.35 | 3.32 | 298,842 | 12% | 19 (9 p, 0.6 s) | 10 x 10 | grid + count | 100 (round 1) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.35 | 3.32 | 298,706 | 6.4% | 21 (14 p, 0.8 s) | 10 x 9 | grid + count | 130 (round 4) |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.37 | 3.30 | 297,022 | 7.7% | 29 (19 p, 1.2 s) | 10 x 10 | grid + count | 110 (round 2) |
-| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.43 | 3.41 | 291,581 | 13% | 21 (1 p, 0.0 s) | 10 x 9 | grid + count | 100 (round 1) |
-| 20 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.49 | 3.37 | 286,727 | 29% | 21 (1 p, 0.0 s) | 10 x 9 | grid + count | 100 (round 1) |
-| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.50 | 3.47 | 285,850 | 2.4% | 21 (1 p, 0.0 s) | 10 x 9 | grid + count | 90 |
-| 22 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.52 | 3.42 | 284,169 | 3.6% | 20 (11 p, 0.7 s) | 10 x 9 | grid + count | 120 (round 3) |
-| 23 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.54 | 3.47 | 282,663 | 2.3% | 20 (1 p, 0.0 s) | 10 x 9 | grid + count | 110 (round 2) |
-| 24 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.55 | 3.46 | 282,000 | 6.3% | 26 (14 p, 0.8 s) | 10 x 8 | grid + count | 90 |
-| 25 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.55 | 3.55 | 281,624 | 0.8% | 19 (13 p, 0.8 s) | 10 x 9 | grid + count | 140 (round 5) |
-| 26 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.57 | 3.56 | 279,992 | 9.4% | 29 (24 p, 1.5 s) | 10 x 9 | grid + count | 140 (round 5) |
-| 27 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.58 | 3.54 | 279,384 | 3.3% | 24 (12 p, 0.7 s) | 10 x 9 | grid + count | 130 (round 4) |
-| 28 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.58 | 3.48 | 279,016 | 5.6% | 20 (12 p, 0.7 s) | 10 x 9 | grid + count | 120 (round 3) |
-| 29 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.61 | 3.56 | 277,051 | 22% | 31 (25 p, 1.6 s) | 10 x 9 | grid + count | 130 (round 4) |
-| 30 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.65 | 3.60 | 274,223 | 24% | 22 (11 p, 0.6 s) | 10 x 9 | grid + count | 110 (round 2) |
-| 31 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.71 | 3.66 | 269,219 | 2.5% | 19 (10 p, 0.6 s) | 10 x 9 | count only | 110 (round 2) |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.72 | 3.69 | 268,647 | 1.7% | 19 (12 p, 0.7 s) | 10 x 9 | count only | 100 (round 1) |
-| 33 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.72 | 3.65 | 268,637 | 11% | 22 (2 p, 0.1 s) | 10 x 8 | grid + count | 90 |
-| 34 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.72 | 3.61 | 268,516 | 3.7% | 34 (29 p, 1.3 s) | 10 x 6 | count only | 90 |
-| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.73 | 3.71 | 268,097 | 10% | 20 (1 p, 0.0 s) | 10 x 9 | count only | 140 (round 5) |
-| 36 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.79 | 3.74 | 264,036 | 4.0% | 31 (2 p, 0.1 s) | 10 x 9 | grid + count | 100 (round 1) |
-| 37 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.83 | 3.77 | 261,385 | 2.0% | 21 (0 p, 0.0 s) | 10 x 8 | grid + count | 120 (round 3) |
-| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.83 | 3.80 | 261,045 | 6.9% | 33 (22 p, 0.9 s) | 10 x 5 | count only | 140 (round 5) |
-| 39 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.84 | 3.71 | 260,639 | 14% | 22 (17 p, 1.0 s) | 10 x 8 | grid + count | 100 (round 1) |
-| 40 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.84 | 3.77 | 260,184 | 5.0% | 21 (1 p, 0.0 s) | 10 x 8 | count only | 120 (round 3) |
-| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.85 | 3.79 | 259,962 | 8.4% | 21 (1 p, 0.0 s) | 10 x 8 | count only | 90 |
-| 42 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.86 | 3.79 | 258,858 | 7.5% | 21 (2 p, 0.1 s) | 10 x 8 | count only | 100 (round 1) |
-| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.87 | 3.73 | 258,680 | 9.1% | 21 (5 p, 0.3 s) | 10 x 8 | count only | 130 (round 4) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.87 | 3.85 | 258,586 | 12% | 30 (24 p, 1.5 s) | 10 x 8 | count only | 110 (round 2) |
-| 45 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.87 | 3.80 | 258,555 | 14% | 23 (2 p, 0.1 s) | 10 x 8 | grid + count | 110 (round 2) |
-| 46 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.87 | 3.81 | 258,407 | 7.0% | 25 (17 p, 1.2 s) | 10 x 9 | grid + count | 120 (round 3) |
-| 47 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.88 | 3.81 | 257,428 | 2.6% | 22 (17 p, 1.2 s) | 10 x 9 | count only | 140 (round 5) |
-| 48 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.89 | 3.82 | 257,152 | 12% | 42! (38 p, 2.8 s) | 10 x 8 | grid + count | 140 (round 5) |
-| 49 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.90 | 3.88 | 256,482 | 3.6% | 21 (2 p, 0.1 s) | 10 x 8 | count only | 100 (round 1) |
-| 50 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.91 | 3.89 | 255,663 | 13% | 28 (22 p, 1.4 s) | 10 x 8 | count only | 110 (round 2) |
-| 51 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.92 | 3.88 | 255,156 | 3.2% | 21 (10 p, 0.6 s) | 10 x 9 | count only | 100 (round 1) |
-| 52 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.92 | 3.91 | 255,102 | 4.3% | 21 (4 p, 0.2 s) | 10 x 8 | grid + count | 140 (round 5) |
-| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.92 | 3.91 | 254,939 | 0.8% | 21 (1 p, 0.0 s) | 10 x 8 | grid + count | 90 |
-| 54 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.93 | 3.89 | 254,723 | 54% | 26 (21 p, 1.1 s) | 10 x 6 | count only | 130 (round 4) |
-| 55 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.94 | 3.81 | 253,898 | 29% | 34 (15 p, 0.9 s) | 10 x 8 | grid + count | 130 (round 4) |
-| 56 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.95 | 3.84 | 253,275 | 8.5% | 21 (2 p, 0.1 s) | 10 x 8 | grid + count | 100 (round 1) |
-| 57 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.98 | 3.90 | 251,434 | 30% | 33 (28 p, 1.9 s) | 10 x 8 | count only | 90 |
-| 58 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.99 | 3.96 | 250,836 | 1.8% | 19 (2 p, 0.1 s) | 10 x 9 | count only | 90 |
-| 59 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 4.00 | 3.92 | 250,235 | 5.4% | 21 (6 p, 0.4 s) | 10 x 8 | grid + count | 110 (round 2) |
-| 60 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.00 | 3.97 | 250,166 | 11% | 20 (2 p, 0.1 s) | 10 x 8 | grid + count | 130 (round 4) |
-| 61 | `tdoku-sse42` | tdoku wasm | wasm | api | 4.00 | 3.99 | 249,961 | 2.9% | 43 (38 p, 2.1 s) | 10 x 6 | count only | 2 |
-| 62 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.00 | 3.97 | 249,727 | 3.8% | 44 (39 p, 1.9 s) | 10 x 6 | grid + count | 120 (round 3) |
-| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.02 | 3.99 | 248,944 | 1.3% | 27 (22 p, 1.3 s) | 10 x 7 | count only | 140 (round 5) |
-| 64 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.02 | 3.99 | 248,814 | 15% | 20 (10 p, 0.6 s) | 10 x 8 | count only | 130 (round 4) |
-| 65 | `tdoku-sse41` | tdoku wasm | wasm | batch | 4.02 | 3.84 | 248,573 | 15% | 31 (26 p, 1.6 s) | 10 x 8 | count only | 130 (round 4) |
-| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.03 | 3.93 | 248,438 | 19% | 26 (8 p, 0.5 s) | 10 x 8 | grid + count | 90 |
-| 67 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.03 | 3.99 | 248,128 | 40% | 31 (26 p, 1.5 s) | 10 x 7 | count only | 110 (round 2) |
-| 68 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 4.04 | 3.74 | 247,627 | 15% | 19 (1 p, 0.0 s) | 10 x 9 | count only | 120 (round 3) |
-| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.04 | 4.01 | 247,538 | 15% | 37 (31 p, 1.6 s) | 10 x 6 | grid + count | 140 (round 5) |
-| 70 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.05 | 3.98 | 246,714 | 10% | 20 (2 p, 0.1 s) | 10 x 8 | count only | 120 (round 3) |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.06 | 4.00 | 246,381 | 2.5% | 20 (2 p, 0.1 s) | 10 x 8 | grid + count | 90 |
-| 72 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.08 | 3.91 | 245,123 | 31% | 34 (29 p, 1.4 s) | 10 x 6 | count only | 120 (round 3) |
-| 73 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.10 | 4.08 | 244,070 | 7.0% | 18 (13 p, 0.9 s) | 10 x 8 | grid + count | 140 (round 5) |
-| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.10 | 4.05 | 244,005 | 45% | 23 (2 p, 0.1 s) | 10 x 8 | grid + count | 100 (round 1) |
-| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.13 | 4.09 | 242,339 | 5.6% | 25 (5 p, 0.2 s) | 10 x 6 | grid + count | 130 (round 4) |
-| 76 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.16 | 3.93 | 240,367 | 13% | 20 (2 p, 0.1 s) | 10 x 8 | grid + count | 110 (round 2) |
-| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.17 | 4.07 | 239,817 | 19% | 19 (12 p, 0.8 s) | 10 x 8 | grid + count | 120 (round 3) |
-| 78 | `tdoku-avx2` | tdoku wasm | wasm | batch | 4.20 | 4.07 | 237,883 | 57% | 19 (13 p, 0.9 s) | 10 x 8 | count only | 2 |
-| 79 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.21 | 4.07 | 237,283 | 41% | 33 (23 p, 1.2 s) | 10 x 6 | grid + count | 110 (round 2) |
-| 80 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 4.23 | 3.90 | 236,154 | 21% | 21 (16 p, 1.1 s) | 10 x 8 | grid + count | 130 (round 4) |
-| 81 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.25 | 4.10 | 235,314 | 6.5% | 22 (2 p, 0.1 s) | 10 x 7 | grid + count | 120 (round 3) |
-| 82 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.29 | 4.11 | 233,262 | 6.3% | 28 (21 p, 1.4 s) | 10 x 8 | grid + count | 130 (round 4) |
-| 83 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.30 | 4.23 | 232,344 | 30% | 26 (21 p, 1.1 s) | 10 x 6 | grid + count | 90 |
-| 84 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.31 | 4.25 | 232,052 | 2.1% | 19 (2 p, 0.1 s) | 10 x 8 | grid + count | 110 (round 2) |
-| 85 | `tdoku-avx2` | tdoku wasm | wasm | api | 4.32 | 4.25 | 231,373 | 21% | 41! (41 p, 3.1 s) | 10 x 8 | count only | 2 |
-| 86 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.38 | 4.27 | 228,465 | 48% | 19 (2 p, 0.1 s) | 10 x 8 | grid + count | 100 (round 1) |
-| 87 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.45 | 4.33 | 224,485 | 9.9% | 30 (22 p, 1.4 s) | 10 x 7 | grid + count | 140 (round 5) |
-| 88 | `tdoku-sse42` | tdoku wasm | wasm | batch | 5.00 | 3.84 | 199,819 | 37% | 17 (17 p, 1.2 s) | 10 x 8 | count only | 2 |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.70 | 7.64 | 129,949 | 10.0% | 20 (10 p, 0.6 s) | 10 x 4 | grid + count | 120 (round 3) |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.80 | 7.66 | 128,257 | 19% | 38 (33 p, 2.0 s) | 10 x 4 | grid + count | 90 |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.80 | 7.69 | 128,169 | 3.0% | 19 (5 p, 0.3 s) | 10 x 4 | grid + count | 110 (round 2) |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.91 | 7.83 | 126,382 | 14% | 19 (12 p, 0.8 s) | 10 x 4 | grid + count | 130 (round 4) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.98 | 7.83 | 125,279 | 36% | 20 (15 p, 1.0 s) | 10 x 4 | grid + count | 100 (round 1) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.03 | 7.99 | 124,460 | 3.2% | 19 (10 p, 0.6 s) | 10 x 4 | grid + count | 140 (round 5) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.30 | 8.11 | 120,530 | 8.4% | 29 (24 p, 1.4 s) | 10 x 3 | grid + count | 90 |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.41 | 8.34 | 118,875 | 3.4% | 18 (4 p, 0.3 s) | 10 x 4 | grid + count | 100 (round 1) |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.58 | 8.24 | 116,578 | 21% | 23 (14 p, 0.8 s) | 10 x 3 | grid + count | 120 (round 3) |
-| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.62 | 8.44 | 115,988 | 74% | 19 (3 p, 0.2 s) | 10 x 4 | grid + count | 140 (round 5) |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.66 | 8.58 | 115,462 | 19% | 24 (10 p, 0.6 s) | 10 x 3 | grid + count | 110 (round 2) |
-| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.75 | 8.66 | 114,329 | 3.2% | 22 (13 p, 0.8 s) | 10 x 3 | grid + count | 130 (round 4) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.25 | 2.24 | 444,609 | 6.9% | 24 (2 p, 0.0 s) | 10 x 12 | grid + count | 202 (round 5) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.27 | 2.26 | 441,466 | 1.7% | 21 (2 p, 0.0 s) | 10 x 14 | grid + count | 162 (round 1) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.27 | 2.24 | 441,084 | 2.7% | 28 (23 p, 1.4 s) | 10 x 14 | grid + count | 172 (round 2) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.27 | 2.24 | 440,751 | 5.2% | 23 (15 p, 0.8 s) | 10 x 12 | grid + count | 152 |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.28 | 2.25 | 439,371 | 5.5% | 44! (41 p, 2.9 s) | 10 x 14 | grid + count | 192 (round 4) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.32 | 2.22 | 431,344 | 27% | 24 (18 p, 1.0 s) | 10 x 12 | grid + count | 182 (round 3) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 2.68 | 2.64 | 372,478 | 2.4% | 31 (26 p, 1.3 s) | 10 x 9 | grid + count | 162 (round 1) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 2.72 | 2.68 | 368,262 | 9.0% | 21 (12 p, 0.7 s) | 10 x 11 | grid + count | 152 |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 2.73 | 2.69 | 365,854 | 16% | 31 (24 p, 1.2 s) | 10 x 9 | grid + count | 202 (round 5) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 2.76 | 2.68 | 362,095 | 35% | 46! (46 p, 3.1 s) | 10 x 11 | grid + count | 192 (round 4) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 2.79 | 2.72 | 359,008 | 19% | 27 (17 p, 1.0 s) | 10 x 11 | grid + count | 182 (round 3) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 3.26 | 2.70 | 306,344 | 30% | 45 (39 p, 2.1 s) | 10 x 9 | grid + count | 172 (round 2) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.34 | 3.32 | 299,614 | 22% | 20 (15 p, 0.9 s) | 10 x 10 | grid + count | 152 |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.34 | 3.32 | 299,513 | 12% | 21 (3 p, 0.1 s) | 10 x 9 | grid + count | 162 (round 1) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.35 | 3.33 | 298,495 | 1.4% | 21 (13 p, 0.7 s) | 10 x 9 | grid + count | 182 (round 3) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.35 | 3.33 | 298,424 | 1.5% | 23 (17 p, 0.9 s) | 10 x 8 | grid + count | 192 (round 4) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.36 | 3.33 | 297,508 | 2.6% | 22 (17 p, 1.1 s) | 10 x 10 | grid + count | 202 (round 5) |
+| 18 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.45 | 3.42 | 289,983 | 3.4% | 25 (20 p, 1.3 s) | 10 x 9 | grid + count | 162 (round 1) |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.47 | 3.35 | 287,832 | 31% | 23 (1 p, 0.0 s) | 10 x 10 | grid + count | 172 (round 2) |
+| 20 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.54 | 3.53 | 282,530 | 8.4% | 29 (24 p, 1.5 s) | 10 x 9 | grid + count | 182 (round 3) |
+| 21 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.54 | 3.54 | 282,364 | 0.4% | 20 (1 p, 0.0 s) | 10 x 9 | grid + count | 152 |
+| 22 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.58 | 3.54 | 279,598 | 38% | 21 (16 p, 1.0 s) | 10 x 8 | grid + count | 192 (round 4) |
+| 23 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.58 | 3.55 | 279,557 | 37% | 23 (1 p, 0.0 s) | 10 x 9 | grid + count | 202 (round 5) |
+| 24 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.58 | 3.57 | 279,265 | 0.8% | 37 (31 p, 2.1 s) | 10 x 9 | grid + count | 192 (round 4) |
+| 25 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.59 | 3.57 | 278,336 | 3.0% | 20 (12 p, 0.7 s) | 10 x 9 | grid + count | 162 (round 1) |
+| 26 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.60 | 3.57 | 277,778 | 18% | 20 (12 p, 0.7 s) | 10 x 9 | grid + count | 152 |
+| 27 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.62 | 3.49 | 276,105 | 6.1% | 23 (16 p, 1.0 s) | 10 x 9 | grid + count | 172 (round 2) |
+| 28 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.69 | 3.57 | 270,860 | 36% | 42! (40 p, 2.9 s) | 10 x 9 | grid + count | 202 (round 5) |
+| 29 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.73 | 3.72 | 268,396 | 1.7% | 20 (1 p, 0.0 s) | 10 x 9 | count only | 152 |
+| 30 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.73 | 3.72 | 268,386 | 0.5% | 18 (8 p, 0.5 s) | 10 x 9 | count only | 182 (round 3) |
+| 31 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.74 | 3.72 | 267,499 | 1.6% | 28 (23 p, 1.2 s) | 10 x 6 | count only | 172 (round 2) |
+| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.75 | 3.66 | 267,003 | 3.3% | 21 (14 p, 1.0 s) | 10 x 9 | count only | 162 (round 1) |
+| 33 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.79 | 3.75 | 263,820 | 14% | 21 (15 p, 0.9 s) | 10 x 8 | count only | 202 (round 5) |
+| 34 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.81 | 3.78 | 262,489 | 7.8% | 41 (36 p, 2.3 s) | 10 x 8 | grid + count | 182 (round 3) |
+| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.82 | 3.74 | 262,123 | 18% | 19 (14 p, 0.9 s) | 10 x 9 | count only | 192 (round 4) |
+| 36 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.82 | 3.71 | 261,990 | 42% | 20 (1 p, 0.0 s) | 10 x 9 | count only | 162 (round 1) |
+| 37 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.85 | 3.84 | 260,057 | 6.6% | 21 (7 p, 0.4 s) | 10 x 8 | count only | 152 |
+| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.85 | 3.84 | 259,856 | 1.2% | 22 (14 p, 0.8 s) | 10 x 8 | count only | 182 (round 3) |
+| 39 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.87 | 3.85 | 258,231 | 5.7% | 25 (20 p, 1.3 s) | 10 x 5 | count only | 172 (round 2) |
+| 40 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.87 | 3.82 | 258,200 | 4.3% | 38 (31 p, 2.1 s) | 10 x 8 | grid + count | 182 (round 3) |
+| 41 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.88 | 3.83 | 257,836 | 5.5% | 20 (0 p, 0.0 s) | 10 x 8 | grid + count | 202 (round 5) |
+| 42 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.88 | 3.86 | 257,428 | 3.8% | 53! (49 p, 2.8 s) | 10 x 6 | grid + count | 172 (round 2) |
+| 43 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.89 | 3.87 | 257,097 | 10% | 26 (15 p, 0.7 s) | 10 x 6 | count only | 162 (round 1) |
+| 44 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.91 | 3.77 | 256,055 | 15% | 24 (16 p, 1.1 s) | 10 x 9 | grid + count | 162 (round 1) |
+| 45 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.91 | 3.89 | 255,949 | 37% | 21 (2 p, 0.1 s) | 10 x 8 | count only | 182 (round 3) |
+| 46 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.91 | 3.60 | 255,900 | 26% | 32 (17 p, 1.1 s) | 10 x 9 | grid + count | 182 (round 3) |
+| 47 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.91 | 3.85 | 255,754 | 5.9% | 21 (2 p, 0.1 s) | 10 x 8 | grid + count | 152 |
+| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.91 | 3.90 | 255,438 | 0.8% | 21 (1 p, 0.0 s) | 10 x 8 | grid + count | 182 (round 3) |
+| 49 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.95 | 3.93 | 253,325 | 4.0% | 45 (40 p, 2.6 s) | 10 x 7 | count only | 192 (round 4) |
+| 50 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.95 | 3.91 | 252,972 | 6.2% | 58 (52 p, 2.4 s) | 10 x 5 | grid + count | 172 (round 2) |
+| 51 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.95 | 3.91 | 252,854 | 21% | 24 (19 p, 1.3 s) | 10 x 8 | count only | 202 (round 5) |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.96 | 3.86 | 252,575 | 3.7% | 20 (2 p, 0.1 s) | 10 x 8 | count only | 162 (round 1) |
+| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.97 | 3.90 | 252,107 | 27% | 21 (1 p, 0.0 s) | 10 x 8 | grid + count | 152 |
+| 54 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.99 | 3.93 | 250,528 | 8.2% | 21 (2 p, 0.1 s) | 10 x 8 | count only | 152 |
+| 55 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.99 | 3.98 | 250,430 | 45% | 30 (22 p, 1.4 s) | 10 x 8 | count only | 182 (round 3) |
+| 56 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.00 | 3.96 | 250,287 | 3.5% | 19 (2 p, 0.1 s) | 10 x 9 | grid + count | 162 (round 1) |
+| 57 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.00 | 3.98 | 250,169 | 32% | 37 (28 p, 1.5 s) | 10 x 6 | count only | 192 (round 4) |
+| 58 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.00 | 3.99 | 250,013 | 1.2% | 47 (41 p, 2.1 s) | 10 x 6 | count only | 202 (round 5) |
+| 59 | `tdoku-sse42` | tdoku wasm | wasm | api | 4.00 | 3.99 | 249,961 | 2.9% | 43 (38 p, 2.1 s) | 10 x 6 | count only | 2 |
+| 60 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 4.02 | 3.94 | 248,708 | 22% | 27 (22 p, 1.5 s) | 10 x 8 | grid + count | 162 (round 1) |
+| 61 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.06 | 4.02 | 246,116 | 42% | 28 (23 p, 1.2 s) | 10 x 6 | count only | 152 |
+| 62 | `tdoku-sse41` | tdoku wasm | wasm | batch | 4.07 | 3.86 | 245,873 | 20% | 26 (21 p, 1.1 s) | 10 x 7 | count only | 192 (round 4) |
+| 63 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.08 | 4.03 | 245,342 | 7.6% | 20 (5 p, 0.3 s) | 10 x 8 | grid + count | 152 |
+| 64 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.08 | 4.07 | 245,060 | 1.3% | 24 (13 p, 0.7 s) | 10 x 6 | grid + count | 202 (round 5) |
+| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.08 | 4.04 | 245,048 | 7.9% | 25 (2 p, 0.1 s) | 10 x 6 | grid + count | 152 |
+| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.10 | 4.06 | 244,163 | 34% | 19 (8 p, 0.5 s) | 10 x 8 | grid + count | 192 (round 4) |
+| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.10 | 4.08 | 243,902 | 7.2% | 24 (19 p, 1.1 s) | 10 x 7 | grid + count | 162 (round 1) |
+| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.10 | 4.05 | 243,871 | 12% | 22 (15 p, 0.9 s) | 10 x 7 | grid + count | 192 (round 4) |
+| 69 | `tdoku-avx2` | tdoku wasm | wasm | batch | 4.20 | 4.07 | 237,883 | 57% | 19 (13 p, 0.9 s) | 10 x 8 | count only | 2 |
+| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.22 | 4.02 | 236,783 | 42% | 44! (44 p, 3.1 s) | 10 x 8 | grid + count | 182 (round 3) |
+| 71 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.24 | 4.11 | 235,977 | 43% | 30 (21 p, 1.1 s) | 10 x 6 | grid + count | 172 (round 2) |
+| 72 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.27 | 4.01 | 234,183 | 65% | 20 (2 p, 0.1 s) | 10 x 8 | count only | 172 (round 2) |
+| 73 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.28 | 3.98 | 233,801 | 47% | 27 (27 p, 1.7 s) | 10 x 7 | grid + count | 192 (round 4) |
+| 74 | `tdoku-avx2` | tdoku wasm | wasm | api | 4.32 | 4.25 | 231,373 | 21% | 41! (41 p, 3.1 s) | 10 x 8 | count only | 2 |
+| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.33 | 4.09 | 230,714 | 23% | 28 (23 p, 1.2 s) | 10 x 6 | grid + count | 172 (round 2) |
+| 76 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 4.36 | 3.58 | 229,256 | 24% | 20 (1 p, 0.0 s) | 10 x 9 | grid + count | 172 (round 2) |
+| 77 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.37 | 4.33 | 228,820 | 9.6% | 38 (33 p, 1.6 s) | 10 x 5 | grid + count | 182 (round 3) |
+| 78 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.39 | 4.26 | 227,883 | 34% | 32 (23 p, 1.4 s) | 10 x 7 | grid + count | 192 (round 4) |
+| 79 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.41 | 4.35 | 226,605 | 8.8% | 21 (10 p, 0.7 s) | 10 x 8 | grid + count | 172 (round 2) |
+| 80 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.42 | 4.33 | 226,485 | 44% | 30 (25 p, 1.8 s) | 10 x 8 | grid + count | 162 (round 1) |
+| 81 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.48 | 4.37 | 223,131 | 62% | 32 (22 p, 1.4 s) | 10 x 6 | grid + count | 202 (round 5) |
+| 82 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.54 | 4.35 | 220,484 | 9.4% | 19 (10 p, 0.6 s) | 10 x 8 | grid + count | 152 |
+| 83 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.87 | 4.25 | 205,543 | 41% | 32 (17 p, 1.4 s) | 10 x 8 | count only | 172 (round 2) |
+| 84 | `tdoku-sse42` | tdoku wasm | wasm | batch | 5.00 | 3.84 | 199,819 | 37% | 17 (17 p, 1.2 s) | 10 x 8 | count only | 2 |
+| 85 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 5.04 | 4.04 | 198,234 | 30% | 40! (36 p, 2.8 s) | 10 x 8 | grid + count | 192 (round 4) |
+| 86 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 5.45 | 4.02 | 183,646 | 44% | 37 (10 p, 0.5 s) | 10 x 5 | grid + count | 202 (round 5) |
+| 87 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 5.91 | 5.13 | 169,258 | 14% | 25 (0 p, 0.0 s) | 10 x 6 | grid + count | 202 (round 5) |
+| 88 | `tdoku-sse41` | tdoku wasm | wasm | batch | 6.20 | 5.49 | 161,331 | 23% | 44! (1 p, 0.0 s) | 10 x 8 | count only | 202 (round 5) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.92 | 7.56 | 126,327 | 7.4% | 25 (9 p, 0.6 s) | 10 x 4 | grid + count | 162 (round 1) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.93 | 7.89 | 126,064 | 4.7% | 19 (7 p, 0.5 s) | 10 x 4 | grid + count | 152 |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 7.98 | 7.90 | 125,353 | 9.3% | 37! (37 p, 3.0 s) | 10 x 4 | grid + count | 202 (round 5) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.34 | 7.98 | 119,946 | 54% | 55 (48 p, 2.7 s) | 10 x 3 | grid + count | 192 (round 4) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.57 | 8.49 | 116,746 | 38% | 36 (31 p, 1.5 s) | 10 x 2 | grid + count | 172 (round 2) |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.64 | 8.55 | 115,780 | 4.3% | 24 (5 p, 0.3 s) | 10 x 3 | grid + count | 152 |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.80 | 7.90 | 113,599 | 55% | 28 (28 p, 1.6 s) | 10 x 3 | grid + count | 182 (round 3) |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.84 | 8.64 | 113,090 | 21% | 22 (10 p, 0.6 s) | 10 x 3 | grid + count | 192 (round 4) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 8.93 | 8.61 | 112,008 | 38% | 25 (17 p, 1.1 s) | 10 x 3 | grid + count | 182 (round 3) |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.45 | 8.63 | 105,815 | 73% | 26 (21 p, 1.2 s) | 10 x 3 | grid + count | 202 (round 5) |
+| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 10.1 | 8.60 | 99,481 | 56% | 18 (1 p, 0.1 s) | 10 x 4 | grid + count | 162 (round 1) |
+| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 11.3 | 7.92 | 88,854 | 49% | 43! (43 p, 3.0 s) | 10 x 4 | grid + count | 172 (round 2) |
 | 101 | `tdoku-sse2` | tdoku wasm | wasm | api | 11.6 | 10.8 | 86,337 | 33% | 30 (23 p, 1.4 s) | 10 x 2 | count only | 1 |
 | 102 | `tdoku-sse2` | tdoku wasm | wasm | batch | 12.1 | 10.6 | 82,449 | 46% | 22 (22 p, 1.2 s) | 10 x 2 | count only | 1 |
 | 103 | `engine-js` | ours | js | api | 21.0 | 16.7 | 47,530 | 34% | 18 (18 p, 1.6 s) | 10 x 2 | grid + count | 148 |
@@ -997,7 +997,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 2.43 | 2.42 | 411,715 | 2.1% | 36 (31 p, 1.5 s) | 10 x 97 | grid + count | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 2.42 | 2.41 | 412,555 | 1.9% | 35 (28 p, 1.3 s) | 10 x 81 | grid + count | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.59 | 3.55 | 278,834 | 19% | 23 (15 p, 0.9 s) | 10 x 55 | count only | 49 |
 | 3 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 3.92 | 3.86 | 255,306 | 44% | 23 (18 p, 1.1 s) | 10 x 80 | grid + count | 49 |
 | 4 | `engine-js` | ours | js | api | 22.6 | 15.3 | 44,219 | 36% | 31 (2 p, 0.1 s) | 10 x 18 | grid + count | 49 |
@@ -1007,95 +1007,95 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.58 | 6.48 | 152,042 | 8.6% | 25 (16 p, 0.8 s) | 10 x 5 | grid | 111 (round 2) |
-| 2 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.67 | 6.47 | 149,916 | 4.2% | 21 (1 p, 0.0 s) | 10 x 7 | grid | 121 (round 3) |
-| 3 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.69 | 6.51 | 149,550 | 17% | 20 (1 p, 0.0 s) | 10 x 7 | grid | 101 (round 1) |
-| 4 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.69 | 6.63 | 149,424 | 17% | 21 (16 p, 1.0 s) | 10 x 7 | grid | 91 |
-| 5 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.73 | 6.64 | 148,602 | 3.3% | 18 (6 p, 0.4 s) | 10 x 7 | grid | 141 (round 5) |
-| 6 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.76 | 6.74 | 147,980 | 25% | 22 (17 p, 1.1 s) | 10 x 7 | grid | 131 (round 4) |
-| 7 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 6.92 | 6.87 | 144,560 | 2.7% | 20 (6 p, 0.4 s) | 10 x 6 | grid | 101 (round 1) |
-| 8 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.07 | 6.95 | 141,506 | 2.3% | 20 (3 p, 0.2 s) | 10 x 6 | grid | 111 (round 2) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.08 | 7.03 | 141,182 | 4.7% | 20 (13 p, 0.8 s) | 10 x 6 | grid | 91 |
-| 10 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.11 | 7.08 | 140,685 | 1.2% | 21 (1 p, 0.0 s) | 10 x 6 | grid | 91 |
-| 11 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.12 | 6.94 | 140,516 | 7.0% | 20 (0 p, 0.0 s) | 10 x 6 | grid | 91 |
-| 12 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.27 | 7.21 | 137,483 | 2.6% | 20 (13 p, 0.8 s) | 10 x 6 | grid | 111 (round 2) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.29 | 7.16 | 137,172 | 7.5% | 22 (0 p, 0.0 s) | 10 x 6 | grid | 121 (round 3) |
-| 14 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.32 | 7.30 | 136,687 | 0.8% | 20 (1 p, 0.0 s) | 10 x 6 | grid | 91 |
-| 15 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.34 | 7.19 | 136,332 | 2.9% | 20 (1 p, 0.0 s) | 10 x 6 | grid | 121 (round 3) |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.34 | 7.24 | 136,216 | 42% | 22 (0 p, 0.0 s) | 10 x 6 | grid | 141 (round 5) |
-| 17 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.39 | 7.27 | 135,361 | 2.0% | 20 (6 p, 0.3 s) | 10 x 6 | grid | 111 (round 2) |
-| 18 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.43 | 7.35 | 134,589 | 4.1% | 22 (16 p, 1.2 s) | 10 x 7 | grid | 101 (round 1) |
-| 19 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.46 | 7.43 | 134,101 | 10% | 23 (18 p, 1.1 s) | 10 x 6 | grid | 141 (round 5) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.46 | 7.36 | 134,019 | 14% | 22 (17 p, 1.1 s) | 10 x 6 | grid | 131 (round 4) |
-| 21 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.47 | 7.28 | 133,805 | 4.0% | 20 (14 p, 0.9 s) | 10 x 6 | grid | 121 (round 3) |
-| 22 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.49 | 7.23 | 133,571 | 11% | 30 (20 p, 1.3 s) | 10 x 6 | grid | 101 (round 1) |
-| 23 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.49 | 7.40 | 133,511 | 6.3% | 24 (19 p, 1.3 s) | 10 x 6 | grid | 131 (round 4) |
-| 24 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.52 | 7.35 | 133,046 | 4.3% | 19 (5 p, 0.3 s) | 10 x 6 | grid | 101 (round 1) |
-| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.53 | 7.47 | 132,860 | 7.9% | 19 (3 p, 0.1 s) | 10 x 6 | grid | 141 (round 5) |
-| 26 | `tdoku-ssse3` | tdoku wasm | wasm | api | 7.55 | 7.52 | 132,370 | 3.8% | 19 (2 p, 0.1 s) | 10 x 6 | grid | 101 (round 1) |
-| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.56 | 7.47 | 132,245 | 41% | 39 (34 p, 2.4 s) | 10 x 6 | grid | 131 (round 4) |
-| 28 | `tdoku-ssse3` | tdoku wasm | wasm | api | 7.59 | 7.55 | 131,710 | 3.1% | 24 (2 p, 0.1 s) | 10 x 6 | grid | 91 |
-| 29 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.63 | 7.45 | 131,126 | 3.0% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 141 (round 5) |
-| 30 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.68 | 7.50 | 130,275 | 11% | 34 (26 p, 1.8 s) | 10 x 6 | grid | 121 (round 3) |
-| 31 | `rust-wasm-apex-simd` | ours | wasm | api | 7.68 | 7.55 | 130,245 | 6.7% | 23 (3 p, 0.2 s) | 10 x 5 | grid | 91 |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | api | 7.72 | 7.62 | 129,491 | 5.4% | 23 (2 p, 0.1 s) | 10 x 5 | grid | 111 (round 2) |
-| 33 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.75 | 7.68 | 128,975 | 8.0% | 24 (18 p, 1.3 s) | 10 x 6 | grid | 111 (round 2) |
-| 34 | `tdoku-sse41` | tdoku wasm | wasm | api | 7.79 | 7.74 | 128,374 | 2.8% | 22 (3 p, 0.2 s) | 10 x 5 | grid | 91 |
-| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.80 | 7.79 | 128,195 | 1.1% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 91 |
-| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 7.85 | 7.83 | 127,419 | 1.9% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 91 |
-| 37 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.86 | 7.72 | 127,290 | 51% | 28 (20 p, 1.5 s) | 10 x 6 | grid | 131 (round 4) |
-| 38 | `tdoku-sse42` | tdoku wasm | wasm | batch | 7.86 | 7.70 | 127,165 | 20% | 20 (20 p, 1.3 s) | 10 x 5 | grid | 3 |
-| 39 | `tdoku-sse41` | tdoku wasm | wasm | api | 7.90 | 7.72 | 126,639 | 4.8% | 18 (2 p, 0.1 s) | 10 x 6 | grid | 101 (round 1) |
-| 40 | `tdoku-ssse3` | tdoku wasm | wasm | api | 7.96 | 7.91 | 125,670 | 18% | 35 (27 p, 2.1 s) | 10 x 6 | grid | 131 (round 4) |
-| 41 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.06 | 7.89 | 124,122 | 8.2% | 18 (2 p, 0.1 s) | 10 x 6 | grid | 121 (round 3) |
-| 42 | `rust-wasm-apex-simd` | ours | wasm | api | 8.07 | 7.88 | 123,925 | 15% | 24 (19 p, 1.3 s) | 10 x 6 | grid | 141 (round 5) |
-| 43 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.09 | 7.94 | 123,668 | 2.6% | 20 (9 p, 0.7 s) | 10 x 6 | grid | 141 (round 5) |
-| 44 | `rust-wasm-apex-simd` | ours | wasm | api | 8.09 | 7.93 | 123,571 | 2.5% | 20 (9 p, 0.6 s) | 10 x 5 | grid | 121 (round 3) |
-| 45 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.12 | 7.97 | 123,178 | 57% | 32 (27 p, 2.1 s) | 10 x 6 | grid | 141 (round 5) |
-| 46 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.13 | 7.90 | 123,006 | 9.5% | 21 (12 p, 0.8 s) | 10 x 6 | grid | 141 (round 5) |
-| 47 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.16 | 7.95 | 122,624 | 39% | 27 (19 p, 1.3 s) | 10 x 6 | grid | 121 (round 3) |
-| 48 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.16 | 7.87 | 122,543 | 29% | 18 (12 p, 0.8 s) | 10 x 6 | grid | 121 (round 3) |
-| 49 | `rust-wasm-apex-simd` | ours | wasm | api | 8.19 | 8.12 | 122,129 | 3.4% | 21 (11 p, 0.7 s) | 10 x 5 | grid | 131 (round 4) |
-| 50 | `tdoku-avx2` | tdoku wasm | wasm | batch | 8.20 | 8.15 | 121,880 | 2.7% | 26 (21 p, 1.5 s) | 10 x 6 | grid | 3 |
-| 51 | `rust-wasm-apex-simd` | ours | wasm | api | 8.22 | 7.66 | 121,627 | 59% | 21 (3 p, 0.2 s) | 10 x 5 | grid | 111 (round 2) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.22 | 7.89 | 121,610 | 59% | 35 (30 p, 2.2 s) | 10 x 6 | grid | 121 (round 3) |
-| 53 | `rust-wasm-apex-simd` | ours | wasm | api | 8.24 | 8.05 | 121,409 | 63% | 24 (19 p, 1.3 s) | 10 x 6 | grid | 101 (round 1) |
-| 54 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.24 | 8.18 | 121,333 | 35% | 18 (1 p, 0.0 s) | 10 x 6 | grid | 131 (round 4) |
-| 55 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.24 | 8.13 | 121,295 | 4.4% | 23 (12 p, 0.8 s) | 10 x 5 | grid | 111 (round 2) |
-| 56 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.27 | 8.01 | 120,895 | 4.7% | 18 (1 p, 0.0 s) | 10 x 6 | grid | 131 (round 4) |
-| 57 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.28 | 8.05 | 120,837 | 3.9% | 18 (1 p, 0.0 s) | 10 x 6 | grid | 101 (round 1) |
-| 58 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.30 | 8.26 | 120,489 | 11% | 34 (24 p, 1.9 s) | 10 x 6 | grid | 111 (round 2) |
-| 59 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.38 | 8.19 | 119,348 | 22% | 41! (41 p, 3.1 s) | 10 x 6 | grid | 111 (round 2) |
-| 60 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.40 | 7.97 | 118,981 | 54% | 18 (1 p, 0.0 s) | 10 x 6 | grid | 101 (round 1) |
-| 61 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.41 | 8.27 | 118,852 | 11% | 18 (1 p, 0.0 s) | 10 x 6 | grid | 141 (round 5) |
-| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.42 | 8.39 | 118,763 | 2.4% | 21 (2 p, 0.1 s) | 10 x 5 | grid | 91 |
-| 63 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.45 | 8.35 | 118,393 | 6.6% | 23 (2 p, 0.1 s) | 10 x 5 | grid | 121 (round 3) |
-| 64 | `tdoku-sse42` | tdoku wasm | wasm | api | 8.48 | 8.15 | 117,941 | 94% | 26 (21 p, 1.4 s) | 10 x 5 | grid | 3 |
-| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.52 | 8.36 | 117,430 | 3.2% | 20 (2 p, 0.1 s) | 10 x 5 | grid | 91 |
-| 66 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.55 | 7.96 | 116,901 | 24% | 21 (0 p, 0.0 s) | 10 x 5 | grid | 131 (round 4) |
-| 67 | `tdoku-avx2` | tdoku wasm | wasm | api | 8.75 | 8.62 | 114,301 | 37% | 22 (17 p, 1.1 s) | 10 x 5 | grid | 3 |
-| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.80 | 8.59 | 113,628 | 2.6% | 20 (3 p, 0.2 s) | 10 x 5 | grid | 101 (round 1) |
-| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.84 | 8.76 | 113,114 | 27% | 46! (44 p, 2.9 s) | 10 x 5 | grid | 111 (round 2) |
-| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.84 | 8.63 | 113,114 | 7.1% | 24 (16 p, 1.1 s) | 10 x 5 | grid | 111 (round 2) |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.88 | 8.74 | 112,619 | 18% | 20 (3 p, 0.2 s) | 10 x 5 | grid | 131 (round 4) |
-| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.89 | 8.57 | 112,427 | 14% | 25 (2 p, 0.1 s) | 10 x 4 | grid | 121 (round 3) |
-| 73 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.92 | 8.72 | 112,072 | 18% | 19 (8 p, 0.6 s) | 10 x 5 | grid | 141 (round 5) |
-| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.94 | 8.79 | 111,875 | 5.4% | 19 (13 p, 0.9 s) | 10 x 5 | grid | 131 (round 4) |
-| 75 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 9.05 | 8.92 | 110,541 | 29% | 23 (13 p, 0.9 s) | 10 x 5 | grid | 141 (round 5) |
-| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 9.11 | 8.75 | 109,758 | 97% | 24 (11 p, 0.7 s) | 10 x 5 | grid | 101 (round 1) |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 14.6 | 14.6 | 68,567 | 0.9% | 29 (24 p, 1.5 s) | 10 x 3 | grid | 91 |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.1 | 14.6 | 66,255 | 7.3% | 24 (15 p, 1.0 s) | 10 x 3 | grid | 111 (round 2) |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 15.2 | 15.0 | 65,585 | 3.0% | 18 (5 p, 0.4 s) | 10 x 3 | grid | 91 |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.3 | 15.3 | 65,239 | 0.4% | 34 (26 p, 1.9 s) | 10 x 3 | grid | 121 (round 3) |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.4 | 15.2 | 65,109 | 2.9% | 31 (22 p, 1.6 s) | 10 x 3 | grid | 131 (round 4) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.7 | 15.4 | 63,783 | 56% | 19 (14 p, 1.0 s) | 10 x 3 | grid | 101 (round 1) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 15.8 | 15.5 | 63,094 | 3.1% | 18 (4 p, 0.3 s) | 10 x 3 | grid | 121 (round 3) |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 15.9 | 15.6 | 62,812 | 5.2% | 26 (2 p, 0.2 s) | 10 x 2 | grid | 141 (round 5) |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.1 | 16.0 | 62,182 | 3.3% | 19 (2 p, 0.2 s) | 10 x 3 | grid | 101 (round 1) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.2 | 15.9 | 61,853 | 48% | 18 (0 p, 0.0 s) | 10 x 3 | grid | 111 (round 2) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.2 | 16.1 | 61,725 | 23% | 18 (1 p, 0.1 s) | 10 x 3 | grid | 131 (round 4) |
-| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 18.2 | 15.3 | 55,005 | 57% | 18 (13 p, 0.9 s) | 10 x 3 | grid | 141 (round 5) |
-| 89 | `tdoku-sse2` | tdoku wasm | wasm | batch | 24.7 | 21.0 | 40,503 | 32% | 45 (45 p, 1.7 s) | 10 x 1 | grid | 3 |
+| 1 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.69 | 6.40 | 149,381 | 5.1% | 19 (1 p, 0.0 s) | 10 x 7 | grid | 203 (round 5) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.70 | 6.61 | 149,299 | 7.6% | 25 (20 p, 1.1 s) | 10 x 5 | grid | 163 (round 1) |
+| 3 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.72 | 6.67 | 148,718 | 1.0% | 22 (3 p, 0.1 s) | 10 x 6 | grid | 183 (round 3) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.73 | 6.63 | 148,542 | 14% | 24 (15 p, 1.0 s) | 10 x 6 | grid | 203 (round 5) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.75 | 6.68 | 148,186 | 13% | 26 (16 p, 0.8 s) | 10 x 4 | grid | 173 (round 2) |
+| 6 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.77 | 6.74 | 147,650 | 54% | 24 (24 p, 1.6 s) | 10 x 6 | grid | 193 (round 4) |
+| 7 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.79 | 6.72 | 147,288 | 26% | 25 (3 p, 0.1 s) | 10 x 5 | grid | 163 (round 1) |
+| 8 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.80 | 6.76 | 146,983 | 21% | 33 (23 p, 1.6 s) | 10 x 7 | grid | 153 |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.84 | 6.71 | 146,256 | 7.6% | 21 (3 p, 0.1 s) | 10 x 6 | grid | 183 (round 3) |
+| 10 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.84 | 6.76 | 146,165 | 7.9% | 29 (29 p, 2.1 s) | 10 x 6 | grid | 173 (round 2) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.86 | 6.72 | 145,687 | 33% | 21 (8 p, 0.5 s) | 10 x 6 | grid | 193 (round 4) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.96 | 6.89 | 143,780 | 4.9% | 21 (16 p, 0.9 s) | 10 x 6 | grid | 153 |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.22 | 7.00 | 138,485 | 4.6% | 20 (2 p, 0.1 s) | 10 x 6 | grid | 163 (round 1) |
+| 14 | `rust-wasm-apex-simd` | ours | wasm | api | 7.25 | 7.22 | 137,899 | 4.8% | 28 (10 p, 0.5 s) | 10 x 4 | grid | 153 |
+| 15 | `rust-wasm-apex-simd` | ours | wasm | api | 7.27 | 7.17 | 137,553 | 13% | 28 (23 p, 1.6 s) | 10 x 6 | grid | 163 (round 1) |
+| 16 | `rust-wasm-apex-simd` | ours | wasm | api | 7.27 | 7.22 | 137,462 | 8.2% | 22 (17 p, 1.1 s) | 10 x 6 | grid | 183 (round 3) |
+| 17 | `rust-wasm-apex-simd` | ours | wasm | api | 7.28 | 7.24 | 137,344 | 23% | 21 (2 p, 0.1 s) | 10 x 6 | grid | 203 (round 5) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.31 | 7.27 | 136,761 | 2.2% | 19 (6 p, 0.4 s) | 10 x 6 | grid | 153 |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.32 | 7.25 | 136,607 | 37% | 25 (20 p, 1.3 s) | 10 x 6 | grid | 183 (round 3) |
+| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.34 | 7.31 | 136,279 | 0.9% | 29 (24 p, 1.4 s) | 10 x 5 | grid | 193 (round 4) |
+| 21 | `rust-wasm-apex-simd` | ours | wasm | api | 7.39 | 7.29 | 135,385 | 15% | 27 (18 p, 1.1 s) | 10 x 5 | grid | 193 (round 4) |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.40 | 7.26 | 135,059 | 35% | 44! (40 p, 2.8 s) | 10 x 6 | grid | 203 (round 5) |
+| 23 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.48 | 7.46 | 133,637 | 0.9% | 20 (1 p, 0.0 s) | 10 x 6 | grid | 163 (round 1) |
+| 24 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.49 | 7.42 | 133,511 | 8.5% | 20 (7 p, 0.4 s) | 10 x 6 | grid | 183 (round 3) |
+| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.54 | 7.42 | 132,654 | 20% | 31 (26 p, 1.7 s) | 10 x 6 | grid | 153 |
+| 26 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.63 | 7.55 | 131,023 | 45% | 51 (51 p, 2.7 s) | 10 x 4 | grid | 203 (round 5) |
+| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.63 | 7.51 | 130,979 | 15% | 36 (31 p, 2.1 s) | 10 x 6 | grid | 193 (round 4) |
+| 28 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.67 | 7.64 | 130,415 | 6.4% | 25 (20 p, 1.3 s) | 10 x 6 | grid | 153 |
+| 29 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.68 | 7.52 | 130,184 | 52% | 20 (15 p, 1.0 s) | 10 x 6 | grid | 183 (round 3) |
+| 30 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.69 | 7.50 | 130,034 | 71% | 47 (47 p, 2.3 s) | 10 x 4 | grid | 173 (round 2) |
+| 31 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.73 | 7.69 | 129,388 | 30% | 26 (18 p, 1.0 s) | 10 x 4 | grid | 203 (round 5) |
+| 32 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.74 | 7.64 | 129,246 | 4.6% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 163 (round 1) |
+| 33 | `tdoku-sse42` | tdoku wasm | wasm | batch | 7.86 | 7.70 | 127,165 | 20% | 20 (20 p, 1.3 s) | 10 x 5 | grid | 3 |
+| 34 | `tdoku-ssse3` | tdoku wasm | wasm | api | 7.90 | 7.76 | 126,520 | 49% | 18 (5 p, 0.3 s) | 10 x 6 | grid | 193 (round 4) |
+| 35 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.94 | 7.75 | 125,984 | 19% | 21 (15 p, 0.9 s) | 10 x 5 | grid | 193 (round 4) |
+| 36 | `tdoku-ssse3` | tdoku wasm | wasm | api | 7.96 | 7.92 | 125,665 | 3.7% | 22 (2 p, 0.1 s) | 10 x 5 | grid | 153 |
+| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.96 | 7.85 | 125,558 | 4.7% | 22 (4 p, 0.2 s) | 10 x 6 | grid | 163 (round 1) |
+| 38 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.00 | 7.86 | 124,967 | 5.6% | 26 (21 p, 1.1 s) | 10 x 4 | grid | 183 (round 3) |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.00 | 7.96 | 124,933 | 16% | 23 (18 p, 1.3 s) | 10 x 6 | grid | 163 (round 1) |
+| 40 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.01 | 7.90 | 124,805 | 2.9% | 19 (2 p, 0.1 s) | 10 x 6 | grid | 183 (round 3) |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.17 | 7.97 | 122,428 | 3.6% | 19 (14 p, 1.0 s) | 10 x 6 | grid | 153 |
+| 42 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.19 | 7.95 | 122,037 | 26% | 29 (24 p, 1.9 s) | 10 x 6 | grid | 183 (round 3) |
+| 43 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.20 | 8.13 | 121,921 | 1.4% | 21 (2 p, 0.1 s) | 10 x 5 | grid | 163 (round 1) |
+| 44 | `tdoku-avx2` | tdoku wasm | wasm | batch | 8.20 | 8.15 | 121,880 | 2.7% | 26 (21 p, 1.5 s) | 10 x 6 | grid | 3 |
+| 45 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.24 | 7.99 | 121,430 | 4.8% | 22 (17 p, 1.2 s) | 10 x 6 | grid | 163 (round 1) |
+| 46 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.25 | 8.23 | 121,179 | 0.5% | 18 (1 p, 0.0 s) | 10 x 6 | grid | 153 |
+| 47 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.27 | 8.25 | 120,966 | 0.5% | 34 (29 p, 2.2 s) | 10 x 6 | grid | 173 (round 2) |
+| 48 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.27 | 8.22 | 120,908 | 4.0% | 18 (9 p, 0.6 s) | 10 x 6 | grid | 183 (round 3) |
+| 49 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.28 | 8.21 | 120,800 | 2.7% | 38 (33 p, 2.6 s) | 10 x 6 | grid | 173 (round 2) |
+| 50 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.32 | 8.26 | 120,261 | 6.3% | 30 (25 p, 1.3 s) | 10 x 4 | grid | 203 (round 5) |
+| 51 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.33 | 8.25 | 120,098 | 65% | 39 (34 p, 1.5 s) | 10 x 3 | grid | 173 (round 2) |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.37 | 8.30 | 119,431 | 5.1% | 24 (19 p, 1.2 s) | 10 x 5 | grid | 193 (round 4) |
+| 53 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.40 | 8.30 | 119,025 | 5.1% | 30 (20 p, 1.5 s) | 10 x 6 | grid | 193 (round 4) |
+| 54 | `tdoku-sse41` | tdoku wasm | wasm | batch | 8.44 | 7.86 | 118,452 | 29% | 42! (33 p, 2.4 s) | 10 x 6 | grid | 173 (round 2) |
+| 55 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 8.47 | 7.54 | 118,045 | 42% | 38! (38 p, 3.1 s) | 10 x 5 | grid | 173 (round 2) |
+| 56 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.47 | 8.30 | 118,042 | 5.6% | 20 (10 p, 0.7 s) | 10 x 6 | grid | 153 |
+| 57 | `tdoku-sse42` | tdoku wasm | wasm | api | 8.48 | 8.15 | 117,941 | 94% | 26 (21 p, 1.4 s) | 10 x 5 | grid | 3 |
+| 58 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.68 | 8.38 | 115,164 | 17% | 20 (0 p, 0.0 s) | 10 x 5 | grid | 183 (round 3) |
+| 59 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.70 | 8.48 | 114,884 | 4.9% | 23 (2 p, 0.1 s) | 10 x 5 | grid | 163 (round 1) |
+| 60 | `tdoku-avx2` | tdoku wasm | wasm | api | 8.75 | 8.62 | 114,301 | 37% | 22 (17 p, 1.1 s) | 10 x 5 | grid | 3 |
+| 61 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.79 | 8.48 | 113,817 | 4.5% | 20 (3 p, 0.2 s) | 10 x 5 | grid | 163 (round 1) |
+| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.81 | 8.60 | 113,522 | 2.7% | 24 (19 p, 1.3 s) | 10 x 5 | grid | 173 (round 2) |
+| 63 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.82 | 8.73 | 113,316 | 1.4% | 19 (3 p, 0.2 s) | 10 x 5 | grid | 153 |
+| 64 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.83 | 8.77 | 113,311 | 2.2% | 30 (24 p, 1.7 s) | 10 x 5 | grid | 193 (round 4) |
+| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.85 | 8.55 | 113,007 | 12% | 24 (2 p, 0.1 s) | 10 x 4 | grid | 153 |
+| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.87 | 8.25 | 112,736 | 18% | 25 (8 p, 0.4 s) | 10 x 4 | grid | 193 (round 4) |
+| 67 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.89 | 8.85 | 112,454 | 41% | 23 (23 p, 1.6 s) | 10 x 4 | grid | 173 (round 2) |
+| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 9.00 | 8.84 | 111,098 | 113% | 29 (21 p, 1.5 s) | 10 x 5 | grid | 183 (round 3) |
+| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 9.12 | 9.00 | 109,693 | 17% | 23 (17 p, 1.1 s) | 10 x 5 | grid | 203 (round 5) |
+| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 9.18 | 8.92 | 108,983 | 34% | 35 (30 p, 2.1 s) | 10 x 5 | grid | 193 (round 4) |
+| 71 | `tdoku-ssse3` | tdoku wasm | wasm | api | 10.5 | 8.13 | 95,034 | 57% | 30 (30 p, 2.0 s) | 10 x 5 | grid | 203 (round 5) |
+| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 10.6 | 8.32 | 94,152 | 36% | 28 (15 p, 1.1 s) | 10 x 6 | grid | 203 (round 5) |
+| 73 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.6 | 8.46 | 86,283 | 28% | 39 (0 p, 0.0 s) | 10 x 5 | grid | 173 (round 2) |
+| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 11.6 | 10.00 | 86,126 | 32% | 27 (9 p, 0.5 s) | 10 x 3 | grid | 203 (round 5) |
+| 75 | `rust-wasm-apex-simd` | ours | wasm | api | 12.0 | 10.7 | 83,168 | 16% | 64! (2 p, 0.1 s) | 10 x 3 | grid | 173 (round 2) |
+| 76 | `tdoku-sse41` | tdoku wasm | wasm | api | 12.2 | 11.4 | 81,654 | 10% | 23 (0 p, 0.0 s) | 10 x 6 | grid | 203 (round 5) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.5 | 15.4 | 64,628 | 1.5% | 23 (18 p, 1.2 s) | 10 x 3 | grid | 163 (round 1) |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.6 | 15.3 | 63,946 | 14% | 37 (32 p, 1.7 s) | 10 x 2 | grid | 203 (round 5) |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.6 | 15.1 | 63,925 | 67% | 21 (15 p, 1.0 s) | 10 x 3 | grid | 183 (round 3) |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.8 | 15.6 | 63,228 | 10% | 37 (32 p, 1.6 s) | 10 x 2 | grid | 193 (round 4) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 15.8 | 15.0 | 63,224 | 51% | 19 (1 p, 0.0 s) | 10 x 3 | grid | 153 |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.1 | 15.9 | 61,969 | 19% | 22 (17 p, 1.2 s) | 10 x 3 | grid | 153 |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.2 | 16.1 | 61,877 | 1.2% | 24 (19 p, 1.5 s) | 10 x 3 | grid | 163 (round 1) |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.3 | 16.0 | 61,389 | 32% | 17 (11 p, 0.8 s) | 10 x 3 | grid | 173 (round 2) |
+| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 16.3 | 15.6 | 61,320 | 75% | 26 (20 p, 1.3 s) | 10 x 2 | grid | 173 (round 2) |
+| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.4 | 16.2 | 60,809 | 19% | 18 (0 p, 0.0 s) | 10 x 3 | grid | 193 (round 4) |
+| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.7 | 16.1 | 59,814 | 17% | 20 (6 p, 0.5 s) | 10 x 3 | grid | 183 (round 3) |
+| 88 | `tdoku-sse2` | tdoku wasm | wasm | batch | 24.7 | 21.0 | 40,503 | 32% | 45 (45 p, 1.7 s) | 10 x 1 | grid | 3 |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 27.3 | 27.3 | 36,575 | 44% | 26 (1 p, 0.2 s) | 10 x 3 | grid | 203 (round 5) |
 | 90 | `tdoku-sse2` | tdoku wasm | wasm | api | 34.5 | 25.7 | 29,002 | 79% | 33 (0 p, 0.1 s) | 10 x 2 | grid | 3 |
 | 91 | `engine-js` | ours | js | api | 53.8 | 50.8 | 18,604 | 33% | 14 (8 p, 0.9 s) | 10 x 1 | grid | 148 |
 | 92 | `sudoku-dlx` | npm package | js | package types | 207 | 172 | 4,833 | 38% | 9! (2 p, 1.0 s) | 10 x 1 | grid | 14 |
@@ -1113,7 +1113,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 10.1 | 9.95 | 98,860 | 7.8% | 29 (2 p, 0.1 s) | 10 x 31 | grid | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 9.02 | 8.99 | 110,828 | 8.2% | 24 (19 p, 1.1 s) | 10 x 31 | grid | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 15.6 | 15.2 | 64,113 | 3.1% | 23 (2 p, 0.1 s) | 10 x 20 | grid | 49 |
 | 3 | `engine-js` | ours | js | api | 117 | 117 | 8,513 | 2.5% | 26 (12 p, 1.1 s) | 10 x 4 | grid | 49 |
 | 4 | `lisudoku-solver` | npm package | wasm | package types | 3817 | 3434 | 262 | 38% | 3 (0 p, 0.3 s) | 6 x 1 reduced | grid | 14 |
@@ -1125,107 +1125,107 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 9.82 | 9.58 | 101,882 | 4.9% | 22 (1 p, 0.0 s) | 10 x 4 | grid + count | 102 (round 1) |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 9.96 | 9.95 | 100,360 | 7.0% | 17 (7 p, 0.5 s) | 10 x 5 | grid + count | 92 |
-| 3 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 9.75 | 98,813 | 6.9% | 17 (4 p, 0.3 s) | 10 x 5 | grid + count | 122 (round 3) |
-| 4 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 10.1 | 98,716 | 5.4% | 25 (19 p, 1.4 s) | 10 x 5 | grid + count | 112 (round 2) |
-| 5 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 10.1 | 98,682 | 1.3% | 26 (21 p, 1.2 s) | 10 x 4 | grid + count | 92 |
-| 6 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.2 | 10.1 | 98,355 | 18% | 20 (6 p, 0.4 s) | 10 x 5 | grid + count | 142 (round 5) |
-| 7 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.2 | 10.1 | 98,306 | 5.4% | 33 (28 p, 2.2 s) | 10 x 5 | grid + count | 132 (round 4) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.4 | 9.91 | 95,967 | 5.9% | 21 (1 p, 0.0 s) | 10 x 4 | grid + count | 112 (round 2) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.5 | 10.4 | 95,549 | 3.1% | 22 (17 p, 1.1 s) | 10 x 4 | grid + count | 122 (round 3) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.5 | 10.3 | 95,242 | 4.6% | 20 (11 p, 0.7 s) | 10 x 4 | grid + count | 132 (round 4) |
-| 11 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.5 | 10.4 | 94,837 | 3.3% | 20 (15 p, 0.9 s) | 10 x 4 | grid + count | 92 |
-| 12 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.6 | 10.4 | 94,543 | 2.9% | 37 (31 p, 2.0 s) | 10 x 4 | grid + count | 102 (round 1) |
-| 13 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.6 | 10.5 | 94,455 | 14% | 20 (3 p, 0.1 s) | 10 x 4 | grid + count | 142 (round 5) |
-| 14 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.6 | 10.2 | 94,421 | 7.2% | 21 (1 p, 0.0 s) | 10 x 4 | grid + count | 102 (round 1) |
-| 15 | `rust-wasm-apex-simd` | ours | wasm | api | 10.6 | 10.6 | 93,918 | 2.7% | 24 (19 p, 1.3 s) | 10 x 4 | grid + count | 92 |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.7 | 10.5 | 93,704 | 6.4% | 20 (2 p, 0.1 s) | 10 x 4 | grid + count | 122 (round 3) |
-| 17 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 10.7 | 10.6 | 93,338 | 5.2% | 21 (1 p, 0.0 s) | 10 x 4 | count only | 92 |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.8 | 10.7 | 92,780 | 5.6% | 24 (2 p, 0.1 s) | 10 x 4 | grid + count | 132 (round 4) |
-| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.8 | 10.6 | 92,714 | 4.9% | 41 (36 p, 2.5 s) | 10 x 4 | grid + count | 142 (round 5) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.8 | 10.7 | 92,349 | 5.2% | 39 (29 p, 2.0 s) | 10 x 4 | grid + count | 112 (round 2) |
-| 21 | `rust-wasm-apex-simd` | ours | wasm | api | 10.9 | 10.6 | 91,926 | 11% | 26 (5 p, 0.3 s) | 10 x 3 | grid + count | 102 (round 1) |
-| 22 | `tdoku-ssse3` | tdoku wasm | wasm | api | 10.9 | 10.8 | 91,584 | 4.3% | 20 (2 p, 0.1 s) | 10 x 4 | count only | 92 |
-| 23 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.0 | 11.0 | 90,966 | 0.4% | 20 (10 p, 0.6 s) | 10 x 4 | grid + count | 92 |
-| 24 | `rust-wasm-apex-simd` | ours | wasm | api | 11.0 | 10.9 | 90,516 | 3.3% | 26 (1 p, 0.1 s) | 10 x 3 | grid + count | 112 (round 2) |
-| 25 | `rust-wasm-apex-simd` | ours | wasm | api | 11.1 | 10.8 | 89,873 | 7.3% | 29 (1 p, 0.1 s) | 10 x 3 | grid + count | 122 (round 3) |
-| 26 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.2 | 11.1 | 89,305 | 4.4% | 25 (1 p, 0.0 s) | 10 x 4 | count only | 102 (round 1) |
-| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.2 | 11.0 | 89,125 | 7.6% | 23 (18 p, 1.2 s) | 10 x 4 | count only | 112 (round 2) |
-| 28 | `rust-wasm-apex-simd` | ours | wasm | api | 11.2 | 11.1 | 88,943 | 6.0% | 19 (10 p, 0.7 s) | 10 x 4 | grid + count | 132 (round 4) |
-| 29 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.3 | 11.0 | 88,864 | 8.5% | 27 (8 p, 0.4 s) | 10 x 3 | count only | 122 (round 3) |
-| 30 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.4 | 11.1 | 88,081 | 37% | 19 (2 p, 0.1 s) | 10 x 4 | count only | 92 |
-| 31 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.4 | 11.3 | 88,064 | 6.4% | 19 (7 p, 0.4 s) | 10 x 4 | count only | 122 (round 3) |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.4 | 11.2 | 88,054 | 29% | 19 (1 p, 0.0 s) | 10 x 4 | count only | 142 (round 5) |
-| 33 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.4 | 11.3 | 87,856 | 47% | 28 (2 p, 0.1 s) | 10 x 4 | count only | 102 (round 1) |
-| 34 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.4 | 11.1 | 87,751 | 9.3% | 21 (1 p, 0.0 s) | 10 x 4 | grid + count | 122 (round 3) |
-| 35 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.4 | 11.1 | 87,679 | 53% | 28 (23 p, 1.8 s) | 10 x 4 | count only | 132 (round 4) |
-| 36 | `rust-wasm-apex-simd` | ours | wasm | api | 11.4 | 11.2 | 87,624 | 8.2% | 25 (1 p, 0.1 s) | 10 x 3 | grid + count | 142 (round 5) |
-| 37 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.4 | 11.3 | 87,459 | 8.0% | 19 (3 p, 0.2 s) | 10 x 4 | count only | 142 (round 5) |
-| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.5 | 11.2 | 86,974 | 29% | 39 (34 p, 1.8 s) | 10 x 3 | count only | 102 (round 1) |
-| 39 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.5 | 86,806 | 0.8% | 30 (25 p, 1.4 s) | 10 x 3 | grid + count | 132 (round 4) |
-| 40 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 11.5 | 11.4 | 86,674 | 23% | 23 (18 p, 1.3 s) | 10 x 4 | grid + count | 92 |
-| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.6 | 11.5 | 86,533 | 6.0% | 24 (12 p, 0.6 s) | 10 x 3 | count only | 132 (round 4) |
-| 42 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.6 | 11.5 | 86,465 | 4.9% | 28 (20 p, 1.1 s) | 10 x 3 | grid + count | 112 (round 2) |
-| 43 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.6 | 11.4 | 86,384 | 19% | 33 (28 p, 1.5 s) | 10 x 3 | count only | 92 |
-| 44 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.6 | 11.5 | 86,261 | 5.7% | 24 (5 p, 0.3 s) | 10 x 3 | grid + count | 142 (round 5) |
-| 45 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.4 | 86,198 | 5.9% | 24 (8 p, 0.5 s) | 10 x 3 | count only | 112 (round 2) |
-| 46 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.6 | 85,908 | 5.0% | 18 (12 p, 0.9 s) | 10 x 4 | count only | 102 (round 1) |
-| 47 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.6 | 85,851 | 1.0% | 25 (20 p, 1.4 s) | 10 x 4 | count only | 132 (round 4) |
-| 48 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.7 | 11.5 | 85,827 | 14% | 27 (1 p, 0.0 s) | 10 x 3 | count only | 142 (round 5) |
-| 49 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.7 | 11.5 | 85,431 | 35% | 24 (15 p, 0.8 s) | 10 x 3 | count only | 112 (round 2) |
-| 50 | `tdoku-sse42` | tdoku wasm | wasm | api | 11.7 | 11.7 | 85,426 | 3.3% | 18 (5 p, 0.4 s) | 10 x 4 | count only | 3 |
-| 51 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.7 | 11.7 | 85,208 | 24% | 19 (4 p, 0.3 s) | 10 x 4 | count only | 142 (round 5) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.8 | 11.7 | 84,716 | 32% | 25 (17 p, 1.2 s) | 10 x 4 | count only | 122 (round 3) |
-| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 11.9 | 11.7 | 84,341 | 4.2% | 19 (14 p, 1.0 s) | 10 x 4 | grid + count | 122 (round 3) |
-| 54 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.9 | 11.5 | 83,702 | 22% | 24 (17 p, 0.9 s) | 10 x 3 | grid + count | 102 (round 1) |
-| 55 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.0 | 11.9 | 83,124 | 1.6% | 18 (3 p, 0.2 s) | 10 x 4 | grid + count | 102 (round 1) |
-| 56 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.0 | 12.0 | 83,020 | 1.1% | 21 (15 p, 1.1 s) | 10 x 4 | grid + count | 112 (round 2) |
-| 57 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 12.2 | 11.4 | 81,758 | 42% | 23 (12 p, 0.7 s) | 10 x 4 | count only | 132 (round 4) |
-| 58 | `tdoku-ssse3` | tdoku wasm | wasm | api | 12.2 | 11.5 | 81,647 | 36% | 19 (0 p, 0.0 s) | 10 x 4 | count only | 122 (round 3) |
-| 59 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.3 | 12.1 | 81,596 | 66% | 28 (23 p, 1.7 s) | 10 x 4 | grid + count | 132 (round 4) |
-| 60 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.5 | 12.1 | 79,782 | 38% | 18 (11 p, 0.8 s) | 10 x 4 | grid + count | 142 (round 5) |
-| 61 | `tdoku-avx2` | tdoku wasm | wasm | batch | 12.6 | 12.2 | 79,379 | 20% | 21 (8 p, 0.5 s) | 10 x 3 | count only | 3 |
-| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.2 | 13.1 | 75,812 | 7.2% | 32 (25 p, 1.4 s) | 10 x 3 | grid + count | 92 |
-| 63 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.3 | 13.1 | 75,464 | 2.5% | 21 (14 p, 0.8 s) | 10 x 3 | grid + count | 102 (round 1) |
-| 64 | `tdoku-ssse3` | tdoku wasm | wasm | api | 13.3 | 11.4 | 75,333 | 25% | 21 (13 p, 1.0 s) | 10 x 4 | count only | 112 (round 2) |
-| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.3 | 13.1 | 75,083 | 4.1% | 21 (12 p, 0.7 s) | 10 x 3 | grid + count | 92 |
-| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 13.4 | 13.4 | 74,419 | 3.4% | 21 (10 p, 0.6 s) | 10 x 3 | grid + count | 92 |
-| 67 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.5 | 13.2 | 73,862 | 4.5% | 20 (6 p, 0.4 s) | 10 x 3 | grid + count | 102 (round 1) |
-| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 13.8 | 13.7 | 72,645 | 0.6% | 20 (3 p, 0.2 s) | 10 x 3 | grid + count | 92 |
-| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.8 | 13.8 | 72,489 | 0.5% | 20 (8 p, 0.5 s) | 10 x 3 | grid + count | 112 (round 2) |
-| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.8 | 13.3 | 72,453 | 5.5% | 20 (11 p, 0.7 s) | 10 x 3 | grid + count | 122 (round 3) |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.8 | 13.6 | 72,368 | 2.7% | 16 (1 p, 0.0 s) | 10 x 4 | grid + count | 132 (round 4) |
-| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.8 | 13.8 | 72,233 | 0.6% | 21 (15 p, 0.9 s) | 10 x 3 | grid + count | 142 (round 5) |
-| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.8 | 13.7 | 72,215 | 12% | 27 (21 p, 1.3 s) | 10 x 3 | grid + count | 122 (round 3) |
-| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.9 | 13.8 | 72,014 | 2.0% | 19 (13 p, 0.8 s) | 10 x 3 | grid + count | 132 (round 4) |
-| 75 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 14.0 | 13.9 | 71,545 | 2.7% | 37 (31 p, 1.9 s) | 10 x 3 | grid + count | 142 (round 5) |
-| 76 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 14.0 | 13.9 | 71,414 | 27% | 22 (7 p, 0.4 s) | 10 x 3 | grid + count | 112 (round 2) |
-| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.0 | 13.8 | 71,209 | 4.3% | 22 (12 p, 0.8 s) | 10 x 3 | grid + count | 122 (round 3) |
-| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.4 | 14.3 | 69,547 | 1.2% | 33 (28 p, 1.3 s) | 10 x 2 | grid + count | 122 (round 3) |
-| 79 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.4 | 13.8 | 69,508 | 5.4% | 19 (12 p, 0.8 s) | 10 x 3 | grid + count | 102 (round 1) |
-| 80 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.5 | 14.4 | 69,194 | 30% | 21 (3 p, 0.2 s) | 10 x 3 | grid + count | 102 (round 1) |
-| 81 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.6 | 14.5 | 68,696 | 2.6% | 24 (19 p, 1.2 s) | 10 x 3 | grid + count | 112 (round 2) |
-| 82 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.6 | 14.5 | 68,591 | 22% | 19 (12 p, 0.8 s) | 10 x 3 | grid + count | 112 (round 2) |
-| 83 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.6 | 14.6 | 68,533 | 9.4% | 32 (27 p, 1.8 s) | 10 x 3 | grid + count | 142 (round 5) |
-| 84 | `tdoku-sse42` | tdoku wasm | wasm | batch | 14.8 | 12.1 | 67,652 | 28% | 22 (17 p, 1.0 s) | 10 x 3 | count only | 3 |
-| 85 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.8 | 14.5 | 67,649 | 49% | 23 (17 p, 1.2 s) | 10 x 3 | grid + count | 132 (round 4) |
-| 86 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 15.0 | 14.5 | 66,697 | 12% | 20 (15 p, 1.0 s) | 10 x 3 | grid + count | 142 (round 5) |
-| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 15.2 | 14.5 | 65,761 | 6.2% | 20 (15 p, 1.1 s) | 10 x 3 | grid + count | 132 (round 4) |
-| 88 | `tdoku-avx2` | tdoku wasm | wasm | api | 19.0 | 12.4 | 52,538 | 45% | 22 (0 p, 0.0 s) | 10 x 4 | count only | 3 |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 22.0 | 21.9 | 45,449 | 8.6% | 18 (5 p, 0.4 s) | 10 x 2 | grid + count | 92 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 22.6 | 22.4 | 44,216 | 8.1% | 19 (14 p, 1.0 s) | 10 x 2 | grid + count | 92 |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 22.7 | 22.5 | 44,040 | 3.2% | 18 (3 p, 0.2 s) | 10 x 2 | grid + count | 102 (round 1) |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 23.1 | 22.7 | 43,281 | 81% | 28 (23 p, 1.6 s) | 10 x 2 | grid + count | 122 (round 3) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 23.3 | 22.7 | 42,974 | 84% | 29 (23 p, 1.7 s) | 10 x 2 | grid + count | 142 (round 5) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 23.3 | 23.2 | 42,890 | 44% | 18 (1 p, 0.0 s) | 10 x 2 | grid + count | 112 (round 2) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 23.5 | 22.7 | 42,569 | 4.5% | 24 (19 p, 1.5 s) | 10 x 2 | grid + count | 102 (round 1) |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 23.9 | 23.6 | 41,794 | 16% | 20 (15 p, 1.3 s) | 10 x 2 | grid + count | 132 (round 4) |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 23.9 | 23.8 | 41,784 | 12% | 17 (7 p, 0.6 s) | 10 x 2 | grid + count | 142 (round 5) |
-| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 24.0 | 23.8 | 41,701 | 1.7% | 18 (9 p, 0.7 s) | 10 x 2 | grid + count | 112 (round 2) |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 24.1 | 23.8 | 41,450 | 16% | 17 (8 p, 0.6 s) | 10 x 2 | grid + count | 122 (round 3) |
-| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 29.4 | 23.8 | 33,973 | 62% | 22 (0 p, 0.0 s) | 10 x 2 | grid + count | 132 (round 4) |
-| 101 | `tdoku-sse2` | tdoku wasm | wasm | batch | 32.2 | 31.9 | 31,061 | 9.3% | 14 (9 p, 0.8 s) | 10 x 2 | count only | 3 |
+| 1 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 9.77 | 99,151 | 6.6% | 19 (4 p, 0.2 s) | 10 x 5 | grid + count | 184 (round 3) |
+| 2 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 10.1 | 98,966 | 0.8% | 23 (18 p, 1.3 s) | 10 x 5 | grid + count | 164 (round 1) |
+| 3 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.2 | 10.1 | 98,115 | 11% | 18 (1 p, 0.0 s) | 10 x 5 | grid + count | 154 |
+| 4 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.2 | 10.1 | 97,997 | 17% | 39! (39 p, 3.0 s) | 10 x 5 | grid + count | 204 (round 5) |
+| 5 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.2 | 10.1 | 97,711 | 24% | 21 (1 p, 0.0 s) | 10 x 4 | grid + count | 194 (round 4) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 9.87 | 97,504 | 6.0% | 21 (7 p, 0.4 s) | 10 x 4 | grid + count | 154 |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 10.3 | 96,827 | 3.6% | 39 (34 p, 2.2 s) | 10 x 4 | grid + count | 194 (round 4) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 10.3 | 96,720 | 29% | 21 (16 p, 0.9 s) | 10 x 4 | grid + count | 184 (round 3) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 10.3 | 96,632 | 1.3% | 21 (3 p, 0.1 s) | 10 x 4 | grid + count | 164 (round 1) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.4 | 10.3 | 95,804 | 21% | 38 (33 p, 1.7 s) | 10 x 3 | grid + count | 204 (round 5) |
+| 11 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.7 | 10.5 | 93,603 | 6.4% | 30 (14 p, 0.8 s) | 10 x 2 | grid + count | 174 (round 2) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 10.7 | 10.5 | 93,427 | 3.9% | 25 (3 p, 0.2 s) | 10 x 4 | grid + count | 154 |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.7 | 10.7 | 93,153 | 1.6% | 21 (16 p, 1.0 s) | 10 x 4 | grid + count | 204 (round 5) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.8 | 10.4 | 92,839 | 19% | 20 (15 p, 1.0 s) | 10 x 4 | grid + count | 184 (round 3) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.8 | 10.7 | 92,531 | 22% | 38 (26 p, 1.7 s) | 10 x 4 | grid + count | 154 |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.8 | 10.7 | 92,463 | 25% | 35 (28 p, 1.8 s) | 10 x 3 | grid + count | 194 (round 4) |
+| 17 | `rust-wasm-apex-simd` | ours | wasm | api | 10.9 | 10.8 | 91,830 | 1.5% | 33 (28 p, 1.4 s) | 10 x 3 | grid + count | 164 (round 1) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.9 | 10.7 | 91,548 | 29% | 37 (31 p, 2.1 s) | 10 x 4 | grid + count | 164 (round 1) |
+| 19 | `rust-wasm-apex-simd` | ours | wasm | api | 11.0 | 10.9 | 91,291 | 2.0% | 25 (3 p, 0.2 s) | 10 x 3 | grid + count | 184 (round 3) |
+| 20 | `rust-wasm-apex-simd` | ours | wasm | api | 11.0 | 10.8 | 91,273 | 6.9% | 23 (18 p, 1.1 s) | 10 x 3 | grid + count | 194 (round 4) |
+| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 11.0 | 10.2 | 91,110 | 33% | 40 (30 p, 2.3 s) | 10 x 5 | grid + count | 174 (round 2) |
+| 22 | `rust-wasm-apex-simd` | ours | wasm | api | 11.0 | 10.8 | 90,684 | 16% | 23 (13 p, 0.8 s) | 10 x 3 | grid + count | 174 (round 2) |
+| 23 | `rust-wasm-apex-simd` | ours | wasm | api | 11.1 | 11.0 | 90,006 | 14% | 29 (24 p, 1.2 s) | 10 x 3 | grid + count | 204 (round 5) |
+| 24 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.2 | 11.2 | 89,311 | 31% | 24 (7 p, 0.4 s) | 10 x 3 | count only | 154 |
+| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.2 | 11.1 | 88,892 | 40% | 19 (1 p, 0.0 s) | 10 x 4 | count only | 204 (round 5) |
+| 26 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.3 | 10.8 | 88,476 | 8.6% | 39 (34 p, 2.5 s) | 10 x 4 | count only | 174 (round 2) |
+| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.3 | 11.2 | 88,356 | 17% | 29 (14 p, 0.9 s) | 10 x 4 | count only | 194 (round 4) |
+| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.3 | 11.2 | 88,296 | 17% | 19 (10 p, 0.6 s) | 10 x 4 | count only | 164 (round 1) |
+| 29 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.4 | 11.4 | 87,541 | 6.1% | 27 (21 p, 1.5 s) | 10 x 4 | count only | 164 (round 1) |
+| 30 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.5 | 11.4 | 87,336 | 1.2% | 19 (2 p, 0.1 s) | 10 x 4 | count only | 154 |
+| 31 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.5 | 11.2 | 87,332 | 5.8% | 19 (13 p, 0.9 s) | 10 x 4 | count only | 194 (round 4) |
+| 32 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.5 | 11.3 | 87,170 | 12% | 24 (19 p, 1.4 s) | 10 x 4 | count only | 204 (round 5) |
+| 33 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.4 | 87,002 | 1.3% | 19 (1 p, 0.0 s) | 10 x 4 | grid + count | 184 (round 3) |
+| 34 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.2 | 86,828 | 4.7% | 30 (14 p, 0.7 s) | 10 x 3 | grid + count | 154 |
+| 35 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.5 | 11.4 | 86,584 | 15% | 20 (13 p, 1.0 s) | 10 x 4 | count only | 174 (round 2) |
+| 36 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.6 | 11.2 | 86,558 | 36% | 24 (4 p, 0.2 s) | 10 x 3 | count only | 184 (round 3) |
+| 37 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.6 | 11.4 | 86,168 | 2.5% | 37 (32 p, 1.7 s) | 10 x 3 | count only | 184 (round 3) |
+| 38 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.6 | 11.5 | 86,147 | 26% | 26 (20 p, 1.2 s) | 10 x 3 | grid + count | 194 (round 4) |
+| 39 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.6 | 11.6 | 86,126 | 3.9% | 26 (9 p, 0.5 s) | 10 x 3 | count only | 194 (round 4) |
+| 40 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.3 | 86,091 | 5.4% | 18 (12 p, 0.9 s) | 10 x 4 | count only | 184 (round 3) |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.6 | 11.5 | 86,046 | 34% | 29 (24 p, 1.2 s) | 10 x 3 | count only | 164 (round 1) |
+| 42 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.5 | 85,878 | 6.2% | 26 (21 p, 1.1 s) | 10 x 3 | count only | 164 (round 1) |
+| 43 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.6 | 11.3 | 85,857 | 45% | 24 (5 p, 0.3 s) | 10 x 3 | grid + count | 204 (round 5) |
+| 44 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.6 | 85,855 | 1.8% | 18 (2 p, 0.1 s) | 10 x 4 | count only | 154 |
+| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.7 | 11.4 | 85,723 | 43% | 19 (2 p, 0.1 s) | 10 x 4 | count only | 204 (round 5) |
+| 46 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.7 | 11.2 | 85,526 | 52% | 20 (15 p, 1.0 s) | 10 x 4 | count only | 184 (round 3) |
+| 47 | `tdoku-sse42` | tdoku wasm | wasm | api | 11.7 | 11.7 | 85,426 | 3.3% | 18 (5 p, 0.4 s) | 10 x 4 | count only | 3 |
+| 48 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.7 | 11.6 | 85,326 | 12% | 18 (12 p, 0.9 s) | 10 x 4 | count only | 174 (round 2) |
+| 49 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 11.8 | 11.7 | 85,060 | 2.8% | 18 (3 p, 0.2 s) | 10 x 4 | grid + count | 184 (round 3) |
+| 50 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 11.8 | 11.6 | 84,817 | 15% | 25 (2 p, 0.1 s) | 10 x 3 | grid + count | 174 (round 2) |
+| 51 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.8 | 11.5 | 84,600 | 5.4% | 19 (12 p, 0.7 s) | 10 x 4 | grid + count | 174 (round 2) |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | batch | 12.0 | 11.6 | 83,611 | 48% | 24 (12 p, 0.6 s) | 10 x 3 | count only | 174 (round 2) |
+| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.0 | 11.4 | 83,327 | 11% | 17 (12 p, 0.9 s) | 10 x 4 | grid + count | 164 (round 1) |
+| 54 | `tdoku-sse41` | tdoku wasm | wasm | api | 12.1 | 11.6 | 82,373 | 15% | 18 (8 p, 0.6 s) | 10 x 4 | count only | 204 (round 5) |
+| 55 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.1 | 12.0 | 82,355 | 20% | 24 (19 p, 1.5 s) | 10 x 4 | grid + count | 154 |
+| 56 | `tdoku-sse41` | tdoku wasm | wasm | api | 12.2 | 11.7 | 82,004 | 47% | 48! (46 p, 3.0 s) | 10 x 3 | count only | 194 (round 4) |
+| 57 | `tdoku-sse41` | tdoku wasm | wasm | batch | 12.2 | 11.6 | 81,874 | 38% | 24 (19 p, 1.0 s) | 10 x 3 | count only | 154 |
+| 58 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 12.3 | 11.5 | 81,102 | 30% | 24 (18 p, 1.2 s) | 10 x 4 | grid + count | 164 (round 1) |
+| 59 | `tdoku-avx2` | tdoku wasm | wasm | batch | 12.6 | 12.2 | 79,379 | 20% | 21 (8 p, 0.5 s) | 10 x 3 | count only | 3 |
+| 60 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.7 | 12.1 | 78,856 | 46% | 30 (19 p, 1.7 s) | 10 x 4 | grid + count | 194 (round 4) |
+| 61 | `rust-wasm-apex-simd` | ours | wasm | batch | 12.8 | 10.6 | 78,089 | 37% | 23 (7 p, 0.4 s) | 10 x 4 | grid + count | 174 (round 2) |
+| 62 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.8 | 13.7 | 72,378 | 3.4% | 20 (1 p, 0.0 s) | 10 x 3 | grid + count | 164 (round 1) |
+| 63 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.8 | 13.7 | 72,310 | 1.8% | 25 (1 p, 0.0 s) | 10 x 3 | grid + count | 164 (round 1) |
+| 64 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.9 | 13.7 | 72,067 | 3.2% | 21 (1 p, 0.0 s) | 10 x 3 | grid + count | 154 |
+| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.9 | 13.9 | 71,964 | 26% | 26 (1 p, 0.0 s) | 10 x 3 | grid + count | 154 |
+| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.9 | 13.8 | 71,755 | 2.6% | 34 (24 p, 1.5 s) | 10 x 3 | grid + count | 184 (round 3) |
+| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 14.0 | 13.9 | 71,258 | 6.8% | 26 (21 p, 1.3 s) | 10 x 3 | grid + count | 204 (round 5) |
+| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 14.1 | 13.8 | 70,941 | 12% | 30 (22 p, 1.4 s) | 10 x 3 | grid + count | 184 (round 3) |
+| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 14.1 | 13.9 | 70,793 | 32% | 48! (48 p, 3.1 s) | 10 x 3 | grid + count | 204 (round 5) |
+| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.4 | 14.2 | 69,234 | 14% | 24 (19 p, 1.3 s) | 10 x 3 | grid + count | 164 (round 1) |
+| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.6 | 14.5 | 68,658 | 5.1% | 24 (19 p, 1.3 s) | 10 x 3 | grid + count | 204 (round 5) |
+| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.6 | 14.5 | 68,477 | 34% | 25 (25 p, 1.7 s) | 10 x 3 | grid + count | 164 (round 1) |
+| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 14.6 | 13.9 | 68,469 | 26% | 34 (24 p, 1.6 s) | 10 x 3 | grid + count | 194 (round 4) |
+| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.6 | 14.4 | 68,320 | 4.8% | 20 (0 p, 0.0 s) | 10 x 3 | grid + count | 184 (round 3) |
+| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.7 | 14.5 | 68,216 | 5.1% | 27 (22 p, 1.5 s) | 10 x 3 | grid + count | 154 |
+| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.7 | 14.5 | 68,161 | 17% | 25 (18 p, 1.2 s) | 10 x 3 | grid + count | 194 (round 4) |
+| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.7 | 14.5 | 68,145 | 3.0% | 20 (11 p, 0.7 s) | 10 x 3 | grid + count | 184 (round 3) |
+| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.7 | 14.5 | 67,876 | 21% | 20 (15 p, 1.0 s) | 10 x 3 | grid + count | 204 (round 5) |
+| 79 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 14.8 | 13.8 | 67,704 | 20% | 25 (20 p, 1.4 s) | 10 x 3 | grid + count | 174 (round 2) |
+| 80 | `tdoku-sse42` | tdoku wasm | wasm | batch | 14.8 | 12.1 | 67,652 | 28% | 22 (17 p, 1.0 s) | 10 x 3 | count only | 3 |
+| 81 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.8 | 14.6 | 67,584 | 13% | 20 (1 p, 0.1 s) | 10 x 3 | grid + count | 154 |
+| 82 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 16.6 | 14.5 | 60,226 | 15% | 40 (33 p, 2.5 s) | 10 x 3 | grid + count | 174 (round 2) |
+| 83 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 16.9 | 16.7 | 59,232 | 16% | 41! (40 p, 3.0 s) | 10 x 3 | grid + count | 174 (round 2) |
+| 84 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 18.0 | 14.3 | 55,640 | 22% | 35 (29 p, 1.5 s) | 10 x 2 | grid + count | 174 (round 2) |
+| 85 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 18.3 | 17.7 | 54,588 | 8.9% | 19 (0 p, 0.0 s) | 10 x 4 | grid + count | 204 (round 5) |
+| 86 | `tdoku-avx2` | tdoku wasm | wasm | api | 19.0 | 12.4 | 52,538 | 45% | 22 (0 p, 0.0 s) | 10 x 4 | count only | 3 |
+| 87 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 19.7 | 14.6 | 50,664 | 39% | 15 (15 p, 1.4 s) | 10 x 3 | grid + count | 194 (round 4) |
+| 88 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 20.2 | 19.5 | 49,406 | 5.1% | 27 (1 p, 0.0 s) | 10 x 2 | grid + count | 194 (round 4) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 23.0 | 22.9 | 43,478 | 2.2% | 39 (33 p, 2.5 s) | 10 x 2 | grid + count | 184 (round 3) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 23.2 | 22.4 | 43,180 | 5.0% | 17 (12 p, 0.9 s) | 10 x 2 | grid + count | 164 (round 1) |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 23.3 | 22.2 | 42,946 | 11% | 17 (12 p, 0.9 s) | 10 x 2 | grid + count | 204 (round 5) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 23.9 | 23.4 | 41,759 | 35% | 22 (15 p, 1.1 s) | 10 x 2 | grid + count | 174 (round 2) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 24.0 | 23.9 | 41,677 | 4.8% | 18 (8 p, 0.6 s) | 10 x 2 | grid + count | 184 (round 3) |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 24.0 | 23.9 | 41,636 | 21% | 36 (31 p, 2.7 s) | 10 x 2 | grid + count | 174 (round 2) |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 24.0 | 23.2 | 41,630 | 25% | 18 (1 p, 0.0 s) | 10 x 2 | grid + count | 154 |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 24.2 | 24.0 | 41,367 | 75% | 19 (14 p, 1.2 s) | 10 x 2 | grid + count | 154 |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 24.5 | 23.9 | 40,872 | 25% | 18 (4 p, 0.4 s) | 10 x 2 | grid + count | 164 (round 1) |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 25.9 | 23.2 | 38,657 | 82% | 62 (62 p, 2.7 s) | 10 x 1 | grid + count | 194 (round 4) |
+| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 27.5 | 24.4 | 36,311 | 71% | 18 (13 p, 1.1 s) | 10 x 2 | grid + count | 204 (round 5) |
+| 100 | `tdoku-sse2` | tdoku wasm | wasm | batch | 32.2 | 31.9 | 31,061 | 9.3% | 14 (9 p, 0.8 s) | 10 x 2 | count only | 3 |
+| 101 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 33.1 | 28.0 | 30,192 | 33% | 32 (22 p, 1.1 s) | 10 x 1 | grid + count | 194 (round 4) |
 | 102 | `tdoku-sse2` | tdoku wasm | wasm | api | 33.8 | 31.9 | 29,562 | 10% | 22 (17 p, 1.9 s) | 10 x 2 | count only | 3 |
 | 103 | `engine-js` | ours | js | api | 82.7 | 77.9 | 12,085 | 30% | 13 (0 p, 0.1 s) | 10 x 1 | grid + count | 148 |
 | 104 | `sudoku-dlx` | npm package | js | package types | 303 | 287 | 3,297 | 21% | 3 (3 p, 1.8 s) | 9 x 1 reduced | grid + count | 14 |
@@ -1240,7 +1240,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 14.2 | 13.8 | 70,437 | 37% | 26 (19 p, 1.1 s) | 10 x 22 | grid + count | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 14.1 | 13.8 | 70,819 | 5.7% | 27 (22 p, 1.4 s) | 10 x 22 | grid + count | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 15.7 | 15.6 | 63,778 | 3.0% | 33 (28 p, 2.1 s) | 10 x 17 | count only | 49 |
 | 3 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 16.1 | 15.9 | 61,982 | 12% | 32 (21 p, 1.1 s) | 10 x 16 | grid + count | 49 |
 | 4 | `engine-js` | ours | js | api | 192 | 186 | 5,217 | 4.6% | 21 (3 p, 0.3 s) | 10 x 2 | grid + count | 49 |
@@ -1254,94 +1254,94 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.8 | 19.2 | 50,535 | 4.0% | 16 (7 p, 0.5 s) | 10 x 2 | grid | 93 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | api | 19.9 | 19.8 | 50,163 | 4.0% | 16 (1 p, 0.2 s) | 10 x 2 | grid | 93 |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.9 | 19.9 | 50,146 | 2.1% | 16 (1 p, 0.1 s) | 10 x 2 | grid | 103 (round 1) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 20.0 | 20.0 | 49,916 | 5.0% | 18 (13 p, 1.2 s) | 10 x 2 | grid | 143 (round 5) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 20.1 | 19.9 | 49,863 | 4.1% | 36 (31 p, 2.6 s) | 10 x 2 | grid | 133 (round 4) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 20.1 | 19.6 | 49,781 | 74% | 16 (3 p, 0.3 s) | 10 x 2 | grid | 113 (round 2) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | batch | 20.1 | 20.0 | 49,706 | 32% | 16 (1 p, 0.1 s) | 10 x 2 | grid | 123 (round 3) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 20.7 | 20.6 | 48,223 | 4.6% | 16 (3 p, 0.3 s) | 10 x 2 | grid | 103 (round 1) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 20.9 | 20.8 | 47,813 | 3.8% | 22 (17 p, 1.5 s) | 10 x 2 | grid | 123 (round 3) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 21.6 | 20.0 | 46,298 | 14% | 16 (1 p, 0.1 s) | 10 x 2 | grid | 113 (round 2) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 22.6 | 21.3 | 44,183 | 37% | 16 (11 p, 1.0 s) | 10 x 2 | grid | 143 (round 5) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 23.0 | 21.2 | 43,558 | 30% | 19 (0 p, 0.1 s) | 10 x 2 | grid | 133 (round 4) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 28.4 | 28.1 | 35,171 | 2.3% | 22 (0 p, 0.0 s) | 10 x 1 | grid | 93 |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 28.7 | 28.6 | 34,842 | 2.6% | 21 (2 p, 0.2 s) | 10 x 1 | grid | 93 |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.5 | 29.2 | 33,907 | 13% | 30 (23 p, 1.4 s) | 10 x 1 | grid | 123 (round 3) |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.6 | 29.3 | 33,787 | 40% | 21 (0 p, 0.0 s) | 10 x 1 | grid | 133 (round 4) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.7 | 29.5 | 33,713 | 11% | 20 (15 p, 0.9 s) | 10 x 1 | grid | 143 (round 5) |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.7 | 28.2 | 33,693 | 23% | 33 (28 p, 1.7 s) | 10 x 1 | grid | 103 (round 1) |
-| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.2 | 29.1 | 33,136 | 9.1% | 21 (5 p, 0.4 s) | 10 x 1 | grid | 113 (round 2) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.3 | 30.2 | 33,047 | 1.8% | 19 (5 p, 0.5 s) | 10 x 1 | grid | 133 (round 4) |
-| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.3 | 30.2 | 32,967 | 8.5% | 26 (15 p, 1.0 s) | 10 x 1 | grid | 123 (round 3) |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.5 | 30.3 | 32,795 | 16% | 27 (20 p, 1.3 s) | 10 x 1 | grid | 103 (round 1) |
-| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 30.8 | 28.7 | 32,495 | 59% | 21 (0 p, 0.0 s) | 10 x 1 | grid | 113 (round 2) |
-| 24 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 31.4 | 31.1 | 31,860 | 2.4% | 18 (13 p, 0.9 s) | 10 x 1 | grid | 93 |
-| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.5 | 32.0 | 30,773 | 3.1% | 21 (1 p, 0.1 s) | 10 x 1 | grid | 113 (round 2) |
-| 26 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.7 | 32.6 | 30,608 | 0.8% | 24 (19 p, 1.3 s) | 10 x 1 | grid | 103 (round 1) |
-| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.7 | 32.6 | 30,606 | 3.9% | 19 (1 p, 0.1 s) | 10 x 1 | grid | 143 (round 5) |
-| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.9 | 32.8 | 30,359 | 8.9% | 18 (2 p, 0.2 s) | 10 x 1 | grid | 123 (round 3) |
-| 29 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 33.0 | 32.9 | 30,285 | 1.3% | 17 (9 p, 0.7 s) | 10 x 1 | grid | 133 (round 4) |
-| 30 | `tdoku-ssse3` | tdoku wasm | wasm | api | 33.2 | 32.6 | 30,143 | 2.4% | 19 (5 p, 0.5 s) | 10 x 1 | grid | 103 (round 1) |
-| 31 | `tdoku-ssse3` | tdoku wasm | wasm | api | 33.3 | 32.5 | 30,067 | 11% | 17 (10 p, 0.8 s) | 10 x 1 | grid | 123 (round 3) |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | api | 33.4 | 33.2 | 29,930 | 3.4% | 18 (0 p, 0.1 s) | 10 x 1 | grid | 93 |
-| 33 | `tdoku-ssse3` | tdoku wasm | wasm | api | 33.4 | 32.6 | 29,895 | 35% | 18 (10 p, 0.8 s) | 10 x 1 | grid | 113 (round 2) |
-| 34 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.6 | 33.1 | 29,791 | 17% | 20 (1 p, 0.1 s) | 10 x 1 | grid | 93 |
-| 35 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.6 | 33.6 | 29,731 | 4.1% | 18 (1 p, 0.1 s) | 10 x 1 | grid | 103 (round 1) |
-| 36 | `tdoku-sse42` | tdoku wasm | wasm | batch | 33.7 | 33.4 | 29,631 | 24% | 23 (15 p, 1.5 s) | 10 x 1 | grid | 5 |
-| 37 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.8 | 32.5 | 29,592 | 31% | 38 (32 p, 2.4 s) | 10 x 1 | grid | 113 (round 2) |
-| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 34.1 | 33.8 | 29,356 | 3.0% | 18 (1 p, 0.1 s) | 10 x 1 | grid | 143 (round 5) |
-| 39 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 34.1 | 30.5 | 29,351 | 38% | 23 (0 p, 0.1 s) | 10 x 1 | grid | 143 (round 5) |
-| 40 | `tdoku-sse41` | tdoku wasm | wasm | batch | 34.1 | 33.8 | 29,320 | 17% | 18 (5 p, 0.4 s) | 10 x 1 | grid | 133 (round 4) |
-| 41 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.1 | 34.0 | 29,309 | 0.8% | 18 (0 p, 0.1 s) | 10 x 1 | grid | 103 (round 1) |
-| 42 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.2 | 33.3 | 29,282 | 21% | 27 (20 p, 1.5 s) | 10 x 1 | grid | 133 (round 4) |
-| 43 | `tdoku-sse41` | tdoku wasm | wasm | batch | 34.2 | 33.7 | 29,219 | 12% | 17 (11 p, 0.8 s) | 10 x 1 | grid | 123 (round 3) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.4 | 34.1 | 29,106 | 26% | 17 (5 p, 0.5 s) | 10 x 1 | grid | 93 |
-| 45 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.4 | 33.5 | 29,058 | 5.3% | 18 (1 p, 0.2 s) | 10 x 1 | grid | 143 (round 5) |
-| 46 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.5 | 34.3 | 29,001 | 44% | 22 (0 p, 0.1 s) | 10 x 1 | grid | 133 (round 4) |
-| 47 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.7 | 33.9 | 28,840 | 32% | 43! (42 p, 3.1 s) | 10 x 1 | grid | 143 (round 5) |
-| 48 | `tdoku-sse41` | tdoku wasm | wasm | api | 35.0 | 34.3 | 28,590 | 51% | 29 (23 p, 1.9 s) | 10 x 1 | grid | 113 (round 2) |
-| 49 | `tdoku-sse41` | tdoku wasm | wasm | api | 35.3 | 34.8 | 28,328 | 14% | 17 (10 p, 0.8 s) | 10 x 1 | grid | 123 (round 3) |
-| 50 | `tdoku-avx2` | tdoku wasm | wasm | batch | 35.6 | 35.3 | 28,068 | 2.3% | 17 (0 p, 0.0 s) | 10 x 1 | grid | 5 |
-| 51 | `tdoku-sse42` | tdoku wasm | wasm | api | 35.6 | 34.6 | 28,062 | 19% | 17 (4 p, 0.4 s) | 10 x 1 | grid | 5 |
-| 52 | `tdoku-avx2` | tdoku wasm | wasm | api | 36.0 | 35.8 | 27,802 | 4.8% | 16 (11 p, 1.0 s) | 10 x 1 | grid | 5 |
-| 53 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 36.4 | 36.3 | 27,452 | 4.2% | 17 (0 p, 0.0 s) | 10 x 1 | grid | 103 (round 1) |
-| 54 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 36.4 | 36.3 | 27,449 | 17% | 17 (1 p, 0.1 s) | 10 x 1 | grid | 93 |
-| 55 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 37.1 | 37.1 | 26,947 | 5.6% | 16 (1 p, 0.2 s) | 10 x 1 | grid | 103 (round 1) |
-| 56 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 37.3 | 36.7 | 26,795 | 6.5% | 16 (5 p, 0.4 s) | 10 x 1 | grid | 103 (round 1) |
-| 57 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 37.8 | 37.0 | 26,488 | 5.9% | 16 (0 p, 0.1 s) | 10 x 1 | grid | 93 |
-| 58 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 37.8 | 37.2 | 26,473 | 3.5% | 16 (0 p, 0.1 s) | 10 x 1 | grid | 93 |
-| 59 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.1 | 37.4 | 26,233 | 3.1% | 35 (29 p, 2.2 s) | 10 x 1 | grid | 93 |
-| 60 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 38.2 | 37.3 | 26,160 | 2.7% | 15 (10 p, 0.9 s) | 10 x 1 | grid | 113 (round 2) |
-| 61 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 38.4 | 38.2 | 26,074 | 4.1% | 16 (1 p, 0.1 s) | 10 x 1 | grid | 143 (round 5) |
-| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.4 | 38.1 | 26,066 | 1.3% | 16 (0 p, 0.0 s) | 10 x 1 | grid | 133 (round 4) |
-| 63 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.4 | 38.2 | 26,061 | 1.7% | 16 (1 p, 0.1 s) | 10 x 1 | grid | 113 (round 2) |
-| 64 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 38.5 | 38.4 | 25,945 | 12% | 18 (13 p, 1.1 s) | 10 x 1 | grid | 133 (round 4) |
-| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.9 | 38.2 | 25,736 | 4.0% | 22 (14 p, 1.1 s) | 10 x 1 | grid | 123 (round 3) |
-| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 39.1 | 38.3 | 25,580 | 6.5% | 31 (26 p, 2.1 s) | 10 x 1 | grid | 143 (round 5) |
-| 67 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 39.3 | 38.8 | 25,461 | 23% | 16 (0 p, 0.1 s) | 10 x 1 | grid | 113 (round 2) |
-| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 39.4 | 39.2 | 25,387 | 24% | 21 (14 p, 1.4 s) | 10 x 1 | grid | 123 (round 3) |
-| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 39.5 | 39.3 | 25,333 | 0.9% | 16 (0 p, 0.1 s) | 10 x 1 | grid | 133 (round 4) |
-| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 39.6 | 39.5 | 25,252 | 2.3% | 15 (10 p, 1.0 s) | 10 x 1 | grid | 143 (round 5) |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 39.6 | 39.2 | 25,237 | 36% | 16 (11 p, 1.0 s) | 10 x 1 | grid | 103 (round 1) |
-| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 39.7 | 39.4 | 25,200 | 4.5% | 15 (8 p, 0.7 s) | 10 x 1 | grid | 113 (round 2) |
-| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 40.1 | 39.4 | 24,917 | 24% | 17 (11 p, 1.1 s) | 10 x 1 | grid | 133 (round 4) |
-| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 40.6 | 38.3 | 24,627 | 42% | 16 (0 p, 0.0 s) | 10 x 1 | grid | 123 (round 3) |
-| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 41.7 | 39.5 | 23,996 | 16% | 15 (7 p, 0.7 s) | 10 x 1 | grid | 143 (round 5) |
-| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 42.1 | 39.3 | 23,773 | 21% | 22 (17 p, 1.5 s) | 10 x 1 | grid | 123 (round 3) |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 63.3 | 62.5 | 15,804 | 3.7% | 14 (9 p, 1.2 s) | 10 x 1 | grid | 93 |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 66.6 | 64.5 | 15,011 | 4.8% | 21 (15 p, 2.2 s) | 10 x 1 | grid | 93 |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 67.1 | 66.0 | 14,909 | 15% | 16 (11 p, 1.6 s) | 10 x 1 | grid | 123 (round 3) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 67.2 | 66.7 | 14,884 | 1.9% | 9 (0 p, 0.0 s) | 10 x 1 | grid | 143 (round 5) |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 67.3 | 66.8 | 14,860 | 4.3% | 9 (0 p, 0.0 s) | 10 x 1 | grid | 133 (round 4) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 67.6 | 66.6 | 14,791 | 31% | 9 (0 p, 0.1 s) | 10 x 1 | grid | 113 (round 2) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 67.9 | 67.2 | 14,734 | 34% | 11 (0 p, 0.2 s) | 10 x 1 | grid | 103 (round 1) |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 67.9 | 64.8 | 14,725 | 13% | 15 (0 p, 0.0 s) | 10 x 1 | grid | 103 (round 1) |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 68.5 | 66.8 | 14,601 | 6.9% | 12 (2 p, 0.3 s) | 10 x 1 | grid | 113 (round 2) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 69.0 | 68.3 | 14,486 | 28% | 10 (5 p, 1.0 s) | 10 x 1 | grid | 143 (round 5) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 69.4 | 68.1 | 14,404 | 37% | 15 (8 p, 1.4 s) | 10 x 1 | grid | 123 (round 3) |
-| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 71.8 | 68.9 | 13,929 | 6.6% | 9 (3 p, 0.6 s) | 10 x 1 | grid | 133 (round 4) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 18.9 | 18.6 | 52,926 | 8.0% | 17 (1 p, 0.1 s) | 10 x 2 | grid | 205 (round 5) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.0 | 19.0 | 52,649 | 0.8% | 31 (26 p, 1.2 s) | 10 x 1 | grid | 185 (round 3) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.2 | 19.1 | 52,206 | 1.1% | 40! (18 p, 1.4 s) | 10 x 2 | grid | 165 (round 1) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.2 | 19.1 | 52,122 | 1.8% | 16 (2 p, 0.1 s) | 10 x 2 | grid | 155 |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.3 | 19.1 | 51,832 | 2.7% | 18 (13 p, 1.0 s) | 10 x 2 | grid | 175 (round 2) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 19.8 | 19.7 | 50,491 | 1.6% | 34 (28 p, 2.6 s) | 10 x 2 | grid | 175 (round 2) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 19.9 | 19.8 | 50,277 | 2.5% | 15 (7 p, 0.6 s) | 10 x 2 | grid | 185 (round 3) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 19.9 | 19.5 | 50,232 | 5.7% | 16 (0 p, 0.1 s) | 10 x 2 | grid | 165 (round 1) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 20.1 | 19.8 | 49,643 | 24% | 35! (30 p, 2.8 s) | 10 x 2 | grid | 195 (round 4) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 20.7 | 20.2 | 48,280 | 54% | 29 (24 p, 2.4 s) | 10 x 2 | grid | 155 |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 22.8 | 20.1 | 43,883 | 23% | 18 (0 p, 0.1 s) | 10 x 2 | grid | 205 (round 5) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | batch | 25.8 | 25.7 | 38,818 | 20% | 47 (35 p, 1.7 s) | 10 x 1 | grid | 195 (round 4) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.5 | 28.5 | 33,943 | 26% | 20 (14 p, 0.9 s) | 10 x 1 | grid | 165 (round 1) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 29.6 | 29.0 | 33,774 | 5.2% | 24 (2 p, 0.2 s) | 10 x 1 | grid | 165 (round 1) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.7 | 29.5 | 33,693 | 1.7% | 20 (4 p, 0.3 s) | 10 x 1 | grid | 195 (round 4) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.7 | 29.6 | 33,645 | 16% | 20 (15 p, 1.0 s) | 10 x 1 | grid | 185 (round 3) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.7 | 29.6 | 33,625 | 21% | 20 (5 p, 0.3 s) | 10 x 1 | grid | 205 (round 5) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.9 | 29.5 | 33,471 | 3.0% | 24 (19 p, 1.2 s) | 10 x 1 | grid | 155 |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.7 | 30.4 | 32,531 | 13% | 19 (6 p, 0.5 s) | 10 x 1 | grid | 185 (round 3) |
+| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.8 | 30.6 | 32,452 | 4.5% | 21 (9 p, 0.7 s) | 10 x 1 | grid | 205 (round 5) |
+| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.9 | 30.6 | 32,376 | 3.0% | 34 (9 p, 0.7 s) | 10 x 1 | grid | 155 |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 31.7 | 30.4 | 31,544 | 25% | 28 (28 p, 2.1 s) | 10 x 1 | grid | 195 (round 4) |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 31.9 | 29.6 | 31,312 | 30% | 24 (19 p, 1.3 s) | 10 x 1 | grid | 175 (round 2) |
+| 24 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.7 | 32.6 | 30,559 | 1.1% | 20 (9 p, 0.7 s) | 10 x 1 | grid | 165 (round 1) |
+| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.8 | 31.6 | 30,524 | 5.3% | 36 (27 p, 2.0 s) | 10 x 1 | grid | 155 |
+| 26 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.8 | 32.1 | 30,460 | 5.0% | 20 (14 p, 1.1 s) | 10 x 1 | grid | 195 (round 4) |
+| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.9 | 32.7 | 30,400 | 2.2% | 32 (25 p, 1.8 s) | 10 x 1 | grid | 205 (round 5) |
+| 28 | `tdoku-ssse3` | tdoku wasm | wasm | api | 33.3 | 33.2 | 30,030 | 1.1% | 22 (12 p, 1.0 s) | 10 x 1 | grid | 195 (round 4) |
+| 29 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 33.4 | 32.9 | 29,952 | 29% | 17 (9 p, 0.7 s) | 10 x 1 | grid | 185 (round 3) |
+| 30 | `tdoku-ssse3` | tdoku wasm | wasm | api | 33.5 | 33.3 | 29,849 | 1.5% | 22 (17 p, 1.3 s) | 10 x 1 | grid | 155 |
+| 31 | `tdoku-ssse3` | tdoku wasm | wasm | api | 33.6 | 32.7 | 29,781 | 42% | 19 (6 p, 0.5 s) | 10 x 1 | grid | 165 (round 1) |
+| 32 | `tdoku-sse42` | tdoku wasm | wasm | batch | 33.7 | 33.4 | 29,631 | 24% | 23 (15 p, 1.5 s) | 10 x 1 | grid | 5 |
+| 33 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.8 | 32.7 | 29,614 | 3.6% | 18 (1 p, 0.1 s) | 10 x 1 | grid | 165 (round 1) |
+| 34 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.8 | 33.2 | 29,599 | 3.2% | 17 (12 p, 1.0 s) | 10 x 1 | grid | 205 (round 5) |
+| 35 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.9 | 33.8 | 29,469 | 8.4% | 18 (13 p, 1.0 s) | 10 x 1 | grid | 185 (round 3) |
+| 36 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 34.0 | 30.3 | 29,386 | 31% | 19 (0 p, 0.1 s) | 10 x 1 | grid | 175 (round 2) |
+| 37 | `tdoku-sse41` | tdoku wasm | wasm | batch | 34.2 | 34.0 | 29,263 | 3.7% | 18 (1 p, 0.1 s) | 10 x 1 | grid | 155 |
+| 38 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.3 | 33.6 | 29,155 | 3.9% | 24 (15 p, 1.2 s) | 10 x 1 | grid | 185 (round 3) |
+| 39 | `tdoku-sse41` | tdoku wasm | wasm | batch | 34.3 | 33.8 | 29,122 | 4.0% | 16 (4 p, 0.4 s) | 10 x 1 | grid | 175 (round 2) |
+| 40 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.4 | 34.3 | 29,093 | 2.6% | 22 (4 p, 0.4 s) | 10 x 1 | grid | 165 (round 1) |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.8 | 34.3 | 28,766 | 6.0% | 19 (0 p, 0.1 s) | 10 x 1 | grid | 155 |
+| 42 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.8 | 33.4 | 28,765 | 34% | 27 (22 p, 1.7 s) | 10 x 1 | grid | 175 (round 2) |
+| 43 | `tdoku-sse41` | tdoku wasm | wasm | batch | 35.1 | 33.8 | 28,471 | 9.7% | 22 (16 p, 1.3 s) | 10 x 1 | grid | 195 (round 4) |
+| 44 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 35.4 | 32.7 | 28,272 | 35% | 23 (2 p, 0.2 s) | 10 x 1 | grid | 175 (round 2) |
+| 45 | `tdoku-avx2` | tdoku wasm | wasm | batch | 35.6 | 35.3 | 28,068 | 2.3% | 17 (0 p, 0.0 s) | 10 x 1 | grid | 5 |
+| 46 | `tdoku-sse42` | tdoku wasm | wasm | api | 35.6 | 34.6 | 28,062 | 19% | 17 (4 p, 0.4 s) | 10 x 1 | grid | 5 |
+| 47 | `tdoku-sse41` | tdoku wasm | wasm | api | 35.7 | 34.2 | 27,989 | 6.8% | 41 (0 p, 0.1 s) | 10 x 1 | grid | 185 (round 3) |
+| 48 | `tdoku-sse41` | tdoku wasm | wasm | api | 35.9 | 34.6 | 27,874 | 20% | 20 (1 p, 0.2 s) | 10 x 1 | grid | 205 (round 5) |
+| 49 | `tdoku-avx2` | tdoku wasm | wasm | api | 36.0 | 35.8 | 27,802 | 4.8% | 16 (11 p, 1.0 s) | 10 x 1 | grid | 5 |
+| 50 | `tdoku-sse41` | tdoku wasm | wasm | api | 36.1 | 34.5 | 27,718 | 31% | 23 (18 p, 1.5 s) | 10 x 1 | grid | 195 (round 4) |
+| 51 | `tdoku-ssse3` | tdoku wasm | wasm | api | 36.5 | 34.1 | 27,361 | 31% | 20 (13 p, 1.1 s) | 10 x 1 | grid | 205 (round 5) |
+| 52 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 38.2 | 37.3 | 26,156 | 5.7% | 16 (4 p, 0.3 s) | 10 x 1 | grid | 165 (round 1) |
+| 53 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.3 | 37.8 | 26,134 | 7.5% | 28 (23 p, 1.8 s) | 10 x 1 | grid | 155 |
+| 54 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 38.4 | 37.9 | 26,064 | 1.9% | 16 (10 p, 0.8 s) | 10 x 1 | grid | 155 |
+| 55 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.5 | 38.3 | 25,977 | 18% | 22 (17 p, 1.4 s) | 10 x 1 | grid | 175 (round 2) |
+| 56 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 38.5 | 38.2 | 25,956 | 29% | 16 (0 p, 0.0 s) | 10 x 1 | grid | 175 (round 2) |
+| 57 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.6 | 38.3 | 25,886 | 33% | 37! (36 p, 3.0 s) | 10 x 1 | grid | 195 (round 4) |
+| 58 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.8 | 37.5 | 25,792 | 16% | 16 (8 p, 0.6 s) | 10 x 1 | grid | 165 (round 1) |
+| 59 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 38.9 | 38.4 | 25,683 | 22% | 27 (22 p, 1.8 s) | 10 x 1 | grid | 205 (round 5) |
+| 60 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 39.0 | 38.6 | 25,628 | 29% | 17 (6 p, 0.5 s) | 10 x 1 | grid | 185 (round 3) |
+| 61 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 39.1 | 38.4 | 25,602 | 30% | 30 (24 p, 2.1 s) | 10 x 1 | grid | 195 (round 4) |
+| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 39.1 | 38.7 | 25,584 | 25% | 15 (10 p, 0.9 s) | 10 x 1 | grid | 205 (round 5) |
+| 63 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 39.1 | 38.3 | 25,575 | 32% | 18 (10 p, 0.9 s) | 10 x 1 | grid | 165 (round 1) |
+| 64 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 39.4 | 38.6 | 25,402 | 29% | 22 (17 p, 1.4 s) | 10 x 1 | grid | 185 (round 3) |
+| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 39.4 | 39.3 | 25,381 | 0.8% | 16 (0 p, 0.1 s) | 10 x 1 | grid | 155 |
+| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 39.4 | 38.8 | 25,379 | 8.2% | 16 (0 p, 0.1 s) | 10 x 1 | grid | 155 |
+| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 39.5 | 39.2 | 25,341 | 1.1% | 16 (4 p, 0.4 s) | 10 x 1 | grid | 205 (round 5) |
+| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 39.6 | 39.2 | 25,276 | 12% | 15 (8 p, 0.8 s) | 10 x 1 | grid | 205 (round 5) |
+| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 39.6 | 39.3 | 25,268 | 6.8% | 14 (7 p, 0.8 s) | 10 x 1 | grid | 195 (round 4) |
+| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 39.7 | 39.4 | 25,210 | 7.2% | 15 (2 p, 0.3 s) | 10 x 1 | grid | 165 (round 1) |
+| 71 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 40.1 | 39.2 | 24,912 | 12% | 22 (9 p, 0.9 s) | 10 x 1 | grid | 185 (round 3) |
+| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 40.4 | 39.4 | 24,757 | 28% | 16 (11 p, 1.1 s) | 10 x 1 | grid | 175 (round 2) |
+| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 43.5 | 39.4 | 23,014 | 48% | 26 (17 p, 1.6 s) | 10 x 1 | grid | 195 (round 4) |
+| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 43.5 | 39.6 | 22,979 | 26% | 26 (11 p, 1.0 s) | 10 x 1 | grid | 175 (round 2) |
+| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 45.4 | 39.8 | 22,037 | 36% | 25 (1 p, 0.3 s) | 10 x 1 | grid | 185 (round 3) |
+| 76 | `tdoku-sse41` | tdoku wasm | wasm | api | 48.5 | 34.4 | 20,610 | 30% | 16 (0 p, 0.1 s) | 10 x 1 | grid | 175 (round 2) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 67.2 | 66.8 | 14,871 | 15% | 16 (10 p, 1.5 s) | 10 x 1 | grid | 165 (round 1) |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 67.3 | 64.5 | 14,857 | 30% | 13 (8 p, 1.4 s) | 10 x 1 | grid | 165 (round 1) |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 67.3 | 67.1 | 14,849 | 20% | 9 (0 p, 0.0 s) | 10 x 1 | grid | 155 |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 67.8 | 66.6 | 14,747 | 2.4% | 9 (0 p, 0.0 s) | 10 x 1 | grid | 185 (round 3) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 68.2 | 66.6 | 14,671 | 2.7% | 21! (19 p, 2.9 s) | 10 x 1 | grid | 155 |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 68.3 | 68.2 | 14,631 | 2.9% | 9 (0 p, 0.1 s) | 10 x 1 | grid | 185 (round 3) |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 69.5 | 66.8 | 14,398 | 19% | 9 (0 p, 0.0 s) | 10 x 1 | grid | 175 (round 2) |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 70.4 | 69.0 | 14,205 | 7.3% | 20! (19 p, 3.2 s) | 10 x 1 | grid | 205 (round 5) |
+| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 71.3 | 68.3 | 14,018 | 15% | 19 (19 p, 3.3 s) | 10 x 1 | grid | 175 (round 2) |
+| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 72.8 | 67.1 | 13,741 | 24% | 15 (10 p, 1.5 s) | 10 x 1 | grid | 205 (round 5) |
+| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 73.4 | 68.0 | 13,623 | 38% | 10 (4 p, 0.8 s) | 10 x 1 | grid | 195 (round 4) |
+| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 74.6 | 67.4 | 13,412 | 24% | 13 (8 p, 1.3 s) | 10 x 1 | grid | 195 (round 4) |
 | 89 | `tdoku-sse2` | tdoku wasm | wasm | api | 96.5 | 94.0 | 10,359 | 9.4% | 15! (15 p, 3.3 s) | 10 x 1 | grid | 4 |
 | 90 | `tdoku-sse2` | tdoku wasm | wasm | batch | 101 | 94.1 | 9,926 | 28% | 15 (0 p, 0.0 s) | 10 x 1 | grid | 4 |
 | 91 | `engine-js` | ours | js | api | 225 | 213 | 4,452 | 30% | 7! (0 p, 0.3 s) | 10 x 1 | grid | 148 |
@@ -1359,7 +1359,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 22.7 | 22.6 | 44,135 | 1.7% | 25 (8 p, 0.5 s) | 10 x 13 | grid | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 33.2 | 30.3 | 30,136 | 19% | 48! (48 p, 3.1 s) | 10 x 15 | grid | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 52.9 | 38.2 | 18,921 | 53% | 41 (26 p, 2.0 s) | 10 x 8 | grid | 49 |
 | 3 | `engine-js` | ours | js | api | 338 | 220 | 2,961 | 37% | 20 (0 p, 0.1 s) | 10 x 2 | grid | 49 |
 | 4 | `rustoku-wasm` | npm package | wasm | api | 3442 | 3175 | 291 | 24% | 3 (0 p, 0.3 s) | 8 x 1 reduced | grid | 46 |
@@ -1374,106 +1374,106 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 34.2 | 33.6 | 29,261 | 6.2% | 17 (8 p, 0.6 s) | 10 x 1 | grid + count | 94 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | api | 34.7 | 34.5 | 28,784 | 4.1% | 18 (0 p, 0.1 s) | 10 x 1 | grid + count | 94 |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 35.5 | 35.1 | 28,190 | 14% | 20 (14 p, 1.1 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 35.5 | 35.3 | 28,158 | 3.9% | 19 (2 p, 0.2 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 35.6 | 35.2 | 28,129 | 20% | 24 (16 p, 1.3 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 35.6 | 35.3 | 28,101 | 20% | 25 (20 p, 1.5 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 35.7 | 34.8 | 28,043 | 5.3% | 27 (14 p, 1.2 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 36.4 | 35.6 | 27,473 | 2.9% | 17 (0 p, 0.1 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 36.5 | 35.4 | 27,428 | 28% | 18 (7 p, 0.6 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 36.8 | 36.3 | 27,210 | 7.2% | 19 (14 p, 1.2 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 36.9 | 35.6 | 27,070 | 33% | 16 (9 p, 0.9 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 37.1 | 36.5 | 26,921 | 15% | 32 (26 p, 2.1 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 53.9 | 53.6 | 18,558 | 12% | 12 (0 p, 0.0 s) | 10 x 1 | grid + count | 94 |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 54.2 | 54.1 | 18,437 | 4.0% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 94 |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.4 | 56.2 | 17,732 | 6.1% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.4 | 56.3 | 17,716 | 17% | 20 (14 p, 1.7 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.9 | 56.2 | 17,569 | 5.1% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.9 | 56.5 | 17,563 | 6.7% | 12 (5 p, 0.6 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 56.9 | 56.3 | 17,562 | 7.3% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.2 | 56.6 | 17,495 | 2.4% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 57.2 | 56.8 | 17,492 | 1.9% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.2 | 57.0 | 17,484 | 4.2% | 26! (26 p, 3.3 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.6 | 57.3 | 17,358 | 79% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.8 | 57.4 | 17,295 | 18% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 25 | `tdoku-ssse3` | tdoku wasm | wasm | api | 60.2 | 59.9 | 16,619 | 1.7% | 15 (10 p, 1.4 s) | 10 x 1 | count only | 94 |
-| 26 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 60.7 | 59.6 | 16,469 | 25% | 10 (5 p, 0.6 s) | 10 x 1 | count only | 94 |
-| 27 | `tdoku-ssse3` | tdoku wasm | wasm | api | 62.1 | 60.1 | 16,103 | 5.5% | 11 (6 p, 1.0 s) | 10 x 1 | count only | 104 (round 1) |
-| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 62.3 | 60.9 | 16,062 | 4.9% | 12 (6 p, 0.8 s) | 10 x 1 | count only | 104 (round 1) |
-| 29 | `tdoku-sse41` | tdoku wasm | wasm | batch | 62.3 | 61.0 | 16,053 | 14% | 11 (6 p, 0.8 s) | 10 x 1 | count only | 104 (round 1) |
-| 30 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 62.6 | 62.0 | 15,971 | 40% | 12 (0 p, 0.0 s) | 10 x 1 | count only | 114 (round 2) |
-| 31 | `tdoku-sse41` | tdoku wasm | wasm | api | 62.7 | 62.2 | 15,946 | 24% | 11 (0 p, 0.1 s) | 10 x 1 | count only | 94 |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 62.7 | 62.6 | 15,939 | 9.2% | 13 (8 p, 1.1 s) | 10 x 1 | count only | 124 (round 3) |
-| 33 | `tdoku-ssse3` | tdoku wasm | wasm | api | 62.8 | 62.1 | 15,936 | 1.5% | 11 (0 p, 0.1 s) | 10 x 1 | count only | 124 (round 3) |
-| 34 | `tdoku-ssse3` | tdoku wasm | wasm | api | 63.1 | 62.9 | 15,846 | 14% | 23! (22 p, 3.1 s) | 10 x 1 | count only | 114 (round 2) |
-| 35 | `tdoku-ssse3` | tdoku wasm | wasm | api | 63.1 | 62.8 | 15,842 | 11% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 134 (round 4) |
-| 36 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 63.1 | 61.7 | 15,841 | 4.2% | 13 (8 p, 1.0 s) | 10 x 1 | grid + count | 94 |
-| 37 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 63.3 | 62.7 | 15,788 | 2.8% | 10 (0 p, 0.1 s) | 10 x 1 | grid + count | 94 |
-| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 63.7 | 61.4 | 15,689 | 5.6% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 94 |
-| 39 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 64.0 | 62.8 | 15,623 | 8.6% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 144 (round 5) |
-| 40 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.2 | 63.0 | 15,588 | 2.8% | 15 (10 p, 1.3 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 41 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.2 | 63.3 | 15,579 | 13% | 10 (5 p, 0.8 s) | 10 x 1 | count only | 144 (round 5) |
-| 42 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.3 | 63.2 | 15,552 | 40% | 15 (10 p, 1.4 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 43 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.3 | 64.2 | 15,548 | 17% | 18 (13 p, 1.8 s) | 10 x 1 | count only | 144 (round 5) |
-| 44 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 64.4 | 63.0 | 15,525 | 17% | 11 (0 p, 0.2 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.5 | 63.7 | 15,512 | 21% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 134 (round 4) |
-| 46 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.5 | 64.3 | 15,508 | 0.7% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 124 (round 3) |
-| 47 | `tdoku-sse41` | tdoku wasm | wasm | api | 64.7 | 64.4 | 15,468 | 12% | 12 (6 p, 0.9 s) | 10 x 1 | count only | 124 (round 3) |
-| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.7 | 64.4 | 15,456 | 2.5% | 10 (1 p, 0.1 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 49 | `tdoku-sse42` | tdoku wasm | wasm | batch | 64.7 | 64.4 | 15,451 | 38% | 10 (1 p, 0.2 s) | 10 x 1 | count only | 5 |
-| 50 | `tdoku-sse42` | tdoku wasm | wasm | api | 64.8 | 64.5 | 15,443 | 1.3% | 10 (0 p, 0.2 s) | 10 x 1 | count only | 5 |
-| 51 | `tdoku-sse41` | tdoku wasm | wasm | api | 64.9 | 63.8 | 15,415 | 9.2% | 15 (10 p, 1.6 s) | 10 x 1 | count only | 134 (round 4) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 64.9 | 63.1 | 15,402 | 29% | 10 (0 p, 0.2 s) | 10 x 1 | count only | 114 (round 2) |
-| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 65.0 | 64.7 | 15,387 | 4.4% | 21 (16 p, 2.3 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 54 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 65.0 | 64.0 | 15,379 | 18% | 14 (9 p, 1.4 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 55 | `tdoku-sse41` | tdoku wasm | wasm | api | 65.3 | 64.7 | 15,317 | 29% | 15 (0 p, 0.2 s) | 10 x 1 | count only | 144 (round 5) |
-| 56 | `tdoku-sse41` | tdoku wasm | wasm | batch | 66.7 | 64.4 | 14,984 | 6.3% | 12 (7 p, 1.1 s) | 10 x 1 | count only | 114 (round 2) |
-| 57 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 66.8 | 65.1 | 14,967 | 4.3% | 12 (1 p, 0.1 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 58 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 67.1 | 62.9 | 14,913 | 49% | 15 (10 p, 1.3 s) | 10 x 1 | count only | 134 (round 4) |
-| 59 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 67.3 | 65.3 | 14,862 | 28% | 13 (0 p, 0.1 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 68.4 | 64.4 | 14,623 | 21% | 11 (0 p, 0.1 s) | 10 x 1 | count only | 104 (round 1) |
-| 61 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 69.2 | 65.1 | 14,448 | 65% | 16 (10 p, 1.5 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 62 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 70.0 | 64.2 | 14,282 | 42% | 23! (10 p, 1.4 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 63 | `tdoku-avx2` | tdoku wasm | wasm | batch | 71.4 | 67.9 | 14,015 | 11% | 20! (17 p, 2.6 s) | 10 x 1 | count only | 5 |
-| 64 | `tdoku-avx2` | tdoku wasm | wasm | api | 73.8 | 69.3 | 13,548 | 50% | 21! (7 p, 1.2 s) | 10 x 1 | count only | 5 |
-| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 75.2 | 74.9 | 13,298 | 2.5% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 94 |
-| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 76.3 | 75.8 | 13,098 | 8.9% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 94 |
-| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 76.7 | 75.1 | 13,038 | 4.8% | 8 (1 p, 0.2 s) | 10 x 1 | grid + count | 94 |
-| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 79.0 | 78.8 | 12,666 | 1.3% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 79.1 | 77.4 | 12,646 | 3.8% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 79.1 | 78.7 | 12,640 | 39% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 79.1 | 78.9 | 12,636 | 11% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 79.2 | 78.4 | 12,632 | 1.2% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 73 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 79.2 | 78.7 | 12,632 | 1.8% | 18 (13 p, 2.2 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 79.3 | 78.9 | 12,605 | 0.9% | 15 (7 p, 1.3 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 75 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 79.4 | 76.2 | 12,598 | 9.4% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 79.4 | 76.2 | 12,594 | 11% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 79.6 | 77.7 | 12,567 | 10% | 12 (0 p, 0.2 s) | 10 x 1 | grid + count | 94 |
-| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 80.1 | 79.9 | 12,486 | 20% | 13 (0 p, 0.2 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 79 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 80.2 | 80.0 | 12,476 | 12% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 80 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 80.3 | 80.0 | 12,448 | 5.5% | 18! (6 p, 1.2 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 81 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 80.7 | 79.9 | 12,391 | 9.3% | 18 (13 p, 2.5 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 82 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 80.8 | 76.0 | 12,371 | 26% | 8 (2 p, 0.6 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 83 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 81.0 | 78.9 | 12,343 | 11% | 10 (5 p, 0.9 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 84 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 81.1 | 79.3 | 12,326 | 4.4% | 11 (3 p, 0.7 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 85 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 82.5 | 79.8 | 12,115 | 16% | 11 (0 p, 0.2 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 86 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 82.9 | 80.1 | 12,066 | 16% | 18 (9 p, 1.7 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 83.0 | 79.7 | 12,041 | 14% | 13 (8 p, 1.3 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 88 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 84.6 | 79.4 | 11,818 | 24% | 9 (0 p, 0.0 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 124 | 122 | 8,058 | 18% | 5 (0 p, 0.3 s) | 10 x 1 | grid + count | 94 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 125 | 122 | 8,003 | 3.3% | 12! (11 p, 3.1 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 126 | 121 | 7,964 | 6.7% | 10 (5 p, 1.3 s) | 10 x 1 | grid + count | 94 |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 127 | 126 | 7,875 | 1.4% | 11! (7 p, 2.0 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 127 | 122 | 7,857 | 28% | 5 (0 p, 0.0 s) | 10 x 1 | grid + count | 104 (round 1) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 129 | 126 | 7,770 | 5.6% | 12! (0 p, 0.0 s) | 10 x 1 | grid + count | 144 (round 5) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 129 | 127 | 7,748 | 52% | 12! (0 p, 0.0 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 130 | 127 | 7,675 | 30% | 5 (0 p, 0.3 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 132 | 128 | 7,594 | 38% | 12! (12 p, 3.6 s) | 10 x 1 | grid + count | 134 (round 4) |
-| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 134 | 129 | 7,457 | 21% | 11! (10 p, 3.1 s) | 10 x 1 | grid + count | 124 (round 3) |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 134 | 126 | 7,443 | 16% | 5 (0 p, 0.0 s) | 10 x 1 | grid + count | 114 (round 2) |
-| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 138 | 129 | 7,237 | 46% | 11! (5 p, 1.7 s) | 10 x 1 | grid + count | 144 (round 5) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 33.9 | 33.8 | 29,497 | 11% | 16 (11 p, 0.9 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 34.2 | 34.1 | 29,240 | 2.4% | 20 (15 p, 1.1 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 34.2 | 33.9 | 29,234 | 34% | 37! (37 p, 3.0 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 34.4 | 33.7 | 29,081 | 11% | 20 (14 p, 1.1 s) | 10 x 1 | grid + count | 156 |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | api | 34.5 | 34.4 | 28,947 | 1.5% | 18 (0 p, 0.1 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 34.6 | 34.4 | 28,871 | 13% | 18 (2 p, 0.3 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 34.8 | 34.7 | 28,737 | 1.2% | 24 (19 p, 1.5 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 34.9 | 34.8 | 28,664 | 4.7% | 17 (5 p, 0.5 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 35.6 | 34.5 | 28,116 | 11% | 18 (0 p, 0.1 s) | 10 x 1 | grid + count | 156 |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 35.6 | 34.5 | 28,068 | 63% | 30 (25 p, 2.0 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | batch | 35.7 | 33.8 | 28,021 | 27% | 40! (40 p, 3.0 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | batch | 36.0 | 34.2 | 27,740 | 15% | 24 (1 p, 0.1 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.4 | 55.0 | 17,727 | 10.0% | 11 (6 p, 0.7 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.4 | 56.3 | 17,726 | 1.0% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.6 | 56.4 | 17,673 | 1.1% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 57.0 | 56.5 | 17,529 | 3.6% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.3 | 56.2 | 17,456 | 4.6% | 11 (5 p, 0.8 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.6 | 57.3 | 17,372 | 1.6% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 57.7 | 56.7 | 17,343 | 46% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 156 |
+| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.9 | 57.5 | 17,256 | 23% | 11 (2 p, 0.4 s) | 10 x 1 | grid + count | 156 |
+| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 58.2 | 57.7 | 17,170 | 32% | 24! (24 p, 3.2 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 59.8 | 58.3 | 16,735 | 2.7% | 10 (0 p, 0.1 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 23 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 60.1 | 59.4 | 16,630 | 21% | 10 (2 p, 0.3 s) | 10 x 1 | count only | 166 (round 1) |
+| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 61.2 | 57.4 | 16,349 | 20% | 13 (3 p, 0.5 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 25 | `tdoku-ssse3` | tdoku wasm | wasm | api | 61.5 | 60.5 | 16,253 | 4.9% | 15 (3 p, 0.6 s) | 10 x 1 | count only | 166 (round 1) |
+| 26 | `tdoku-ssse3` | tdoku wasm | wasm | api | 63.5 | 63.0 | 15,739 | 3.4% | 23 (11 p, 1.6 s) | 10 x 1 | count only | 176 (round 2) |
+| 27 | `tdoku-ssse3` | tdoku wasm | wasm | api | 63.9 | 63.5 | 15,646 | 4.4% | 20! (17 p, 2.8 s) | 10 x 1 | count only | 196 (round 4) |
+| 28 | `tdoku-ssse3` | tdoku wasm | wasm | api | 63.9 | 63.2 | 15,640 | 13% | 10 (3 p, 0.6 s) | 10 x 1 | count only | 156 |
+| 29 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 64.0 | 63.6 | 15,626 | 37% | 14 (9 p, 1.2 s) | 10 x 1 | count only | 196 (round 4) |
+| 30 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.4 | 64.2 | 15,538 | 12% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 186 (round 3) |
+| 31 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.5 | 64.3 | 15,511 | 4.6% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 32 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.6 | 64.4 | 15,490 | 1.5% | 12 (7 p, 1.2 s) | 10 x 1 | count only | 176 (round 2) |
+| 33 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.6 | 64.3 | 15,484 | 11% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 34 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.6 | 62.2 | 15,469 | 9.3% | 23! (6 p, 0.8 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 35 | `tdoku-sse41` | tdoku wasm | wasm | api | 64.7 | 64.5 | 15,460 | 4.9% | 9 (0 p, 0.1 s) | 10 x 1 | count only | 186 (round 3) |
+| 36 | `tdoku-sse42` | tdoku wasm | wasm | batch | 64.7 | 64.4 | 15,451 | 38% | 10 (1 p, 0.2 s) | 10 x 1 | count only | 5 |
+| 37 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 64.8 | 64.6 | 15,443 | 0.7% | 10 (0 p, 0.1 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 38 | `tdoku-sse42` | tdoku wasm | wasm | api | 64.8 | 64.5 | 15,443 | 1.3% | 10 (0 p, 0.2 s) | 10 x 1 | count only | 5 |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 64.8 | 62.6 | 15,433 | 16% | 14 (8 p, 1.0 s) | 10 x 1 | count only | 176 (round 2) |
+| 40 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.8 | 62.8 | 15,431 | 9.9% | 23! (16 p, 2.3 s) | 10 x 1 | count only | 186 (round 3) |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.9 | 64.1 | 15,406 | 12% | 10 (3 p, 0.4 s) | 10 x 1 | count only | 166 (round 1) |
+| 42 | `tdoku-sse41` | tdoku wasm | wasm | batch | 65.0 | 64.0 | 15,395 | 35% | 21! (21 p, 3.1 s) | 10 x 1 | count only | 196 (round 4) |
+| 43 | `tdoku-sse41` | tdoku wasm | wasm | api | 65.2 | 62.6 | 15,336 | 17% | 21 (16 p, 2.4 s) | 10 x 1 | count only | 166 (round 1) |
+| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 65.4 | 64.4 | 15,289 | 70% | 9 (2 p, 0.4 s) | 10 x 1 | count only | 206 (round 5) |
+| 45 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 65.4 | 64.4 | 15,280 | 39% | 12 (7 p, 1.0 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 46 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 65.5 | 61.8 | 15,260 | 44% | 22 (17 p, 2.6 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 47 | `tdoku-sse41` | tdoku wasm | wasm | api | 65.5 | 64.3 | 15,256 | 31% | 10 (0 p, 0.2 s) | 10 x 1 | count only | 176 (round 2) |
+| 48 | `tdoku-sse41` | tdoku wasm | wasm | api | 65.7 | 62.0 | 15,230 | 17% | 10 (5 p, 1.0 s) | 10 x 1 | count only | 156 |
+| 49 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 66.0 | 64.8 | 15,156 | 20% | 11 (0 p, 0.2 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 50 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 66.0 | 65.0 | 15,143 | 22% | 22! (14 p, 2.1 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 51 | `tdoku-sse41` | tdoku wasm | wasm | batch | 66.5 | 62.9 | 15,034 | 12% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 156 |
+| 52 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 66.9 | 62.7 | 14,947 | 27% | 17 (10 p, 1.4 s) | 10 x 1 | count only | 186 (round 3) |
+| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 67.0 | 65.3 | 14,924 | 25% | 9 (4 p, 0.7 s) | 10 x 1 | grid + count | 156 |
+| 54 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 67.2 | 63.3 | 14,880 | 26% | 11 (4 p, 0.6 s) | 10 x 1 | count only | 206 (round 5) |
+| 55 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 68.1 | 64.7 | 14,692 | 34% | 22 (17 p, 2.5 s) | 10 x 1 | grid + count | 156 |
+| 56 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 68.5 | 63.6 | 14,608 | 14% | 16 (11 p, 1.5 s) | 10 x 1 | count only | 156 |
+| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 69.5 | 59.4 | 14,379 | 23% | 12 (0 p, 0.0 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 58 | `tdoku-avx2` | tdoku wasm | wasm | batch | 71.4 | 67.9 | 14,015 | 11% | 20! (17 p, 2.6 s) | 10 x 1 | count only | 5 |
+| 59 | `tdoku-avx2` | tdoku wasm | wasm | api | 73.8 | 69.3 | 13,548 | 50% | 21! (7 p, 1.2 s) | 10 x 1 | count only | 5 |
+| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 76.9 | 66.4 | 12,996 | 54% | 19! (19 p, 3.2 s) | 10 x 1 | count only | 196 (round 4) |
+| 61 | `tdoku-ssse3` | tdoku wasm | wasm | api | 78.4 | 63.1 | 12,753 | 24% | 20! (5 p, 1.0 s) | 10 x 1 | count only | 206 (round 5) |
+| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 78.8 | 78.0 | 12,695 | 8.3% | 9 (4 p, 0.7 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 63 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 78.8 | 78.1 | 12,683 | 6.6% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 64 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 78.9 | 78.8 | 12,678 | 0.3% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 79.4 | 78.7 | 12,596 | 13% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 79.5 | 77.8 | 12,576 | 6.8% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 67 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 79.6 | 79.2 | 12,559 | 14% | 15 (10 p, 1.7 s) | 10 x 1 | grid + count | 156 |
+| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 80.0 | 79.7 | 12,492 | 2.7% | 12 (7 p, 1.3 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 80.1 | 79.5 | 12,486 | 7.2% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 80.2 | 78.8 | 12,476 | 21% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 156 |
+| 71 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 80.3 | 79.4 | 12,453 | 7.7% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 80.5 | 79.8 | 12,419 | 24% | 18! (12 p, 2.2 s) | 10 x 1 | grid + count | 156 |
+| 73 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 80.6 | 80.1 | 12,410 | 2.3% | 8 (3 p, 0.9 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 74 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 80.6 | 68.9 | 12,409 | 40% | 21! (20 p, 2.9 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 80.6 | 80.4 | 12,407 | 0.4% | 10 (0 p, 0.2 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 76 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 80.7 | 79.5 | 12,397 | 5.1% | 17! (17 p, 3.2 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 80.7 | 78.9 | 12,395 | 11% | 18! (16 p, 2.9 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 80.8 | 80.0 | 12,374 | 7.8% | 17! (14 p, 2.8 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 79 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 81.6 | 79.3 | 12,259 | 19% | 11 (4 p, 0.7 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 80 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 81.7 | 80.8 | 12,245 | 3.1% | 16! (16 p, 3.2 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 81 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 81.7 | 80.7 | 12,233 | 4.6% | 18! (18 p, 3.4 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 82 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 82.5 | 80.4 | 12,127 | 12% | 11 (1 p, 0.4 s) | 10 x 1 | grid + count | 156 |
+| 83 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 83.1 | 81.0 | 12,028 | 12% | 15 (5 p, 1.2 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 84 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 83.5 | 70.3 | 11,981 | 34% | 21! (6 p, 1.1 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 85 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 83.7 | 79.0 | 11,951 | 38% | 17 (11 p, 1.9 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 86 | `tdoku-sse41` | tdoku wasm | wasm | api | 93.7 | 67.5 | 10,673 | 34% | 20! (0 p, 0.1 s) | 10 x 1 | count only | 206 (round 5) |
+| 87 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 102 | 101 | 9,836 | 9.3% | 16! (14 p, 2.7 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 88 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 102 | 95.7 | 9,818 | 12% | 16! (0 p, 0.0 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 127 | 126 | 7,880 | 39% | 11 (6 p, 1.7 s) | 10 x 1 | grid + count | 186 (round 3) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 128 | 128 | 7,810 | 21% | 11! (8 p, 2.7 s) | 10 x 1 | grid + count | 156 |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 129 | 128 | 7,763 | 12% | 11! (10 p, 2.8 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 129 | 127 | 7,754 | 2.8% | 9! (9 p, 3.1 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 129 | 128 | 7,737 | 25% | 10! (7 p, 2.6 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 130 | 128 | 7,668 | 63% | 10! (10 p, 3.6 s) | 10 x 1 | grid + count | 206 (round 5) |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 132 | 123 | 7,589 | 19% | 9 (2 p, 0.6 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 136 | 129 | 7,377 | 34% | 11! (6 p, 2.1 s) | 10 x 1 | grid + count | 176 (round 2) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 137 | 126 | 7,312 | 17% | 12! (6 p, 1.6 s) | 10 x 1 | grid + count | 156 |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 137 | 127 | 7,307 | 25% | 12! (10 p, 3.0 s) | 10 x 1 | grid + count | 166 (round 1) |
+| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 138 | 127 | 7,272 | 65% | 12! (7 p, 1.9 s) | 10 x 1 | grid + count | 196 (round 4) |
+| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 140 | 130 | 7,142 | 39% | 11! (0 p, 0.3 s) | 10 x 1 | grid + count | 186 (round 3) |
 | 101 | `tdoku-sse2` | tdoku wasm | wasm | api | 180 | 180 | 5,541 | 3.3% | 8 (3 p, 1.4 s) | 10 x 1 | count only | 4 |
 | 102 | `tdoku-sse2` | tdoku wasm | wasm | batch | 191 | 186 | 5,239 | 8.0% | 8! (7 p, 3.0 s) | 10 x 1 | count only | 4 |
 | 103 | `engine-js` | ours | js | api | 424 | 421 | 2,358 | 20% | 3 (3 p, 3.0 s) | 8 x 1 reduced | grid + count | 148 |
@@ -1489,7 +1489,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 41.5 | 39.7 | 24,125 | 38% | 22 (1 p, 0.0 s) | 10 x 8 | grid + count | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 34.6 | 34.3 | 28,902 | 13% | 21 (14 p, 1.0 s) | 10 x 7 | grid + count | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 68.8 | 68.3 | 14,539 | 20% | 23 (18 p, 1.4 s) | 10 x 5 | count only | 49 |
 | 3 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 115 | 114 | 8,694 | 2.8% | 15 (0 p, 0.0 s) | 10 x 4 | grid + count | 49 |
 | 4 | `engine-js` | ours | js | api | 464 | 458 | 2,153 | 7.4% | 13 (13 p, 1.7 s) | 10 x 1 | grid + count | 49 |
@@ -1501,94 +1501,94 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 28.4 | 28.3 | 35,206 | 1.9% | 20 (1 p, 0.0 s) | 10 x 6 | grid | 105 (round 1) |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 28.4 | 27.9 | 35,202 | 19% | 21 (9 p, 0.5 s) | 10 x 6 | grid | 95 |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | api | 29.2 | 28.6 | 34,303 | 2.8% | 27 (22 p, 1.3 s) | 10 x 5 | grid | 95 |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.4 | 28.8 | 33,984 | 4.5% | 27 (18 p, 1.2 s) | 10 x 6 | grid | 115 (round 2) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | api | 29.9 | 29.2 | 33,467 | 36% | 31 (25 p, 1.5 s) | 10 x 5 | grid | 105 (round 1) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 30.0 | 29.9 | 33,384 | 0.7% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 145 (round 5) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 30.2 | 29.2 | 33,113 | 26% | 19 (0 p, 0.0 s) | 10 x 6 | grid | 115 (round 2) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | batch | 30.3 | 29.9 | 32,989 | 22% | 30 (24 p, 1.5 s) | 10 x 5 | grid | 135 (round 4) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 30.3 | 30.1 | 32,963 | 7.0% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 125 (round 3) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 30.7 | 30.6 | 32,537 | 15% | 27 (21 p, 1.5 s) | 10 x 6 | grid | 145 (round 5) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 31.1 | 30.8 | 32,113 | 32% | 18 (12 p, 0.9 s) | 10 x 6 | grid | 135 (round 4) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 31.3 | 30.8 | 31,907 | 2.4% | 39 (34 p, 2.2 s) | 10 x 5 | grid | 125 (round 3) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 46.2 | 45.9 | 21,638 | 5.7% | 29 (24 p, 1.2 s) | 10 x 3 | grid | 95 |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 46.6 | 45.8 | 21,460 | 4.8% | 18 (1 p, 0.0 s) | 10 x 4 | grid | 95 |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.8 | 47.9 | 20,484 | 4.7% | 22 (13 p, 0.7 s) | 10 x 3 | grid | 135 (round 4) |
-| 16 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 48.9 | 48.7 | 20,469 | 1.2% | 22 (15 p, 0.8 s) | 10 x 3 | grid | 95 |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.9 | 48.7 | 20,459 | 1.1% | 34 (28 p, 1.6 s) | 10 x 3 | grid | 115 (round 2) |
-| 18 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 48.9 | 48.6 | 20,442 | 17% | 23 (1 p, 0.0 s) | 10 x 3 | grid | 95 |
-| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.2 | 48.5 | 20,345 | 32% | 23 (1 p, 0.0 s) | 10 x 3 | grid | 105 (round 1) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.3 | 48.3 | 20,289 | 14% | 22 (11 p, 0.6 s) | 10 x 3 | grid | 145 (round 5) |
-| 21 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.3 | 48.8 | 20,266 | 2.1% | 23 (3 p, 0.1 s) | 10 x 3 | grid | 105 (round 1) |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.4 | 48.8 | 20,242 | 16% | 25 (13 p, 0.8 s) | 10 x 3 | grid | 145 (round 5) |
-| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.4 | 48.3 | 20,242 | 20% | 25 (0 p, 0.0 s) | 10 x 4 | grid | 105 (round 1) |
-| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.6 | 48.9 | 20,180 | 13% | 38 (31 p, 1.8 s) | 10 x 3 | grid | 125 (round 3) |
-| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.7 | 49.3 | 20,127 | 5.7% | 16 (11 p, 0.9 s) | 10 x 4 | grid | 125 (round 3) |
-| 26 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 49.8 | 48.8 | 20,094 | 2.9% | 22 (3 p, 0.2 s) | 10 x 3 | grid | 105 (round 1) |
-| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.9 | 49.1 | 20,042 | 4.4% | 26 (21 p, 1.2 s) | 10 x 3 | grid | 115 (round 2) |
-| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 50.3 | 49.5 | 19,891 | 12% | 18 (3 p, 0.2 s) | 10 x 4 | grid | 135 (round 4) |
-| 29 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 50.5 | 49.1 | 19,813 | 6.4% | 24 (13 p, 0.8 s) | 10 x 3 | grid | 125 (round 3) |
-| 30 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 50.6 | 49.6 | 19,777 | 5.3% | 22 (1 p, 0.0 s) | 10 x 3 | grid | 95 |
-| 31 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 51.2 | 50.6 | 19,533 | 13% | 17 (0 p, 0.0 s) | 10 x 4 | grid | 105 (round 1) |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 51.2 | 51.1 | 19,532 | 0.6% | 22 (1 p, 0.0 s) | 10 x 3 | grid | 95 |
-| 33 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 51.3 | 50.3 | 19,486 | 52% | 38 (31 p, 1.9 s) | 10 x 3 | grid | 115 (round 2) |
-| 34 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 51.3 | 51.0 | 19,481 | 4.4% | 21 (8 p, 0.5 s) | 10 x 3 | grid | 125 (round 3) |
-| 35 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 51.3 | 50.3 | 19,481 | 3.9% | 20 (14 p, 1.0 s) | 10 x 3 | grid | 145 (round 5) |
-| 36 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 51.6 | 51.3 | 19,390 | 2.6% | 38 (28 p, 1.6 s) | 10 x 3 | grid | 145 (round 5) |
-| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 51.9 | 50.8 | 19,257 | 38% | 27 (22 p, 1.3 s) | 10 x 3 | grid | 115 (round 2) |
-| 38 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 52.0 | 51.6 | 19,227 | 49% | 22 (1 p, 0.0 s) | 10 x 3 | grid | 145 (round 5) |
-| 39 | `tdoku-ssse3` | tdoku wasm | wasm | api | 52.2 | 52.0 | 19,163 | 48% | 22 (1 p, 0.0 s) | 10 x 3 | grid | 95 |
-| 40 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 52.3 | 51.0 | 19,107 | 8.5% | 25 (18 p, 1.0 s) | 10 x 3 | grid | 105 (round 1) |
-| 41 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 52.4 | 50.9 | 19,091 | 8.4% | 26 (20 p, 1.3 s) | 10 x 3 | grid | 115 (round 2) |
-| 42 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 52.4 | 51.0 | 19,077 | 5.9% | 21 (2 p, 0.1 s) | 10 x 3 | grid | 135 (round 4) |
-| 43 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 52.5 | 51.6 | 19,048 | 6.0% | 22 (14 p, 0.9 s) | 10 x 3 | grid | 115 (round 2) |
-| 44 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 52.7 | 51.5 | 18,975 | 7.6% | 30 (25 p, 1.5 s) | 10 x 3 | grid | 125 (round 3) |
-| 45 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 52.7 | 52.3 | 18,967 | 15% | 22 (17 p, 1.0 s) | 10 x 3 | grid | 145 (round 5) |
-| 46 | `tdoku-sse41` | tdoku wasm | wasm | batch | 52.8 | 52.6 | 18,947 | 1.2% | 23 (10 p, 0.6 s) | 10 x 3 | grid | 95 |
-| 47 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 52.8 | 51.4 | 18,931 | 16% | 22 (15 p, 0.9 s) | 10 x 3 | grid | 135 (round 4) |
-| 48 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 53.1 | 49.7 | 18,835 | 25% | 22 (1 p, 0.0 s) | 10 x 3 | grid | 95 |
-| 49 | `tdoku-sse41` | tdoku wasm | wasm | batch | 53.4 | 52.7 | 18,734 | 18% | 21 (1 p, 0.0 s) | 10 x 3 | grid | 105 (round 1) |
-| 50 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 53.5 | 52.9 | 18,701 | 26% | 16 (0 p, 0.0 s) | 10 x 4 | grid | 135 (round 4) |
-| 51 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 53.5 | 51.8 | 18,701 | 24% | 22 (3 p, 0.2 s) | 10 x 3 | grid | 135 (round 4) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | batch | 53.7 | 53.2 | 18,618 | 33% | 21 (1 p, 0.0 s) | 10 x 3 | grid | 125 (round 3) |
-| 53 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 53.7 | 52.3 | 18,608 | 12% | 18 (7 p, 0.5 s) | 10 x 4 | grid | 125 (round 3) |
-| 54 | `tdoku-sse41` | tdoku wasm | wasm | api | 53.8 | 53.5 | 18,573 | 4.3% | 21 (1 p, 0.1 s) | 10 x 3 | grid | 95 |
-| 55 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 53.9 | 53.3 | 18,561 | 2.3% | 22 (1 p, 0.0 s) | 10 x 3 | grid | 125 (round 3) |
-| 56 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 53.9 | 53.4 | 18,551 | 1.2% | 30 (25 p, 1.5 s) | 10 x 3 | grid | 135 (round 4) |
-| 57 | `tdoku-ssse3` | tdoku wasm | wasm | api | 54.0 | 53.0 | 18,531 | 4.1% | 21 (1 p, 0.0 s) | 10 x 3 | grid | 125 (round 3) |
-| 58 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.0 | 53.6 | 18,514 | 5.6% | 21 (3 p, 0.2 s) | 10 x 3 | grid | 115 (round 2) |
-| 59 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.1 | 53.8 | 18,473 | 1.8% | 24 (18 p, 1.5 s) | 10 x 4 | grid | 105 (round 1) |
-| 60 | `tdoku-ssse3` | tdoku wasm | wasm | api | 54.5 | 53.5 | 18,354 | 8.8% | 20 (13 p, 0.8 s) | 10 x 3 | grid | 105 (round 1) |
-| 61 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.7 | 53.8 | 18,297 | 6.7% | 19 (8 p, 0.5 s) | 10 x 3 | grid | 145 (round 5) |
-| 62 | `tdoku-ssse3` | tdoku wasm | wasm | api | 55.1 | 54.3 | 18,144 | 15% | 20 (6 p, 0.4 s) | 10 x 3 | grid | 115 (round 2) |
-| 63 | `tdoku-ssse3` | tdoku wasm | wasm | api | 55.2 | 54.6 | 18,118 | 4.1% | 18 (13 p, 1.0 s) | 10 x 4 | grid | 145 (round 5) |
-| 64 | `tdoku-ssse3` | tdoku wasm | wasm | api | 55.3 | 54.6 | 18,068 | 30% | 29 (22 p, 1.4 s) | 10 x 3 | grid | 135 (round 4) |
-| 65 | `tdoku-sse41` | tdoku wasm | wasm | api | 55.5 | 53.5 | 18,024 | 21% | 20 (12 p, 0.8 s) | 10 x 3 | grid | 105 (round 1) |
-| 66 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.7 | 54.5 | 17,961 | 22% | 42 (37 p, 2.4 s) | 10 x 3 | grid | 115 (round 2) |
-| 67 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.7 | 55.5 | 17,950 | 10% | 23 (17 p, 1.1 s) | 10 x 3 | grid | 135 (round 4) |
-| 68 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.7 | 55.5 | 17,946 | 9.8% | 24 (19 p, 1.3 s) | 10 x 3 | grid | 145 (round 5) |
-| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 55.9 | 55.1 | 17,885 | 4.2% | 23 (7 p, 0.5 s) | 10 x 3 | grid | 115 (round 2) |
-| 70 | `tdoku-sse41` | tdoku wasm | wasm | api | 56.6 | 54.1 | 17,654 | 23% | 23 (8 p, 0.6 s) | 10 x 3 | grid | 125 (round 3) |
-| 71 | `tdoku-sse41` | tdoku wasm | wasm | api | 57.0 | 56.0 | 17,558 | 9.7% | 28 (23 p, 1.5 s) | 10 x 3 | grid | 135 (round 4) |
-| 72 | `tdoku-sse41` | tdoku wasm | wasm | api | 57.0 | 56.3 | 17,558 | 23% | 20 (1 p, 0.1 s) | 10 x 3 | grid | 145 (round 5) |
-| 73 | `tdoku-avx2` | tdoku wasm | wasm | api | 59.4 | 58.9 | 16,837 | 51% | 33 (27 p, 1.9 s) | 10 x 3 | grid | 6 |
-| 74 | `tdoku-sse42` | tdoku wasm | wasm | api | 60.3 | 56.1 | 16,595 | 46% | 23 (9 p, 0.6 s) | 10 x 3 | grid | 6 |
-| 75 | `tdoku-sse42` | tdoku wasm | wasm | batch | 60.5 | 55.3 | 16,530 | 36% | 31 (25 p, 1.9 s) | 10 x 3 | grid | 6 |
-| 76 | `tdoku-avx2` | tdoku wasm | wasm | batch | 62.3 | 61.2 | 16,058 | 23% | 26 (16 p, 1.1 s) | 10 x 3 | grid | 6 |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 105 | 105 | 9,489 | 18% | 25 (20 p, 1.6 s) | 10 x 2 | grid | 95 |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 106 | 106 | 9,394 | 2.7% | 16 (0 p, 0.0 s) | 10 x 2 | grid | 95 |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 110 | 106 | 9,125 | 5.3% | 15 (1 p, 0.0 s) | 10 x 2 | grid | 115 (round 2) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 111 | 110 | 9,011 | 17% | 15 (4 p, 0.3 s) | 10 x 2 | grid | 145 (round 5) |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 111 | 110 | 8,995 | 8.1% | 28 (23 p, 2.0 s) | 10 x 2 | grid | 135 (round 4) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 112 | 110 | 8,941 | 34% | 17 (12 p, 1.2 s) | 10 x 2 | grid | 145 (round 5) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 112 | 111 | 8,935 | 2.7% | 15 (8 p, 0.7 s) | 10 x 2 | grid | 115 (round 2) |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 112 | 110 | 8,898 | 41% | 28 (23 p, 2.0 s) | 10 x 2 | grid | 105 (round 1) |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 112 | 109 | 8,894 | 6.8% | 22 (1 p, 0.2 s) | 10 x 2 | grid | 105 (round 1) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 113 | 110 | 8,859 | 6.2% | 15 (0 p, 0.1 s) | 10 x 2 | grid | 125 (round 3) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 114 | 112 | 8,776 | 18% | 19 (13 p, 1.2 s) | 10 x 2 | grid | 135 (round 4) |
-| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 116 | 112 | 8,590 | 23% | 15 (1 p, 0.0 s) | 10 x 2 | grid | 125 (round 3) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.2 | 28.9 | 34,247 | 2.2% | 19 (14 p, 0.9 s) | 10 x 6 | grid | 177 (round 2) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.2 | 29.2 | 34,230 | 11% | 24 (19 p, 1.3 s) | 10 x 6 | grid | 207 (round 5) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | api | 29.2 | 28.3 | 34,206 | 43% | 28 (23 p, 1.5 s) | 10 x 6 | grid | 167 (round 1) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.3 | 29.1 | 34,172 | 23% | 20 (1 p, 0.0 s) | 10 x 6 | grid | 187 (round 3) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.3 | 29.2 | 34,093 | 1.3% | 20 (1 p, 0.0 s) | 10 x 6 | grid | 157 |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.4 | 29.3 | 34,014 | 8.8% | 20 (15 p, 1.1 s) | 10 x 6 | grid | 197 (round 4) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 30.1 | 29.7 | 33,220 | 4.0% | 19 (2 p, 0.2 s) | 10 x 6 | grid | 197 (round 4) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 30.2 | 29.8 | 33,161 | 5.1% | 34 (29 p, 1.8 s) | 10 x 5 | grid | 157 |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 30.2 | 30.1 | 33,063 | 39% | 19 (0 p, 0.0 s) | 10 x 6 | grid | 187 (round 3) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 30.4 | 29.7 | 32,939 | 30% | 24 (0 p, 0.0 s) | 10 x 6 | grid | 207 (round 5) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | batch | 30.4 | 29.5 | 32,843 | 13% | 22 (14 p, 0.8 s) | 10 x 5 | grid | 167 (round 1) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 30.8 | 29.9 | 32,417 | 40% | 33 (23 p, 1.4 s) | 10 x 5 | grid | 177 (round 2) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 47.5 | 46.5 | 21,051 | 3.5% | 36 (23 p, 1.2 s) | 10 x 3 | grid | 167 (round 1) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.0 | 48.7 | 20,409 | 13% | 23 (2 p, 0.1 s) | 10 x 3 | grid | 207 (round 5) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.0 | 48.9 | 20,408 | 4.5% | 23 (1 p, 0.0 s) | 10 x 3 | grid | 187 (round 3) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.0 | 48.8 | 20,398 | 1.7% | 17 (10 p, 0.7 s) | 10 x 4 | grid | 177 (round 2) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.1 | 48.7 | 20,365 | 11% | 23 (1 p, 0.0 s) | 10 x 3 | grid | 177 (round 2) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.2 | 47.7 | 20,340 | 4.4% | 22 (16 p, 0.9 s) | 10 x 3 | grid | 167 (round 1) |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 50.2 | 49.5 | 19,927 | 9.7% | 40 (15 p, 0.9 s) | 10 x 3 | grid | 207 (round 5) |
+| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 50.3 | 49.5 | 19,900 | 46% | 25 (19 p, 1.2 s) | 10 x 3 | grid | 157 |
+| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 50.4 | 49.4 | 19,847 | 4.6% | 20 (13 p, 0.9 s) | 10 x 3 | grid | 197 (round 4) |
+| 22 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 51.2 | 49.8 | 19,536 | 8.6% | 22 (17 p, 1.0 s) | 10 x 3 | grid | 167 (round 1) |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 51.3 | 50.7 | 19,486 | 2.6% | 24 (15 p, 0.9 s) | 10 x 3 | grid | 187 (round 3) |
+| 24 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 51.4 | 49.3 | 19,445 | 4.6% | 22 (1 p, 0.0 s) | 10 x 3 | grid | 157 |
+| 25 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 51.5 | 51.3 | 19,429 | 8.5% | 48! (47 p, 2.9 s) | 10 x 3 | grid | 197 (round 4) |
+| 26 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 52.1 | 51.5 | 19,184 | 4.7% | 21 (2 p, 0.1 s) | 10 x 3 | grid | 187 (round 3) |
+| 27 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 52.1 | 51.6 | 19,182 | 6.4% | 26 (21 p, 1.4 s) | 10 x 3 | grid | 207 (round 5) |
+| 28 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 52.3 | 51.5 | 19,137 | 24% | 25 (17 p, 1.0 s) | 10 x 3 | grid | 187 (round 3) |
+| 29 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 52.3 | 51.9 | 19,111 | 27% | 30 (25 p, 1.7 s) | 10 x 3 | grid | 157 |
+| 30 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 52.4 | 51.8 | 19,092 | 9.0% | 16 (5 p, 0.4 s) | 10 x 4 | grid | 167 (round 1) |
+| 31 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 52.6 | 51.5 | 19,023 | 5.8% | 30 (10 p, 0.7 s) | 10 x 3 | grid | 187 (round 3) |
+| 32 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 52.6 | 52.3 | 19,006 | 18% | 22 (22 p, 1.5 s) | 10 x 3 | grid | 207 (round 5) |
+| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 52.7 | 52.3 | 18,984 | 4.3% | 28 (23 p, 1.4 s) | 10 x 3 | grid | 197 (round 4) |
+| 34 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 52.7 | 51.7 | 18,963 | 18% | 27 (27 p, 1.7 s) | 10 x 3 | grid | 207 (round 5) |
+| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 53.1 | 50.0 | 18,841 | 16% | 22 (1 p, 0.0 s) | 10 x 3 | grid | 167 (round 1) |
+| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 53.5 | 52.7 | 18,701 | 22% | 38 (32 p, 2.1 s) | 10 x 3 | grid | 197 (round 4) |
+| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 53.5 | 52.5 | 18,695 | 19% | 21 (0 p, 0.0 s) | 10 x 4 | grid | 187 (round 3) |
+| 38 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 53.6 | 51.6 | 18,643 | 39% | 40 (31 p, 1.9 s) | 10 x 3 | grid | 197 (round 4) |
+| 39 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 53.7 | 49.9 | 18,637 | 16% | 33 (18 p, 1.0 s) | 10 x 3 | grid | 157 |
+| 40 | `tdoku-sse41` | tdoku wasm | wasm | api | 53.8 | 53.1 | 18,575 | 3.7% | 21 (1 p, 0.0 s) | 10 x 3 | grid | 157 |
+| 41 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 53.9 | 51.8 | 18,564 | 12% | 32 (26 p, 1.7 s) | 10 x 3 | grid | 177 (round 2) |
+| 42 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 53.9 | 52.7 | 18,562 | 46% | 21 (14 p, 0.9 s) | 10 x 3 | grid | 157 |
+| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.0 | 53.9 | 18,506 | 24% | 40 (35 p, 2.3 s) | 10 x 3 | grid | 157 |
+| 44 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.1 | 53.4 | 18,500 | 4.9% | 21 (15 p, 0.9 s) | 10 x 3 | grid | 187 (round 3) |
+| 45 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.2 | 53.4 | 18,464 | 13% | 20 (7 p, 0.4 s) | 10 x 3 | grid | 197 (round 4) |
+| 46 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 54.2 | 52.2 | 18,437 | 17% | 25 (20 p, 1.2 s) | 10 x 3 | grid | 167 (round 1) |
+| 47 | `tdoku-ssse3` | tdoku wasm | wasm | api | 54.4 | 53.2 | 18,395 | 6.7% | 20 (13 p, 0.8 s) | 10 x 3 | grid | 177 (round 2) |
+| 48 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.4 | 54.0 | 18,393 | 7.6% | 21 (1 p, 0.0 s) | 10 x 3 | grid | 177 (round 2) |
+| 49 | `tdoku-ssse3` | tdoku wasm | wasm | api | 54.9 | 54.4 | 18,213 | 7.0% | 21 (16 p, 1.0 s) | 10 x 3 | grid | 187 (round 3) |
+| 50 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.1 | 53.8 | 18,157 | 4.6% | 21 (1 p, 0.0 s) | 10 x 3 | grid | 157 |
+| 51 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 55.4 | 51.5 | 18,058 | 44% | 35 (30 p, 1.9 s) | 10 x 3 | grid | 157 |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.5 | 55.3 | 18,029 | 3.5% | 19 (12 p, 0.8 s) | 10 x 3 | grid | 187 (round 3) |
+| 53 | `tdoku-sse41` | tdoku wasm | wasm | api | 55.7 | 54.0 | 17,957 | 5.2% | 21 (1 p, 0.1 s) | 10 x 3 | grid | 167 (round 1) |
+| 54 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.9 | 55.5 | 17,883 | 17% | 27 (21 p, 1.4 s) | 10 x 3 | grid | 167 (round 1) |
+| 55 | `tdoku-ssse3` | tdoku wasm | wasm | api | 56.0 | 53.2 | 17,863 | 62% | 25 (5 p, 0.3 s) | 10 x 3 | grid | 167 (round 1) |
+| 56 | `tdoku-sse41` | tdoku wasm | wasm | api | 56.2 | 56.0 | 17,791 | 1.8% | 20 (1 p, 0.1 s) | 10 x 3 | grid | 197 (round 4) |
+| 57 | `tdoku-sse41` | tdoku wasm | wasm | batch | 56.6 | 56.0 | 17,654 | 37% | 18 (10 p, 0.7 s) | 10 x 3 | grid | 197 (round 4) |
+| 58 | `tdoku-sse41` | tdoku wasm | wasm | api | 57.0 | 56.1 | 17,538 | 24% | 45 (40 p, 2.7 s) | 10 x 3 | grid | 187 (round 3) |
+| 59 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 57.0 | 54.4 | 17,535 | 22% | 22 (17 p, 1.0 s) | 10 x 3 | grid | 167 (round 1) |
+| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 57.4 | 56.1 | 17,426 | 19% | 42! (37 p, 2.7 s) | 10 x 3 | grid | 177 (round 2) |
+| 61 | `tdoku-ssse3` | tdoku wasm | wasm | api | 57.7 | 54.8 | 17,320 | 47% | 23 (12 p, 0.7 s) | 10 x 3 | grid | 157 |
+| 62 | `tdoku-avx2` | tdoku wasm | wasm | api | 59.4 | 58.9 | 16,837 | 51% | 33 (27 p, 1.9 s) | 10 x 3 | grid | 6 |
+| 63 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 60.0 | 54.8 | 16,658 | 54% | 40 (35 p, 1.8 s) | 10 x 2 | grid | 207 (round 5) |
+| 64 | `tdoku-sse42` | tdoku wasm | wasm | api | 60.3 | 56.1 | 16,595 | 46% | 23 (9 p, 0.6 s) | 10 x 3 | grid | 6 |
+| 65 | `tdoku-sse42` | tdoku wasm | wasm | batch | 60.5 | 55.3 | 16,530 | 36% | 31 (25 p, 1.9 s) | 10 x 3 | grid | 6 |
+| 66 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 60.7 | 49.4 | 16,482 | 28% | 21 (14 p, 1.1 s) | 10 x 4 | grid | 197 (round 4) |
+| 67 | `tdoku-avx2` | tdoku wasm | wasm | batch | 62.3 | 61.2 | 16,058 | 23% | 26 (16 p, 1.1 s) | 10 x 3 | grid | 6 |
+| 68 | `tdoku-sse41` | tdoku wasm | wasm | batch | 66.0 | 55.7 | 15,144 | 35% | 44 (38 p, 2.6 s) | 10 x 3 | grid | 207 (round 5) |
+| 69 | `tdoku-sse41` | tdoku wasm | wasm | batch | 66.5 | 55.6 | 15,042 | 40% | 35 (17 p, 1.2 s) | 10 x 3 | grid | 177 (round 2) |
+| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 66.7 | 51.8 | 14,991 | 71% | 27 (21 p, 1.4 s) | 10 x 3 | grid | 177 (round 2) |
+| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 67.4 | 65.1 | 14,841 | 8.6% | 20 (19 p, 1.3 s) | 10 x 3 | grid | 177 (round 2) |
+| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 67.4 | 52.6 | 14,828 | 64% | 41 (13 p, 0.9 s) | 10 x 3 | grid | 207 (round 5) |
+| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 67.7 | 53.0 | 14,777 | 28% | 19 (0 p, 0.0 s) | 10 x 4 | grid | 177 (round 2) |
+| 74 | `tdoku-ssse3` | tdoku wasm | wasm | api | 71.6 | 54.9 | 13,974 | 40% | 29 (12 p, 0.6 s) | 10 x 2 | grid | 197 (round 4) |
+| 75 | `tdoku-ssse3` | tdoku wasm | wasm | api | 75.3 | 67.9 | 13,276 | 36% | 31 (25 p, 1.2 s) | 10 x 2 | grid | 207 (round 5) |
+| 76 | `tdoku-sse41` | tdoku wasm | wasm | api | 76.6 | 56.6 | 13,047 | 38% | 22 (13 p, 1.0 s) | 10 x 3 | grid | 207 (round 5) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 109 | 108 | 9,196 | 2.3% | 26 (21 p, 1.9 s) | 10 x 2 | grid | 157 |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 111 | 109 | 9,048 | 2.7% | 15 (1 p, 0.0 s) | 10 x 2 | grid | 177 (round 2) |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 111 | 106 | 9,027 | 8.4% | 16 (1 p, 0.1 s) | 10 x 2 | grid | 187 (round 3) |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 111 | 110 | 9,019 | 45% | 29 (24 p, 2.4 s) | 10 x 2 | grid | 207 (round 5) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 111 | 109 | 9,008 | 73% | 16 (2 p, 0.2 s) | 10 x 2 | grid | 197 (round 4) |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 111 | 110 | 8,991 | 3.3% | 16 (7 p, 0.6 s) | 10 x 2 | grid | 167 (round 1) |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 112 | 111 | 8,932 | 2.9% | 15 (0 p, 0.1 s) | 10 x 2 | grid | 187 (round 3) |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 113 | 112 | 8,878 | 2.9% | 15 (1 p, 0.2 s) | 10 x 2 | grid | 167 (round 1) |
+| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 113 | 111 | 8,813 | 4.2% | 22 (8 p, 0.6 s) | 10 x 2 | grid | 157 |
+| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 114 | 111 | 8,741 | 12% | 28 (18 p, 0.9 s) | 10 x 1 | grid | 207 (round 5) |
+| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 121 | 114 | 8,284 | 44% | 19 (14 p, 1.3 s) | 10 x 2 | grid | 177 (round 2) |
+| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 132 | 111 | 7,575 | 60% | 25 (19 p, 1.6 s) | 10 x 2 | grid | 197 (round 4) |
 | 89 | `tdoku-sse2` | tdoku wasm | wasm | batch | 156 | 156 | 6,403 | 4.2% | 37 (32 p, 2.0 s) | 10 x 1 | grid | 6 |
 | 90 | `tdoku-sse2` | tdoku wasm | wasm | api | 187 | 159 | 5,348 | 39% | 23 (18 p, 1.2 s) | 10 x 1 | grid | 6 |
 | 91 | `engine-js` | ours | js | api | 388 | 384 | 2,579 | 2.3% | 19 (13 p, 2.2 s) | 10 x 1 | grid | 148 |
@@ -1605,7 +1605,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 34.4 | 34.1 | 29,086 | 4.3% | 30 (22 p, 1.4 s) | 10 x 8 | grid | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 31.2 | 31.0 | 32,014 | 1.7% | 33 (26 p, 1.7 s) | 10 x 10 | grid | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 72.1 | 47.2 | 13,868 | 60% | 30! (30 p, 3.1 s) | 10 x 7 | grid | 50 |
 | 3 | `engine-js` | ours | js | api | 629 | 583 | 1,589 | 12% | 17 (0 p, 0.1 s) | 10 x 1 | grid | 50 |
 | 4 | `qqwing` | npm package | js | package types | 5881 | 5608 | 170 | 17% | 2 (0 p, 0.3 s) | 4 x 1 reduced | grid | 47 |
@@ -1618,106 +1618,106 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 57.3 | 56.7 | 17,445 | 3.1% | 27 (18 p, 1.2 s) | 10 x 3 | grid + count | 96 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | api | 58.5 | 57.1 | 17,108 | 5.6% | 19 (7 p, 0.5 s) | 10 x 3 | grid + count | 96 |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 59.7 | 58.0 | 16,751 | 40% | 23 (1 p, 0.1 s) | 10 x 3 | grid + count | 146 (round 5) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 59.9 | 59.4 | 16,708 | 35% | 33 (25 p, 1.7 s) | 10 x 3 | grid + count | 126 (round 3) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 60.1 | 59.4 | 16,638 | 10% | 20 (15 p, 1.0 s) | 10 x 3 | grid + count | 106 (round 1) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 60.3 | 59.9 | 16,592 | 3.6% | 18 (6 p, 0.4 s) | 10 x 3 | grid + count | 116 (round 2) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | batch | 60.5 | 59.3 | 16,536 | 3.9% | 19 (13 p, 0.9 s) | 10 x 3 | grid + count | 136 (round 4) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 61.0 | 60.1 | 16,404 | 2.0% | 38 (33 p, 2.4 s) | 10 x 3 | grid + count | 106 (round 1) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 61.0 | 60.6 | 16,399 | 19% | 22 (17 p, 1.2 s) | 10 x 3 | grid + count | 116 (round 2) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 61.3 | 60.6 | 16,323 | 61% | 21 (7 p, 0.6 s) | 10 x 3 | grid + count | 126 (round 3) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 62.0 | 60.0 | 16,120 | 32% | 43! (43 p, 3.1 s) | 10 x 3 | grid + count | 146 (round 5) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 62.5 | 60.7 | 16,013 | 18% | 23 (1 p, 0.1 s) | 10 x 3 | grid + count | 136 (round 4) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 86.3 | 85.6 | 11,582 | 6.9% | 19 (13 p, 0.9 s) | 10 x 2 | grid + count | 96 |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 86.9 | 85.4 | 11,502 | 6.1% | 19 (14 p, 1.0 s) | 10 x 2 | grid + count | 96 |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 88.3 | 86.1 | 11,321 | 6.0% | 28 (23 p, 1.6 s) | 10 x 2 | grid + count | 116 (round 2) |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 88.7 | 86.3 | 11,268 | 9.8% | 19 (14 p, 1.0 s) | 10 x 2 | grid + count | 116 (round 2) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 89.6 | 87.7 | 11,167 | 2.8% | 18 (13 p, 0.9 s) | 10 x 2 | grid + count | 146 (round 5) |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 90.4 | 86.3 | 11,060 | 7.2% | 19 (0 p, 0.0 s) | 10 x 2 | grid + count | 146 (round 5) |
-| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 90.9 | 87.8 | 11,006 | 36% | 35 (27 p, 2.0 s) | 10 x 2 | grid + count | 126 (round 3) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 90.9 | 90.7 | 10,995 | 1.6% | 18 (7 p, 0.5 s) | 10 x 2 | grid + count | 136 (round 4) |
-| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 91.0 | 90.1 | 10,991 | 16% | 41! (40 p, 3.0 s) | 10 x 2 | grid + count | 136 (round 4) |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 91.1 | 87.1 | 10,981 | 21% | 23 (18 p, 1.3 s) | 10 x 2 | grid + count | 106 (round 1) |
-| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 93.0 | 88.8 | 10,747 | 21% | 24 (0 p, 0.0 s) | 10 x 2 | grid + count | 126 (round 3) |
-| 24 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 95.0 | 94.7 | 10,531 | 5.2% | 18 (1 p, 0.0 s) | 10 x 2 | count only | 96 |
-| 25 | `tdoku-ssse3` | tdoku wasm | wasm | api | 95.2 | 94.0 | 10,509 | 25% | 18 (0 p, 0.0 s) | 10 x 2 | count only | 96 |
-| 26 | `tdoku-ssse3` | tdoku wasm | wasm | api | 95.8 | 95.3 | 10,433 | 4.0% | 17 (8 p, 0.7 s) | 10 x 2 | count only | 106 (round 1) |
-| 27 | `tdoku-ssse3` | tdoku wasm | wasm | api | 97.3 | 95.9 | 10,279 | 3.8% | 17 (12 p, 1.0 s) | 10 x 2 | count only | 116 (round 2) |
-| 28 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 97.5 | 96.2 | 10,252 | 20% | 17 (12 p, 0.9 s) | 10 x 2 | grid + count | 96 |
-| 29 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 97.7 | 96.6 | 10,231 | 1.3% | 17 (0 p, 0.0 s) | 10 x 2 | grid + count | 96 |
-| 30 | `tdoku-sse41` | tdoku wasm | wasm | batch | 97.9 | 97.6 | 10,218 | 4.4% | 17 (1 p, 0.0 s) | 10 x 2 | count only | 96 |
-| 31 | `tdoku-sse41` | tdoku wasm | wasm | api | 98.2 | 97.8 | 10,184 | 1.0% | 21 (0 p, 0.0 s) | 10 x 2 | count only | 106 (round 1) |
-| 32 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 98.4 | 90.4 | 10,160 | 27% | 23 (0 p, 0.0 s) | 10 x 2 | grid + count | 106 (round 1) |
-| 33 | `tdoku-sse41` | tdoku wasm | wasm | api | 98.5 | 98.1 | 10,149 | 1.1% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 96 |
-| 34 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 99.2 | 96.7 | 10,082 | 4.3% | 21 (13 p, 1.0 s) | 10 x 2 | count only | 106 (round 1) |
-| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 99.3 | 95.8 | 10,073 | 4.6% | 17 (1 p, 0.0 s) | 10 x 2 | count only | 126 (round 3) |
-| 36 | `tdoku-ssse3` | tdoku wasm | wasm | api | 100 | 98.5 | 9,999 | 2.3% | 17 (8 p, 0.6 s) | 10 x 2 | count only | 126 (round 3) |
-| 37 | `tdoku-ssse3` | tdoku wasm | wasm | api | 100 | 100 | 9,973 | 0.4% | 37 (32 p, 2.6 s) | 10 x 2 | count only | 146 (round 5) |
-| 38 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 101 | 99.8 | 9,949 | 1.1% | 22 (17 p, 1.3 s) | 10 x 2 | count only | 116 (round 2) |
-| 39 | `tdoku-ssse3` | tdoku wasm | wasm | api | 101 | 101 | 9,905 | 2.7% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 136 (round 4) |
-| 40 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 101 | 100 | 9,893 | 3.1% | 37 (31 p, 2.6 s) | 10 x 2 | count only | 136 (round 4) |
-| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 101 | 99.0 | 9,865 | 4.2% | 19 (0 p, 0.0 s) | 10 x 2 | count only | 106 (round 1) |
-| 42 | `tdoku-sse41` | tdoku wasm | wasm | batch | 103 | 100 | 9,745 | 3.5% | 38! (33 p, 2.7 s) | 10 x 2 | count only | 116 (round 2) |
-| 43 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 101 | 9,740 | 44% | 16 (2 p, 0.1 s) | 10 x 2 | grid + count | 136 (round 4) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | api | 103 | 102 | 9,730 | 1.1% | 23 (18 p, 1.5 s) | 10 x 2 | count only | 116 (round 2) |
-| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 103 | 101 | 9,719 | 2.4% | 18 (13 p, 1.0 s) | 10 x 2 | count only | 126 (round 3) |
-| 46 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 102 | 9,694 | 5.5% | 17 (1 p, 0.0 s) | 10 x 2 | grid + count | 116 (round 2) |
-| 47 | `tdoku-sse41` | tdoku wasm | wasm | batch | 103 | 103 | 9,678 | 33% | 16 (1 p, 0.0 s) | 10 x 2 | count only | 136 (round 4) |
-| 48 | `tdoku-sse41` | tdoku wasm | wasm | batch | 104 | 103 | 9,645 | 7.1% | 19 (14 p, 1.1 s) | 10 x 2 | count only | 146 (round 5) |
-| 49 | `tdoku-sse41` | tdoku wasm | wasm | api | 104 | 103 | 9,635 | 4.8% | 20 (0 p, 0.0 s) | 10 x 2 | count only | 146 (round 5) |
-| 50 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 104 | 101 | 9,633 | 11% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 146 (round 5) |
-| 51 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 104 | 103 | 9,620 | 9.8% | 16 (2 p, 0.1 s) | 10 x 2 | grid + count | 146 (round 5) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 104 | 101 | 9,609 | 5.4% | 19 (9 p, 0.7 s) | 10 x 2 | count only | 126 (round 3) |
-| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 104 | 104 | 9,582 | 5.8% | 18 (13 p, 1.1 s) | 10 x 2 | grid + count | 136 (round 4) |
-| 54 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 104 | 103 | 9,581 | 39% | 16 (0 p, 0.1 s) | 10 x 2 | grid + count | 106 (round 1) |
-| 55 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 104 | 104 | 9,577 | 17% | 31 (20 p, 1.6 s) | 10 x 2 | grid + count | 126 (round 3) |
-| 56 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 105 | 103 | 9,563 | 18% | 16 (1 p, 0.0 s) | 10 x 2 | grid + count | 106 (round 1) |
-| 57 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 105 | 104 | 9,560 | 14% | 23 (10 p, 0.9 s) | 10 x 2 | grid + count | 146 (round 5) |
-| 58 | `tdoku-sse41` | tdoku wasm | wasm | api | 105 | 104 | 9,560 | 5.7% | 16 (0 p, 0.0 s) | 10 x 2 | count only | 136 (round 4) |
-| 59 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 106 | 104 | 9,454 | 18% | 19 (3 p, 0.3 s) | 10 x 2 | grid + count | 116 (round 2) |
-| 60 | `tdoku-sse42` | tdoku wasm | wasm | batch | 107 | 103 | 9,328 | 15% | 20 (0 p, 0.0 s) | 10 x 2 | count only | 6 |
-| 61 | `tdoku-sse42` | tdoku wasm | wasm | api | 108 | 102 | 9,258 | 32% | 23 (18 p, 1.6 s) | 10 x 2 | count only | 6 |
-| 62 | `tdoku-avx2` | tdoku wasm | wasm | batch | 110 | 108 | 9,104 | 21% | 34! (34 p, 3.1 s) | 10 x 2 | count only | 7 |
-| 63 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 110 | 105 | 9,053 | 24% | 24 (0 p, 0.0 s) | 10 x 2 | grid + count | 126 (round 3) |
-| 64 | `tdoku-avx2` | tdoku wasm | wasm | api | 111 | 108 | 9,027 | 11% | 34 (29 p, 2.8 s) | 10 x 2 | count only | 7 |
-| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 147 | 144 | 6,812 | 2.4% | 22 (15 p, 0.9 s) | 10 x 1 | grid + count | 96 |
-| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 147 | 144 | 6,808 | 29% | 23 (0 p, 0.0 s) | 10 x 1 | grid + count | 96 |
-| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 148 | 147 | 6,747 | 1.7% | 22 (0 p, 0.1 s) | 10 x 1 | grid + count | 96 |
-| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 149 | 148 | 6,727 | 1.7% | 23 (17 p, 1.1 s) | 10 x 1 | grid + count | 96 |
-| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 149 | 147 | 6,721 | 3.8% | 22 (0 p, 0.0 s) | 10 x 1 | grid + count | 116 (round 2) |
-| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 150 | 148 | 6,687 | 5.7% | 22 (0 p, 0.1 s) | 10 x 1 | grid + count | 106 (round 1) |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 150 | 147 | 6,676 | 23% | 26 (21 p, 1.2 s) | 10 x 1 | grid + count | 106 (round 1) |
-| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 151 | 149 | 6,610 | 4.3% | 21 (0 p, 0.1 s) | 10 x 1 | grid + count | 116 (round 2) |
-| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 151 | 149 | 6,601 | 15% | 22 (0 p, 0.0 s) | 10 x 1 | grid + count | 106 (round 1) |
-| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 152 | 149 | 6,579 | 49% | 21 (15 p, 1.0 s) | 10 x 1 | grid + count | 106 (round 1) |
-| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 153 | 151 | 6,549 | 3.0% | 25 (0 p, 0.1 s) | 10 x 1 | grid + count | 116 (round 2) |
-| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 153 | 149 | 6,549 | 4.0% | 25 (16 p, 1.0 s) | 10 x 1 | grid + count | 126 (round 3) |
-| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 154 | 150 | 6,508 | 3.3% | 22 (7 p, 0.4 s) | 10 x 1 | grid + count | 116 (round 2) |
-| 78 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 155 | 153 | 6,457 | 26% | 20 (14 p, 0.9 s) | 10 x 1 | grid + count | 146 (round 5) |
-| 79 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 155 | 152 | 6,450 | 4.1% | 28 (20 p, 1.2 s) | 10 x 1 | grid + count | 146 (round 5) |
-| 80 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 155 | 155 | 6,438 | 6.1% | 21 (0 p, 0.0 s) | 10 x 1 | grid + count | 136 (round 4) |
-| 81 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 156 | 155 | 6,424 | 13% | 37 (28 p, 1.7 s) | 10 x 1 | grid + count | 136 (round 4) |
-| 82 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 156 | 154 | 6,395 | 5.6% | 21 (0 p, 0.1 s) | 10 x 1 | grid + count | 126 (round 3) |
-| 83 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 158 | 156 | 6,344 | 6.2% | 26 (11 p, 0.8 s) | 10 x 1 | grid + count | 136 (round 4) |
-| 84 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 159 | 153 | 6,290 | 24% | 21 (12 p, 0.7 s) | 10 x 1 | grid + count | 126 (round 3) |
-| 85 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 160 | 154 | 6,269 | 9.5% | 37 (32 p, 2.1 s) | 10 x 1 | grid + count | 146 (round 5) |
-| 86 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 160 | 158 | 6,233 | 5.5% | 24 (1 p, 0.1 s) | 10 x 1 | grid + count | 136 (round 4) |
-| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 162 | 156 | 6,185 | 29% | 27 (19 p, 1.3 s) | 10 x 1 | grid + count | 126 (round 3) |
-| 88 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 162 | 156 | 6,178 | 12% | 22 (2 p, 0.2 s) | 10 x 1 | grid + count | 146 (round 5) |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 194 | 194 | 5,154 | 3.6% | 16 (4 p, 0.4 s) | 10 x 1 | grid + count | 96 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 195 | 195 | 5,116 | 0.6% | 22 (0 p, 0.1 s) | 10 x 1 | grid + count | 96 |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 199 | 195 | 5,015 | 6.6% | 16 (1 p, 0.1 s) | 10 x 1 | grid + count | 126 (round 3) |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 201 | 193 | 4,977 | 5.5% | 25 (17 p, 1.5 s) | 10 x 1 | grid + count | 126 (round 3) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 203 | 193 | 4,917 | 8.9% | 21 (15 p, 1.3 s) | 10 x 1 | grid + count | 116 (round 2) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 205 | 204 | 4,872 | 1.3% | 15 (10 p, 0.8 s) | 10 x 1 | grid + count | 116 (round 2) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 206 | 205 | 4,855 | 2.3% | 16 (0 p, 0.1 s) | 10 x 1 | grid + count | 136 (round 4) |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 207 | 204 | 4,832 | 3.3% | 27 (3 p, 0.3 s) | 10 x 1 | grid + count | 106 (round 1) |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 208 | 204 | 4,807 | 2.9% | 19 (14 p, 1.3 s) | 10 x 1 | grid + count | 106 (round 1) |
-| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 208 | 205 | 4,800 | 16% | 16 (0 p, 0.0 s) | 10 x 1 | grid + count | 136 (round 4) |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 213 | 197 | 4,697 | 65% | 14 (9 p, 0.8 s) | 10 x 1 | grid + count | 146 (round 5) |
-| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 215 | 208 | 4,649 | 37% | 16 (0 p, 0.2 s) | 10 x 1 | grid + count | 146 (round 5) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 52.0 | 51.9 | 19,214 | 0.4% | 28 (23 p, 1.9 s) | 10 x 4 | grid + count | 198 (round 4) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 52.5 | 52.2 | 19,062 | 27% | 27 (22 p, 2.0 s) | 10 x 4 | grid + count | 178 (round 2) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 52.6 | 52.1 | 19,008 | 8.3% | 22 (17 p, 1.3 s) | 10 x 4 | grid + count | 168 (round 1) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | api | 53.0 | 52.8 | 18,857 | 3.4% | 16 (6 p, 0.5 s) | 10 x 4 | grid + count | 188 (round 3) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | api | 53.0 | 52.8 | 18,851 | 1.2% | 22 (17 p, 1.3 s) | 10 x 3 | grid + count | 198 (round 4) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 53.1 | 52.8 | 18,824 | 48% | 25 (20 p, 1.2 s) | 10 x 3 | grid + count | 178 (round 2) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | batch | 53.1 | 52.5 | 18,821 | 2.1% | 17 (1 p, 0.0 s) | 10 x 4 | grid + count | 158 |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | batch | 53.1 | 52.2 | 18,819 | 60% | 16 (6 p, 0.4 s) | 10 x 4 | grid + count | 188 (round 3) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 53.2 | 52.8 | 18,780 | 12% | 24 (8 p, 0.7 s) | 10 x 4 | grid + count | 168 (round 1) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 53.3 | 52.6 | 18,759 | 56% | 31 (26 p, 1.8 s) | 10 x 3 | grid + count | 208 (round 5) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 54.6 | 53.1 | 18,325 | 80% | 24 (16 p, 1.4 s) | 10 x 4 | grid + count | 158 |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | batch | 68.3 | 52.5 | 14,638 | 29% | 47 (28 p, 1.8 s) | 10 x 3 | grid + count | 208 (round 5) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 90.3 | 90.1 | 11,072 | 57% | 21 (1 p, 0.0 s) | 10 x 2 | grid + count | 168 (round 1) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 90.5 | 88.6 | 11,052 | 44% | 18 (8 p, 0.6 s) | 10 x 2 | grid + count | 188 (round 3) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 91.0 | 90.7 | 10,989 | 2.3% | 17 (12 p, 0.9 s) | 10 x 2 | grid + count | 168 (round 1) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 91.0 | 90.3 | 10,987 | 32% | 19 (1 p, 0.0 s) | 10 x 2 | grid + count | 198 (round 4) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 91.1 | 89.6 | 10,974 | 21% | 18 (9 p, 0.6 s) | 10 x 2 | grid + count | 198 (round 4) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 92.0 | 90.1 | 10,866 | 10% | 20 (14 p, 1.0 s) | 10 x 2 | grid + count | 178 (round 2) |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 92.3 | 90.5 | 10,835 | 5.9% | 18 (4 p, 0.2 s) | 10 x 2 | grid + count | 158 |
+| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 92.6 | 91.2 | 10,794 | 17% | 18 (7 p, 0.5 s) | 10 x 2 | grid + count | 188 (round 3) |
+| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 95.5 | 91.5 | 10,475 | 19% | 28 (21 p, 1.6 s) | 10 x 2 | grid + count | 178 (round 2) |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 96.9 | 91.3 | 10,325 | 29% | 37! (37 p, 3.1 s) | 10 x 2 | grid + count | 208 (round 5) |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 97.6 | 91.2 | 10,251 | 55% | 14 (14 p, 1.3 s) | 10 x 2 | grid + count | 208 (round 5) |
+| 24 | `tdoku-sse41` | tdoku wasm | wasm | api | 98.8 | 98.4 | 10,119 | 5.9% | 23 (15 p, 1.2 s) | 10 x 2 | count only | 168 (round 1) |
+| 25 | `tdoku-sse41` | tdoku wasm | wasm | batch | 99.2 | 97.5 | 10,078 | 5.3% | 16 (5 p, 0.4 s) | 10 x 2 | count only | 168 (round 1) |
+| 26 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 100 | 99.9 | 9,993 | 3.3% | 17 (6 p, 0.4 s) | 10 x 2 | count only | 158 |
+| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 100 | 99.6 | 9,987 | 3.1% | 25 (18 p, 1.3 s) | 10 x 2 | count only | 188 (round 3) |
+| 28 | `tdoku-ssse3` | tdoku wasm | wasm | api | 100 | 99.1 | 9,967 | 2.7% | 17 (1 p, 0.1 s) | 10 x 2 | count only | 168 (round 1) |
+| 29 | `tdoku-ssse3` | tdoku wasm | wasm | api | 101 | 99.8 | 9,944 | 1.1% | 17 (1 p, 0.1 s) | 10 x 2 | count only | 158 |
+| 30 | `tdoku-ssse3` | tdoku wasm | wasm | api | 101 | 100 | 9,941 | 22% | 22 (17 p, 1.4 s) | 10 x 2 | count only | 188 (round 3) |
+| 31 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 101 | 100 | 9,915 | 45% | 17 (9 p, 0.8 s) | 10 x 2 | count only | 178 (round 2) |
+| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 101 | 100 | 9,904 | 31% | 24 (19 p, 1.5 s) | 10 x 2 | count only | 198 (round 4) |
+| 33 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 101 | 100 | 9,868 | 49% | 26 (13 p, 1.1 s) | 10 x 2 | count only | 168 (round 1) |
+| 34 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 102 | 92.0 | 9,802 | 60% | 18 (0 p, 0.0 s) | 10 x 2 | grid + count | 158 |
+| 35 | `tdoku-ssse3` | tdoku wasm | wasm | api | 102 | 101 | 9,791 | 14% | 38 (33 p, 1.5 s) | 10 x 1 | count only | 198 (round 4) |
+| 36 | `tdoku-sse41` | tdoku wasm | wasm | batch | 103 | 103 | 9,728 | 0.3% | 16 (1 p, 0.0 s) | 10 x 2 | count only | 188 (round 3) |
+| 37 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 103 | 9,723 | 8.6% | 16 (1 p, 0.0 s) | 10 x 2 | grid + count | 158 |
+| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 103 | 102 | 9,720 | 5.2% | 16 (1 p, 0.0 s) | 10 x 2 | count only | 158 |
+| 39 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 103 | 9,716 | 3.0% | 24 (19 p, 1.5 s) | 10 x 2 | grid + count | 168 (round 1) |
+| 40 | `tdoku-sse41` | tdoku wasm | wasm | api | 103 | 103 | 9,690 | 1.0% | 16 (0 p, 0.0 s) | 10 x 2 | count only | 158 |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | api | 103 | 103 | 9,688 | 0.9% | 15 (10 p, 0.9 s) | 10 x 2 | count only | 188 (round 3) |
+| 42 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 103 | 9,688 | 1.5% | 38! (24 p, 1.9 s) | 10 x 2 | grid + count | 178 (round 2) |
+| 43 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 104 | 103 | 9,660 | 30% | 25 (20 p, 1.3 s) | 10 x 1 | grid + count | 208 (round 5) |
+| 44 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 104 | 103 | 9,654 | 2.4% | 16 (5 p, 0.5 s) | 10 x 2 | grid + count | 168 (round 1) |
+| 45 | `tdoku-ssse3` | tdoku wasm | wasm | api | 104 | 102 | 9,650 | 5.2% | 34 (28 p, 2.4 s) | 10 x 2 | count only | 178 (round 2) |
+| 46 | `tdoku-sse41` | tdoku wasm | wasm | api | 104 | 103 | 9,627 | 18% | 17 (6 p, 0.5 s) | 10 x 2 | count only | 198 (round 4) |
+| 47 | `tdoku-sse41` | tdoku wasm | wasm | batch | 104 | 103 | 9,610 | 24% | 36! (34 p, 2.8 s) | 10 x 2 | count only | 198 (round 4) |
+| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 104 | 104 | 9,570 | 4.7% | 27 (21 p, 1.7 s) | 10 x 2 | grid + count | 188 (round 3) |
+| 49 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 105 | 103 | 9,549 | 49% | 29 (19 p, 1.1 s) | 10 x 1 | grid + count | 198 (round 4) |
+| 50 | `tdoku-sse41` | tdoku wasm | wasm | batch | 105 | 103 | 9,548 | 59% | 21 (21 p, 1.9 s) | 10 x 2 | count only | 208 (round 5) |
+| 51 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 105 | 104 | 9,517 | 11% | 31 (26 p, 2.3 s) | 10 x 2 | grid + count | 158 |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 105 | 104 | 9,506 | 12% | 16 (1 p, 0.1 s) | 10 x 2 | count only | 178 (round 2) |
+| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 106 | 104 | 9,452 | 7.8% | 16 (1 p, 0.1 s) | 10 x 2 | grid + count | 188 (round 3) |
+| 54 | `tdoku-sse41` | tdoku wasm | wasm | batch | 106 | 103 | 9,431 | 9.6% | 30 (23 p, 2.0 s) | 10 x 2 | count only | 178 (round 2) |
+| 55 | `tdoku-sse41` | tdoku wasm | wasm | api | 106 | 103 | 9,429 | 6.7% | 35! (34 p, 3.0 s) | 10 x 2 | count only | 208 (round 5) |
+| 56 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 106 | 104 | 9,415 | 14% | 24 (16 p, 1.3 s) | 10 x 2 | grid + count | 178 (round 2) |
+| 57 | `tdoku-sse42` | tdoku wasm | wasm | batch | 107 | 103 | 9,328 | 15% | 20 (0 p, 0.0 s) | 10 x 2 | count only | 6 |
+| 58 | `tdoku-sse42` | tdoku wasm | wasm | api | 108 | 102 | 9,258 | 32% | 23 (18 p, 1.6 s) | 10 x 2 | count only | 6 |
+| 59 | `tdoku-avx2` | tdoku wasm | wasm | batch | 110 | 108 | 9,104 | 21% | 34! (34 p, 3.1 s) | 10 x 2 | count only | 7 |
+| 60 | `tdoku-avx2` | tdoku wasm | wasm | api | 111 | 108 | 9,027 | 11% | 34 (29 p, 2.8 s) | 10 x 2 | count only | 7 |
+| 61 | `tdoku-ssse3` | tdoku wasm | wasm | api | 113 | 100 | 8,840 | 28% | 29 (3 p, 0.3 s) | 10 x 2 | count only | 208 (round 5) |
+| 62 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 114 | 103 | 8,789 | 21% | 25 (19 p, 1.6 s) | 10 x 2 | grid + count | 208 (round 5) |
+| 63 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 115 | 100 | 8,686 | 19% | 27 (14 p, 1.2 s) | 10 x 2 | count only | 208 (round 5) |
+| 64 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 142 | 108 | 7,022 | 27% | 21 (16 p, 1.6 s) | 10 x 2 | grid + count | 198 (round 4) |
+| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 155 | 153 | 6,460 | 1.5% | 25 (19 p, 1.2 s) | 10 x 1 | grid + count | 198 (round 4) |
+| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 155 | 154 | 6,452 | 1.9% | 23 (18 p, 1.1 s) | 10 x 1 | grid + count | 158 |
+| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 155 | 155 | 6,445 | 86% | 24 (14 p, 0.9 s) | 10 x 1 | grid + count | 178 (round 2) |
+| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 156 | 154 | 6,423 | 31% | 25 (20 p, 1.3 s) | 10 x 1 | grid + count | 168 (round 1) |
+| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 156 | 155 | 6,422 | 5.0% | 20 (13 p, 0.8 s) | 10 x 1 | grid + count | 188 (round 3) |
+| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 156 | 155 | 6,403 | 1.8% | 47! (43 p, 2.8 s) | 10 x 1 | grid + count | 208 (round 5) |
+| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 156 | 155 | 6,398 | 1.2% | 25 (1 p, 0.2 s) | 10 x 1 | grid + count | 158 |
+| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 157 | 155 | 6,385 | 30% | 21 (0 p, 0.0 s) | 10 x 1 | grid + count | 178 (round 2) |
+| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 157 | 156 | 6,371 | 1.2% | 20 (2 p, 0.2 s) | 10 x 1 | grid + count | 168 (round 1) |
+| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 157 | 155 | 6,370 | 16% | 24 (19 p, 1.2 s) | 10 x 1 | grid + count | 158 |
+| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 157 | 156 | 6,362 | 2.3% | 24 (19 p, 1.3 s) | 10 x 1 | grid + count | 168 (round 1) |
+| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 158 | 155 | 6,332 | 11% | 21 (0 p, 0.0 s) | 10 x 1 | grid + count | 158 |
+| 77 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 159 | 156 | 6,293 | 12% | 22 (0 p, 0.1 s) | 10 x 1 | grid + count | 178 (round 2) |
+| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 159 | 157 | 6,289 | 7.4% | 33 (23 p, 1.5 s) | 10 x 1 | grid + count | 198 (round 4) |
+| 79 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 159 | 155 | 6,286 | 8.4% | 21 (0 p, 0.1 s) | 10 x 1 | grid + count | 188 (round 3) |
+| 80 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 159 | 156 | 6,282 | 13% | 24 (24 p, 1.6 s) | 10 x 1 | grid + count | 178 (round 2) |
+| 81 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 163 | 155 | 6,125 | 51% | 21 (5 p, 0.3 s) | 10 x 1 | grid + count | 188 (round 3) |
+| 82 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 166 | 155 | 6,030 | 31% | 41! (41 p, 3.0 s) | 10 x 1 | grid + count | 208 (round 5) |
+| 83 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 167 | 163 | 5,976 | 51% | 21 (0 p, 0.1 s) | 10 x 1 | grid + count | 188 (round 3) |
+| 84 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 168 | 157 | 5,959 | 21% | 48! (44 p, 2.8 s) | 10 x 1 | grid + count | 198 (round 4) |
+| 85 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 168 | 156 | 5,950 | 12% | 21 (0 p, 0.0 s) | 10 x 1 | grid + count | 168 (round 1) |
+| 86 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 168 | 158 | 5,941 | 35% | 23 (0 p, 0.1 s) | 10 x 1 | grid + count | 208 (round 5) |
+| 87 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 187 | 163 | 5,358 | 30% | 36 (11 p, 0.8 s) | 10 x 1 | grid + count | 208 (round 5) |
+| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 197 | 194 | 5,076 | 5.6% | 15 (6 p, 0.6 s) | 10 x 1 | grid + count | 168 (round 1) |
+| 89 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 199 | 197 | 5,028 | 1.8% | 47! (43 p, 2.8 s) | 10 x 1 | grid + count | 198 (round 4) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 204 | 202 | 4,913 | 1.9% | 16 (11 p, 1.4 s) | 10 x 1 | grid + count | 178 (round 2) |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 205 | 204 | 4,888 | 0.6% | 22 (17 p, 1.4 s) | 10 x 1 | grid + count | 178 (round 2) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 206 | 205 | 4,857 | 68% | 24 (19 p, 1.7 s) | 10 x 1 | grid + count | 198 (round 4) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 207 | 205 | 4,821 | 5.1% | 16 (0 p, 0.1 s) | 10 x 1 | grid + count | 208 (round 5) |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 208 | 204 | 4,816 | 26% | 16 (0 p, 0.2 s) | 10 x 1 | grid + count | 168 (round 1) |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 208 | 207 | 4,810 | 9.1% | 20 (9 p, 0.8 s) | 10 x 1 | grid + count | 158 |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 208 | 206 | 4,799 | 5.7% | 31 (26 p, 2.2 s) | 10 x 1 | grid + count | 208 (round 5) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 211 | 207 | 4,730 | 20% | 24 (10 p, 1.0 s) | 10 x 1 | grid + count | 158 |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 211 | 207 | 4,728 | 41% | 16 (0 p, 0.1 s) | 10 x 1 | grid + count | 188 (round 3) |
+| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 215 | 207 | 4,662 | 21% | 26 (4 p, 0.3 s) | 10 x 1 | grid + count | 188 (round 3) |
+| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 260 | 211 | 3,851 | 50% | 31 (8 p, 0.9 s) | 10 x 1 | grid + count | 198 (round 4) |
 | 101 | `tdoku-sse2` | tdoku wasm | wasm | api | 305 | 294 | 3,277 | 36% | 22! (22 p, 3.2 s) | 10 x 1 | count only | 6 |
 | 102 | `tdoku-sse2` | tdoku wasm | wasm | batch | 353 | 294 | 2,830 | 35% | 14 (14 p, 1.9 s) | 10 x 1 | count only | 6 |
 | 103 | `engine-js` | ours | js | api | 872 | 868 | 1,147 | 4.5% | 7 (0 p, 0.3 s) | 10 x 1 | grid + count | 148 |
@@ -1732,7 +1732,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 63.8 | 60.8 | 15,666 | 38% | 26 (1 p, 0.1 s) | 10 x 4 | grid + count | 147 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 56.4 | 56.1 | 17,736 | 3.7% | 23 (18 p, 1.2 s) | 10 x 6 | grid + count | 209 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 86.6 | 86.0 | 11,553 | 27% | 45! (45 p, 3.1 s) | 10 x 3 | count only | 50 |
 | 3 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 88.0 | 86.0 | 11,360 | 17% | 42! (42 p, 3.1 s) | 10 x 4 | grid + count | 50 |
 | 4 | `engine-js` | ours | js | api | 1039 | 714 | 962 | 39% | 9 (1 p, 0.5 s) | 10 x 1 | grid + count | 50 |
@@ -1772,96 +1772,96 @@ Mozilla Firefox 161.0.1.
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.38 | 0.38 | 2,632,414 | 2.7% | 21 (2 p, 0.0 s) | 10 x 83 | grid | 91 (round 1) |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.40 | 2,456,198 | 2.6% | 21 (6 p, 0.3 s) | 10 x 75 | grid | 121 (round 4) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.40 | 2,452,928 | 6.3% | 22 (7 p, 0.4 s) | 10 x 71 | grid | 81 |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.39 | 2,452,316 | 15% | 28 (20 p, 0.9 s) | 10 x 54 | grid | 111 (round 3) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.40 | 2,447,443 | 1.9% | 23 (18 p, 1.1 s) | 10 x 78 | grid | 101 (round 2) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,446,483 | 2.7% | 21 (15 p, 0.9 s) | 10 x 76 | grid | 131 (round 5) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 0.73 | 0.70 | 1,374,418 | 25% | 35 (35 p, 1.9 s) | 10 x 31 | grid | 91 (round 1) |
-| 8 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.80 | 0.78 | 1,245,589 | 3.0% | 26 (16 p, 0.7 s) | 10 x 30 | grid | 111 (round 3) |
-| 9 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.80 | 0.80 | 1,245,085 | 1.3% | 21 (1 p, 0.0 s) | 10 x 38 | grid | 101 (round 2) |
-| 10 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.80 | 0.80 | 1,244,270 | 0.8% | 26 (21 p, 1.3 s) | 10 x 38 | grid | 81 |
-| 11 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.79 | 1,233,787 | 41% | 21 (14 p, 0.8 s) | 10 x 39 | grid | 91 (round 1) |
-| 12 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.81 | 1,232,666 | 5.0% | 26 (1 p, 0.0 s) | 10 x 36 | grid | 131 (round 5) |
-| 13 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.82 | 0.81 | 1,225,774 | 4.5% | 31 (24 p, 1.4 s) | 10 x 37 | grid | 81 |
-| 14 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.82 | 0.80 | 1,223,747 | 9.0% | 22 (1 p, 0.0 s) | 10 x 37 | grid | 91 (round 1) |
-| 15 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.82 | 0.80 | 1,217,558 | 27% | 21 (8 p, 0.4 s) | 10 x 38 | grid | 121 (round 4) |
-| 16 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.83 | 0.82 | 1,211,526 | 5.0% | 36 (28 p, 1.7 s) | 10 x 37 | grid | 101 (round 2) |
-| 17 | `rust-wasm-apex-simd` | ours | wasm | api | 0.84 | 0.79 | 1,192,982 | 29% | 45! (44 p, 3.0 s) | 10 x 34 | grid | 111 (round 3) |
-| 18 | `rust-wasm-apex-simd` | ours | wasm | api | 0.84 | 0.78 | 1,188,226 | 53% | 49! (49 p, 3.1 s) | 10 x 22 | grid | 121 (round 4) |
-| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.86 | 1,162,598 | 1.1% | 22 (1 p, 0.0 s) | 10 x 35 | grid | 121 (round 4) |
-| 20 | `rust-wasm-apex-simd` | ours | wasm | api | 0.86 | 0.79 | 1,161,563 | 45% | 69! (67 p, 3.0 s) | 10 x 22 | grid | 131 (round 5) |
-| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.82 | 1,150,181 | 15% | 21 (1 p, 0.0 s) | 10 x 35 | grid | 111 (round 3) |
-| 22 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.86 | 1,147,292 | 34% | 31 (14 p, 0.8 s) | 10 x 34 | grid | 131 (round 5) |
-| 23 | `rust-wasm-apex-simd` | ours | wasm | api | 0.89 | 0.78 | 1,118,265 | 31% | 49! (47 p, 2.9 s) | 10 x 33 | grid | 101 (round 2) |
-| 24 | `rust-wasm-apex-simd` | ours | wasm | api | 1.00 | 0.78 | 997,506 | 200% | 86! (84 p, 3.0 s) | 10 x 12 | grid | 81 |
-| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.15 | 1.14 | 872,727 | 2.8% | 24 (11 p, 0.6 s) | 10 x 24 | grid | 81 |
-| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.19 | 1.16 | 842,034 | 2.6% | 22 (1 p, 0.0 s) | 10 x 25 | grid | 91 (round 1) |
-| 27 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.19 | 1.15 | 842,028 | 6.6% | 25 (19 p, 1.1 s) | 10 x 23 | grid | 91 (round 1) |
-| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.19 | 1.19 | 840,042 | 0.9% | 28 (23 p, 1.4 s) | 10 x 24 | grid | 131 (round 5) |
-| 29 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.19 | 1.19 | 837,404 | 5.9% | 23 (2 p, 0.0 s) | 10 x 24 | grid | 111 (round 3) |
-| 30 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.22 | 1.20 | 821,288 | 12% | 31 (16 p, 1.0 s) | 10 x 25 | grid | 101 (round 2) |
-| 31 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.24 | 1.19 | 808,489 | 21% | 21 (14 p, 0.8 s) | 10 x 24 | grid | 121 (round 4) |
-| 32 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.20 | 776,247 | 31% | 58! (51 p, 2.7 s) | 10 x 20 | grid | 91 (round 1) |
-| 33 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.30 | 1.22 | 772,052 | 19% | 52! (49 p, 2.9 s) | 10 x 20 | grid | 101 (round 2) |
-| 34 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.34 | 1.33 | 747,283 | 32% | 28 (23 p, 1.4 s) | 10 x 22 | grid | 81 |
-| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.34 | 1.33 | 745,636 | 5.3% | 21 (8 p, 0.4 s) | 10 x 22 | grid | 111 (round 3) |
-| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.35 | 1.23 | 742,706 | 27% | 102! (100 p, 3.0 s) | 10 x 7 | grid | 111 (round 3) |
-| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.35 | 1.19 | 739,508 | 111% | 44 (37 p, 2.1 s) | 10 x 20 | grid | 131 (round 5) |
-| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.36 | 1.33 | 736,584 | 6.5% | 25 (2 p, 0.0 s) | 10 x 21 | grid | 81 |
-| 39 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.38 | 1.29 | 727,141 | 17% | 26 (26 p, 1.6 s) | 10 x 20 | grid | 81 |
-| 40 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.38 | 1.34 | 726,267 | 7.0% | 29 (21 p, 1.3 s) | 10 x 21 | grid | 111 (round 3) |
-| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.38 | 1.32 | 722,166 | 76% | 24 (15 p, 0.8 s) | 10 x 18 | grid | 101 (round 2) |
-| 42 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.40 | 1.33 | 715,180 | 51% | 48! (47 p, 3.0 s) | 10 x 20 | grid | 121 (round 4) |
-| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.40 | 1.39 | 713,679 | 2.6% | 24 (18 p, 1.1 s) | 10 x 21 | grid | 101 (round 2) |
-| 44 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.40 | 1.24 | 711,964 | 35% | 23 (17 p, 1.1 s) | 10 x 23 | grid | 101 (round 2) |
-| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.41 | 1.37 | 711,503 | 24% | 22 (1 p, 0.0 s) | 10 x 21 | grid | 91 (round 1) |
-| 46 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.41 | 1.21 | 709,459 | 34% | 33 (19 p, 1.2 s) | 10 x 21 | grid | 111 (round 3) |
-| 47 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.41 | 1.40 | 708,885 | 4.3% | 30 (3 p, 0.1 s) | 10 x 15 | grid | 131 (round 5) |
-| 48 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.44 | 1.41 | 696,481 | 50% | 23 (17 p, 0.9 s) | 10 x 19 | grid | 121 (round 4) |
-| 49 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.44 | 1.39 | 694,215 | 29% | 22 (17 p, 1.0 s) | 10 x 21 | grid | 91 (round 1) |
-| 50 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.44 | 1.24 | 693,178 | 58% | 55! (51 p, 2.8 s) | 10 x 19 | grid | 81 |
-| 51 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.46 | 1.40 | 687,173 | 48% | 27 (21 p, 1.2 s) | 10 x 21 | grid | 131 (round 5) |
-| 52 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.48 | 1.31 | 677,456 | 36% | 55! (41 p, 2.3 s) | 10 x 18 | grid | 121 (round 4) |
-| 53 | `tdoku-sse42` | tdoku wasm | wasm | batch | 1.51 | 1.39 | 663,664 | 74% | 41 (36 p, 1.5 s) | 10 x 14 | grid | 1 |
-| 54 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.56 | 1.31 | 642,890 | 59% | 46! (45 p, 2.9 s) | 10 x 21 | grid | 131 (round 5) |
-| 55 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.57 | 1.46 | 637,857 | 61% | 22 (1 p, 0.0 s) | 10 x 20 | grid | 121 (round 4) |
-| 56 | `tdoku-avx2` | tdoku wasm | wasm | batch | 1.62 | 1.43 | 617,957 | 28% | 25 (9 p, 0.4 s) | 10 x 17 | grid | 1 |
-| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.72 | 1.62 | 581,793 | 13% | 30 (25 p, 1.6 s) | 10 x 17 | grid | 131 (round 5) |
-| 58 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.74 | 1.62 | 574,403 | 33% | 51! (42 p, 2.5 s) | 10 x 16 | grid | 81 |
-| 59 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.80 | 1.69 | 555,919 | 24% | 48! (46 p, 2.9 s) | 10 x 17 | grid | 111 (round 3) |
-| 60 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.81 | 1.60 | 551,322 | 16% | 49! (44 p, 2.7 s) | 10 x 17 | grid | 91 (round 1) |
-| 61 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.82 | 1.78 | 549,545 | 19% | 52! (50 p, 2.9 s) | 10 x 16 | grid | 81 |
-| 62 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.84 | 1.77 | 542,281 | 19% | 51! (50 p, 3.0 s) | 10 x 16 | grid | 111 (round 3) |
-| 63 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.85 | 1.79 | 539,720 | 83% | 49! (48 p, 3.0 s) | 10 x 16 | grid | 111 (round 3) |
-| 64 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.88 | 1.77 | 532,954 | 15% | 52! (46 p, 2.7 s) | 10 x 15 | grid | 91 (round 1) |
-| 65 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.90 | 1.83 | 525,920 | 27% | 57! (56 p, 3.0 s) | 10 x 14 | grid | 81 |
-| 66 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.91 | 1.76 | 524,109 | 17% | 53! (52 p, 3.0 s) | 10 x 15 | grid | 101 (round 2) |
-| 67 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.91 | 1.61 | 524,017 | 19% | 54! (40 p, 2.3 s) | 10 x 15 | grid | 101 (round 2) |
-| 68 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.91 | 1.75 | 522,973 | 15% | 58! (34 p, 1.8 s) | 10 x 14 | grid | 91 (round 1) |
-| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.91 | 1.80 | 522,921 | 11% | 52! (50 p, 2.9 s) | 10 x 15 | grid | 121 (round 4) |
-| 70 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.91 | 1.81 | 522,620 | 53% | 47! (46 p, 3.0 s) | 10 x 16 | grid | 121 (round 4) |
-| 71 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.93 | 1.68 | 517,381 | 27% | 21 (14 p, 0.8 s) | 10 x 16 | grid | 121 (round 4) |
-| 72 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.97 | 1.78 | 506,421 | 16% | 53! (47 p, 2.7 s) | 10 x 14 | grid | 131 (round 5) |
-| 73 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.03 | 1.80 | 491,573 | 32% | 52! (48 p, 2.8 s) | 10 x 14 | grid | 131 (round 5) |
-| 74 | `tdoku-sse41` | tdoku wasm | wasm | api | 2.06 | 1.85 | 485,437 | 45% | 61 (53 p, 1.7 s) | 10 x 5 | grid | 101 (round 2) |
-| 75 | `tdoku-avx2` | tdoku wasm | wasm | api | 2.12 | 1.86 | 472,739 | 31% | 47! (47 p, 3.0 s) | 10 x 15 | grid | 1 |
-| 76 | `tdoku-sse42` | tdoku wasm | wasm | api | 2.83 | 2.15 | 352,778 | 32% | 47! (42 p, 2.7 s) | 10 x 14 | grid | 1 |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.20 | 3.13 | 312,451 | 18% | 32 (25 p, 1.7 s) | 10 x 10 | grid | 111 (round 3) |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.26 | 3.23 | 307,220 | 5.8% | 20 (1 p, 0.0 s) | 10 x 10 | grid | 101 (round 2) |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.26 | 3.20 | 307,220 | 2.5% | 20 (1 p, 0.0 s) | 10 x 10 | grid | 91 (round 1) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.30 | 3.25 | 302,858 | 9.5% | 23 (16 p, 0.8 s) | 10 x 8 | grid | 131 (round 5) |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.31 | 3.29 | 301,978 | 3.6% | 19 (6 p, 0.4 s) | 10 x 10 | grid | 81 |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.35 | 3.26 | 298,285 | 47% | 25 (19 p, 1.2 s) | 10 x 10 | grid | 121 (round 4) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.77 | 3.69 | 265,018 | 27% | 96! (95 p, 3.0 s) | 10 x 3 | grid | 91 (round 1) |
-| 84 | `tdoku-sse2` | tdoku wasm | wasm | batch | 3.82 | 3.50 | 261,932 | 25% | 35 (19 p, 1.2 s) | 10 x 9 | grid | 0 |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.88 | 3.80 | 257,442 | 18% | 46! (46 p, 3.0 s) | 10 x 8 | grid | 81 |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.89 | 3.82 | 256,849 | 27% | 89! (86 p, 3.0 s) | 10 x 3 | grid | 131 (round 5) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.89 | 3.76 | 256,781 | 17% | 47 (38 p, 2.4 s) | 10 x 8 | grid | 101 (round 2) |
-| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.99 | 3.68 | 250,430 | 28% | 43! (43 p, 3.0 s) | 10 x 8 | grid | 121 (round 4) |
-| 89 | `tdoku-sse2` | tdoku wasm | wasm | api | 4.02 | 3.73 | 248,859 | 19% | 51! (50 p, 3.0 s) | 10 x 6 | grid | 0 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.24 | 3.70 | 235,814 | 28% | 47! (5 p, 0.3 s) | 10 x 8 | grid | 111 (round 3) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.40 | 0.39 | 2,473,498 | 36% | 21 (2 p, 0.0 s) | 10 x 77 | grid | 143 |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,436,478 | 17% | 21 (13 p, 0.8 s) | 10 x 70 | grid | 163 (round 2) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,425,308 | 18% | 28 (22 p, 1.4 s) | 10 x 69 | grid | 193 (round 5) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,410,785 | 32% | 21 (2 p, 0.1 s) | 10 x 76 | grid | 183 (round 4) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.43 | 0.41 | 2,351,485 | 28% | 30 (21 p, 1.3 s) | 10 x 76 | grid | 153 (round 1) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.44 | 0.41 | 2,270,351 | 20% | 25 (19 p, 1.2 s) | 10 x 76 | grid | 173 (round 3) |
+| 7 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.80 | 1,241,019 | 11% | 34 (29 p, 1.7 s) | 10 x 38 | grid | 163 (round 2) |
+| 8 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.78 | 1,238,908 | 17% | 37 (31 p, 2.0 s) | 10 x 37 | grid | 143 |
+| 9 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.80 | 1,230,138 | 20% | 31 (16 p, 0.6 s) | 10 x 24 | grid | 183 (round 4) |
+| 10 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.82 | 0.80 | 1,223,935 | 5.5% | 46 (38 p, 1.7 s) | 10 x 27 | grid | 173 (round 3) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.78 | 1,213,961 | 58% | 140 (135 p, 2.9 s) | 10 x 8 | grid | 143 |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 0.82 | 0.79 | 1,213,643 | 32% | 54! (53 p, 3.0 s) | 10 x 29 | grid | 153 (round 1) |
+| 13 | `rust-wasm-apex-simd` | ours | wasm | api | 0.84 | 0.79 | 1,196,628 | 62% | 72! (70 p, 3.0 s) | 10 x 22 | grid | 163 (round 2) |
+| 14 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.84 | 1,168,809 | 3.9% | 28 (23 p, 1.3 s) | 10 x 35 | grid | 143 |
+| 15 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.85 | 1,163,951 | 0.8% | 21 (16 p, 0.9 s) | 10 x 35 | grid | 183 (round 4) |
+| 16 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.86 | 1,162,990 | 1.6% | 22 (1 p, 0.0 s) | 10 x 34 | grid | 163 (round 2) |
+| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.86 | 1,162,791 | 1.2% | 21 (7 p, 0.4 s) | 10 x 35 | grid | 173 (round 3) |
+| 18 | `rust-wasm-apex-simd` | ours | wasm | api | 0.91 | 0.82 | 1,101,322 | 38% | 42 (37 p, 1.8 s) | 10 x 25 | grid | 173 (round 3) |
+| 19 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 1.04 | 0.87 | 960,789 | 22% | 46! (42 p, 2.7 s) | 10 x 37 | grid | 193 (round 5) |
+| 20 | `rust-wasm-apex-simd` | ours | wasm | api | 1.07 | 0.83 | 930,665 | 85% | 99! (98 p, 3.0 s) | 10 x 10 | grid | 183 (round 4) |
+| 21 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 1.11 | 0.81 | 900,047 | 49% | 22 (1 p, 0.0 s) | 10 x 38 | grid | 153 (round 1) |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.20 | 1.19 | 836,680 | 13% | 32 (27 p, 1.6 s) | 10 x 25 | grid | 143 |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.20 | 827,338 | 13% | 47 (41 p, 2.3 s) | 10 x 23 | grid | 163 (round 2) |
+| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.22 | 1.19 | 819,252 | 27% | 30 (24 p, 1.4 s) | 10 x 24 | grid | 153 (round 1) |
+| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.23 | 1.19 | 812,595 | 48% | 32 (26 p, 1.5 s) | 10 x 24 | grid | 183 (round 4) |
+| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.27 | 1.20 | 788,107 | 28% | 43 (38 p, 2.6 s) | 10 x 22 | grid | 193 (round 5) |
+| 27 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.27 | 1.25 | 786,979 | 25% | 48! (48 p, 3.0 s) | 10 x 22 | grid | 183 (round 4) |
+| 28 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 1.28 | 0.88 | 780,524 | 41% | 41 (34 p, 1.6 s) | 10 x 21 | grid | 193 (round 5) |
+| 29 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.28 | 1.20 | 780,078 | 58% | 78! (77 p, 3.0 s) | 10 x 13 | grid | 163 (round 2) |
+| 30 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.25 | 777,778 | 122% | 50! (50 p, 3.1 s) | 10 x 21 | grid | 183 (round 4) |
+| 31 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 1.29 | 0.86 | 773,254 | 36% | 16 (3 p, 0.1 s) | 10 x 34 | grid | 153 (round 1) |
+| 32 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.30 | 1.23 | 767,263 | 38% | 122! (122 p, 3.0 s) | 10 x 6 | grid | 173 (round 3) |
+| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.34 | 1.18 | 746,709 | 21% | 50! (49 p, 3.0 s) | 10 x 19 | grid | 173 (round 3) |
+| 34 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.36 | 1.33 | 734,558 | 5.7% | 22 (1 p, 0.0 s) | 10 x 22 | grid | 143 |
+| 35 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.38 | 1.33 | 723,947 | 26% | 52! (52 p, 3.0 s) | 10 x 19 | grid | 143 |
+| 36 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.39 | 1.32 | 717,949 | 9.6% | 31 (3 p, 0.1 s) | 10 x 14 | grid | 143 |
+| 37 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.40 | 1.39 | 715,015 | 3.1% | 31 (26 p, 1.5 s) | 10 x 21 | grid | 153 (round 1) |
+| 38 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.40 | 1.37 | 713,073 | 3.0% | 22 (9 p, 0.5 s) | 10 x 21 | grid | 173 (round 3) |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.42 | 1.41 | 706,033 | 18% | 21 (1 p, 0.0 s) | 10 x 22 | grid | 163 (round 2) |
+| 40 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.42 | 1.40 | 704,742 | 21% | 21 (15 p, 0.9 s) | 10 x 24 | grid | 183 (round 4) |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.43 | 1.40 | 701,426 | 24% | 41 (35 p, 1.7 s) | 10 x 15 | grid | 163 (round 2) |
+| 42 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.44 | 1.22 | 695,787 | 41% | 55! (52 p, 2.9 s) | 10 x 18 | grid | 143 |
+| 43 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.44 | 1.42 | 694,605 | 47% | 37 (32 p, 1.5 s) | 10 x 15 | grid | 153 (round 1) |
+| 44 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.45 | 1.41 | 688,705 | 48% | 25 (20 p, 1.1 s) | 10 x 20 | grid | 153 (round 1) |
+| 45 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.47 | 1.46 | 682,471 | 0.5% | 35 (26 p, 1.5 s) | 10 x 19 | grid | 183 (round 4) |
+| 46 | `rust-wasm-apex-simd` | ours | wasm | api | 1.47 | 0.94 | 682,206 | 43% | 52! (50 p, 2.9 s) | 10 x 18 | grid | 193 (round 5) |
+| 47 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.47 | 1.41 | 678,076 | 6.4% | 21 (7 p, 0.4 s) | 10 x 21 | grid | 173 (round 3) |
+| 48 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.48 | 1.26 | 674,157 | 55% | 57! (55 p, 2.9 s) | 10 x 18 | grid | 163 (round 2) |
+| 49 | `tdoku-sse42` | tdoku wasm | wasm | batch | 1.51 | 1.39 | 663,664 | 74% | 41 (36 p, 1.5 s) | 10 x 14 | grid | 1 |
+| 50 | `tdoku-avx2` | tdoku wasm | wasm | batch | 1.62 | 1.43 | 617,957 | 28% | 25 (9 p, 0.4 s) | 10 x 17 | grid | 1 |
+| 51 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.66 | 1.28 | 602,138 | 49% | 30 (8 p, 0.4 s) | 10 x 20 | grid | 173 (round 3) |
+| 52 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.70 | 1.32 | 588,965 | 54% | 51! (51 p, 3.1 s) | 10 x 19 | grid | 193 (round 5) |
+| 53 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.71 | 1.41 | 586,128 | 36% | 43 (35 p, 2.2 s) | 10 x 18 | grid | 193 (round 5) |
+| 54 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.72 | 1.62 | 580,868 | 6.9% | 47 (21 p, 1.3 s) | 10 x 16 | grid | 143 |
+| 55 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.81 | 1.76 | 551,819 | 18% | 50! (48 p, 2.9 s) | 10 x 16 | grid | 143 |
+| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.82 | 1.80 | 548,647 | 27% | 23 (18 p, 1.1 s) | 10 x 15 | grid | 153 (round 1) |
+| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.82 | 1.79 | 548,210 | 4.1% | 28 (23 p, 1.7 s) | 10 x 17 | grid | 183 (round 4) |
+| 58 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.84 | 1.77 | 544,761 | 21% | 53! (53 p, 3.1 s) | 10 x 15 | grid | 173 (round 3) |
+| 59 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.84 | 1.80 | 543,085 | 21% | 45! (45 p, 3.0 s) | 10 x 15 | grid | 183 (round 4) |
+| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.86 | 1.81 | 538,048 | 23% | 45! (44 p, 3.0 s) | 10 x 14 | grid | 153 (round 1) |
+| 61 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.88 | 1.28 | 532,999 | 53% | 58! (58 p, 3.1 s) | 10 x 17 | grid | 153 (round 1) |
+| 62 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.96 | 1.86 | 510,378 | 48% | 50! (49 p, 3.0 s) | 10 x 15 | grid | 173 (round 3) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.99 | 1.78 | 503,699 | 58% | 50! (34 p, 2.1 s) | 10 x 16 | grid | 143 |
+| 64 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.99 | 1.43 | 503,375 | 30% | 45! (44 p, 2.9 s) | 10 x 22 | grid | 193 (round 5) |
+| 65 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.02 | 1.83 | 493,827 | 111% | 50! (43 p, 2.6 s) | 10 x 15 | grid | 163 (round 2) |
+| 66 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 2.03 | 1.93 | 492,935 | 27% | 44 (37 p, 2.3 s) | 10 x 15 | grid | 163 (round 2) |
+| 67 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.06 | 1.85 | 484,262 | 40% | 39! (38 p, 3.0 s) | 10 x 14 | grid | 193 (round 5) |
+| 68 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 2.08 | 1.87 | 480,307 | 30% | 37 (32 p, 2.1 s) | 10 x 15 | grid | 173 (round 3) |
+| 69 | `tdoku-ssse3` | tdoku wasm | wasm | api | 2.10 | 1.84 | 475,059 | 36% | 50! (45 p, 2.8 s) | 10 x 15 | grid | 153 (round 1) |
+| 70 | `tdoku-avx2` | tdoku wasm | wasm | api | 2.12 | 1.86 | 472,739 | 31% | 47! (47 p, 3.0 s) | 10 x 15 | grid | 1 |
+| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 2.23 | 1.59 | 447,477 | 57% | 42! (41 p, 2.9 s) | 10 x 20 | grid | 193 (round 5) |
+| 72 | `tdoku-sse41` | tdoku wasm | wasm | api | 2.24 | 1.82 | 445,931 | 173% | 54! (39 p, 2.2 s) | 10 x 14 | grid | 183 (round 4) |
+| 73 | `tdoku-sse41` | tdoku wasm | wasm | api | 2.36 | 2.14 | 424,628 | 22% | 49 (40 p, 1.3 s) | 10 x 4 | grid | 163 (round 2) |
+| 74 | `tdoku-sse41` | tdoku wasm | wasm | api | 2.66 | 2.50 | 375,335 | 41% | 50! (43 p, 2.7 s) | 10 x 14 | grid | 193 (round 5) |
+| 75 | `tdoku-sse42` | tdoku wasm | wasm | api | 2.83 | 2.15 | 352,778 | 32% | 47! (42 p, 2.7 s) | 10 x 14 | grid | 1 |
+| 76 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.01 | 2.24 | 332,557 | 39% | 55! (36 p, 2.0 s) | 10 x 10 | grid | 193 (round 5) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.17 | 3.15 | 315,308 | 3.2% | 35 (28 p, 1.8 s) | 10 x 10 | grid | 143 |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.26 | 3.24 | 306,466 | 1.0% | 20 (1 p, 0.0 s) | 10 x 10 | grid | 153 (round 1) |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.30 | 3.28 | 303,076 | 3.5% | 20 (11 p, 0.7 s) | 10 x 10 | grid | 183 (round 4) |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.33 | 3.28 | 300,244 | 34% | 23 (7 p, 0.4 s) | 10 x 8 | grid | 193 (round 5) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.34 | 3.31 | 299,700 | 19% | 48! (48 p, 3.0 s) | 10 x 9 | grid | 163 (round 2) |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.34 | 3.27 | 299,327 | 3.5% | 41 (36 p, 1.6 s) | 10 x 6 | grid | 173 (round 3) |
+| 83 | `tdoku-sse2` | tdoku wasm | wasm | batch | 3.82 | 3.50 | 261,932 | 25% | 35 (19 p, 1.2 s) | 10 x 9 | grid | 0 |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.91 | 3.64 | 255,836 | 14% | 48! (46 p, 2.9 s) | 10 x 8 | grid | 143 |
+| 85 | `tdoku-sse2` | tdoku wasm | wasm | api | 4.02 | 3.73 | 248,859 | 19% | 51! (50 p, 3.0 s) | 10 x 6 | grid | 0 |
+| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.12 | 3.82 | 242,845 | 31% | 46! (46 p, 3.1 s) | 10 x 7 | grid | 163 (round 2) |
+| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.41 | 3.83 | 227,015 | 80% | 74! (73 p, 3.0 s) | 10 x 3 | grid | 153 (round 1) |
+| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.96 | 3.82 | 201,791 | 68% | 45! (30 p, 2.0 s) | 10 x 8 | grid | 183 (round 4) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.97 | 3.80 | 201,157 | 92% | 44! (21 p, 1.5 s) | 10 x 8 | grid | 173 (round 3) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 5.16 | 3.90 | 193,705 | 81% | 103! (103 p, 3.1 s) | 10 x 2 | grid | 193 (round 5) |
 | 91 | `engine-js` | ours | js | api | 9.51 | 9.37 | 105,152 | 17% | 103! (100 p, 3.1 s) | 10 x 1 | grid | 142 |
 | 92 | `sudokublitz` | npm package | js | api | 14.2 | 13.8 | 70,299 | 53% | 37! (34 p, 2.4 s) | 10 x 2 | grid | 10 |
 | 93 | `edracoon-sudoku-solver-wasm` | npm package | wasm | package types | 18.4 | 16.9 | 54,201 | 25% | 30 (23 p, 1.8 s) | 10 x 2 | grid | 10 |
@@ -1898,7 +1898,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 1.15 | 1.00 | 867,643 | 43% | 30 (10 p, 0.9 s) | 10 x 157 | grid | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 0.99 | 0.82 | 1,013,100 | 62% | 56! (56 p, 3.0 s) | 10 x 174 | grid | 203 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.78 | 1.66 | 560,850 | 60% | 50! (43 p, 2.7 s) | 10 x 153 | grid | 48 |
 | 3 | `engine-js` | ours | js | api | 11.0 | 9.52 | 91,309 | 79% | 25! (25 p, 3.0 s) | 10 x 28 | grid | 48 |
 | 4 | `sudoku-umd` | npm package | js | api | 2773 | 2235 | 361 | 46% | 5! (5 p, 3.1 s) | 10 x 1 | grid | 9 |
@@ -1912,108 +1912,108 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.39 | 0.39 | 2,535,608 | 29% | 21 (2 p, 0.0 s) | 10 x 81 | grid + count | 82 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.40 | 0.40 | 2,477,477 | 4.2% | 21 (2 p, 0.0 s) | 10 x 77 | grid + count | 92 (round 1) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.39 | 2,457,080 | 12% | 28 (22 p, 1.4 s) | 10 x 78 | grid + count | 132 (round 5) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.39 | 2,444,833 | 53% | 25 (16 p, 0.9 s) | 10 x 77 | grid + count | 112 (round 3) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,429,528 | 2.7% | 21 (2 p, 0.0 s) | 10 x 78 | grid + count | 102 (round 2) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,413,516 | 4.5% | 21 (13 p, 0.7 s) | 10 x 75 | grid + count | 122 (round 4) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 0.73 | 0.72 | 1,367,187 | 76% | 179! (179 p, 3.0 s) | 10 x 7 | grid + count | 82 |
-| 8 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.77 | 0.76 | 1,301,953 | 2.6% | 22 (1 p, 0.0 s) | 10 x 39 | grid + count | 82 |
-| 9 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.79 | 0.76 | 1,262,427 | 53% | 21 (1 p, 0.0 s) | 10 x 40 | grid + count | 92 (round 1) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 0.79 | 0.78 | 1,259,622 | 85% | 112 (107 p, 2.8 s) | 10 x 9 | grid + count | 122 (round 4) |
-| 11 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.80 | 0.80 | 1,245,718 | 0.9% | 22 (16 p, 1.0 s) | 10 x 40 | grid + count | 102 (round 2) |
-| 12 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.80 | 1,234,969 | 107% | 21 (10 p, 0.6 s) | 10 x 38 | grid + count | 112 (round 3) |
-| 13 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.80 | 1,232,566 | 6.6% | 21 (9 p, 0.5 s) | 10 x 38 | grid + count | 122 (round 4) |
-| 14 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.81 | 1,229,177 | 3.2% | 30 (20 p, 1.3 s) | 10 x 38 | grid + count | 132 (round 5) |
-| 15 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.82 | 0.81 | 1,222,774 | 13% | 31 (22 p, 1.2 s) | 10 x 32 | grid + count | 112 (round 3) |
-| 16 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.84 | 0.83 | 1,196,056 | 4.0% | 21 (1 p, 0.0 s) | 10 x 37 | grid + count | 92 (round 1) |
-| 17 | `rust-wasm-apex-simd` | ours | wasm | api | 0.84 | 0.79 | 1,195,219 | 36% | 47! (46 p, 3.0 s) | 10 x 33 | grid + count | 102 (round 2) |
-| 18 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.84 | 0.81 | 1,190,859 | 5.1% | 22 (1 p, 0.0 s) | 10 x 37 | grid + count | 82 |
-| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.86 | 1,162,990 | 0.9% | 22 (1 p, 0.0 s) | 10 x 34 | grid + count | 122 (round 4) |
-| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.86 | 1,159,516 | 1.3% | 22 (1 p, 0.0 s) | 10 x 35 | grid + count | 132 (round 5) |
-| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.86 | 0.86 | 1,156,659 | 32% | 22 (6 p, 0.3 s) | 10 x 34 | grid + count | 102 (round 2) |
-| 22 | `rust-wasm-apex-simd` | ours | wasm | api | 0.88 | 0.78 | 1,134,605 | 29% | 48! (47 p, 3.0 s) | 10 x 33 | grid + count | 92 (round 1) |
-| 23 | `rust-wasm-apex-simd` | ours | wasm | api | 0.90 | 0.78 | 1,105,845 | 78% | 46! (39 p, 2.6 s) | 10 x 35 | grid + count | 112 (round 3) |
-| 24 | `rust-wasm-apex-simd` | ours | wasm | api | 0.94 | 0.81 | 1,058,388 | 65% | 31 (26 p, 1.5 s) | 10 x 30 | grid + count | 132 (round 5) |
-| 25 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.15 | 1.14 | 867,778 | 4.8% | 59! (58 p, 3.0 s) | 10 x 19 | grid + count | 92 (round 1) |
-| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.19 | 1.14 | 841,958 | 8.9% | 25 (2 p, 0.0 s) | 10 x 24 | grid + count | 82 |
-| 27 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.19 | 1.14 | 841,515 | 38% | 61! (60 p, 3.0 s) | 10 x 18 | grid + count | 102 (round 2) |
-| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.19 | 1.16 | 839,895 | 3.2% | 22 (15 p, 0.8 s) | 10 x 24 | grid + count | 112 (round 3) |
-| 29 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.20 | 1.19 | 832,507 | 16% | 26 (21 p, 1.1 s) | 10 x 21 | grid + count | 122 (round 4) |
-| 30 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.19 | 828,500 | 9.2% | 21 (9 p, 0.5 s) | 10 x 25 | grid + count | 102 (round 2) |
-| 31 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.17 | 828,157 | 43% | 33 (2 p, 0.0 s) | 10 x 20 | grid + count | 92 (round 1) |
-| 32 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.26 | 1.19 | 796,092 | 36% | 50! (50 p, 3.1 s) | 10 x 22 | grid + count | 122 (round 4) |
-| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.26 | 1.12 | 791,922 | 27% | 56! (55 p, 3.0 s) | 10 x 20 | grid + count | 82 |
-| 34 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.28 | 1.20 | 784,046 | 9.3% | 22 (7 p, 0.3 s) | 10 x 23 | grid + count | 132 (round 5) |
-| 35 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.28 | 1.27 | 782,560 | 2.1% | 23 (11 p, 0.6 s) | 10 x 21 | count only | 92 (round 1) |
-| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.28 | 1.23 | 780,742 | 44% | 120! (119 p, 3.0 s) | 10 x 6 | grid + count | 112 (round 3) |
-| 37 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.29 | 1.19 | 775,910 | 14% | 51! (45 p, 2.7 s) | 10 x 21 | grid + count | 92 (round 1) |
-| 38 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.30 | 1.28 | 766,684 | 6.4% | 27 (16 p, 0.9 s) | 10 x 22 | count only | 82 |
-| 39 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.31 | 1.19 | 765,990 | 25% | 54! (41 p, 2.3 s) | 10 x 20 | grid + count | 112 (round 3) |
-| 40 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.31 | 1.29 | 762,599 | 3.8% | 25 (13 p, 0.7 s) | 10 x 23 | count only | 82 |
-| 41 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.32 | 1.32 | 756,274 | 1.0% | 22 (2 p, 0.0 s) | 10 x 22 | grid + count | 82 |
-| 42 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.33 | 1.32 | 752,909 | 0.7% | 22 (4 p, 0.2 s) | 10 x 22 | grid + count | 92 (round 1) |
-| 43 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.34 | 1.33 | 746,269 | 89% | 25 (14 p, 0.7 s) | 10 x 19 | count only | 92 (round 1) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.34 | 1.34 | 744,021 | 1.3% | 23 (8 p, 0.4 s) | 10 x 21 | count only | 112 (round 3) |
-| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.34 | 1.33 | 743,657 | 18% | 28 (21 p, 1.1 s) | 10 x 17 | count only | 102 (round 2) |
-| 46 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.35 | 1.32 | 742,115 | 4.3% | 29 (21 p, 1.3 s) | 10 x 22 | count only | 102 (round 2) |
-| 47 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.35 | 1.34 | 741,740 | 2.7% | 21 (11 p, 0.6 s) | 10 x 22 | count only | 112 (round 3) |
-| 48 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.35 | 1.35 | 739,123 | 46% | 22 (1 p, 0.0 s) | 10 x 22 | count only | 132 (round 5) |
-| 49 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.36 | 1.34 | 735,165 | 8.9% | 31 (20 p, 1.1 s) | 10 x 21 | count only | 122 (round 4) |
-| 50 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.36 | 1.33 | 734,908 | 3.4% | 25 (2 p, 0.0 s) | 10 x 21 | grid + count | 102 (round 2) |
-| 51 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.37 | 1.35 | 731,962 | 34% | 27 (10 p, 0.6 s) | 10 x 21 | count only | 132 (round 5) |
-| 52 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.37 | 1.26 | 727,513 | 31% | 38 (15 p, 1.0 s) | 10 x 22 | grid + count | 102 (round 2) |
-| 53 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.38 | 1.36 | 723,672 | 28% | 23 (14 p, 0.7 s) | 10 x 19 | count only | 82 |
-| 54 | `tdoku-sse42` | tdoku wasm | wasm | batch | 1.38 | 1.35 | 722,296 | 17% | 26 (17 p, 1.0 s) | 10 x 19 | count only | 1 |
-| 55 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.39 | 1.35 | 717,826 | 7.7% | 23 (13 p, 0.7 s) | 10 x 21 | count only | 122 (round 4) |
-| 56 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.40 | 1.39 | 715,624 | 2.5% | 21 (5 p, 0.3 s) | 10 x 21 | grid + count | 112 (round 3) |
-| 57 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.40 | 1.35 | 713,359 | 5.1% | 21 (6 p, 0.3 s) | 10 x 22 | count only | 92 (round 1) |
-| 58 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.40 | 1.35 | 713,154 | 7.9% | 25 (2 p, 0.1 s) | 10 x 18 | count only | 82 |
-| 59 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.40 | 1.33 | 712,952 | 27% | 25 (19 p, 1.2 s) | 10 x 21 | grid + count | 132 (round 5) |
-| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.41 | 1.38 | 709,220 | 4.5% | 24 (11 p, 0.6 s) | 10 x 18 | count only | 92 (round 1) |
-| 61 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.41 | 1.25 | 706,714 | 20% | 43 (34 p, 1.9 s) | 10 x 18 | grid + count | 122 (round 4) |
-| 62 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.42 | 1.40 | 706,120 | 34% | 25 (8 p, 0.4 s) | 10 x 21 | grid + count | 122 (round 4) |
-| 63 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.42 | 1.23 | 703,518 | 16% | 41 (35 p, 2.1 s) | 10 x 21 | grid + count | 82 |
-| 64 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.44 | 1.34 | 696,402 | 37% | 46! (45 p, 3.0 s) | 10 x 21 | grid + count | 132 (round 5) |
-| 65 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.44 | 1.42 | 696,325 | 1.3% | 24 (2 p, 0.1 s) | 10 x 18 | count only | 102 (round 2) |
-| 66 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.45 | 1.44 | 690,449 | 3.6% | 24 (1 p, 0.0 s) | 10 x 18 | count only | 112 (round 3) |
-| 67 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.46 | 1.45 | 686,106 | 1.2% | 33 (1 p, 0.0 s) | 10 x 18 | count only | 112 (round 3) |
-| 68 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.46 | 1.44 | 684,932 | 5.1% | 24 (1 p, 0.0 s) | 10 x 19 | count only | 132 (round 5) |
-| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.46 | 1.44 | 683,891 | 11% | 24 (1 p, 0.0 s) | 10 x 18 | count only | 122 (round 4) |
-| 70 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.50 | 1.47 | 665,759 | 57% | 26 (21 p, 1.5 s) | 10 x 22 | count only | 122 (round 4) |
-| 71 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.52 | 1.39 | 659,304 | 51% | 23 (1 p, 0.0 s) | 10 x 20 | grid + count | 132 (round 5) |
-| 72 | `tdoku-avx2` | tdoku wasm | wasm | api | 1.52 | 1.49 | 658,728 | 68% | 40 (35 p, 1.6 s) | 10 x 13 | count only | 1 |
-| 73 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.59 | 1.42 | 630,473 | 30% | 29 (23 p, 1.2 s) | 10 x 18 | count only | 132 (round 5) |
-| 74 | `tdoku-sse42` | tdoku wasm | wasm | api | 1.61 | 1.46 | 620,275 | 22% | 38 (16 p, 0.8 s) | 10 x 16 | count only | 1 |
-| 75 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.71 | 1.58 | 586,081 | 103% | 38 (21 p, 1.2 s) | 10 x 16 | grid + count | 82 |
-| 76 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.78 | 1.68 | 561,549 | 15% | 12 (6 p, 0.9 s) | 10 x 19 | count only | 102 (round 2) |
-| 77 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.78 | 1.60 | 561,167 | 30% | 37 (31 p, 1.8 s) | 10 x 15 | grid + count | 112 (round 3) |
-| 78 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.80 | 1.71 | 555,761 | 20% | 55! (54 p, 3.0 s) | 10 x 15 | grid + count | 82 |
-| 79 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.84 | 1.59 | 543,601 | 53% | 71! (13 p, 0.6 s) | 10 x 12 | grid + count | 102 (round 2) |
-| 80 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.84 | 1.83 | 542,790 | 30% | 50! (50 p, 3.0 s) | 10 x 15 | grid + count | 132 (round 5) |
-| 81 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.88 | 1.83 | 530,692 | 27% | 22 (12 p, 0.7 s) | 10 x 15 | grid + count | 122 (round 4) |
-| 82 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.89 | 1.68 | 529,381 | 118% | 81! (54 p, 2.0 s) | 10 x 10 | grid + count | 92 (round 1) |
-| 83 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.90 | 1.86 | 526,593 | 25% | 24 (14 p, 0.8 s) | 10 x 15 | grid + count | 132 (round 5) |
-| 84 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.94 | 1.83 | 516,796 | 30% | 55! (55 p, 3.1 s) | 10 x 14 | grid + count | 112 (round 3) |
-| 85 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.94 | 1.66 | 515,553 | 33% | 22 (6 p, 0.3 s) | 10 x 15 | grid + count | 92 (round 1) |
-| 86 | `tdoku-avx2` | tdoku wasm | wasm | batch | 1.95 | 1.42 | 513,761 | 36% | 47! (1 p, 0.0 s) | 10 x 21 | count only | 1 |
-| 87 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.97 | 1.82 | 507,890 | 50% | 52! (52 p, 3.0 s) | 10 x 14 | grid + count | 122 (round 4) |
-| 88 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 2.15 | 1.80 | 465,261 | 37% | 51! (20 p, 1.2 s) | 10 x 15 | grid + count | 102 (round 2) |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.13 | 3.09 | 319,591 | 2.0% | 20 (9 p, 0.5 s) | 10 x 10 | grid + count | 102 (round 2) |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.16 | 3.10 | 316,081 | 7.5% | 25 (7 p, 0.3 s) | 10 x 8 | grid + count | 92 (round 1) |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.23 | 3.10 | 309,167 | 11% | 21 (8 p, 0.5 s) | 10 x 10 | grid + count | 82 |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.29 | 3.26 | 303,593 | 4.0% | 22 (1 p, 0.0 s) | 10 x 9 | grid + count | 112 (round 3) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.29 | 3.25 | 303,541 | 1.7% | 22 (1 p, 0.0 s) | 10 x 9 | grid + count | 132 (round 5) |
-| 94 | `tdoku-sse2` | tdoku wasm | wasm | batch | 3.31 | 3.16 | 301,932 | 50% | 33 (33 p, 2.4 s) | 10 x 10 | count only | 0 |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.41 | 3.27 | 293,638 | 17% | 20 (12 p, 0.7 s) | 10 x 9 | grid + count | 122 (round 4) |
-| 96 | `tdoku-sse2` | tdoku wasm | wasm | api | 3.72 | 3.54 | 268,508 | 26% | 36 (36 p, 2.1 s) | 10 x 7 | count only | 0 |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.77 | 3.60 | 265,076 | 91% | 59 (54 p, 2.5 s) | 10 x 4 | grid + count | 92 (round 1) |
-| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.78 | 3.63 | 264,725 | 9.4% | 50! (46 p, 2.8 s) | 10 x 8 | grid + count | 82 |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.00 | 3.79 | 249,922 | 16% | 45! (42 p, 2.9 s) | 10 x 8 | grid + count | 122 (round 4) |
-| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.03 | 3.80 | 248,332 | 11% | 47! (46 p, 3.0 s) | 10 x 8 | grid + count | 102 (round 2) |
-| 101 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.19 | 3.83 | 238,663 | 32% | 46! (46 p, 3.1 s) | 10 x 8 | grid + count | 112 (round 3) |
-| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.29 | 3.94 | 233,010 | 65% | 88! (86 p, 3.0 s) | 10 x 3 | grid + count | 132 (round 5) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.40 | 2,449,664 | 1.6% | 28 (23 p, 1.4 s) | 10 x 73 | grid + count | 154 (round 1) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.40 | 2,441,548 | 5.8% | 29 (8 p, 0.4 s) | 10 x 59 | grid + count | 174 (round 3) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,427,727 | 23% | 21 (2 p, 0.0 s) | 10 x 76 | grid + count | 144 |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.41 | 0.41 | 2,422,311 | 28% | 28 (23 p, 1.4 s) | 10 x 76 | grid + count | 164 (round 2) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.44 | 0.41 | 2,298,494 | 18% | 21 (2 p, 0.0 s) | 10 x 74 | grid + count | 184 (round 4) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 0.54 | 0.52 | 1,862,080 | 5.1% | 23 (2 p, 0.1 s) | 10 x 59 | grid + count | 194 (round 5) |
+| 7 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.80 | 1,239,804 | 8.3% | 21 (9 p, 0.5 s) | 10 x 38 | grid + count | 144 |
+| 8 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.81 | 1,239,602 | 3.5% | 24 (19 p, 1.3 s) | 10 x 38 | grid + count | 154 (round 1) |
+| 9 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.79 | 1,239,400 | 42% | 21 (13 p, 0.8 s) | 10 x 38 | grid + count | 164 (round 2) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 0.81 | 0.79 | 1,230,454 | 48% | 62! (60 p, 2.9 s) | 10 x 24 | grid + count | 174 (round 3) |
+| 11 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.81 | 0.79 | 1,230,053 | 13% | 24 (1 p, 0.0 s) | 10 x 37 | grid + count | 174 (round 3) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 0.83 | 0.78 | 1,206,637 | 75% | 143 (138 p, 2.9 s) | 10 x 8 | grid + count | 144 |
+| 13 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.85 | 0.83 | 1,170,764 | 4.6% | 19 (12 p, 0.8 s) | 10 x 35 | grid + count | 194 (round 5) |
+| 14 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.86 | 1,155,652 | 5.8% | 23 (15 p, 0.8 s) | 10 x 32 | grid + count | 164 (round 2) |
+| 15 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.87 | 0.84 | 1,151,505 | 45% | 34 (27 p, 1.8 s) | 10 x 35 | grid + count | 154 (round 1) |
+| 16 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.88 | 0.86 | 1,140,994 | 86% | 50! (43 p, 2.6 s) | 10 x 35 | grid + count | 184 (round 4) |
+| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.89 | 0.86 | 1,120,000 | 68% | 18 (18 p, 1.2 s) | 10 x 35 | grid + count | 174 (round 3) |
+| 18 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 0.90 | 0.86 | 1,106,454 | 29% | 26 (21 p, 1.1 s) | 10 x 33 | grid + count | 144 |
+| 19 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 0.94 | 0.82 | 1,058,504 | 45% | 42 (32 p, 2.1 s) | 10 x 37 | grid + count | 184 (round 4) |
+| 20 | `rust-wasm-apex-simd` | ours | wasm | api | 0.96 | 0.78 | 1,042,611 | 60% | 59! (54 p, 2.8 s) | 10 x 23 | grid + count | 164 (round 2) |
+| 21 | `rust-wasm-apex-simd` | ours | wasm | api | 0.98 | 0.84 | 1,015,873 | 42% | 117! (117 p, 3.0 s) | 10 x 8 | grid + count | 184 (round 4) |
+| 22 | `rust-wasm-apex-simd` | ours | wasm | api | 1.16 | 0.87 | 863,698 | 34% | 38! (36 p, 2.9 s) | 10 x 32 | grid + count | 154 (round 1) |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.19 | 1.16 | 840,336 | 3.1% | 21 (5 p, 0.3 s) | 10 x 25 | grid + count | 144 |
+| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.21 | 1.20 | 826,595 | 4.1% | 22 (15 p, 0.8 s) | 10 x 23 | grid + count | 194 (round 5) |
+| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.24 | 1.20 | 809,405 | 20% | 25 (7 p, 0.3 s) | 10 x 21 | grid + count | 174 (round 3) |
+| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.26 | 1.19 | 793,966 | 20% | 28 (23 p, 1.1 s) | 10 x 20 | grid + count | 184 (round 4) |
+| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.28 | 1.21 | 781,250 | 12% | 35 (25 p, 1.4 s) | 10 x 23 | grid + count | 154 (round 1) |
+| 28 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 1.29 | 0.80 | 777,958 | 39% | 54 (1 p, 0.0 s) | 10 x 24 | grid + count | 194 (round 5) |
+| 29 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.30 | 1.18 | 768,876 | 12% | 39 (33 p, 2.5 s) | 10 x 25 | grid + count | 154 (round 1) |
+| 30 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.31 | 1.19 | 761,981 | 34% | 56! (54 p, 2.9 s) | 10 x 19 | grid + count | 144 |
+| 31 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.33 | 1.28 | 753,580 | 147% | 135! (134 p, 3.0 s) | 10 x 5 | grid + count | 174 (round 3) |
+| 32 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.34 | 1.32 | 746,799 | 35% | 47! (47 p, 3.0 s) | 10 x 21 | grid + count | 174 (round 3) |
+| 33 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.34 | 1.31 | 744,501 | 2.6% | 21 (9 p, 0.5 s) | 10 x 22 | count only | 174 (round 3) |
+| 34 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.34 | 1.30 | 744,222 | 29% | 29 (7 p, 0.3 s) | 10 x 19 | count only | 144 |
+| 35 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.35 | 1.33 | 742,992 | 8.6% | 25 (20 p, 1.3 s) | 10 x 22 | count only | 194 (round 5) |
+| 36 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.35 | 1.34 | 742,968 | 1.7% | 36 (29 p, 1.8 s) | 10 x 21 | count only | 164 (round 2) |
+| 37 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.35 | 1.34 | 742,049 | 36% | 36 (30 p, 2.2 s) | 10 x 21 | count only | 154 (round 1) |
+| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.35 | 1.34 | 741,840 | 15% | 28 (21 p, 0.9 s) | 10 x 15 | count only | 164 (round 2) |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.35 | 1.33 | 741,490 | 1.8% | 22 (13 p, 0.7 s) | 10 x 22 | count only | 144 |
+| 40 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.35 | 1.34 | 740,219 | 23% | 27 (22 p, 1.3 s) | 10 x 21 | count only | 174 (round 3) |
+| 41 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.35 | 1.35 | 738,267 | 37% | 35 (26 p, 1.5 s) | 10 x 21 | count only | 154 (round 1) |
+| 42 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.36 | 1.35 | 734,558 | 2.7% | 26 (21 p, 1.3 s) | 10 x 22 | count only | 184 (round 4) |
+| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 1.36 | 1.34 | 732,967 | 35% | 22 (1 p, 0.0 s) | 10 x 22 | count only | 194 (round 5) |
+| 44 | `tdoku-sse42` | tdoku wasm | wasm | batch | 1.38 | 1.35 | 722,296 | 17% | 26 (17 p, 1.0 s) | 10 x 19 | count only | 1 |
+| 45 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.40 | 1.36 | 715,259 | 7.5% | 44 (39 p, 2.4 s) | 10 x 21 | grid + count | 174 (round 3) |
+| 46 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.40 | 1.39 | 711,985 | 4.2% | 28 (1 p, 0.0 s) | 10 x 21 | grid + count | 164 (round 2) |
+| 47 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.41 | 1.37 | 709,975 | 4.0% | 22 (12 p, 0.6 s) | 10 x 20 | grid + count | 184 (round 4) |
+| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.42 | 1.41 | 705,764 | 16% | 26 (2 p, 0.0 s) | 10 x 21 | grid + count | 144 |
+| 49 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.42 | 1.41 | 705,219 | 1.6% | 29 (23 p, 1.4 s) | 10 x 20 | count only | 174 (round 3) |
+| 50 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.42 | 1.40 | 702,770 | 42% | 27 (22 p, 1.1 s) | 10 x 17 | count only | 154 (round 1) |
+| 51 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.43 | 1.30 | 701,540 | 40% | 23 (18 p, 1.1 s) | 10 x 23 | grid + count | 164 (round 2) |
+| 52 | `rust-wasm-apex-simd` | ours | wasm | api | 1.43 | 0.83 | 700,035 | 58% | 43! (17 p, 1.2 s) | 10 x 30 | grid + count | 194 (round 5) |
+| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.43 | 1.40 | 698,487 | 47% | 21 (13 p, 0.7 s) | 10 x 21 | grid + count | 194 (round 5) |
+| 54 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.44 | 1.42 | 694,578 | 7.2% | 24 (4 p, 0.2 s) | 10 x 18 | count only | 144 |
+| 55 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.45 | 1.44 | 688,995 | 1.8% | 34 (26 p, 1.4 s) | 10 x 18 | count only | 144 |
+| 56 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.46 | 1.44 | 687,285 | 24% | 31 (26 p, 1.5 s) | 10 x 18 | count only | 164 (round 2) |
+| 57 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.46 | 1.44 | 687,007 | 11% | 52 (45 p, 2.5 s) | 10 x 17 | grid + count | 144 |
+| 58 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.46 | 1.44 | 686,416 | 6.0% | 22 (11 p, 0.6 s) | 10 x 19 | count only | 194 (round 5) |
+| 59 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.46 | 1.28 | 686,162 | 26% | 43! (40 p, 2.8 s) | 10 x 21 | grid + count | 194 (round 5) |
+| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.46 | 1.45 | 684,541 | 72% | 92 (83 p, 2.4 s) | 10 x 6 | count only | 164 (round 2) |
+| 61 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.47 | 1.23 | 679,870 | 64% | 43! (43 p, 3.0 s) | 10 x 23 | grid + count | 184 (round 4) |
+| 62 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.48 | 1.46 | 676,692 | 3.0% | 27 (19 p, 1.1 s) | 10 x 18 | count only | 174 (round 3) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.49 | 1.44 | 670,215 | 36% | 24 (12 p, 0.6 s) | 10 x 17 | count only | 154 (round 1) |
+| 64 | `tdoku-ssse3` | tdoku wasm | wasm | api | 1.50 | 1.47 | 668,027 | 49% | 35 (27 p, 1.5 s) | 10 x 18 | count only | 184 (round 4) |
+| 65 | `tdoku-avx2` | tdoku wasm | wasm | api | 1.52 | 1.49 | 658,728 | 68% | 40 (35 p, 1.6 s) | 10 x 13 | count only | 1 |
+| 66 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.54 | 1.45 | 650,995 | 65% | 27 (21 p, 1.1 s) | 10 x 18 | count only | 194 (round 5) |
+| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.54 | 1.42 | 650,842 | 37% | 58! (46 p, 2.4 s) | 10 x 17 | grid + count | 184 (round 4) |
+| 68 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 1.54 | 1.20 | 650,142 | 29% | 21 (13 p, 0.7 s) | 10 x 24 | grid + count | 164 (round 2) |
+| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.58 | 1.46 | 633,613 | 45% | 27 (19 p, 1.2 s) | 10 x 20 | grid + count | 154 (round 1) |
+| 70 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.60 | 1.44 | 626,025 | 63% | 28 (21 p, 1.3 s) | 10 x 21 | count only | 184 (round 4) |
+| 71 | `tdoku-sse41` | tdoku wasm | wasm | batch | 1.60 | 1.34 | 624,535 | 34% | 22 (1 p, 0.0 s) | 10 x 21 | count only | 184 (round 4) |
+| 72 | `tdoku-sse42` | tdoku wasm | wasm | api | 1.61 | 1.46 | 620,275 | 22% | 38 (16 p, 0.8 s) | 10 x 16 | count only | 1 |
+| 73 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 1.71 | 1.40 | 585,366 | 44% | 38 (33 p, 2.1 s) | 10 x 21 | grid + count | 154 (round 1) |
+| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 1.76 | 1.40 | 566,955 | 54% | 44! (40 p, 2.8 s) | 10 x 21 | grid + count | 194 (round 5) |
+| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 1.78 | 1.39 | 561,523 | 57% | 42! (42 p, 3.1 s) | 10 x 23 | grid + count | 164 (round 2) |
+| 76 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.81 | 1.75 | 553,403 | 57% | 30 (25 p, 1.5 s) | 10 x 15 | grid + count | 144 |
+| 77 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.86 | 1.82 | 537,544 | 20% | 38 (32 p, 2.1 s) | 10 x 16 | grid + count | 144 |
+| 78 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.89 | 1.83 | 529,538 | 33% | 22 (17 p, 1.1 s) | 10 x 16 | grid + count | 164 (round 2) |
+| 79 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.91 | 1.67 | 524,723 | 29% | 35 (29 p, 1.8 s) | 10 x 13 | grid + count | 194 (round 5) |
+| 80 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.91 | 1.79 | 522,778 | 29% | 50! (47 p, 2.9 s) | 10 x 14 | grid + count | 154 (round 1) |
+| 81 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.93 | 1.82 | 516,891 | 57% | 55! (55 p, 3.1 s) | 10 x 14 | grid + count | 174 (round 3) |
+| 82 | `tdoku-avx2` | tdoku wasm | wasm | batch | 1.95 | 1.42 | 513,761 | 36% | 47! (1 p, 0.0 s) | 10 x 21 | count only | 1 |
+| 83 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.95 | 1.67 | 512,048 | 26% | 47! (43 p, 2.8 s) | 10 x 17 | grid + count | 174 (round 3) |
+| 84 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.96 | 1.80 | 509,832 | 42% | 55! (55 p, 3.1 s) | 10 x 14 | grid + count | 164 (round 2) |
+| 85 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 1.97 | 1.73 | 508,444 | 24% | 53! (52 p, 3.0 s) | 10 x 14 | grid + count | 184 (round 4) |
+| 86 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 2.05 | 1.83 | 488,177 | 38% | 34 (28 p, 1.9 s) | 10 x 16 | grid + count | 154 (round 1) |
+| 87 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 2.14 | 2.00 | 466,962 | 38% | 70! (69 p, 3.0 s) | 10 x 10 | grid + count | 184 (round 4) |
+| 88 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 2.78 | 1.93 | 359,712 | 54% | 51! (45 p, 2.7 s) | 10 x 13 | grid + count | 194 (round 5) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.27 | 3.25 | 305,869 | 17% | 23 (8 p, 0.5 s) | 10 x 8 | grid + count | 144 |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.30 | 3.27 | 302,709 | 60% | 26 (21 p, 1.3 s) | 10 x 10 | grid + count | 174 (round 3) |
+| 91 | `tdoku-sse2` | tdoku wasm | wasm | batch | 3.31 | 3.16 | 301,932 | 50% | 33 (33 p, 2.4 s) | 10 x 10 | count only | 0 |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.42 | 3.29 | 292,312 | 18% | 19 (12 p, 0.8 s) | 10 x 10 | grid + count | 154 (round 1) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 3.43 | 3.29 | 291,121 | 55% | 34 (29 p, 1.6 s) | 10 x 8 | grid + count | 164 (round 2) |
+| 94 | `tdoku-sse2` | tdoku wasm | wasm | api | 3.72 | 3.54 | 268,508 | 26% | 36 (36 p, 2.1 s) | 10 x 7 | count only | 0 |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.92 | 3.82 | 255,346 | 67% | 45! (44 p, 3.0 s) | 10 x 8 | grid + count | 174 (round 3) |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 3.95 | 3.81 | 253,485 | 41% | 51! (51 p, 3.1 s) | 10 x 7 | grid + count | 164 (round 2) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.11 | 3.84 | 243,272 | 15% | 45! (43 p, 2.9 s) | 10 x 8 | grid + count | 144 |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.39 | 3.87 | 227,953 | 53% | 44! (41 p, 2.8 s) | 10 x 8 | grid + count | 184 (round 4) |
+| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 4.41 | 3.94 | 226,929 | 52% | 52! (52 p, 3.0 s) | 10 x 6 | grid + count | 194 (round 5) |
+| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 4.41 | 3.95 | 226,886 | 68% | 57! (55 p, 3.0 s) | 10 x 4 | grid + count | 154 (round 1) |
+| 101 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 5.94 | 3.96 | 168,319 | 36% | 39 (1 p, 0.0 s) | 10 x 9 | grid + count | 184 (round 4) |
+| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 6.90 | 6.43 | 144,893 | 69% | 54! (48 p, 2.8 s) | 10 x 3 | grid + count | 194 (round 5) |
 | 103 | `engine-js` | ours | js | api | 9.26 | 9.03 | 107,953 | 20% | 46 (41 p, 2.5 s) | 10 x 3 | grid + count | 142 |
 | 104 | `rustoku-wasm` | npm package | wasm | api | 10.7 | 10.5 | 93,765 | 37% | 49! (46 p, 2.4 s) | 10 x 2 | count only | 10 |
 | 105 | `sudokublitz` | npm package | js | api | 29.8 | 22.8 | 33,560 | 38% | 29! (28 p, 2.5 s) | 10 x 2 | grid + count | 10 |
@@ -2032,7 +2032,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 0.84 | 0.78 | 1,197,580 | 65% | 57! (57 p, 3.0 s) | 10 x 287 | grid + count | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 1.25 | 0.92 | 803,213 | 61% | 38! (38 p, 3.0 s) | 10 x 360 | grid + count | 203 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 1.49 | 1.32 | 673,061 | 44% | 30 (24 p, 1.4 s) | 10 x 200 | count only | 48 |
 | 3 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 1.96 | 1.73 | 509,053 | 17% | 50! (49 p, 3.0 s) | 10 x 97 | grid + count | 48 |
 | 4 | `engine-js` | ours | js | api | 10.2 | 9.40 | 98,463 | 17% | 21 (1 p, 0.0 s) | 10 x 33 | grid + count | 48 |
@@ -2042,96 +2042,96 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 1.99 | 1.98 | 503,356 | 0.5% | 22 (2 p, 0.1 s) | 10 x 15 | grid | 83 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.09 | 2.08 | 477,327 | 0.7% | 26 (2 p, 0.1 s) | 10 x 14 | grid | 113 (round 3) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.11 | 2.10 | 473,773 | 32% | 22 (2 p, 0.1 s) | 10 x 14 | grid | 123 (round 4) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.15 | 1.99 | 464,828 | 19% | 26 (2 p, 0.1 s) | 10 x 15 | grid | 93 (round 1) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.16 | 2.09 | 463,320 | 29% | 36 (29 p, 1.8 s) | 10 x 15 | grid | 133 (round 5) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.23 | 2.10 | 448,766 | 13% | 24 (4 p, 0.2 s) | 10 x 15 | grid | 103 (round 2) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 2.42 | 2.39 | 412,371 | 32% | 132! (131 p, 3.0 s) | 10 x 3 | grid | 83 |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 2.55 | 2.49 | 391,543 | 20% | 54! (54 p, 3.0 s) | 10 x 10 | grid | 93 (round 1) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 2.73 | 2.53 | 366,667 | 10% | 50! (29 p, 1.8 s) | 10 x 11 | grid | 133 (round 5) |
-| 10 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.73 | 2.63 | 366,300 | 4.8% | 21 (1 p, 0.0 s) | 10 x 11 | grid | 103 (round 2) |
-| 11 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.75 | 2.65 | 363,526 | 45% | 20 (1 p, 0.0 s) | 10 x 12 | grid | 93 (round 1) |
-| 12 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.80 | 2.71 | 356,648 | 3.8% | 25 (1 p, 0.0 s) | 10 x 9 | grid | 83 |
-| 13 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.81 | 2.77 | 356,125 | 5.9% | 22 (5 p, 0.2 s) | 10 x 10 | grid | 123 (round 4) |
-| 14 | `rust-wasm-apex-simd` | ours | wasm | api | 2.82 | 2.54 | 354,547 | 80% | 52 (40 p, 2.3 s) | 10 x 10 | grid | 113 (round 3) |
-| 15 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.82 | 2.81 | 354,217 | 2.6% | 26 (14 p, 0.7 s) | 10 x 8 | grid | 133 (round 5) |
-| 16 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.82 | 2.77 | 354,035 | 16% | 24 (1 p, 0.0 s) | 10 x 12 | grid | 113 (round 3) |
-| 17 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.83 | 2.79 | 353,149 | 3.6% | 42 (28 p, 1.4 s) | 10 x 9 | grid | 133 (round 5) |
-| 18 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.85 | 2.82 | 351,213 | 5.9% | 21 (1 p, 0.0 s) | 10 x 11 | grid | 113 (round 3) |
-| 19 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.85 | 2.73 | 350,723 | 35% | 20 (1 p, 0.0 s) | 10 x 12 | grid | 83 |
-| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.86 | 2.80 | 349,650 | 30% | 25 (20 p, 1.0 s) | 10 x 9 | grid | 103 (round 2) |
-| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.89 | 2.76 | 345,888 | 34% | 31 (25 p, 1.2 s) | 10 x 9 | grid | 93 (round 1) |
-| 22 | `rust-wasm-apex-simd` | ours | wasm | api | 2.92 | 2.57 | 342,290 | 42% | 53! (53 p, 3.0 s) | 10 x 10 | grid | 103 (round 2) |
-| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.09 | 3.07 | 323,154 | 9.4% | 21 (15 p, 0.9 s) | 10 x 10 | grid | 83 |
-| 24 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.21 | 3.09 | 311,830 | 25% | 51! (49 p, 2.9 s) | 10 x 8 | grid | 93 (round 1) |
-| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.23 | 3.12 | 309,803 | 14% | 29 (22 p, 1.1 s) | 10 x 7 | grid | 113 (round 3) |
-| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.24 | 3.21 | 308,642 | 2.5% | 22 (1 p, 0.0 s) | 10 x 10 | grid | 93 (round 1) |
-| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.24 | 3.17 | 308,547 | 3.2% | 20 (15 p, 0.9 s) | 10 x 10 | grid | 103 (round 2) |
-| 28 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.25 | 3.18 | 308,107 | 7.4% | 56! (44 p, 2.4 s) | 10 x 8 | grid | 83 |
-| 29 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.25 | 3.20 | 307,272 | 20% | 49! (49 p, 3.0 s) | 10 x 9 | grid | 83 |
-| 30 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.29 | 3.25 | 304,275 | 5.1% | 43 (28 p, 1.9 s) | 10 x 10 | grid | 123 (round 4) |
-| 31 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.35 | 3.30 | 298,805 | 30% | 96! (94 p, 3.0 s) | 10 x 3 | grid | 113 (round 3) |
-| 32 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.38 | 3.25 | 295,639 | 25% | 20 (1 p, 0.0 s) | 10 x 10 | grid | 133 (round 5) |
-| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.43 | 3.20 | 291,758 | 16% | 55! (46 p, 2.5 s) | 10 x 8 | grid | 103 (round 2) |
-| 34 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.49 | 3.05 | 286,898 | 25% | 50! (49 p, 3.0 s) | 10 x 9 | grid | 93 (round 1) |
-| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.53 | 3.21 | 283,643 | 14% | 47! (41 p, 2.6 s) | 10 x 9 | grid | 133 (round 5) |
-| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.54 | 3.17 | 282,220 | 22% | 48! (41 p, 2.6 s) | 10 x 9 | grid | 103 (round 2) |
-| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.55 | 3.49 | 281,867 | 31% | 29 (22 p, 1.6 s) | 10 x 9 | grid | 113 (round 3) |
-| 38 | `rust-wasm-apex-simd` | ours | wasm | api | 3.59 | 2.59 | 278,681 | 98% | 126! (123 p, 3.0 s) | 10 x 3 | grid | 123 (round 4) |
-| 39 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.63 | 3.55 | 275,862 | 18% | 63! (62 p, 3.0 s) | 10 x 6 | grid | 103 (round 2) |
-| 40 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.69 | 3.59 | 271,370 | 6.9% | 25 (1 p, 0.0 s) | 10 x 7 | grid | 83 |
-| 41 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.69 | 3.45 | 271,186 | 11% | 50! (46 p, 2.8 s) | 10 x 8 | grid | 83 |
-| 42 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.72 | 3.61 | 268,501 | 13% | 24 (1 p, 0.0 s) | 10 x 8 | grid | 83 |
-| 43 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.74 | 3.32 | 267,738 | 30% | 44! (41 p, 2.8 s) | 10 x 9 | grid | 133 (round 5) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.75 | 3.66 | 266,819 | 12% | 23 (7 p, 0.4 s) | 10 x 7 | grid | 133 (round 5) |
-| 45 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.79 | 3.70 | 263,765 | 2.7% | 21 (9 p, 0.5 s) | 10 x 8 | grid | 123 (round 4) |
-| 46 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.79 | 3.78 | 263,722 | 0.7% | 20 (10 p, 0.6 s) | 10 x 8 | grid | 93 (round 1) |
-| 47 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.80 | 3.79 | 263,405 | 6.2% | 22 (12 p, 0.7 s) | 10 x 7 | grid | 103 (round 2) |
-| 48 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.81 | 3.41 | 262,774 | 43% | 47! (47 p, 3.0 s) | 10 x 9 | grid | 123 (round 4) |
-| 49 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.82 | 3.67 | 261,552 | 59% | 113! (113 p, 3.0 s) | 10 x 3 | grid | 123 (round 4) |
-| 50 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.83 | 3.79 | 261,267 | 28% | 38 (33 p, 1.6 s) | 10 x 6 | grid | 113 (round 3) |
-| 51 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.83 | 3.81 | 261,097 | 32% | 21 (1 p, 0.0 s) | 10 x 8 | grid | 93 (round 1) |
-| 52 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.85 | 3.60 | 259,628 | 11% | 35 (4 p, 0.2 s) | 10 x 6 | grid | 123 (round 4) |
-| 53 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.89 | 3.72 | 257,211 | 13% | 24 (9 p, 0.5 s) | 10 x 7 | grid | 103 (round 2) |
-| 54 | `tdoku-sse42` | tdoku wasm | wasm | batch | 3.89 | 3.80 | 257,022 | 6.5% | 23 (18 p, 1.0 s) | 10 x 7 | grid | 2 |
-| 55 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.94 | 3.80 | 253,727 | 13% | 27 (22 p, 1.4 s) | 10 x 8 | grid | 123 (round 4) |
-| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.95 | 3.70 | 253,325 | 35% | 48! (46 p, 2.9 s) | 10 x 8 | grid | 93 (round 1) |
-| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.95 | 3.70 | 252,884 | 17% | 48! (46 p, 2.9 s) | 10 x 8 | grid | 133 (round 5) |
-| 58 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.97 | 3.80 | 251,844 | 13% | 35 (23 p, 1.3 s) | 10 x 7 | grid | 133 (round 5) |
-| 59 | `tdoku-avx2` | tdoku wasm | wasm | batch | 4.00 | 3.91 | 249,844 | 22% | 36 (25 p, 1.7 s) | 10 x 8 | grid | 2 |
-| 60 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 4.00 | 3.84 | 249,777 | 26% | 23 (1 p, 0.0 s) | 10 x 7 | grid | 113 (round 3) |
-| 61 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.07 | 3.60 | 245,700 | 48% | 47! (47 p, 3.1 s) | 10 x 8 | grid | 113 (round 3) |
-| 62 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.09 | 4.03 | 244,243 | 11% | 52! (48 p, 2.8 s) | 10 x 7 | grid | 83 |
-| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.15 | 4.08 | 241,130 | 68% | 50! (48 p, 2.9 s) | 10 x 7 | grid | 83 |
-| 64 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.26 | 4.09 | 234,788 | 18% | 47 (42 p, 2.2 s) | 10 x 6 | grid | 133 (round 5) |
-| 65 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.27 | 4.19 | 234,310 | 20% | 49! (49 p, 3.0 s) | 10 x 7 | grid | 93 (round 1) |
-| 66 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.29 | 4.25 | 233,372 | 10% | 25 (20 p, 1.2 s) | 10 x 7 | grid | 113 (round 3) |
-| 67 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.30 | 4.23 | 232,558 | 24% | 21 (16 p, 1.1 s) | 10 x 7 | grid | 93 (round 1) |
-| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.49 | 3.31 | 222,810 | 65% | 53! (0 p, 0.0 s) | 10 x 8 | grid | 123 (round 4) |
-| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.52 | 4.20 | 221,449 | 40% | 47! (31 p, 2.1 s) | 10 x 7 | grid | 123 (round 4) |
-| 70 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.55 | 4.26 | 219,987 | 45% | 48! (45 p, 2.9 s) | 10 x 7 | grid | 123 (round 4) |
-| 71 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.55 | 4.48 | 219,780 | 14% | 107 (101 p, 2.8 s) | 10 x 2 | grid | 103 (round 2) |
-| 72 | `tdoku-avx2` | tdoku wasm | wasm | api | 4.55 | 4.30 | 219,579 | 36% | 55! (55 p, 3.0 s) | 10 x 6 | grid | 2 |
-| 73 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.59 | 4.15 | 217,746 | 21% | 28 (23 p, 1.2 s) | 10 x 6 | grid | 133 (round 5) |
-| 74 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.60 | 4.28 | 217,493 | 51% | 20 (10 p, 0.6 s) | 10 x 7 | grid | 103 (round 2) |
-| 75 | `tdoku-sse42` | tdoku wasm | wasm | api | 4.69 | 4.34 | 213,415 | 57% | 26 (21 p, 1.3 s) | 10 x 7 | grid | 2 |
-| 76 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.74 | 4.27 | 211,193 | 18% | 47! (44 p, 2.8 s) | 10 x 7 | grid | 113 (round 3) |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.33 | 8.31 | 120,000 | 3.7% | 25 (1 p, 0.0 s) | 10 x 3 | grid | 83 |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.64 | 8.37 | 115,696 | 12% | 24 (2 p, 0.1 s) | 10 x 3 | grid | 93 (round 1) |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.71 | 8.54 | 114,745 | 74% | 23 (9 p, 0.5 s) | 10 x 3 | grid | 113 (round 3) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.73 | 8.66 | 114,504 | 28% | 28 (8 p, 0.4 s) | 10 x 3 | grid | 133 (round 5) |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.97 | 8.83 | 111,441 | 3.9% | 27 (22 p, 1.1 s) | 10 x 3 | grid | 123 (round 4) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.18 | 9.01 | 108,962 | 8.4% | 17 (7 p, 0.5 s) | 10 x 4 | grid | 83 |
-| 83 | `tdoku-sse2` | tdoku wasm | wasm | batch | 9.34 | 9.29 | 107,105 | 1.6% | 37 (29 p, 1.7 s) | 10 x 3 | grid | 2 |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.43 | 9.16 | 106,073 | 5.9% | 17 (3 p, 0.2 s) | 10 x 4 | grid | 113 (round 3) |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.47 | 9.09 | 105,625 | 60% | 20 (0 p, 0.0 s) | 10 x 4 | grid | 123 (round 4) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.47 | 9.25 | 105,597 | 23% | 85 (78 p, 2.4 s) | 10 x 1 | grid | 93 (round 1) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.61 | 9.33 | 104,112 | 3.5% | 106! (104 p, 3.1 s) | 10 x 1 | grid | 133 (round 5) |
-| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 10.0 | 9.50 | 99,975 | 9.3% | 39! (35 p, 2.8 s) | 10 x 4 | grid | 103 (round 2) |
-| 89 | `tdoku-sse2` | tdoku wasm | wasm | api | 10.3 | 9.79 | 97,213 | 32% | 21 (16 p, 1.1 s) | 10 x 3 | grid | 2 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 12.0 | 8.83 | 83,391 | 54% | 23 (1 p, 0.0 s) | 10 x 3 | grid | 103 (round 2) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.12 | 2.07 | 472,470 | 15% | 23 (15 p, 0.8 s) | 10 x 13 | grid | 155 (round 1) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.12 | 2.10 | 471,921 | 51% | 20 (11 p, 0.6 s) | 10 x 15 | grid | 185 (round 4) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.13 | 2.11 | 470,509 | 2.4% | 22 (2 p, 0.1 s) | 10 x 14 | grid | 175 (round 3) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.17 | 2.13 | 461,255 | 20% | 26 (21 p, 1.3 s) | 10 x 15 | grid | 145 |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.22 | 2.15 | 449,871 | 22% | 47! (45 p, 2.9 s) | 10 x 14 | grid | 195 (round 5) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.45 | 2.10 | 408,770 | 25% | 34 (7 p, 0.3 s) | 10 x 11 | grid | 165 (round 2) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 2.58 | 2.43 | 387,847 | 42% | 130! (128 p, 3.0 s) | 10 x 3 | grid | 145 |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 2.61 | 2.54 | 382,409 | 144% | 114! (113 p, 3.0 s) | 10 x 3 | grid | 185 (round 4) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 2.63 | 2.51 | 379,579 | 23% | 55! (54 p, 3.0 s) | 10 x 10 | grid | 175 (round 3) |
+| 10 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.77 | 2.76 | 360,918 | 7.2% | 30 (22 p, 0.9 s) | 10 x 7 | grid | 175 (round 3) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 2.77 | 2.48 | 360,685 | 39% | 55! (49 p, 2.7 s) | 10 x 10 | grid | 155 (round 1) |
+| 12 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.79 | 2.71 | 358,423 | 5.4% | 21 (16 p, 0.9 s) | 10 x 11 | grid | 185 (round 4) |
+| 13 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.79 | 2.77 | 358,352 | 45% | 25 (18 p, 0.9 s) | 10 x 9 | grid | 145 |
+| 14 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.79 | 2.77 | 358,343 | 5.9% | 23 (13 p, 0.8 s) | 10 x 8 | grid | 195 (round 5) |
+| 15 | `rust-wasm-apex-simd` | ours | wasm | api | 2.81 | 2.63 | 356,102 | 27% | 38 (21 p, 1.4 s) | 10 x 11 | grid | 195 (round 5) |
+| 16 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.82 | 2.79 | 354,880 | 45% | 31 (3 p, 0.1 s) | 10 x 7 | grid | 155 (round 1) |
+| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.82 | 2.81 | 354,667 | 1.3% | 21 (16 p, 1.1 s) | 10 x 11 | grid | 175 (round 3) |
+| 18 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 2.82 | 2.79 | 354,233 | 8.3% | 23 (2 p, 0.0 s) | 10 x 10 | grid | 185 (round 4) |
+| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.83 | 2.81 | 353,073 | 2.1% | 21 (1 p, 0.0 s) | 10 x 11 | grid | 155 (round 1) |
+| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 2.91 | 2.82 | 344,102 | 28% | 26 (21 p, 1.1 s) | 10 x 9 | grid | 145 |
+| 21 | `rust-wasm-apex-simd` | ours | wasm | api | 3.10 | 3.02 | 322,696 | 7.4% | 23 (4 p, 0.2 s) | 10 x 9 | grid | 165 (round 2) |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.11 | 3.07 | 321,802 | 3.7% | 23 (1 p, 0.0 s) | 10 x 10 | grid | 155 (round 1) |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.23 | 3.18 | 309,324 | 4.4% | 25 (5 p, 0.3 s) | 10 x 7 | grid | 185 (round 4) |
+| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.24 | 3.23 | 308,574 | 12% | 25 (16 p, 0.8 s) | 10 x 7 | grid | 145 |
+| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.24 | 3.21 | 308,452 | 31% | 20 (11 p, 0.7 s) | 10 x 10 | grid | 175 (round 3) |
+| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.32 | 3.26 | 301,659 | 19% | 20 (3 p, 0.1 s) | 10 x 10 | grid | 195 (round 5) |
+| 27 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.38 | 3.26 | 295,749 | 17% | 53! (46 p, 2.6 s) | 10 x 8 | grid | 145 |
+| 28 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.41 | 3.25 | 293,542 | 19% | 65! (65 p, 3.1 s) | 10 x 6 | grid | 165 (round 2) |
+| 29 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.42 | 3.34 | 292,540 | 33% | 96! (96 p, 3.0 s) | 10 x 3 | grid | 175 (round 3) |
+| 30 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.45 | 3.22 | 290,013 | 16% | 54! (41 p, 2.3 s) | 10 x 8 | grid | 145 |
+| 31 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.57 | 3.18 | 279,764 | 22% | 46! (44 p, 3.0 s) | 10 x 9 | grid | 175 (round 3) |
+| 32 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.59 | 3.24 | 278,638 | 19% | 47! (41 p, 2.6 s) | 10 x 9 | grid | 185 (round 4) |
+| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.59 | 3.22 | 278,595 | 15% | 45! (41 p, 2.8 s) | 10 x 9 | grid | 165 (round 2) |
+| 34 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.62 | 3.59 | 276,243 | 2.1% | 34 (1 p, 0.0 s) | 10 x 8 | grid | 165 (round 2) |
+| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.62 | 3.23 | 275,957 | 68% | 52! (49 p, 2.8 s) | 10 x 8 | grid | 155 (round 1) |
+| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.66 | 3.32 | 272,991 | 33% | 52! (46 p, 2.7 s) | 10 x 8 | grid | 155 (round 1) |
+| 37 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.67 | 3.49 | 272,155 | 42% | 49! (42 p, 2.6 s) | 10 x 8 | grid | 155 (round 1) |
+| 38 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.76 | 3.71 | 266,134 | 13% | 46! (46 p, 3.0 s) | 10 x 8 | grid | 175 (round 3) |
+| 39 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.77 | 3.74 | 265,353 | 1.6% | 24 (1 p, 0.0 s) | 10 x 7 | grid | 165 (round 2) |
+| 40 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.80 | 3.76 | 263,119 | 42% | 31 (25 p, 1.8 s) | 10 x 9 | grid | 155 (round 1) |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.80 | 3.79 | 262,898 | 0.9% | 21 (1 p, 0.0 s) | 10 x 8 | grid | 155 (round 1) |
+| 42 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.80 | 3.62 | 262,870 | 11% | 26 (9 p, 0.4 s) | 10 x 6 | grid | 145 |
+| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.83 | 3.74 | 261,292 | 37% | 27 (1 p, 0.0 s) | 10 x 7 | grid | 175 (round 3) |
+| 44 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.83 | 3.68 | 261,153 | 14% | 61! (60 p, 3.0 s) | 10 x 6 | grid | 195 (round 5) |
+| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.84 | 3.79 | 260,562 | 61% | 25 (20 p, 1.1 s) | 10 x 7 | grid | 185 (round 4) |
+| 46 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.85 | 3.72 | 259,885 | 9.3% | 53! (51 p, 3.0 s) | 10 x 7 | grid | 145 |
+| 47 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.86 | 3.27 | 259,361 | 64% | 24 (18 p, 1.2 s) | 10 x 8 | grid | 195 (round 5) |
+| 48 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.86 | 3.84 | 259,277 | 4.3% | 21 (6 p, 0.3 s) | 10 x 8 | grid | 145 |
+| 49 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.86 | 3.74 | 258,816 | 7.1% | 42! (42 p, 3.0 s) | 10 x 8 | grid | 165 (round 2) |
+| 50 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.89 | 3.81 | 257,069 | 13% | 39 (34 p, 2.0 s) | 10 x 7 | grid | 185 (round 4) |
+| 51 | `tdoku-sse42` | tdoku wasm | wasm | batch | 3.89 | 3.80 | 257,022 | 6.5% | 23 (18 p, 1.0 s) | 10 x 7 | grid | 2 |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.91 | 3.80 | 255,973 | 42% | 34 (29 p, 1.4 s) | 10 x 6 | grid | 175 (round 3) |
+| 53 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.95 | 3.73 | 253,405 | 13% | 23 (17 p, 1.2 s) | 10 x 8 | grid | 185 (round 4) |
+| 54 | `tdoku-avx2` | tdoku wasm | wasm | batch | 4.00 | 3.91 | 249,844 | 22% | 36 (25 p, 1.7 s) | 10 x 8 | grid | 2 |
+| 55 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 4.00 | 3.63 | 249,727 | 95% | 48 (1 p, 0.0 s) | 10 x 8 | grid | 195 (round 5) |
+| 56 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 4.04 | 2.98 | 247,678 | 29% | 17 (1 p, 0.0 s) | 10 x 10 | grid | 165 (round 2) |
+| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 4.08 | 3.24 | 245,278 | 36% | 20 (1 p, 0.0 s) | 10 x 10 | grid | 165 (round 2) |
+| 58 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.23 | 4.21 | 236,207 | 57% | 45 (40 p, 2.5 s) | 10 x 7 | grid | 175 (round 3) |
+| 59 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.28 | 4.24 | 233,879 | 11% | 25 (20 p, 1.2 s) | 10 x 7 | grid | 175 (round 3) |
+| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.30 | 4.06 | 232,520 | 16% | 47! (47 p, 3.0 s) | 10 x 7 | grid | 145 |
+| 61 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.32 | 4.21 | 231,252 | 36% | 43! (43 p, 3.0 s) | 10 x 7 | grid | 185 (round 4) |
+| 62 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.33 | 4.16 | 231,080 | 41% | 55! (54 p, 3.0 s) | 10 x 6 | grid | 155 (round 1) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.34 | 4.18 | 230,592 | 8.8% | 70! (69 p, 3.0 s) | 10 x 3 | grid | 165 (round 2) |
+| 64 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.44 | 4.31 | 225,370 | 16% | 20 (12 p, 0.8 s) | 10 x 7 | grid | 185 (round 4) |
+| 65 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.46 | 4.22 | 224,215 | 49% | 46! (35 p, 2.4 s) | 10 x 7 | grid | 155 (round 1) |
+| 66 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.50 | 4.38 | 222,081 | 13% | 48! (36 p, 2.3 s) | 10 x 7 | grid | 145 |
+| 67 | `tdoku-avx2` | tdoku wasm | wasm | api | 4.55 | 4.30 | 219,579 | 36% | 55! (55 p, 3.0 s) | 10 x 6 | grid | 2 |
+| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.63 | 3.35 | 216,164 | 42% | 40 (28 p, 2.0 s) | 10 x 9 | grid | 185 (round 4) |
+| 69 | `tdoku-sse42` | tdoku wasm | wasm | api | 4.69 | 4.34 | 213,415 | 57% | 26 (21 p, 1.3 s) | 10 x 7 | grid | 2 |
+| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.79 | 4.55 | 208,696 | 49% | 53! (29 p, 1.7 s) | 10 x 6 | grid | 195 (round 5) |
+| 71 | `tdoku-sse41` | tdoku wasm | wasm | batch | 4.97 | 3.82 | 201,081 | 32% | 27 (12 p, 0.8 s) | 10 x 8 | grid | 195 (round 5) |
+| 72 | `tdoku-sse41` | tdoku wasm | wasm | api | 5.00 | 4.27 | 199,857 | 26% | 43! (34 p, 2.5 s) | 10 x 7 | grid | 195 (round 5) |
+| 73 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 5.21 | 5.18 | 192,123 | 21% | 57! (53 p, 2.8 s) | 10 x 5 | grid | 165 (round 2) |
+| 74 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 5.59 | 4.16 | 179,051 | 77% | 26 (21 p, 1.2 s) | 10 x 7 | grid | 195 (round 5) |
+| 75 | `tdoku-ssse3` | tdoku wasm | wasm | api | 5.80 | 4.69 | 172,456 | 30% | 40! (40 p, 3.1 s) | 10 x 7 | grid | 165 (round 2) |
+| 76 | `tdoku-ssse3` | tdoku wasm | wasm | api | 6.24 | 6.07 | 160,367 | 13% | 42! (41 p, 3.0 s) | 10 x 7 | grid | 195 (round 5) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.59 | 8.38 | 116,437 | 5.0% | 24 (1 p, 0.0 s) | 10 x 3 | grid | 145 |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.84 | 8.64 | 113,122 | 16% | 23 (18 p, 1.0 s) | 10 x 3 | grid | 185 (round 4) |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.89 | 8.77 | 112,486 | 25% | 53! (51 p, 2.9 s) | 10 x 3 | grid | 155 (round 1) |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.91 | 8.76 | 112,296 | 10% | 31 (26 p, 1.5 s) | 10 x 3 | grid | 175 (round 3) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.20 | 8.78 | 108,725 | 46% | 21 (15 p, 1.1 s) | 10 x 4 | grid | 195 (round 5) |
+| 82 | `tdoku-sse2` | tdoku wasm | wasm | batch | 9.34 | 9.29 | 107,105 | 1.6% | 37 (29 p, 1.7 s) | 10 x 3 | grid | 2 |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.50 | 9.31 | 105,263 | 14% | 68 (63 p, 2.6 s) | 10 x 1 | grid | 195 (round 5) |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.56 | 8.85 | 104,630 | 10% | 19 (2 p, 0.1 s) | 10 x 4 | grid | 145 |
+| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.63 | 9.53 | 103,788 | 19% | 73 (68 p, 2.4 s) | 10 x 1 | grid | 155 (round 1) |
+| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 10.3 | 9.67 | 97,335 | 19% | 20 (14 p, 1.2 s) | 10 x 4 | grid | 175 (round 3) |
+| 87 | `tdoku-sse2` | tdoku wasm | wasm | api | 10.3 | 9.79 | 97,213 | 32% | 21 (16 p, 1.1 s) | 10 x 3 | grid | 2 |
+| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 10.8 | 9.57 | 92,836 | 32% | 45! (42 p, 2.9 s) | 10 x 3 | grid | 185 (round 4) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 11.2 | 9.92 | 89,419 | 39% | 47! (40 p, 2.6 s) | 10 x 3 | grid | 165 (round 2) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 16.0 | 15.8 | 62,539 | 16% | 25 (20 p, 1.3 s) | 10 x 2 | grid | 165 (round 2) |
 | 91 | `engine-js` | ours | js | api | 18.0 | 17.4 | 55,594 | 130% | 18 (12 p, 1.0 s) | 10 x 2 | grid | 142 |
 | 92 | `sudoku-dlx` | npm package | js | package types | 72.2 | 63.6 | 13,855 | 70% | 16! (14 p, 2.6 s) | 10 x 1 | grid | 12 |
 | 93 | `algorithm-ts-sudoku` | npm package | js | package types | 116 | 101 | 8,601 | 45% | 11! (10 p, 2.7 s) | 10 x 1 | grid | 11 |
@@ -2160,7 +2160,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 2.41 | 2.38 | 414,866 | 12% | 27 (18 p, 1.0 s) | 10 x 120 | grid | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 2.73 | 2.47 | 366,577 | 26% | 26 (17 p, 0.9 s) | 10 x 68 | grid | 203 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.03 | 3.88 | 248,447 | 64% | 52 (45 p, 2.4 s) | 10 x 64 | grid | 48 |
 | 3 | `engine-js` | ours | js | api | 17.3 | 17.0 | 57,816 | 17% | 22 (22 p, 1.3 s) | 10 x 13 | grid | 48 |
 | 4 | `lisudoku-solver` | npm package | wasm | package types | 576 | 552 | 1,736 | 28% | 13 (8 p, 2.1 s) | 10 x 1 | grid | 12 |
@@ -2180,108 +2180,108 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.14 | 2.10 | 467,986 | 35% | 29 (11 p, 0.5 s) | 10 x 11 | grid + count | 84 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.16 | 2.11 | 462,504 | 4.9% | 22 (6 p, 0.3 s) | 10 x 14 | grid + count | 94 (round 1) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.21 | 2.18 | 451,653 | 2.5% | 30 (25 p, 1.2 s) | 10 x 11 | grid + count | 114 (round 3) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.22 | 2.20 | 450,543 | 2.5% | 29 (24 p, 1.2 s) | 10 x 11 | grid + count | 124 (round 4) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.22 | 2.20 | 450,378 | 7.3% | 21 (2 p, 0.1 s) | 10 x 14 | grid + count | 134 (round 5) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.24 | 2.16 | 447,213 | 4.2% | 20 (6 p, 0.3 s) | 10 x 14 | grid + count | 104 (round 2) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 2.66 | 2.51 | 376,412 | 22% | 121! (118 p, 3.0 s) | 10 x 3 | grid + count | 84 |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 2.69 | 2.63 | 372,024 | 60% | 72! (72 p, 3.1 s) | 10 x 5 | grid + count | 124 (round 4) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 2.71 | 2.59 | 368,756 | 21% | 50! (41 p, 2.5 s) | 10 x 11 | grid + count | 94 (round 1) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 2.83 | 2.59 | 353,130 | 51% | 49! (7 p, 0.4 s) | 10 x 11 | grid + count | 114 (round 3) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 2.91 | 2.56 | 343,249 | 20% | 59! (41 p, 2.1 s) | 10 x 9 | grid + count | 104 (round 2) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 3.01 | 2.70 | 332,060 | 39% | 51! (42 p, 2.5 s) | 10 x 10 | grid + count | 134 (round 5) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.17 | 3.15 | 315,209 | 8.1% | 21 (15 p, 0.9 s) | 10 x 10 | grid + count | 84 |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.21 | 3.16 | 311,721 | 3.7% | 20 (1 p, 0.0 s) | 10 x 10 | grid + count | 94 (round 1) |
-| 15 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.22 | 3.21 | 311,042 | 18% | 20 (1 p, 0.0 s) | 10 x 10 | grid + count | 84 |
-| 16 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.25 | 3.25 | 307,456 | 0.6% | 24 (1 p, 0.0 s) | 10 x 10 | grid + count | 94 (round 1) |
-| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.28 | 3.25 | 305,064 | 3.0% | 25 (1 p, 0.0 s) | 10 x 10 | grid + count | 84 |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.28 | 3.18 | 304,465 | 5.0% | 26 (20 p, 1.1 s) | 10 x 9 | grid + count | 134 (round 5) |
-| 19 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.30 | 3.25 | 302,709 | 5.7% | 26 (20 p, 1.4 s) | 10 x 10 | grid + count | 124 (round 4) |
-| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.31 | 3.27 | 302,297 | 3.1% | 20 (1 p, 0.0 s) | 10 x 10 | grid + count | 114 (round 3) |
-| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.33 | 3.26 | 300,651 | 18% | 22 (1 p, 0.0 s) | 10 x 9 | grid + count | 104 (round 2) |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.36 | 3.21 | 297,865 | 32% | 21 (1 p, 0.0 s) | 10 x 9 | grid + count | 114 (round 3) |
-| 23 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.36 | 3.24 | 297,265 | 5.5% | 20 (1 p, 0.0 s) | 10 x 10 | grid + count | 134 (round 5) |
-| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.37 | 3.31 | 296,384 | 15% | 46 (41 p, 1.5 s) | 10 x 5 | grid + count | 124 (round 4) |
-| 25 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.39 | 3.37 | 295,247 | 0.9% | 19 (14 p, 1.0 s) | 10 x 10 | grid + count | 104 (round 2) |
-| 26 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.41 | 3.21 | 293,600 | 30% | 27 (22 p, 1.4 s) | 10 x 10 | grid + count | 94 (round 1) |
-| 27 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.42 | 3.34 | 292,208 | 5.0% | 23 (18 p, 1.1 s) | 10 x 9 | grid + count | 134 (round 5) |
-| 28 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.42 | 3.35 | 291,971 | 29% | 20 (12 p, 0.7 s) | 10 x 9 | grid + count | 104 (round 2) |
-| 29 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.49 | 3.45 | 286,533 | 11% | 28 (22 p, 1.3 s) | 10 x 9 | grid + count | 124 (round 4) |
-| 30 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.51 | 3.29 | 284,616 | 25% | 19 (11 p, 0.7 s) | 10 x 10 | grid + count | 114 (round 3) |
-| 31 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.64 | 3.63 | 274,893 | 0.8% | 19 (13 p, 0.8 s) | 10 x 9 | count only | 84 |
-| 32 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.64 | 3.63 | 274,779 | 1.8% | 23 (11 p, 0.6 s) | 10 x 7 | count only | 94 (round 1) |
-| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.67 | 3.64 | 272,387 | 13% | 49! (42 p, 2.6 s) | 10 x 8 | grid + count | 84 |
-| 34 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.72 | 3.70 | 269,107 | 18% | 34 (29 p, 1.2 s) | 10 x 5 | grid + count | 94 (round 1) |
-| 35 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.72 | 3.71 | 268,772 | 0.7% | 21 (1 p, 0.0 s) | 10 x 8 | count only | 84 |
-| 36 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.73 | 3.71 | 268,148 | 2.4% | 24 (1 p, 0.0 s) | 10 x 7 | grid + count | 84 |
-| 37 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.74 | 3.70 | 267,329 | 3.7% | 25 (20 p, 1.0 s) | 10 x 7 | count only | 94 (round 1) |
-| 38 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.75 | 3.71 | 266,845 | 8.1% | 49! (41 p, 2.6 s) | 10 x 8 | grid + count | 84 |
-| 39 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.75 | 3.73 | 266,578 | 38% | 21 (1 p, 0.0 s) | 10 x 8 | count only | 84 |
-| 40 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.79 | 3.65 | 264,002 | 36% | 25 (1 p, 0.0 s) | 10 x 7 | count only | 84 |
-| 41 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.80 | 3.73 | 263,461 | 4.2% | 21 (0 p, 0.0 s) | 10 x 8 | count only | 94 (round 1) |
-| 42 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.81 | 3.75 | 262,467 | 57% | 25 (14 p, 0.7 s) | 10 x 7 | count only | 104 (round 2) |
-| 43 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.81 | 3.72 | 262,221 | 3.2% | 24 (1 p, 0.0 s) | 10 x 7 | count only | 114 (round 3) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.83 | 3.80 | 261,145 | 4.7% | 24 (1 p, 0.0 s) | 10 x 7 | count only | 124 (round 4) |
-| 45 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.85 | 3.77 | 260,036 | 6.0% | 34 (25 p, 1.5 s) | 10 x 8 | grid + count | 104 (round 2) |
-| 46 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.85 | 3.72 | 259,994 | 12% | 46! (40 p, 2.7 s) | 10 x 8 | grid + count | 134 (round 5) |
-| 47 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.85 | 3.60 | 259,825 | 20% | 48! (46 p, 2.9 s) | 10 x 8 | grid + count | 84 |
-| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.85 | 3.76 | 259,782 | 3.3% | 34 (23 p, 1.4 s) | 10 x 8 | grid + count | 114 (round 3) |
-| 49 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.86 | 3.58 | 259,235 | 13% | 48! (46 p, 2.9 s) | 10 x 8 | grid + count | 94 (round 1) |
-| 50 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.87 | 3.64 | 258,481 | 24% | 47! (46 p, 3.0 s) | 10 x 8 | grid + count | 104 (round 2) |
-| 51 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.87 | 3.82 | 258,148 | 11% | 27 (22 p, 1.3 s) | 10 x 8 | grid + count | 134 (round 5) |
-| 52 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.89 | 3.87 | 256,987 | 8.8% | 20 (12 p, 0.7 s) | 10 x 8 | grid + count | 124 (round 4) |
-| 53 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.89 | 3.75 | 256,946 | 37% | 23 (16 p, 1.0 s) | 10 x 8 | count only | 114 (round 3) |
-| 54 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.90 | 3.85 | 256,739 | 7.5% | 29 (20 p, 1.1 s) | 10 x 7 | count only | 124 (round 4) |
-| 55 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.90 | 3.75 | 256,082 | 63% | 21 (1 p, 0.0 s) | 10 x 8 | count only | 114 (round 3) |
-| 56 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.91 | 3.81 | 255,682 | 21% | 31 (26 p, 1.8 s) | 10 x 9 | count only | 134 (round 5) |
-| 57 | `tdoku-avx2` | tdoku wasm | wasm | batch | 3.91 | 3.89 | 255,673 | 3.6% | 44 (36 p, 2.4 s) | 10 x 8 | count only | 2 |
-| 58 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.92 | 3.68 | 255,021 | 41% | 46! (45 p, 3.0 s) | 10 x 8 | grid + count | 134 (round 5) |
-| 59 | `tdoku-sse42` | tdoku wasm | wasm | api | 3.93 | 3.93 | 254,130 | 34% | 24 (19 p, 1.2 s) | 10 x 8 | count only | 2 |
-| 60 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.94 | 3.86 | 253,526 | 7.4% | 23 (14 p, 0.9 s) | 10 x 8 | count only | 124 (round 4) |
-| 61 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.95 | 3.81 | 253,365 | 47% | 31 (6 p, 0.3 s) | 10 x 8 | count only | 94 (round 1) |
-| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.95 | 3.71 | 253,165 | 10% | 48! (46 p, 2.9 s) | 10 x 8 | grid + count | 94 (round 1) |
-| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.95 | 3.91 | 253,165 | 5.6% | 20 (0 p, 0.0 s) | 10 x 8 | count only | 114 (round 3) |
-| 64 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.97 | 3.89 | 252,167 | 53% | 20 (10 p, 0.6 s) | 10 x 8 | count only | 134 (round 5) |
-| 65 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.97 | 3.83 | 252,048 | 44% | 26 (16 p, 1.0 s) | 10 x 8 | count only | 134 (round 5) |
-| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.98 | 3.71 | 251,414 | 27% | 47! (22 p, 1.4 s) | 10 x 8 | grid + count | 124 (round 4) |
-| 67 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.98 | 3.77 | 251,121 | 29% | 54! (3 p, 0.2 s) | 10 x 7 | grid + count | 104 (round 2) |
-| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.99 | 3.74 | 250,705 | 20% | 47! (46 p, 3.0 s) | 10 x 8 | grid + count | 94 (round 1) |
-| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 3.99 | 3.91 | 250,627 | 65% | 75 (69 p, 2.4 s) | 10 x 3 | count only | 104 (round 2) |
-| 70 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.00 | 3.95 | 250,156 | 3.2% | 32 (26 p, 1.7 s) | 10 x 8 | count only | 134 (round 5) |
-| 71 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.03 | 3.93 | 247,831 | 43% | 25 (18 p, 1.2 s) | 10 x 8 | count only | 104 (round 2) |
-| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.05 | 3.81 | 246,761 | 40% | 59! (56 p, 2.9 s) | 10 x 4 | grid + count | 114 (round 3) |
-| 73 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.06 | 3.92 | 246,495 | 7.3% | 45! (36 p, 2.5 s) | 10 x 8 | grid + count | 104 (round 2) |
-| 74 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.15 | 4.08 | 241,047 | 13% | 52! (49 p, 2.9 s) | 10 x 7 | grid + count | 84 |
-| 75 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.17 | 3.78 | 239,521 | 12% | 48! (46 p, 2.9 s) | 10 x 8 | grid + count | 114 (round 3) |
-| 76 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 4.20 | 3.85 | 237,847 | 36% | 25 (1 p, 0.0 s) | 10 x 8 | count only | 104 (round 2) |
-| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.21 | 3.93 | 237,354 | 10% | 43! (43 p, 3.0 s) | 10 x 8 | grid + count | 124 (round 4) |
-| 78 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.22 | 4.12 | 236,847 | 15% | 50! (48 p, 2.9 s) | 10 x 7 | grid + count | 94 (round 1) |
-| 79 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.24 | 3.74 | 235,710 | 25% | 45! (40 p, 2.7 s) | 10 x 8 | grid + count | 114 (round 3) |
-| 80 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.25 | 4.03 | 235,571 | 58% | 24 (8 p, 0.5 s) | 10 x 8 | count only | 124 (round 4) |
-| 81 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.25 | 3.82 | 235,363 | 29% | 45! (39 p, 2.6 s) | 10 x 8 | grid + count | 124 (round 4) |
-| 82 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.35 | 4.28 | 229,998 | 16% | 49! (43 p, 2.7 s) | 10 x 7 | grid + count | 114 (round 3) |
-| 83 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.38 | 4.31 | 228,484 | 14% | 55! (51 p, 2.8 s) | 10 x 6 | grid + count | 104 (round 2) |
-| 84 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.40 | 4.35 | 227,144 | 15% | 52! (50 p, 3.0 s) | 10 x 6 | grid + count | 134 (round 5) |
-| 85 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.45 | 4.13 | 224,782 | 10% | 21 (10 p, 0.7 s) | 10 x 8 | grid + count | 134 (round 5) |
-| 86 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.57 | 4.52 | 218,682 | 3.1% | 21 (8 p, 0.5 s) | 10 x 7 | grid + count | 124 (round 4) |
-| 87 | `tdoku-avx2` | tdoku wasm | wasm | api | 4.67 | 3.99 | 214,075 | 36% | 29 (23 p, 1.7 s) | 10 x 8 | count only | 2 |
-| 88 | `tdoku-sse42` | tdoku wasm | wasm | batch | 5.71 | 3.84 | 175,131 | 39% | 64! (62 p, 2.9 s) | 10 x 5 | count only | 2 |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 8.52 | 8.51 | 117,394 | 1.1% | 24 (1 p, 0.0 s) | 10 x 3 | grid + count | 84 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.05 | 8.88 | 110,457 | 64% | 26 (15 p, 1.0 s) | 10 x 3 | grid + count | 94 (round 1) |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.06 | 9.00 | 110,406 | 20% | 65 (59 p, 2.3 s) | 10 x 2 | grid + count | 134 (round 5) |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.30 | 9.22 | 107,585 | 5.3% | 19 (7 p, 0.5 s) | 10 x 4 | grid + count | 84 |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.30 | 9.11 | 107,488 | 41% | 22 (14 p, 0.8 s) | 10 x 3 | grid + count | 124 (round 4) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.36 | 8.97 | 106,876 | 67% | 23 (1 p, 0.0 s) | 10 x 3 | grid + count | 114 (round 3) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.46 | 8.84 | 105,746 | 53% | 24 (1 p, 0.0 s) | 10 x 3 | grid + count | 104 (round 2) |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.46 | 9.16 | 105,708 | 8.5% | 39 (7 p, 0.5 s) | 10 x 4 | grid + count | 104 (round 2) |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.69 | 9.65 | 103,226 | 9.4% | 18 (0 p, 0.0 s) | 10 x 4 | grid + count | 124 (round 4) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.26 | 2.25 | 442,968 | 9.8% | 23 (17 p, 1.1 s) | 10 x 14 | grid + count | 196 (round 5) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.26 | 2.25 | 442,656 | 4.8% | 29 (24 p, 1.2 s) | 10 x 11 | grid + count | 156 (round 1) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.26 | 2.25 | 442,553 | 1.3% | 24 (2 p, 0.1 s) | 10 x 13 | grid + count | 146 |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.26 | 2.25 | 442,059 | 30% | 29 (24 p, 1.6 s) | 10 x 14 | grid + count | 186 (round 4) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.27 | 2.25 | 441,324 | 73% | 36 (31 p, 1.6 s) | 10 x 11 | grid + count | 176 (round 3) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 2.72 | 2.66 | 367,406 | 3.2% | 39 (30 p, 2.0 s) | 10 x 14 | grid + count | 166 (round 2) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 2.73 | 2.65 | 366,898 | 22% | 59! (57 p, 3.0 s) | 10 x 9 | grid + count | 176 (round 3) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 2.76 | 2.63 | 361,991 | 40% | 71 (66 p, 2.5 s) | 10 x 4 | grid + count | 146 |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 2.98 | 2.67 | 335,233 | 14% | 51! (49 p, 2.9 s) | 10 x 10 | grid + count | 196 (round 5) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 3.02 | 2.69 | 331,492 | 16% | 57! (41 p, 2.2 s) | 10 x 9 | grid + count | 156 (round 1) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 3.13 | 2.74 | 319,432 | 50% | 48! (48 p, 3.1 s) | 10 x 9 | grid + count | 166 (round 2) |
+| 12 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.31 | 3.24 | 302,115 | 2.3% | 47 (42 p, 2.6 s) | 10 x 9 | grid + count | 176 (round 3) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.32 | 3.31 | 300,852 | 2.5% | 30 (25 p, 1.7 s) | 10 x 9 | grid + count | 196 (round 5) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.33 | 3.24 | 300,075 | 7.8% | 46 (38 p, 2.2 s) | 10 x 8 | grid + count | 186 (round 4) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.34 | 3.32 | 299,145 | 6.6% | 38 (28 p, 1.4 s) | 10 x 7 | grid + count | 166 (round 2) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.35 | 3.32 | 298,161 | 19% | 21 (3 p, 0.1 s) | 10 x 9 | grid + count | 156 (round 1) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 3.38 | 3.33 | 295,809 | 58% | 27 (1 p, 0.0 s) | 10 x 9 | grid + count | 146 |
+| 18 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.38 | 3.37 | 295,552 | 0.9% | 21 (16 p, 1.1 s) | 10 x 10 | grid + count | 156 (round 1) |
+| 19 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.40 | 3.39 | 294,421 | 4.2% | 41 (36 p, 2.5 s) | 10 x 10 | grid + count | 196 (round 5) |
+| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.43 | 3.40 | 291,640 | 3.3% | 20 (5 p, 0.3 s) | 10 x 9 | grid + count | 146 |
+| 21 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.44 | 3.43 | 290,402 | 32% | 30 (30 p, 2.3 s) | 10 x 10 | grid + count | 156 (round 1) |
+| 22 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.46 | 3.39 | 288,739 | 7.1% | 37 (31 p, 2.0 s) | 10 x 9 | grid + count | 146 |
+| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.47 | 3.42 | 288,541 | 25% | 26 (8 p, 0.4 s) | 10 x 7 | grid + count | 166 (round 2) |
+| 24 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.52 | 3.37 | 284,270 | 31% | 34 (34 p, 2.2 s) | 10 x 9 | grid + count | 186 (round 4) |
+| 25 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.53 | 3.47 | 283,108 | 10% | 37 (26 p, 1.8 s) | 10 x 9 | grid + count | 196 (round 5) |
+| 26 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 3.54 | 3.41 | 282,167 | 21% | 19 (1 p, 0.0 s) | 10 x 10 | grid + count | 176 (round 3) |
+| 27 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.55 | 3.38 | 281,740 | 45% | 37 (31 p, 2.0 s) | 10 x 8 | grid + count | 166 (round 2) |
+| 28 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 3.63 | 3.41 | 275,862 | 51% | 40 (13 p, 0.7 s) | 10 x 9 | grid + count | 176 (round 3) |
+| 29 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.71 | 3.60 | 269,724 | 13% | 47! (41 p, 2.7 s) | 10 x 8 | grid + count | 156 (round 1) |
+| 30 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.75 | 3.73 | 266,756 | 6.3% | 28 (22 p, 1.5 s) | 10 x 8 | count only | 156 (round 1) |
+| 31 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.83 | 3.83 | 261,011 | 1.4% | 21 (1 p, 0.0 s) | 10 x 8 | count only | 176 (round 3) |
+| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.84 | 3.69 | 260,368 | 45% | 32 (1 p, 0.0 s) | 10 x 7 | count only | 156 (round 1) |
+| 33 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.85 | 3.82 | 260,036 | 43% | 28 (22 p, 1.3 s) | 10 x 8 | count only | 196 (round 5) |
+| 34 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.86 | 3.82 | 259,123 | 1.7% | 27 (8 p, 0.4 s) | 10 x 6 | count only | 176 (round 3) |
+| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.86 | 3.84 | 258,816 | 5.6% | 26 (21 p, 1.3 s) | 10 x 8 | count only | 186 (round 4) |
+| 36 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.87 | 3.80 | 258,621 | 11% | 37 (32 p, 1.6 s) | 10 x 6 | count only | 166 (round 2) |
+| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 3.88 | 3.82 | 257,843 | 25% | 60! (60 p, 3.1 s) | 10 x 6 | grid + count | 196 (round 5) |
+| 38 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.89 | 3.83 | 257,235 | 37% | 29 (8 p, 0.5 s) | 10 x 6 | count only | 156 (round 1) |
+| 39 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.90 | 3.88 | 256,616 | 27% | 33 (24 p, 1.5 s) | 10 x 8 | grid + count | 176 (round 3) |
+| 40 | `tdoku-sse41` | tdoku wasm | wasm | batch | 3.90 | 3.82 | 256,598 | 29% | 28 (23 p, 1.3 s) | 10 x 7 | count only | 146 |
+| 41 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.90 | 3.88 | 256,534 | 0.8% | 20 (10 p, 0.6 s) | 10 x 8 | grid + count | 146 |
+| 42 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.91 | 3.88 | 256,082 | 8.2% | 34 (29 p, 1.9 s) | 10 x 8 | grid + count | 156 (round 1) |
+| 43 | `tdoku-avx2` | tdoku wasm | wasm | batch | 3.91 | 3.89 | 255,673 | 3.6% | 44 (36 p, 2.4 s) | 10 x 8 | count only | 2 |
+| 44 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 3.93 | 3.91 | 254,130 | 2.7% | 38 (33 p, 1.9 s) | 10 x 7 | grid + count | 196 (round 5) |
+| 45 | `tdoku-sse42` | tdoku wasm | wasm | api | 3.93 | 3.93 | 254,130 | 34% | 24 (19 p, 1.2 s) | 10 x 8 | count only | 2 |
+| 46 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.94 | 3.85 | 253,807 | 3.6% | 36 (28 p, 1.5 s) | 10 x 6 | count only | 166 (round 2) |
+| 47 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.94 | 3.94 | 253,727 | 0.8% | 23 (7 p, 0.4 s) | 10 x 8 | count only | 176 (round 3) |
+| 48 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 3.95 | 3.91 | 253,256 | 31% | 32 (25 p, 1.4 s) | 10 x 7 | count only | 196 (round 5) |
+| 49 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.95 | 3.94 | 252,845 | 0.8% | 33 (28 p, 1.4 s) | 10 x 5 | count only | 186 (round 4) |
+| 50 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 3.96 | 3.88 | 252,845 | 28% | 86! (83 p, 3.0 s) | 10 x 3 | grid + count | 176 (round 3) |
+| 51 | `tdoku-ssse3` | tdoku wasm | wasm | api | 3.98 | 3.94 | 251,533 | 38% | 24 (17 p, 1.1 s) | 10 x 8 | count only | 146 |
+| 52 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 3.98 | 3.86 | 251,437 | 13% | 52! (52 p, 3.0 s) | 10 x 7 | grid + count | 176 (round 3) |
+| 53 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.00 | 3.78 | 249,844 | 21% | 45! (39 p, 2.7 s) | 10 x 8 | grid + count | 176 (round 3) |
+| 54 | `tdoku-ssse3` | tdoku wasm | wasm | api | 4.03 | 3.95 | 248,396 | 42% | 53! (53 p, 3.0 s) | 10 x 6 | count only | 196 (round 5) |
+| 55 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 4.03 | 3.83 | 248,051 | 35% | 33 (27 p, 1.4 s) | 10 x 7 | count only | 146 |
+| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.04 | 3.80 | 247,640 | 14% | 46! (46 p, 3.0 s) | 10 x 8 | grid + count | 156 (round 1) |
+| 57 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.05 | 3.98 | 246,990 | 31% | 34 (29 p, 2.1 s) | 10 x 8 | count only | 146 |
+| 58 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.07 | 3.71 | 245,700 | 56% | 46! (8 p, 0.5 s) | 10 x 8 | grid + count | 156 (round 1) |
+| 59 | `tdoku-sse41` | tdoku wasm | wasm | batch | 4.07 | 3.94 | 245,587 | 18% | 23 (23 p, 1.8 s) | 10 x 8 | count only | 186 (round 4) |
+| 60 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.10 | 3.90 | 243,940 | 31% | 44! (44 p, 3.0 s) | 10 x 8 | grid + count | 146 |
+| 61 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.16 | 3.89 | 240,638 | 19% | 46! (46 p, 3.1 s) | 10 x 8 | grid + count | 146 |
+| 62 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.18 | 3.82 | 239,275 | 43% | 51! (46 p, 2.7 s) | 10 x 7 | grid + count | 196 (round 5) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 4.23 | 3.93 | 236,337 | 42% | 21 (1 p, 0.0 s) | 10 x 8 | count only | 176 (round 3) |
+| 64 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.26 | 4.13 | 235,018 | 13% | 21 (16 p, 1.0 s) | 10 x 7 | grid + count | 176 (round 3) |
+| 65 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.27 | 3.86 | 234,432 | 84% | 46! (46 p, 3.1 s) | 10 x 8 | grid + count | 146 |
+| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 4.28 | 3.51 | 233,489 | 71% | 32 (29 p, 1.5 s) | 10 x 7 | grid + count | 186 (round 4) |
+| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.33 | 3.93 | 231,047 | 30% | 45! (38 p, 2.6 s) | 10 x 8 | grid + count | 186 (round 4) |
+| 68 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 4.35 | 3.89 | 229,918 | 24% | 23 (18 p, 1.1 s) | 10 x 8 | grid + count | 186 (round 4) |
+| 69 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.37 | 3.87 | 228,571 | 34% | 46! (46 p, 3.1 s) | 10 x 8 | grid + count | 186 (round 4) |
+| 70 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.41 | 4.31 | 226,715 | 15% | 55! (36 p, 2.0 s) | 10 x 6 | grid + count | 156 (round 1) |
+| 71 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.44 | 4.40 | 225,225 | 19% | 22 (11 p, 0.7 s) | 10 x 7 | grid + count | 146 |
+| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.46 | 3.89 | 224,215 | 39% | 44! (44 p, 3.0 s) | 10 x 8 | grid + count | 186 (round 4) |
+| 73 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 4.46 | 3.89 | 224,215 | 70% | 55! (55 p, 3.1 s) | 10 x 6 | grid + count | 166 (round 2) |
+| 74 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.49 | 4.38 | 222,859 | 14% | 46! (44 p, 2.9 s) | 10 x 7 | grid + count | 166 (round 2) |
+| 75 | `rust-wasm-apex-simd` | ours | wasm | api | 4.50 | 3.67 | 222,469 | 44% | 100! (99 p, 3.0 s) | 10 x 3 | grid + count | 186 (round 4) |
+| 76 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 4.58 | 4.35 | 218,477 | 15% | 44! (42 p, 2.9 s) | 10 x 7 | grid + count | 186 (round 4) |
+| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 4.59 | 4.00 | 217,723 | 66% | 62! (44 p, 2.3 s) | 10 x 5 | grid + count | 196 (round 5) |
+| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 4.60 | 4.05 | 217,303 | 27% | 40! (37 p, 2.9 s) | 10 x 8 | grid + count | 166 (round 2) |
+| 79 | `tdoku-avx2` | tdoku wasm | wasm | api | 4.67 | 3.99 | 214,075 | 36% | 29 (23 p, 1.7 s) | 10 x 8 | count only | 2 |
+| 80 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 4.69 | 3.92 | 213,106 | 32% | 32 (26 p, 1.3 s) | 10 x 6 | grid + count | 166 (round 2) |
+| 81 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 5.04 | 4.26 | 198,487 | 28% | 25 (14 p, 1.2 s) | 10 x 8 | grid + count | 166 (round 2) |
+| 82 | `tdoku-sse41` | tdoku wasm | wasm | api | 5.30 | 3.99 | 188,608 | 50% | 41 (17 p, 0.9 s) | 10 x 5 | count only | 196 (round 5) |
+| 83 | `tdoku-sse41` | tdoku wasm | wasm | api | 5.44 | 5.02 | 183,824 | 18% | 22 (0 p, 0.0 s) | 10 x 6 | count only | 186 (round 4) |
+| 84 | `tdoku-sse41` | tdoku wasm | wasm | api | 5.56 | 4.03 | 179,964 | 56% | 75 (57 p, 2.5 s) | 10 x 3 | count only | 166 (round 2) |
+| 85 | `tdoku-sse42` | tdoku wasm | wasm | batch | 5.71 | 3.84 | 175,131 | 39% | 64! (62 p, 2.9 s) | 10 x 5 | count only | 2 |
+| 86 | `tdoku-sse41` | tdoku wasm | wasm | batch | 5.76 | 3.96 | 173,641 | 152% | 66! (55 p, 2.4 s) | 10 x 5 | count only | 166 (round 2) |
+| 87 | `tdoku-sse41` | tdoku wasm | wasm | api | 6.03 | 5.94 | 165,820 | 5.7% | 26 (0 p, 0.0 s) | 10 x 8 | count only | 156 (round 1) |
+| 88 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 6.24 | 4.49 | 160,238 | 62% | 42! (41 p, 3.0 s) | 10 x 7 | grid + count | 196 (round 5) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.06 | 9.00 | 110,355 | 6.1% | 25 (16 p, 0.9 s) | 10 x 3 | grid + count | 166 (round 2) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.08 | 8.95 | 110,092 | 2.4% | 23 (1 p, 0.0 s) | 10 x 3 | grid + count | 146 |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.32 | 9.05 | 107,258 | 4.8% | 31 (24 p, 1.5 s) | 10 x 3 | grid + count | 156 (round 1) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.33 | 9.04 | 107,239 | 32% | 34 (27 p, 1.5 s) | 10 x 3 | grid + count | 186 (round 4) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 9.37 | 9.01 | 106,667 | 26% | 29 (9 p, 0.5 s) | 10 x 3 | grid + count | 176 (round 3) |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.77 | 9.67 | 102,407 | 6.2% | 16 (5 p, 0.4 s) | 10 x 4 | grid + count | 146 |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.79 | 9.63 | 102,145 | 14% | 80 (75 p, 2.4 s) | 10 x 1 | grid + count | 156 (round 1) |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.90 | 9.62 | 101,010 | 16% | 92! (90 p, 3.1 s) | 10 x 1 | grid + count | 196 (round 5) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 9.90 | 9.65 | 100,997 | 29% | 32! (31 p, 2.9 s) | 10 x 4 | grid + count | 166 (round 2) |
 | 98 | `tdoku-sse2` | tdoku wasm | wasm | api | 10.1 | 9.76 | 99,169 | 16% | 31 (26 p, 2.1 s) | 10 x 4 | count only | 2 |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 10.4 | 9.85 | 96,154 | 198% | 67 (62 p, 2.4 s) | 10 x 1 | grid + count | 134 (round 5) |
-| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 10.6 | 9.74 | 94,162 | 59% | 38! (4 p, 0.3 s) | 10 x 4 | grid + count | 114 (round 3) |
-| 101 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 10.9 | 10.4 | 91,554 | 74% | 24 (8 p, 0.7 s) | 10 x 2 | grid + count | 94 (round 1) |
-| 102 | `tdoku-sse2` | tdoku wasm | wasm | batch | 13.3 | 9.37 | 75,377 | 43% | 29 (24 p, 1.7 s) | 10 x 3 | count only | 2 |
+| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 10.3 | 9.68 | 97,087 | 41% | 38! (37 p, 3.0 s) | 10 x 4 | grid + count | 176 (round 3) |
+| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 12.0 | 9.70 | 83,656 | 61% | 33! (33 p, 3.1 s) | 10 x 4 | grid + count | 186 (round 4) |
+| 101 | `tdoku-sse2` | tdoku wasm | wasm | batch | 13.3 | 9.37 | 75,377 | 43% | 29 (24 p, 1.7 s) | 10 x 3 | count only | 2 |
+| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.4 | 9.00 | 57,345 | 116% | 45! (0 p, 0.0 s) | 10 x 3 | grid + count | 196 (round 5) |
 | 103 | `engine-js` | ours | js | api | 19.6 | 19.2 | 50,955 | 11% | 37! (32 p, 2.7 s) | 10 x 2 | grid + count | 142 |
 | 104 | `sudoku-dlx` | npm package | js | package types | 102 | 88.0 | 9,840 | 47% | 10! (7 p, 2.2 s) | 10 x 1 | grid + count | 12 |
 | 105 | `qqwing` | npm package | js | package types | 304 | 291 | 3,291 | 32% | 5! (5 p, 3.5 s) | 10 x 1 | count only | 45 |
@@ -2292,7 +2292,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 2.43 | 2.41 | 411,120 | 25% | 24 (18 p, 1.0 s) | 10 x 105 | grid + count | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 2.50 | 2.44 | 399,778 | 37% | 45! (45 p, 3.0 s) | 10 x 108 | grid + count | 203 |
 | 2 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 3.96 | 3.90 | 252,398 | 5.9% | 43 (38 p, 1.6 s) | 10 x 50 | grid + count | 48 |
 | 3 | `tdoku-sse41` | tdoku wasm | wasm | api | 5.08 | 3.53 | 196,780 | 33% | 27 (16 p, 1.0 s) | 10 x 88 | count only | 48 |
 | 4 | `engine-js` | ours | js | api | 17.9 | 17.3 | 55,811 | 7.0% | 47! (43 p, 2.8 s) | 10 x 17 | grid + count | 48 |
@@ -2301,94 +2301,94 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.60 | 6.51 | 151,562 | 3.4% | 36 (26 p, 1.2 s) | 10 x 5 | grid | 85 |
-| 2 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.72 | 6.53 | 148,701 | 42% | 43 (38 p, 1.9 s) | 10 x 5 | grid | 115 (round 3) |
-| 3 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.78 | 6.70 | 147,434 | 5.2% | 27 (19 p, 1.1 s) | 10 x 6 | grid | 105 (round 2) |
-| 4 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.78 | 6.72 | 147,414 | 23% | 31 (25 p, 1.3 s) | 10 x 5 | grid | 95 (round 1) |
-| 5 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 7.02 | 6.75 | 142,454 | 8.8% | 26 (20 p, 1.0 s) | 10 x 5 | grid | 135 (round 5) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.12 | 6.87 | 140,406 | 31% | 30 (25 p, 1.4 s) | 10 x 5 | grid | 95 (round 1) |
-| 7 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.18 | 7.02 | 139,281 | 6.4% | 36 (16 p, 1.0 s) | 10 x 6 | grid | 115 (round 3) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.21 | 7.00 | 138,731 | 33% | 29 (3 p, 0.1 s) | 10 x 4 | grid | 115 (round 3) |
-| 9 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.22 | 7.15 | 138,416 | 6.1% | 57! (1 p, 0.0 s) | 10 x 5 | grid | 105 (round 2) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.24 | 7.16 | 138,181 | 22% | 25 (20 p, 1.0 s) | 10 x 5 | grid | 105 (round 2) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.33 | 7.27 | 136,406 | 2.9% | 28 (4 p, 0.2 s) | 10 x 4 | grid | 85 |
-| 12 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.34 | 7.26 | 136,195 | 7.1% | 32 (1 p, 0.0 s) | 10 x 6 | grid | 95 (round 1) |
-| 13 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.38 | 7.31 | 135,554 | 5.5% | 28 (10 p, 0.4 s) | 10 x 4 | grid | 135 (round 5) |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.41 | 7.25 | 135,002 | 6.0% | 20 (5 p, 0.3 s) | 10 x 6 | grid | 135 (round 5) |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.46 | 7.16 | 133,973 | 86% | 23 (6 p, 0.4 s) | 10 x 6 | grid | 85 |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.47 | 7.24 | 133,863 | 6.6% | 54! (38 p, 2.2 s) | 10 x 5 | grid | 125 (round 4) |
-| 17 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.49 | 7.31 | 133,424 | 5.0% | 23 (1 p, 0.0 s) | 10 x 5 | grid | 115 (round 3) |
-| 18 | `rust-wasm-apex-simd` | ours | wasm | batch | 7.51 | 6.93 | 133,121 | 43% | 28 (4 p, 0.2 s) | 10 x 4 | grid | 125 (round 4) |
-| 19 | `rust-wasm-apex-simd` | ours | wasm | api | 7.52 | 7.38 | 132,910 | 9.4% | 46 (39 p, 1.8 s) | 10 x 4 | grid | 115 (round 3) |
-| 20 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.53 | 7.34 | 132,796 | 10% | 27 (1 p, 0.0 s) | 10 x 5 | grid | 95 (round 1) |
-| 21 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.59 | 7.51 | 131,697 | 4.2% | 31 (24 p, 1.3 s) | 10 x 5 | grid | 95 (round 1) |
-| 22 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.61 | 7.55 | 131,461 | 28% | 23 (1 p, 0.0 s) | 10 x 5 | grid | 115 (round 3) |
-| 23 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.61 | 7.44 | 131,437 | 12% | 23 (1 p, 0.0 s) | 10 x 5 | grid | 105 (round 2) |
-| 24 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.66 | 7.41 | 130,629 | 7.9% | 27 (4 p, 0.2 s) | 10 x 4 | grid | 85 |
-| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.66 | 7.60 | 130,617 | 8.2% | 22 (15 p, 0.9 s) | 10 x 5 | grid | 95 (round 1) |
-| 26 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.71 | 7.56 | 129,669 | 12% | 23 (1 p, 0.0 s) | 10 x 5 | grid | 125 (round 4) |
-| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.72 | 7.61 | 129,600 | 1.5% | 22 (1 p, 0.0 s) | 10 x 5 | grid | 125 (round 4) |
-| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.81 | 7.71 | 128,015 | 11% | 21 (8 p, 0.5 s) | 10 x 5 | grid | 135 (round 5) |
-| 29 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.82 | 7.73 | 127,873 | 16% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 105 (round 2) |
-| 30 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.83 | 7.77 | 127,747 | 4.6% | 22 (1 p, 0.0 s) | 10 x 5 | grid | 85 |
-| 31 | `tdoku-sse41` | tdoku wasm | wasm | api | 7.83 | 7.78 | 127,669 | 6.7% | 88! (88 p, 3.1 s) | 10 x 2 | grid | 105 (round 2) |
-| 32 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.85 | 7.68 | 127,413 | 39% | 24 (1 p, 0.0 s) | 10 x 5 | grid | 135 (round 5) |
-| 33 | `tdoku-avx2` | tdoku wasm | wasm | batch | 7.85 | 7.80 | 127,391 | 1.7% | 24 (8 p, 0.5 s) | 10 x 6 | grid | 4 |
-| 34 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.86 | 7.77 | 127,303 | 5.7% | 23 (1 p, 0.0 s) | 10 x 5 | grid | 85 |
-| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.86 | 7.60 | 127,303 | 54% | 22 (1 p, 0.0 s) | 10 x 5 | grid | 115 (round 3) |
-| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 7.90 | 7.76 | 126,621 | 2.8% | 22 (1 p, 0.0 s) | 10 x 5 | grid | 95 (round 1) |
-| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.91 | 7.74 | 126,358 | 5.7% | 19 (11 p, 0.7 s) | 10 x 5 | grid | 135 (round 5) |
-| 38 | `rust-wasm-apex-simd` | ours | wasm | api | 7.93 | 7.84 | 126,049 | 25% | 36 (28 p, 1.4 s) | 10 x 4 | grid | 95 (round 1) |
-| 39 | `rust-wasm-apex-simd` | ours | wasm | api | 7.95 | 7.85 | 125,805 | 24% | 36 (31 p, 1.5 s) | 10 x 4 | grid | 105 (round 2) |
-| 40 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 7.96 | 7.85 | 125,557 | 4.6% | 21 (15 p, 0.9 s) | 10 x 5 | grid | 85 |
-| 41 | `tdoku-sse41` | tdoku wasm | wasm | api | 7.97 | 7.86 | 125,514 | 6.4% | 21 (9 p, 0.6 s) | 10 x 5 | grid | 95 (round 1) |
-| 42 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 7.98 | 7.81 | 125,339 | 7.4% | 34 (29 p, 2.0 s) | 10 x 6 | grid | 105 (round 2) |
-| 43 | `tdoku-ssse3` | tdoku wasm | wasm | api | 7.98 | 7.86 | 125,303 | 12% | 19 (5 p, 0.4 s) | 10 x 6 | grid | 95 (round 1) |
-| 44 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.99 | 7.93 | 125,214 | 2.6% | 21 (9 p, 0.5 s) | 10 x 5 | grid | 125 (round 4) |
-| 45 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.03 | 8.01 | 124,554 | 3.2% | 22 (1 p, 0.0 s) | 10 x 5 | grid | 135 (round 5) |
-| 46 | `rust-wasm-apex-simd` | ours | wasm | api | 8.03 | 7.91 | 124,548 | 25% | 33 (24 p, 1.2 s) | 10 x 4 | grid | 135 (round 5) |
-| 47 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.03 | 7.76 | 124,522 | 13% | 25 (16 p, 0.8 s) | 10 x 4 | grid | 125 (round 4) |
-| 48 | `tdoku-sse42` | tdoku wasm | wasm | batch | 8.04 | 7.72 | 124,406 | 13% | 22 (16 p, 0.9 s) | 10 x 5 | grid | 4 |
-| 49 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.04 | 7.87 | 124,328 | 4.2% | 19 (7 p, 0.5 s) | 10 x 6 | grid | 115 (round 3) |
-| 50 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.05 | 7.82 | 124,195 | 15% | 26 (1 p, 0.0 s) | 10 x 5 | grid | 115 (round 3) |
-| 51 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.06 | 7.73 | 124,026 | 45% | 33 (22 p, 1.3 s) | 10 x 5 | grid | 105 (round 2) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.07 | 7.75 | 123,942 | 13% | 37 (32 p, 2.3 s) | 10 x 6 | grid | 115 (round 3) |
-| 53 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.15 | 8.05 | 122,765 | 14% | 23 (18 p, 1.3 s) | 10 x 6 | grid | 85 |
-| 54 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.18 | 8.00 | 122,270 | 33% | 28 (0 p, 0.0 s) | 10 x 6 | grid | 125 (round 4) |
-| 55 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.19 | 8.03 | 122,083 | 5.9% | 29 (18 p, 1.1 s) | 10 x 5 | grid | 95 (round 1) |
-| 56 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.20 | 8.07 | 122,002 | 6.1% | 47 (23 p, 1.5 s) | 10 x 5 | grid | 115 (round 3) |
-| 57 | `rust-wasm-apex-simd` | ours | wasm | api | 8.20 | 7.99 | 121,880 | 13% | 70 (65 p, 2.5 s) | 10 x 2 | grid | 125 (round 4) |
-| 58 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.22 | 7.56 | 121,718 | 84% | 23 (1 p, 0.0 s) | 10 x 5 | grid | 105 (round 2) |
-| 59 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.24 | 8.00 | 121,350 | 6.3% | 25 (3 p, 0.2 s) | 10 x 4 | grid | 95 (round 1) |
-| 60 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.27 | 8.03 | 120,908 | 5.4% | 20 (15 p, 1.1 s) | 10 x 6 | grid | 125 (round 4) |
-| 61 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.32 | 7.94 | 120,200 | 9.6% | 38 (31 p, 1.9 s) | 10 x 5 | grid | 105 (round 2) |
-| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.36 | 8.10 | 119,572 | 18% | 20 (12 p, 0.7 s) | 10 x 5 | grid | 105 (round 2) |
-| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.39 | 8.23 | 119,183 | 20% | 41 (31 p, 2.0 s) | 10 x 5 | grid | 135 (round 5) |
-| 64 | `tdoku-avx2` | tdoku wasm | wasm | api | 8.43 | 8.35 | 118,623 | 2.5% | 21 (0 p, 0.0 s) | 10 x 5 | grid | 4 |
-| 65 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.46 | 8.22 | 118,183 | 33% | 21 (16 p, 1.0 s) | 10 x 5 | grid | 135 (round 5) |
-| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.46 | 8.29 | 118,145 | 7.5% | 21 (16 p, 1.1 s) | 10 x 5 | grid | 125 (round 4) |
-| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.48 | 8.35 | 117,879 | 5.3% | 47! (47 p, 3.0 s) | 10 x 5 | grid | 135 (round 5) |
-| 68 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.49 | 8.03 | 117,828 | 31% | 27 (20 p, 1.5 s) | 10 x 6 | grid | 85 |
-| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.52 | 8.38 | 117,341 | 73% | 79 (74 p, 2.8 s) | 10 x 2 | grid | 115 (round 3) |
-| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.55 | 8.40 | 116,901 | 5.9% | 29 (21 p, 1.3 s) | 10 x 5 | grid | 85 |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.58 | 8.35 | 116,529 | 36% | 35 (29 p, 1.8 s) | 10 x 5 | grid | 85 |
-| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.65 | 8.37 | 115,591 | 34% | 48! (4 p, 0.3 s) | 10 x 5 | grid | 125 (round 4) |
-| 73 | `tdoku-sse42` | tdoku wasm | wasm | api | 8.73 | 8.16 | 114,520 | 33% | 59! (49 p, 2.5 s) | 10 x 4 | grid | 4 |
-| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.90 | 8.54 | 112,329 | 38% | 38 (33 p, 2.2 s) | 10 x 5 | grid | 135 (round 5) |
-| 75 | `rust-wasm-apex-simd` | ours | wasm | api | 9.29 | 7.95 | 107,641 | 32% | 87! (85 p, 3.0 s) | 10 x 2 | grid | 85 |
-| 76 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 9.72 | 6.74 | 102,908 | 31% | 21 (0 p, 0.0 s) | 10 x 5 | grid | 125 (round 4) |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 16.9 | 16.7 | 59,240 | 7.1% | 27 (21 p, 1.2 s) | 10 x 2 | grid | 95 (round 1) |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.5 | 17.3 | 57,283 | 41% | 26 (21 p, 1.1 s) | 10 x 2 | grid | 125 (round 4) |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.5 | 16.9 | 57,126 | 78% | 24 (1 p, 0.0 s) | 10 x 2 | grid | 115 (round 3) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.8 | 17.5 | 56,130 | 8.9% | 29 (13 p, 0.7 s) | 10 x 2 | grid | 85 |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 17.9 | 17.8 | 55,831 | 6.3% | 21 (4 p, 0.3 s) | 10 x 3 | grid | 115 (round 3) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.0 | 17.8 | 55,520 | 3.4% | 16 (0 p, 0.0 s) | 10 x 3 | grid | 125 (round 4) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.1 | 18.0 | 55,130 | 52% | 16 (2 p, 0.2 s) | 10 x 3 | grid | 85 |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 18.2 | 17.4 | 55,096 | 21% | 53! (49 p, 2.8 s) | 10 x 2 | grid | 135 (round 5) |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.3 | 18.1 | 54,501 | 100% | 74! (71 p, 3.0 s) | 10 x 1 | grid | 135 (round 5) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 18.5 | 17.5 | 54,189 | 53% | 35 (30 p, 1.8 s) | 10 x 2 | grid | 105 (round 2) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.8 | 18.2 | 53,182 | 11% | 36! (32 p, 2.7 s) | 10 x 3 | grid | 105 (round 2) |
-| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 20.0 | 19.1 | 50,068 | 13% | 40 (26 p, 1.3 s) | 10 x 1 | grid | 95 (round 1) |
+| 1 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.55 | 6.48 | 152,668 | 7.9% | 41 (36 p, 2.0 s) | 10 x 5 | grid | 177 (round 3) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.68 | 6.51 | 149,642 | 2.9% | 46 (40 p, 2.0 s) | 10 x 5 | grid | 177 (round 3) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.71 | 6.55 | 149,008 | 21% | 21 (3 p, 0.1 s) | 10 x 6 | grid | 167 (round 2) |
+| 4 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.75 | 6.74 | 148,080 | 1.0% | 21 (14 p, 0.8 s) | 10 x 6 | grid | 157 (round 1) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.78 | 6.71 | 147,562 | 11% | 22 (16 p, 1.0 s) | 10 x 5 | grid | 157 (round 1) |
+| 6 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.78 | 6.72 | 147,434 | 10% | 30 (25 p, 1.5 s) | 10 x 6 | grid | 187 (round 4) |
+| 7 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.82 | 6.76 | 146,676 | 27% | 34 (29 p, 1.5 s) | 10 x 5 | grid | 167 (round 2) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.82 | 6.69 | 146,537 | 26% | 30 (18 p, 0.7 s) | 10 x 4 | grid | 187 (round 4) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.86 | 6.64 | 145,858 | 31% | 25 (3 p, 0.1 s) | 10 x 5 | grid | 197 (round 5) |
+| 10 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 6.87 | 6.74 | 145,626 | 20% | 21 (8 p, 0.5 s) | 10 x 6 | grid | 197 (round 5) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | batch | 6.90 | 6.77 | 144,935 | 6.5% | 36 (3 p, 0.1 s) | 10 x 5 | grid | 147 |
+| 12 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.16 | 7.04 | 139,630 | 21% | 54! (51 p, 2.9 s) | 10 x 5 | grid | 147 |
+| 13 | `rust-wasm-apex-simd` | ours | wasm | api | 7.21 | 7.03 | 138,652 | 11% | 55! (48 p, 2.7 s) | 10 x 5 | grid | 177 (round 3) |
+| 14 | `rust-wasm-apex-simd` | ours | wasm | api | 7.24 | 7.00 | 138,077 | 12% | 56! (51 p, 2.8 s) | 10 x 5 | grid | 167 (round 2) |
+| 15 | `rust-wasm-apex-simd` | ours | wasm | api | 7.26 | 7.17 | 137,817 | 115% | 84 (79 p, 2.7 s) | 10 x 2 | grid | 147 |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 7.26 | 6.76 | 137,714 | 22% | 31 (12 p, 0.6 s) | 10 x 5 | grid | 147 |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.27 | 7.22 | 137,533 | 5.8% | 56! (11 p, 0.6 s) | 10 x 5 | grid | 157 (round 1) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.40 | 7.25 | 135,123 | 6.5% | 54! (50 p, 2.8 s) | 10 x 5 | grid | 177 (round 3) |
+| 19 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.51 | 7.48 | 133,109 | 36% | 23 (1 p, 0.0 s) | 10 x 5 | grid | 157 (round 1) |
+| 20 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.71 | 7.54 | 129,761 | 14% | 26 (21 p, 1.2 s) | 10 x 5 | grid | 147 |
+| 21 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.72 | 7.60 | 129,554 | 59% | 23 (17 p, 1.0 s) | 10 x 5 | grid | 197 (round 5) |
+| 22 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.74 | 7.72 | 129,189 | 1.2% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 147 |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.75 | 7.21 | 129,094 | 35% | 26 (21 p, 1.4 s) | 10 x 6 | grid | 167 (round 2) |
+| 24 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.75 | 7.58 | 129,075 | 8.9% | 25 (20 p, 1.1 s) | 10 x 5 | grid | 147 |
+| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.76 | 7.19 | 128,916 | 35% | 52! (45 p, 2.7 s) | 10 x 5 | grid | 187 (round 4) |
+| 26 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.78 | 7.69 | 128,554 | 51% | 22 (15 p, 0.9 s) | 10 x 5 | grid | 197 (round 5) |
+| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.80 | 7.75 | 128,127 | 5.4% | 23 (18 p, 1.0 s) | 10 x 5 | grid | 187 (round 4) |
+| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.81 | 7.73 | 128,037 | 16% | 24 (24 p, 1.5 s) | 10 x 5 | grid | 167 (round 2) |
+| 29 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.83 | 7.72 | 127,769 | 7.0% | 28 (23 p, 1.5 s) | 10 x 5 | grid | 167 (round 2) |
+| 30 | `tdoku-sse41` | tdoku wasm | wasm | batch | 7.83 | 7.68 | 127,724 | 60% | 32 (27 p, 1.6 s) | 10 x 5 | grid | 187 (round 4) |
+| 31 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 7.83 | 7.74 | 127,724 | 5.1% | 23 (13 p, 0.8 s) | 10 x 5 | grid | 157 (round 1) |
+| 32 | `tdoku-avx2` | tdoku wasm | wasm | batch | 7.85 | 7.80 | 127,391 | 1.7% | 24 (8 p, 0.5 s) | 10 x 6 | grid | 4 |
+| 33 | `rust-wasm-apex-simd` | ours | wasm | api | 7.88 | 7.22 | 126,950 | 20% | 55! (31 p, 1.8 s) | 10 x 5 | grid | 197 (round 5) |
+| 34 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 7.90 | 7.30 | 126,642 | 31% | 54! (54 p, 3.1 s) | 10 x 5 | grid | 197 (round 5) |
+| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 7.95 | 7.76 | 125,859 | 12% | 22 (1 p, 0.0 s) | 10 x 5 | grid | 197 (round 5) |
+| 36 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 7.97 | 7.72 | 125,471 | 4.2% | 23 (13 p, 0.8 s) | 10 x 5 | grid | 157 (round 1) |
+| 37 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 7.97 | 7.95 | 125,450 | 1.6% | 26 (20 p, 1.2 s) | 10 x 5 | grid | 187 (round 4) |
+| 38 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.00 | 7.93 | 125,064 | 9.4% | 20 (15 p, 1.0 s) | 10 x 5 | grid | 197 (round 5) |
+| 39 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.00 | 7.82 | 125,043 | 36% | 22 (1 p, 0.0 s) | 10 x 5 | grid | 147 |
+| 40 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.01 | 7.92 | 124,915 | 6.9% | 21 (1 p, 0.0 s) | 10 x 5 | grid | 157 (round 1) |
+| 41 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.02 | 7.94 | 124,716 | 7.7% | 18 (1 p, 0.0 s) | 10 x 6 | grid | 177 (round 3) |
+| 42 | `tdoku-sse42` | tdoku wasm | wasm | batch | 8.04 | 7.72 | 124,406 | 13% | 22 (16 p, 0.9 s) | 10 x 5 | grid | 4 |
+| 43 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.07 | 7.95 | 123,963 | 7.5% | 24 (19 p, 1.1 s) | 10 x 5 | grid | 177 (round 3) |
+| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 8.14 | 7.74 | 122,903 | 18% | 19 (1 p, 0.0 s) | 10 x 6 | grid | 177 (round 3) |
+| 45 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 8.17 | 7.96 | 122,338 | 8.0% | 18 (12 p, 0.8 s) | 10 x 6 | grid | 187 (round 4) |
+| 46 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.19 | 8.03 | 122,168 | 2.7% | 20 (0 p, 0.0 s) | 10 x 6 | grid | 177 (round 3) |
+| 47 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.19 | 8.13 | 122,063 | 16% | 35 (30 p, 1.9 s) | 10 x 5 | grid | 157 (round 1) |
+| 48 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.19 | 8.07 | 122,049 | 9.3% | 22 (11 p, 0.8 s) | 10 x 6 | grid | 187 (round 4) |
+| 49 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 8.29 | 7.94 | 120,675 | 59% | 21 (6 p, 0.3 s) | 10 x 5 | grid | 167 (round 2) |
+| 50 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.34 | 7.76 | 119,925 | 44% | 50! (43 p, 2.6 s) | 10 x 5 | grid | 147 |
+| 51 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.34 | 8.15 | 119,905 | 12% | 41 (36 p, 2.3 s) | 10 x 5 | grid | 147 |
+| 52 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.42 | 8.24 | 118,800 | 18% | 29 (18 p, 1.4 s) | 10 x 6 | grid | 197 (round 5) |
+| 53 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.42 | 8.18 | 118,758 | 13% | 50 (21 p, 1.3 s) | 10 x 5 | grid | 187 (round 4) |
+| 54 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.43 | 8.23 | 118,681 | 6.4% | 28 (22 p, 1.3 s) | 10 x 5 | grid | 147 |
+| 55 | `tdoku-avx2` | tdoku wasm | wasm | api | 8.43 | 8.35 | 118,623 | 2.5% | 21 (0 p, 0.0 s) | 10 x 5 | grid | 4 |
+| 56 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.43 | 8.30 | 118,623 | 76% | 62 (57 p, 2.9 s) | 10 x 2 | grid | 167 (round 2) |
+| 57 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.47 | 8.43 | 118,074 | 5.9% | 35 (28 p, 1.4 s) | 10 x 4 | grid | 187 (round 4) |
+| 58 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.51 | 8.28 | 117,576 | 5.7% | 32 (18 p, 1.1 s) | 10 x 5 | grid | 157 (round 1) |
+| 59 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.51 | 8.38 | 117,553 | 6.9% | 46 (34 p, 2.0 s) | 10 x 4 | grid | 167 (round 2) |
+| 60 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.51 | 8.36 | 117,463 | 5.4% | 32 (18 p, 1.2 s) | 10 x 5 | grid | 197 (round 5) |
+| 61 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.52 | 8.19 | 117,435 | 11% | 24 (19 p, 1.1 s) | 10 x 4 | grid | 147 |
+| 62 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.57 | 8.19 | 116,733 | 36% | 30 (30 p, 1.6 s) | 10 x 4 | grid | 177 (round 3) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | api | 8.63 | 8.29 | 115,884 | 19% | 18 (13 p, 0.9 s) | 10 x 5 | grid | 197 (round 5) |
+| 64 | `tdoku-sse41` | tdoku wasm | wasm | batch | 8.72 | 7.84 | 114,722 | 54% | 39 (33 p, 2.5 s) | 10 x 6 | grid | 167 (round 2) |
+| 65 | `tdoku-sse42` | tdoku wasm | wasm | api | 8.73 | 8.16 | 114,520 | 33% | 59! (49 p, 2.5 s) | 10 x 4 | grid | 4 |
+| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.74 | 8.40 | 114,408 | 20% | 25 (1 p, 0.0 s) | 10 x 4 | grid | 187 (round 4) |
+| 67 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.84 | 8.47 | 113,110 | 90% | 20 (7 p, 0.4 s) | 10 x 5 | grid | 177 (round 3) |
+| 68 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.85 | 8.38 | 112,988 | 22% | 40! (36 p, 2.8 s) | 10 x 5 | grid | 167 (round 2) |
+| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.86 | 8.52 | 112,918 | 13% | 43! (39 p, 2.8 s) | 10 x 5 | grid | 167 (round 2) |
+| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 8.89 | 8.45 | 112,485 | 8.5% | 47! (42 p, 2.7 s) | 10 x 5 | grid | 157 (round 1) |
+| 71 | `tdoku-ssse3` | tdoku wasm | wasm | api | 8.89 | 8.23 | 112,447 | 50% | 28 (17 p, 1.3 s) | 10 x 6 | grid | 157 (round 1) |
+| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 8.91 | 8.47 | 112,192 | 45% | 44! (41 p, 2.8 s) | 10 x 5 | grid | 197 (round 5) |
+| 73 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 9.14 | 8.48 | 109,451 | 71% | 68 (59 p, 2.5 s) | 10 x 2 | grid | 177 (round 3) |
+| 74 | `rust-wasm-apex-simd` | ours | wasm | api | 9.66 | 7.29 | 103,570 | 46% | 66! (46 p, 2.6 s) | 10 x 2 | grid | 187 (round 4) |
+| 75 | `rust-wasm-apex-simd` | ours | wasm | api | 10.3 | 7.24 | 96,892 | 38% | 55! (0 p, 0.0 s) | 10 x 5 | grid | 157 (round 1) |
+| 76 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 10.5 | 7.77 | 95,058 | 27% | 24 (1 p, 0.0 s) | 10 x 6 | grid | 177 (round 3) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.3 | 16.6 | 57,951 | 17% | 33 (27 p, 1.4 s) | 10 x 2 | grid | 157 (round 1) |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.5 | 17.4 | 57,115 | 4.5% | 26 (5 p, 0.3 s) | 10 x 2 | grid | 197 (round 5) |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.5 | 17.5 | 57,004 | 20% | 27 (22 p, 1.2 s) | 10 x 2 | grid | 187 (round 4) |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.6 | 17.5 | 56,816 | 85% | 35 (30 p, 1.8 s) | 10 x 2 | grid | 167 (round 2) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.7 | 17.5 | 56,498 | 76% | 24 (1 p, 0.0 s) | 10 x 2 | grid | 177 (round 3) |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 17.7 | 17.3 | 56,411 | 41% | 24 (14 p, 0.7 s) | 10 x 2 | grid | 147 |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.0 | 17.8 | 55,506 | 3.5% | 16 (0 p, 0.0 s) | 10 x 3 | grid | 177 (round 3) |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.4 | 18.1 | 54,380 | 106% | 64 (59 p, 2.9 s) | 10 x 1 | grid | 197 (round 5) |
+| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.4 | 18.2 | 54,373 | 35% | 35! (35 p, 3.1 s) | 10 x 3 | grid | 167 (round 2) |
+| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.4 | 18.1 | 54,293 | 43% | 21 (9 p, 0.7 s) | 10 x 3 | grid | 187 (round 4) |
+| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.8 | 18.2 | 53,182 | 32% | 21 (15 p, 1.2 s) | 10 x 3 | grid | 147 |
+| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 18.9 | 18.3 | 53,022 | 45% | 59 (49 p, 2.6 s) | 10 x 1 | grid | 157 (round 1) |
 | 89 | `tdoku-sse2` | tdoku wasm | wasm | batch | 21.7 | 19.3 | 46,091 | 26% | 49! (47 p, 2.9 s) | 10 x 2 | grid | 3 |
 | 90 | `tdoku-sse2` | tdoku wasm | wasm | api | 29.1 | 27.2 | 34,370 | 14% | 37 (28 p, 1.8 s) | 10 x 2 | grid | 3 |
 | 91 | `engine-js` | ours | js | api | 78.0 | 60.3 | 12,813 | 34% | 20 (0 p, 0.1 s) | 10 x 1 | grid | 142 |
@@ -2406,7 +2406,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 9.84 | 9.65 | 101,587 | 75% | 43 (38 p, 1.9 s) | 10 x 24 | grid | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 9.31 | 9.05 | 107,362 | 70% | 45 (40 p, 2.3 s) | 10 x 28 | grid | 203 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 13.5 | 10.6 | 74,105 | 78% | 22 (0 p, 0.0 s) | 10 x 27 | grid | 48 |
 | 3 | `engine-js` | ours | js | api | 86.5 | 85.6 | 11,566 | 1.7% | 22 (0 p, 0.0 s) | 10 x 4 | grid | 48 |
 | 4 | `lisudoku-solver` | npm package | wasm | package types | 4070 | 3914 | 246 | 33% | 2 (1 p, 1.3 s) | 6 x 1 reduced | grid | 45 |
@@ -2420,108 +2420,108 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 9.57 | 9.55 | 104,531 | 1.7% | 26 (21 p, 1.2 s) | 10 x 4 | grid + count | 86 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 9.97 | 9.76 | 100,297 | 4.5% | 28 (4 p, 0.2 s) | 10 x 3 | grid + count | 86 |
-| 3 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.0 | 9.83 | 99,918 | 11% | 18 (2 p, 0.1 s) | 10 x 5 | grid + count | 116 (round 3) |
-| 4 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 9.88 | 99,434 | 2.7% | 27 (15 p, 0.7 s) | 10 x 3 | grid + count | 96 (round 1) |
-| 5 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 10.1 | 99,188 | 27% | 26 (20 p, 1.2 s) | 10 x 4 | grid + count | 126 (round 4) |
-| 6 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 9.95 | 99,070 | 2.1% | 21 (1 p, 0.0 s) | 10 x 4 | grid + count | 136 (round 5) |
-| 7 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.2 | 9.96 | 98,355 | 5.1% | 26 (21 p, 1.3 s) | 10 x 4 | grid + count | 106 (round 2) |
-| 8 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.3 | 10.0 | 97,553 | 19% | 27 (22 p, 1.4 s) | 10 x 4 | grid + count | 86 |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 10.2 | 97,256 | 1.3% | 27 (4 p, 0.2 s) | 10 x 3 | grid + count | 116 (round 3) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 9.99 | 97,213 | 62% | 35 (28 p, 1.3 s) | 10 x 3 | grid + count | 96 (round 1) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 10.2 | 97,127 | 18% | 26 (14 p, 0.7 s) | 10 x 3 | grid + count | 136 (round 5) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 10.2 | 96,636 | 1.8% | 25 (10 p, 0.6 s) | 10 x 3 | grid + count | 126 (round 4) |
-| 13 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.4 | 10.2 | 96,066 | 45% | 32 (27 p, 1.3 s) | 10 x 3 | grid + count | 106 (round 2) |
-| 14 | `rust-wasm-apex-simd` | ours | wasm | api | 10.6 | 10.4 | 94,761 | 79% | 113 (108 p, 2.5 s) | 10 x 1 | grid + count | 86 |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.7 | 10.5 | 93,880 | 5.1% | 24 (12 p, 0.8 s) | 10 x 4 | grid + count | 106 (round 2) |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.7 | 10.5 | 93,820 | 14% | 31 (25 p, 1.6 s) | 10 x 4 | grid + count | 116 (round 3) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.8 | 10.4 | 92,487 | 46% | 26 (12 p, 0.8 s) | 10 x 4 | grid + count | 136 (round 5) |
-| 18 | `rust-wasm-apex-simd` | ours | wasm | api | 10.9 | 10.8 | 91,639 | 35% | 26 (21 p, 1.1 s) | 10 x 3 | grid + count | 116 (round 3) |
-| 19 | `rust-wasm-apex-simd` | ours | wasm | api | 10.9 | 10.8 | 91,348 | 21% | 34 (4 p, 0.3 s) | 10 x 4 | grid + count | 96 (round 1) |
-| 20 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.0 | 10.9 | 90,558 | 5.0% | 19 (7 p, 0.5 s) | 10 x 4 | count only | 116 (round 3) |
-| 21 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.1 | 11.0 | 90,057 | 5.5% | 29 (24 p, 1.6 s) | 10 x 4 | count only | 86 |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 11.1 | 10.8 | 89,891 | 25% | 24 (15 p, 1.0 s) | 10 x 4 | grid + count | 96 (round 1) |
-| 23 | `rust-wasm-apex-simd` | ours | wasm | api | 11.1 | 10.9 | 89,877 | 6.1% | 38 (33 p, 1.7 s) | 10 x 3 | grid + count | 106 (round 2) |
-| 24 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.2 | 10.9 | 89,220 | 5.2% | 20 (1 p, 0.0 s) | 10 x 4 | grid + count | 86 |
-| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.3 | 10.9 | 88,842 | 18% | 19 (2 p, 0.1 s) | 10 x 4 | count only | 86 |
-| 26 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.3 | 11.0 | 88,654 | 21% | 19 (0 p, 0.0 s) | 10 x 4 | count only | 86 |
-| 27 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.3 | 11.1 | 88,466 | 4.1% | 19 (1 p, 0.0 s) | 10 x 4 | grid + count | 116 (round 3) |
-| 28 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.4 | 11.0 | 87,896 | 4.7% | 19 (0 p, 0.0 s) | 10 x 4 | count only | 86 |
-| 29 | `rust-wasm-apex-simd` | ours | wasm | api | 11.4 | 11.1 | 87,725 | 22% | 81 (75 p, 2.3 s) | 10 x 1 | grid + count | 126 (round 4) |
-| 30 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.4 | 10.9 | 87,450 | 12% | 18 (9 p, 0.6 s) | 10 x 4 | count only | 96 (round 1) |
-| 31 | `tdoku-sse42` | tdoku wasm | wasm | batch | 11.4 | 11.1 | 87,411 | 3.5% | 23 (16 p, 0.8 s) | 10 x 3 | count only | 4 |
-| 32 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.5 | 11.4 | 87,293 | 14% | 19 (9 p, 0.6 s) | 10 x 4 | count only | 96 (round 1) |
-| 33 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.5 | 11.4 | 87,151 | 2.5% | 19 (1 p, 0.0 s) | 10 x 4 | count only | 136 (round 5) |
-| 34 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.5 | 11.3 | 86,944 | 3.5% | 25 (20 p, 1.4 s) | 10 x 4 | count only | 116 (round 3) |
-| 35 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.5 | 11.4 | 86,828 | 60% | 19 (12 p, 0.9 s) | 10 x 4 | count only | 126 (round 4) |
-| 36 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.2 | 86,802 | 16% | 23 (18 p, 1.3 s) | 10 x 4 | grid + count | 96 (round 1) |
-| 37 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.5 | 11.3 | 86,738 | 2.3% | 19 (1 p, 0.0 s) | 10 x 4 | count only | 116 (round 3) |
-| 38 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.5 | 11.3 | 86,618 | 61% | 24 (10 p, 0.5 s) | 10 x 3 | count only | 136 (round 5) |
-| 39 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.5 | 86,601 | 30% | 56! (53 p, 2.9 s) | 10 x 3 | grid + count | 106 (round 2) |
-| 40 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.5 | 86,584 | 4.6% | 19 (1 p, 0.0 s) | 10 x 4 | grid + count | 136 (round 5) |
-| 41 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 11.6 | 10.8 | 86,546 | 63% | 24 (11 p, 0.7 s) | 10 x 4 | grid + count | 126 (round 4) |
-| 42 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.6 | 11.5 | 86,533 | 1.1% | 19 (1 p, 0.0 s) | 10 x 4 | grid + count | 126 (round 4) |
-| 43 | `rust-wasm-apex-simd` | ours | wasm | api | 11.6 | 10.8 | 86,499 | 40% | 35 (5 p, 0.3 s) | 10 x 3 | grid + count | 136 (round 5) |
-| 44 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.6 | 11.4 | 86,113 | 24% | 20 (0 p, 0.0 s) | 10 x 4 | count only | 96 (round 1) |
-| 45 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.6 | 86,063 | 6.0% | 19 (5 p, 0.3 s) | 10 x 4 | count only | 126 (round 4) |
-| 46 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.6 | 11.6 | 85,911 | 10% | 22 (16 p, 1.1 s) | 10 x 4 | count only | 126 (round 4) |
-| 47 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.6 | 85,899 | 5.8% | 24 (2 p, 0.1 s) | 10 x 4 | count only | 96 (round 1) |
-| 48 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.6 | 11.5 | 85,873 | 76% | 25 (17 p, 1.3 s) | 10 x 4 | count only | 106 (round 2) |
-| 49 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 11.7 | 11.5 | 85,773 | 11% | 24 (0 p, 0.0 s) | 10 x 4 | grid + count | 86 |
-| 50 | `tdoku-avx2` | tdoku wasm | wasm | batch | 11.7 | 11.6 | 85,390 | 8.0% | 29 (24 p, 1.4 s) | 10 x 3 | count only | 4 |
-| 51 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.7 | 11.6 | 85,113 | 6.8% | 24 (0 p, 0.0 s) | 10 x 4 | count only | 116 (round 3) |
-| 52 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.8 | 11.5 | 84,993 | 24% | 24 (4 p, 0.2 s) | 10 x 3 | count only | 106 (round 2) |
-| 53 | `tdoku-sse42` | tdoku wasm | wasm | api | 11.8 | 11.6 | 84,915 | 16% | 39 (34 p, 2.5 s) | 10 x 4 | count only | 4 |
-| 54 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 11.8 | 11.4 | 84,854 | 15% | 23 (18 p, 1.2 s) | 10 x 4 | grid + count | 96 (round 1) |
-| 55 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.8 | 11.6 | 84,743 | 16% | 24 (19 p, 1.4 s) | 10 x 4 | count only | 126 (round 4) |
-| 56 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.8 | 11.2 | 84,609 | 8.3% | 20 (1 p, 0.0 s) | 10 x 4 | count only | 106 (round 2) |
-| 57 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.8 | 11.6 | 84,584 | 58% | 90 (80 p, 2.3 s) | 10 x 1 | count only | 106 (round 2) |
-| 58 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.9 | 11.6 | 83,954 | 34% | 22 (7 p, 0.5 s) | 10 x 4 | count only | 136 (round 5) |
-| 59 | `tdoku-ssse3` | tdoku wasm | wasm | api | 12.1 | 11.6 | 82,909 | 17% | 24 (6 p, 0.4 s) | 10 x 4 | count only | 136 (round 5) |
-| 60 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.1 | 11.9 | 82,547 | 14% | 30 (21 p, 1.5 s) | 10 x 4 | grid + count | 116 (round 3) |
-| 61 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.1 | 12.1 | 82,466 | 12% | 18 (0 p, 0.0 s) | 10 x 4 | grid + count | 126 (round 4) |
-| 62 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.3 | 12.1 | 81,051 | 46% | 39! (35 p, 2.8 s) | 10 x 4 | grid + count | 136 (round 5) |
-| 63 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.3 | 12.0 | 81,018 | 9.6% | 39 (29 p, 2.2 s) | 10 x 4 | grid + count | 106 (round 2) |
-| 64 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 12.7 | 12.6 | 78,891 | 7.3% | 22 (11 p, 0.6 s) | 10 x 3 | grid + count | 86 |
-| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 12.9 | 12.7 | 77,554 | 4.1% | 21 (12 p, 0.7 s) | 10 x 3 | grid + count | 106 (round 2) |
-| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 13.1 | 13.0 | 76,153 | 7.2% | 18 (0 p, 0.0 s) | 10 x 4 | grid + count | 86 |
-| 67 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.1 | 12.9 | 76,078 | 6.0% | 22 (1 p, 0.0 s) | 10 x 3 | grid + count | 106 (round 2) |
-| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.2 | 13.0 | 75,671 | 12% | 47 (42 p, 2.5 s) | 10 x 3 | grid + count | 116 (round 3) |
-| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.2 | 12.8 | 75,490 | 3.5% | 21 (16 p, 0.9 s) | 10 x 3 | grid + count | 136 (round 5) |
-| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.3 | 12.7 | 75,205 | 31% | 22 (1 p, 0.0 s) | 10 x 3 | grid + count | 86 |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.3 | 13.3 | 75,064 | 9.7% | 21 (14 p, 0.8 s) | 10 x 3 | grid + count | 96 (round 1) |
-| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.3 | 13.3 | 75,013 | 37% | 36 (31 p, 1.9 s) | 10 x 3 | grid + count | 126 (round 4) |
-| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.4 | 13.1 | 74,898 | 5.8% | 22 (1 p, 0.0 s) | 10 x 3 | grid + count | 116 (round 3) |
-| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.4 | 13.3 | 74,898 | 3.0% | 20 (15 p, 0.9 s) | 10 x 3 | grid + count | 96 (round 1) |
-| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.4 | 13.2 | 74,567 | 39% | 25 (18 p, 1.1 s) | 10 x 3 | grid + count | 126 (round 4) |
-| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.4 | 13.3 | 74,441 | 5.0% | 29 (24 p, 1.4 s) | 10 x 3 | grid + count | 136 (round 5) |
-| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 13.5 | 13.2 | 74,224 | 32% | 38! (35 p, 2.8 s) | 10 x 4 | grid + count | 86 |
-| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 13.7 | 13.7 | 72,813 | 5.8% | 21 (10 p, 0.6 s) | 10 x 3 | grid + count | 106 (round 2) |
-| 79 | `tdoku-avx2` | tdoku wasm | wasm | api | 13.7 | 11.8 | 72,768 | 17% | 41! (21 p, 1.6 s) | 10 x 4 | count only | 4 |
-| 80 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 13.9 | 13.8 | 72,191 | 3.9% | 25 (0 p, 0.0 s) | 10 x 3 | grid + count | 136 (round 5) |
-| 81 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 13.9 | 13.8 | 72,144 | 5.0% | 33 (24 p, 1.5 s) | 10 x 3 | grid + count | 136 (round 5) |
-| 82 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 13.9 | 13.7 | 72,108 | 15% | 27 (16 p, 1.1 s) | 10 x 3 | grid + count | 96 (round 1) |
-| 83 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.2 | 14.1 | 70,580 | 7.7% | 29 (24 p, 1.6 s) | 10 x 3 | grid + count | 96 (round 1) |
-| 84 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.2 | 13.2 | 70,557 | 86% | 21 (10 p, 0.7 s) | 10 x 3 | grid + count | 116 (round 3) |
-| 85 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.3 | 13.7 | 69,951 | 10.0% | 43 (35 p, 2.4 s) | 10 x 3 | grid + count | 126 (round 4) |
-| 86 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.6 | 13.8 | 68,394 | 27% | 106 (99 p, 2.7 s) | 10 x 1 | grid + count | 116 (round 3) |
-| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 14.6 | 13.9 | 68,320 | 44% | 45 (39 p, 2.6 s) | 10 x 3 | grid + count | 126 (round 4) |
-| 88 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.7 | 13.6 | 67,939 | 11% | 21 (13 p, 0.8 s) | 10 x 3 | grid + count | 106 (round 2) |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 24.9 | 24.8 | 40,093 | 2.5% | 17 (1 p, 0.0 s) | 10 x 2 | grid + count | 86 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 25.7 | 25.6 | 38,859 | 5.4% | 17 (0 p, 0.0 s) | 10 x 2 | grid + count | 86 |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.0 | 24.9 | 38,472 | 9.3% | 21 (9 p, 0.7 s) | 10 x 2 | grid + count | 96 (round 1) |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.2 | 26.0 | 38,131 | 1.2% | 28 (22 p, 1.8 s) | 10 x 2 | grid + count | 116 (round 3) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.5 | 26.3 | 37,680 | 2.8% | 16 (1 p, 0.0 s) | 10 x 2 | grid + count | 106 (round 2) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.6 | 26.2 | 37,617 | 38% | 20 (12 p, 1.0 s) | 10 x 2 | grid + count | 126 (round 4) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.7 | 26.1 | 37,430 | 36% | 19 (12 p, 1.0 s) | 10 x 2 | grid + count | 136 (round 5) |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 27.2 | 27.0 | 36,717 | 5.2% | 18 (13 p, 1.1 s) | 10 x 2 | grid + count | 116 (round 3) |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 28.0 | 26.6 | 35,662 | 8.3% | 27 (17 p, 1.4 s) | 10 x 2 | grid + count | 106 (round 2) |
-| 98 | `tdoku-sse2` | tdoku wasm | wasm | batch | 28.2 | 28.1 | 35,425 | 8.9% | 33 (27 p, 2.5 s) | 10 x 2 | count only | 3 |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 29.1 | 27.6 | 34,349 | 81% | 16 (0 p, 0.1 s) | 10 x 2 | grid + count | 126 (round 4) |
+| 1 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 10.1 | 98,803 | 20% | 25 (1 p, 0.0 s) | 10 x 4 | grid + count | 178 (round 3) |
+| 2 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.1 | 10.1 | 98,637 | 5.3% | 21 (1 p, 0.0 s) | 10 x 4 | grid + count | 158 (round 1) |
+| 3 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.2 | 10.1 | 98,487 | 11% | 35 (30 p, 2.0 s) | 10 x 4 | grid + count | 188 (round 4) |
+| 4 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.2 | 10.1 | 98,092 | 16% | 21 (12 p, 0.7 s) | 10 x 4 | grid + count | 148 |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 9.81 | 97,375 | 7.7% | 31 (19 p, 1.2 s) | 10 x 4 | grid + count | 178 (round 3) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 10.3 | 97,084 | 0.7% | 21 (3 p, 0.2 s) | 10 x 4 | grid + count | 158 (round 1) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.3 | 10.3 | 96,892 | 1.2% | 33 (28 p, 1.3 s) | 10 x 3 | grid + count | 198 (round 5) |
+| 8 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.3 | 10.1 | 96,678 | 18% | 33 (28 p, 1.5 s) | 10 x 3 | grid + count | 168 (round 2) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.4 | 10.2 | 95,830 | 28% | 21 (6 p, 0.4 s) | 10 x 4 | grid + count | 148 |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 10.5 | 10.3 | 94,822 | 29% | 20 (14 p, 0.9 s) | 10 x 4 | grid + count | 188 (round 4) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 10.7 | 10.5 | 93,312 | 6.2% | 24 (11 p, 0.7 s) | 10 x 4 | grid + count | 178 (round 3) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 10.7 | 10.5 | 93,134 | 18% | 99 (94 p, 2.3 s) | 10 x 1 | grid + count | 148 |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 10.7 | 10.1 | 93,060 | 12% | 34 (26 p, 1.6 s) | 10 x 4 | grid + count | 198 (round 5) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.9 | 10.6 | 91,648 | 94% | 47! (42 p, 2.7 s) | 10 x 4 | grid + count | 148 |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.9 | 10.6 | 91,548 | 19% | 46 (11 p, 0.7 s) | 10 x 4 | grid + count | 158 (round 1) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 10.9 | 10.8 | 91,520 | 7.2% | 42! (42 p, 3.0 s) | 10 x 4 | grid + count | 188 (round 4) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 11.0 | 10.5 | 90,544 | 58% | 33 (25 p, 1.6 s) | 10 x 4 | grid + count | 178 (round 3) |
+| 18 | `rust-wasm-apex-simd` | ours | wasm | api | 11.2 | 10.9 | 89,534 | 32% | 17 (17 p, 1.3 s) | 10 x 4 | grid + count | 198 (round 5) |
+| 19 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.2 | 11.1 | 89,288 | 43% | 19 (1 p, 0.0 s) | 10 x 4 | count only | 158 (round 1) |
+| 20 | `rust-wasm-apex-simd` | ours | wasm | api | 11.2 | 10.8 | 89,275 | 22% | 19 (14 p, 1.0 s) | 10 x 4 | grid + count | 158 (round 1) |
+| 21 | `rust-wasm-apex-simd` | ours | wasm | api | 11.3 | 10.9 | 88,395 | 23% | 35 (4 p, 0.2 s) | 10 x 3 | grid + count | 168 (round 2) |
+| 22 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.4 | 11.2 | 87,672 | 7.1% | 19 (2 p, 0.1 s) | 10 x 4 | count only | 158 (round 1) |
+| 23 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.4 | 11.1 | 87,659 | 4.0% | 19 (14 p, 0.9 s) | 10 x 4 | count only | 158 (round 1) |
+| 24 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.4 | 11.3 | 87,593 | 20% | 19 (10 p, 0.7 s) | 10 x 4 | count only | 178 (round 3) |
+| 25 | `tdoku-sse42` | tdoku wasm | wasm | batch | 11.4 | 11.1 | 87,411 | 3.5% | 23 (16 p, 0.8 s) | 10 x 3 | count only | 4 |
+| 26 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.5 | 11.2 | 87,189 | 52% | 19 (5 p, 0.3 s) | 10 x 4 | count only | 158 (round 1) |
+| 27 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.1 | 87,176 | 50% | 18 (12 p, 0.8 s) | 10 x 4 | grid + count | 158 (round 1) |
+| 28 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.5 | 11.5 | 87,099 | 2.5% | 22 (15 p, 0.9 s) | 10 x 3 | count only | 168 (round 2) |
+| 29 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.5 | 11.3 | 86,879 | 3.6% | 19 (1 p, 0.0 s) | 10 x 4 | count only | 178 (round 3) |
+| 30 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.4 | 86,879 | 1.1% | 18 (12 p, 0.8 s) | 10 x 4 | grid + count | 188 (round 4) |
+| 31 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.5 | 11.5 | 86,815 | 2.0% | 19 (1 p, 0.0 s) | 10 x 4 | grid + count | 178 (round 3) |
+| 32 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.5 | 11.5 | 86,648 | 62% | 32 (21 p, 1.5 s) | 10 x 4 | count only | 188 (round 4) |
+| 33 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 11.6 | 10.6 | 86,291 | 16% | 20 (8 p, 0.6 s) | 10 x 4 | grid + count | 198 (round 5) |
+| 34 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.6 | 11.6 | 86,278 | 39% | 23 (18 p, 1.3 s) | 10 x 4 | count only | 178 (round 3) |
+| 35 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 11.6 | 11.3 | 86,138 | 3.5% | 23 (16 p, 1.2 s) | 10 x 4 | count only | 168 (round 2) |
+| 36 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 11.6 | 10.6 | 86,109 | 33% | 40 (25 p, 1.5 s) | 10 x 3 | grid + count | 168 (round 2) |
+| 37 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 11.7 | 11.6 | 85,585 | 5.4% | 18 (12 p, 0.8 s) | 10 x 4 | grid + count | 148 |
+| 38 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.7 | 11.6 | 85,498 | 3.3% | 19 (0 p, 0.0 s) | 10 x 4 | count only | 198 (round 5) |
+| 39 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.7 | 11.5 | 85,485 | 38% | 19 (1 p, 0.0 s) | 10 x 4 | count only | 148 |
+| 40 | `tdoku-avx2` | tdoku wasm | wasm | batch | 11.7 | 11.6 | 85,390 | 8.0% | 29 (24 p, 1.4 s) | 10 x 3 | count only | 4 |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | batch | 11.7 | 11.5 | 85,174 | 34% | 22 (17 p, 1.2 s) | 10 x 4 | count only | 198 (round 5) |
+| 42 | `tdoku-sse42` | tdoku wasm | wasm | api | 11.8 | 11.6 | 84,915 | 16% | 39 (34 p, 2.5 s) | 10 x 4 | count only | 4 |
+| 43 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.8 | 11.6 | 84,866 | 61% | 20 (15 p, 1.1 s) | 10 x 4 | count only | 148 |
+| 44 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.8 | 11.4 | 84,560 | 27% | 20 (15 p, 1.0 s) | 10 x 4 | count only | 198 (round 5) |
+| 45 | `tdoku-ssse3` | tdoku wasm | wasm | api | 11.8 | 11.3 | 84,560 | 50% | 39 (31 p, 2.2 s) | 10 x 4 | count only | 178 (round 3) |
+| 46 | `tdoku-sse41` | tdoku wasm | wasm | api | 11.9 | 11.6 | 84,232 | 7.8% | 19 (14 p, 1.0 s) | 10 x 4 | count only | 148 |
+| 47 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 11.9 | 11.9 | 83,846 | 9.3% | 34 (27 p, 2.1 s) | 10 x 4 | grid + count | 178 (round 3) |
+| 48 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 12.0 | 11.6 | 83,476 | 11% | 35 (13 p, 0.9 s) | 10 x 4 | count only | 148 |
+| 49 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 12.0 | 11.6 | 83,381 | 32% | 26 (20 p, 1.5 s) | 10 x 4 | grid + count | 198 (round 5) |
+| 50 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.0 | 11.9 | 83,298 | 1.1% | 20 (0 p, 0.0 s) | 10 x 4 | grid + count | 188 (round 4) |
+| 51 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.0 | 11.6 | 83,274 | 17% | 23 (18 p, 1.3 s) | 10 x 4 | grid + count | 158 (round 1) |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 12.0 | 11.9 | 83,262 | 17% | 18 (9 p, 0.7 s) | 10 x 4 | count only | 188 (round 4) |
+| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.0 | 12.0 | 83,062 | 10% | 20 (0 p, 0.0 s) | 10 x 4 | grid + count | 148 |
+| 54 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.1 | 12.0 | 82,932 | 12% | 20 (0 p, 0.0 s) | 10 x 4 | grid + count | 168 (round 2) |
+| 55 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 12.1 | 12.0 | 82,893 | 4.3% | 23 (15 p, 0.8 s) | 10 x 3 | grid + count | 198 (round 5) |
+| 56 | `tdoku-ssse3` | tdoku wasm | wasm | api | 12.2 | 11.7 | 82,142 | 37% | 33 (26 p, 1.9 s) | 10 x 4 | count only | 188 (round 4) |
+| 57 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 12.2 | 11.6 | 81,798 | 29% | 41 (36 p, 2.5 s) | 10 x 4 | count only | 198 (round 5) |
+| 58 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 12.3 | 11.7 | 81,479 | 11% | 32 (1 p, 0.0 s) | 10 x 3 | count only | 188 (round 4) |
+| 59 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 12.3 | 11.6 | 81,148 | 13% | 38 (13 p, 0.8 s) | 10 x 3 | grid + count | 168 (round 2) |
+| 60 | `rust-wasm-apex-simd` | ours | wasm | api | 12.5 | 11.3 | 80,033 | 45% | 58! (56 p, 3.0 s) | 10 x 2 | grid + count | 188 (round 4) |
+| 61 | `rust-wasm-apex-simd` | ours | wasm | batch | 12.9 | 10.3 | 77,445 | 39% | 52! (52 p, 3.0 s) | 10 x 3 | grid + count | 168 (round 2) |
+| 62 | `tdoku-ssse3` | tdoku wasm | wasm | api | 12.9 | 11.8 | 77,350 | 28% | 21 (0 p, 0.0 s) | 10 x 4 | count only | 168 (round 2) |
+| 63 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 12.9 | 12.7 | 77,254 | 4.2% | 29 (24 p, 1.3 s) | 10 x 3 | grid + count | 158 (round 1) |
+| 64 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.2 | 12.9 | 75,776 | 37% | 22 (15 p, 0.9 s) | 10 x 3 | grid + count | 188 (round 4) |
+| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.3 | 13.1 | 75,234 | 7.0% | 22 (4 p, 0.3 s) | 10 x 4 | grid + count | 178 (round 3) |
+| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.3 | 13.3 | 75,103 | 1.0% | 21 (1 p, 0.0 s) | 10 x 3 | grid + count | 148 |
+| 67 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.3 | 13.3 | 75,103 | 2.8% | 21 (2 p, 0.1 s) | 10 x 3 | grid + count | 178 (round 3) |
+| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.4 | 13.3 | 74,783 | 26% | 24 (24 p, 1.5 s) | 10 x 3 | grid + count | 198 (round 5) |
+| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.4 | 13.0 | 74,770 | 25% | 22 (1 p, 0.0 s) | 10 x 3 | grid + count | 158 (round 1) |
+| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 13.4 | 13.2 | 74,656 | 3.5% | 25 (12 p, 0.8 s) | 10 x 3 | grid + count | 158 (round 1) |
+| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.5 | 13.1 | 74,290 | 35% | 24 (18 p, 1.0 s) | 10 x 3 | grid + count | 188 (round 4) |
+| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 13.5 | 13.3 | 73,977 | 6.7% | 21 (1 p, 0.0 s) | 10 x 3 | grid + count | 148 |
+| 73 | `tdoku-avx2` | tdoku wasm | wasm | api | 13.7 | 11.8 | 72,768 | 17% | 41! (21 p, 1.6 s) | 10 x 4 | count only | 4 |
+| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 13.8 | 13.1 | 72,381 | 35% | 30 (25 p, 1.5 s) | 10 x 3 | grid + count | 198 (round 5) |
+| 75 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 13.8 | 13.7 | 72,322 | 80% | 21 (10 p, 0.6 s) | 10 x 3 | grid + count | 148 |
+| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 13.8 | 13.8 | 72,215 | 5.2% | 41 (36 p, 2.4 s) | 10 x 3 | grid + count | 198 (round 5) |
+| 77 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 13.9 | 13.8 | 72,002 | 6.3% | 33 (28 p, 1.8 s) | 10 x 3 | grid + count | 188 (round 4) |
+| 78 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 13.9 | 13.6 | 71,755 | 6.7% | 20 (1 p, 0.0 s) | 10 x 3 | grid + count | 188 (round 4) |
+| 79 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.0 | 13.5 | 71,650 | 32% | 21 (0 p, 0.0 s) | 10 x 3 | grid + count | 158 (round 1) |
+| 80 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.0 | 13.8 | 71,603 | 7.9% | 45 (31 p, 1.5 s) | 10 x 2 | grid + count | 168 (round 2) |
+| 81 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.0 | 13.4 | 71,324 | 10% | 78 (73 p, 2.4 s) | 10 x 1 | grid + count | 178 (round 3) |
+| 82 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 14.2 | 13.9 | 70,298 | 13% | 41 (36 p, 2.4 s) | 10 x 3 | grid + count | 148 |
+| 83 | `tdoku-sse41` | tdoku wasm | wasm | api | 14.3 | 11.8 | 69,862 | 34% | 60 (60 p, 2.6 s) | 10 x 1 | count only | 168 (round 2) |
+| 84 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 15.2 | 13.8 | 65,754 | 26% | 21 (15 p, 1.0 s) | 10 x 3 | grid + count | 168 (round 2) |
+| 85 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 15.5 | 13.7 | 64,708 | 29% | 21 (8 p, 0.5 s) | 10 x 3 | grid + count | 178 (round 3) |
+| 86 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 15.7 | 14.0 | 63,677 | 23% | 33 (14 p, 1.0 s) | 10 x 3 | grid + count | 198 (round 5) |
+| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 15.9 | 14.0 | 62,768 | 28% | 26 (17 p, 1.2 s) | 10 x 3 | grid + count | 168 (round 2) |
+| 88 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 18.6 | 15.7 | 53,775 | 19% | 31 (0 p, 0.0 s) | 10 x 3 | grid + count | 168 (round 2) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.2 | 25.7 | 38,241 | 11% | 20 (11 p, 0.8 s) | 10 x 2 | grid + count | 148 |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.2 | 25.9 | 38,136 | 2.9% | 19 (14 p, 1.2 s) | 10 x 2 | grid + count | 158 (round 1) |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.3 | 26.2 | 38,062 | 1.3% | 17 (1 p, 0.1 s) | 10 x 2 | grid + count | 168 (round 2) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 26.7 | 26.3 | 37,468 | 14% | 30 (12 p, 0.5 s) | 10 x 1 | grid + count | 188 (round 4) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 27.0 | 26.6 | 36,990 | 2.7% | 18 (8 p, 0.8 s) | 10 x 2 | grid + count | 148 |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 27.0 | 26.8 | 36,972 | 12% | 16 (0 p, 0.1 s) | 10 x 2 | grid + count | 188 (round 4) |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 27.1 | 27.0 | 36,911 | 62% | 46! (43 p, 3.1 s) | 10 x 1 | grid + count | 198 (round 5) |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 27.3 | 27.0 | 36,620 | 29% | 34! (24 p, 2.3 s) | 10 x 2 | grid + count | 168 (round 2) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 27.4 | 26.5 | 36,552 | 5.3% | 22 (15 p, 1.2 s) | 10 x 2 | grid + count | 178 (round 3) |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 27.8 | 27.0 | 35,942 | 13% | 26 (19 p, 1.7 s) | 10 x 2 | grid + count | 178 (round 3) |
+| 99 | `tdoku-sse2` | tdoku wasm | wasm | batch | 28.2 | 28.1 | 35,425 | 8.9% | 33 (27 p, 2.5 s) | 10 x 2 | count only | 3 |
 | 100 | `tdoku-sse2` | tdoku wasm | wasm | api | 29.2 | 28.3 | 34,253 | 24% | 18 (18 p, 1.7 s) | 10 x 2 | count only | 3 |
-| 101 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 30.4 | 29.8 | 32,914 | 5.8% | 27 (15 p, 1.5 s) | 10 x 1 | grid + count | 96 (round 1) |
-| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 30.5 | 30.0 | 32,774 | 10% | 27 (22 p, 1.8 s) | 10 x 1 | grid + count | 136 (round 5) |
+| 101 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 32.8 | 30.2 | 30,527 | 93% | 16 (11 p, 1.2 s) | 10 x 1 | grid + count | 158 (round 1) |
+| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 44.3 | 26.7 | 22,598 | 51% | 35! (0 p, 0.0 s) | 10 x 2 | grid + count | 198 (round 5) |
 | 103 | `engine-js` | ours | js | api | 89.3 | 87.1 | 11,196 | 30% | 10 (0 p, 0.2 s) | 10 x 1 | grid + count | 142 |
 | 104 | `sudoku-dlx` | npm package | js | package types | 289 | 269 | 3,457 | 14% | 7! (0 p, 0.3 s) | 10 x 1 | grid + count | 45 |
 
@@ -2535,7 +2535,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 13.7 | 13.2 | 73,141 | 17% | 25 (20 p, 1.0 s) | 10 x 18 | grid + count | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 15.6 | 13.6 | 64,092 | 32% | 23 (5 p, 0.3 s) | 10 x 20 | grid + count | 203 |
 | 2 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 16.0 | 15.9 | 62,671 | 10% | 23 (17 p, 0.9 s) | 10 x 16 | grid + count | 48 |
 | 3 | `tdoku-sse41` | tdoku wasm | wasm | api | 18.0 | 15.6 | 55,695 | 78% | 31 (1 p, 0.0 s) | 10 x 20 | count only | 48 |
 | 4 | `engine-js` | ours | js | api | 138 | 137 | 7,246 | 25% | 19 (14 p, 1.2 s) | 10 x 2 | grid + count | 48 |
@@ -2550,96 +2550,96 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 18.4 | 18.3 | 54,370 | 33% | 18 (11 p, 0.8 s) | 10 x 2 | grid | 87 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.4 | 19.2 | 51,493 | 18% | 16 (2 p, 0.1 s) | 10 x 2 | grid | 137 (round 5) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.4 | 18.8 | 51,420 | 17% | 17 (2 p, 0.1 s) | 10 x 2 | grid | 127 (round 4) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.5 | 19.3 | 51,374 | 1.3% | 17 (12 p, 0.9 s) | 10 x 2 | grid | 97 (round 1) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.5 | 19.4 | 51,275 | 9.3% | 17 (9 p, 0.6 s) | 10 x 2 | grid | 117 (round 3) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.5 | 19.3 | 51,177 | 8.7% | 17 (11 p, 0.9 s) | 10 x 2 | grid | 107 (round 2) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 20.3 | 20.1 | 49,316 | 5.3% | 18 (9 p, 0.8 s) | 10 x 2 | grid | 97 (round 1) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 20.3 | 19.9 | 49,176 | 13% | 16 (2 p, 0.2 s) | 10 x 2 | grid | 117 (round 3) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 20.4 | 20.2 | 49,140 | 10% | 50! (48 p, 3.2 s) | 10 x 1 | grid | 127 (round 4) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 20.6 | 20.0 | 48,544 | 8.8% | 19 (13 p, 1.1 s) | 10 x 2 | grid | 107 (round 2) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 20.8 | 20.2 | 48,048 | 7.0% | 16 (1 p, 0.1 s) | 10 x 2 | grid | 137 (round 5) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 22.8 | 21.7 | 43,792 | 8.9% | 26 (20 p, 1.4 s) | 10 x 1 | grid | 87 |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.1 | 28.8 | 34,388 | 3.6% | 21 (9 p, 0.6 s) | 10 x 1 | grid | 97 (round 1) |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.4 | 29.1 | 33,967 | 23% | 21 (0 p, 0.0 s) | 10 x 1 | grid | 107 (round 2) |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.6 | 29.1 | 33,767 | 4.0% | 20 (10 p, 0.6 s) | 10 x 1 | grid | 127 (round 4) |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.1 | 29.7 | 33,212 | 10% | 20 (0 p, 0.1 s) | 10 x 1 | grid | 97 (round 1) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.1 | 29.5 | 33,167 | 9.2% | 24 (0 p, 0.1 s) | 10 x 1 | grid | 117 (round 3) |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.2 | 29.8 | 33,118 | 9.3% | 23 (16 p, 1.1 s) | 10 x 1 | grid | 107 (round 2) |
-| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.2 | 30.0 | 33,102 | 28% | 20 (15 p, 1.1 s) | 10 x 1 | grid | 137 (round 5) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 30.8 | 29.3 | 32,436 | 27% | 24 (19 p, 1.1 s) | 10 x 1 | grid | 117 (round 3) |
-| 21 | `tdoku-sse41` | tdoku wasm | wasm | api | 31.8 | 31.6 | 31,407 | 3.5% | 24 (2 p, 0.2 s) | 10 x 1 | grid | 87 |
-| 22 | `tdoku-sse41` | tdoku wasm | wasm | batch | 32.0 | 31.6 | 31,255 | 30% | 19 (0 p, 0.0 s) | 10 x 1 | grid | 87 |
-| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 32.0 | 30.0 | 31,211 | 17% | 24 (24 p, 1.5 s) | 10 x 1 | grid | 87 |
-| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 32.1 | 28.6 | 31,143 | 75% | 23 (18 p, 1.1 s) | 10 x 1 | grid | 87 |
-| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 32.5 | 32.4 | 30,783 | 4.1% | 21 (16 p, 1.1 s) | 10 x 1 | grid | 87 |
-| 26 | `tdoku-ssse3` | tdoku wasm | wasm | api | 32.7 | 32.6 | 30,604 | 0.8% | 18 (1 p, 0.2 s) | 10 x 1 | grid | 87 |
-| 27 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 32.8 | 30.1 | 30,520 | 82% | 26 (21 p, 1.4 s) | 10 x 1 | grid | 127 (round 4) |
-| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 33.1 | 32.2 | 30,198 | 3.8% | 16 (8 p, 0.7 s) | 10 x 1 | grid | 127 (round 4) |
-| 29 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.2 | 32.2 | 30,102 | 7.3% | 20 (0 p, 0.0 s) | 10 x 1 | grid | 97 (round 1) |
-| 30 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.5 | 33.2 | 29,833 | 1.3% | 18 (6 p, 0.4 s) | 10 x 1 | grid | 127 (round 4) |
-| 31 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.6 | 33.1 | 29,793 | 1.6% | 25 (14 p, 1.0 s) | 10 x 1 | grid | 137 (round 5) |
-| 32 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.6 | 33.4 | 29,775 | 34% | 21 (7 p, 0.5 s) | 10 x 1 | grid | 107 (round 2) |
-| 33 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 33.6 | 32.2 | 29,744 | 10% | 17 (11 p, 0.8 s) | 10 x 1 | grid | 107 (round 2) |
-| 34 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.7 | 33.5 | 29,700 | 4.4% | 18 (10 p, 0.7 s) | 10 x 1 | grid | 117 (round 3) |
-| 35 | `tdoku-sse41` | tdoku wasm | wasm | api | 33.7 | 33.4 | 29,638 | 2.3% | 21 (15 p, 1.2 s) | 10 x 1 | grid | 97 (round 1) |
-| 36 | `tdoku-ssse3` | tdoku wasm | wasm | api | 33.9 | 32.8 | 29,520 | 67% | 22 (17 p, 1.2 s) | 10 x 1 | grid | 97 (round 1) |
-| 37 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 33.9 | 32.4 | 29,459 | 30% | 19 (0 p, 0.0 s) | 10 x 1 | grid | 97 (round 1) |
-| 38 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 34.0 | 33.6 | 29,451 | 19% | 18 (2 p, 0.2 s) | 10 x 1 | grid | 117 (round 3) |
-| 39 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.5 | 34.4 | 28,990 | 29% | 18 (8 p, 0.6 s) | 10 x 1 | grid | 137 (round 5) |
-| 40 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.5 | 34.3 | 28,969 | 12% | 18 (0 p, 0.1 s) | 10 x 1 | grid | 127 (round 4) |
-| 41 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.5 | 34.1 | 28,956 | 29% | 26 (14 p, 1.2 s) | 10 x 1 | grid | 137 (round 5) |
-| 42 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.6 | 34.3 | 28,931 | 25% | 22 (0 p, 0.1 s) | 10 x 1 | grid | 127 (round 4) |
-| 43 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.6 | 34.5 | 28,893 | 2.8% | 25 (10 p, 0.8 s) | 10 x 1 | grid | 117 (round 3) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.6 | 34.2 | 28,889 | 3.1% | 20 (14 p, 1.1 s) | 10 x 1 | grid | 117 (round 3) |
-| 45 | `tdoku-sse42` | tdoku wasm | wasm | batch | 35.2 | 33.6 | 28,429 | 50% | 17 (12 p, 0.9 s) | 10 x 1 | grid | 6 |
-| 46 | `tdoku-ssse3` | tdoku wasm | wasm | api | 35.2 | 34.3 | 28,425 | 111% | 19 (12 p, 0.9 s) | 10 x 1 | grid | 107 (round 2) |
-| 47 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 35.3 | 34.8 | 28,293 | 4.5% | 18 (1 p, 0.1 s) | 10 x 1 | grid | 97 (round 1) |
-| 48 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 35.6 | 34.3 | 28,054 | 7.4% | 24 (14 p, 1.1 s) | 10 x 1 | grid | 87 |
-| 49 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 36.1 | 34.2 | 27,732 | 7.8% | 30 (25 p, 1.9 s) | 10 x 1 | grid | 137 (round 5) |
-| 50 | `tdoku-avx2` | tdoku wasm | wasm | batch | 36.1 | 33.9 | 27,705 | 25% | 39 (21 p, 1.5 s) | 10 x 1 | grid | 6 |
-| 51 | `tdoku-sse42` | tdoku wasm | wasm | api | 36.2 | 34.3 | 27,601 | 21% | 40! (36 p, 2.9 s) | 10 x 1 | grid | 6 |
-| 52 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 36.3 | 35.7 | 27,582 | 8.7% | 22 (16 p, 1.2 s) | 10 x 1 | grid | 87 |
-| 53 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 36.5 | 29.7 | 27,375 | 21% | 26 (10 p, 0.8 s) | 10 x 1 | grid | 137 (round 5) |
-| 54 | `tdoku-avx2` | tdoku wasm | wasm | api | 36.7 | 34.5 | 27,278 | 12% | 18 (0 p, 0.1 s) | 10 x 1 | grid | 6 |
-| 55 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 36.7 | 36.6 | 27,259 | 31% | 16 (2 p, 0.2 s) | 10 x 1 | grid | 107 (round 2) |
-| 56 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 36.7 | 36.1 | 27,244 | 8.0% | 24 (0 p, 0.1 s) | 10 x 1 | grid | 87 |
-| 57 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 36.8 | 35.5 | 27,159 | 22% | 38 (28 p, 2.2 s) | 10 x 1 | grid | 117 (round 3) |
-| 58 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 36.9 | 36.4 | 27,130 | 22% | 30 (19 p, 1.5 s) | 10 x 1 | grid | 97 (round 1) |
-| 59 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 37.0 | 36.3 | 27,049 | 14% | 18 (12 p, 1.0 s) | 10 x 1 | grid | 87 |
-| 60 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 37.0 | 35.8 | 26,991 | 15% | 22 (17 p, 1.4 s) | 10 x 1 | grid | 97 (round 1) |
-| 61 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 37.1 | 36.6 | 26,991 | 18% | 21 (3 p, 0.3 s) | 10 x 1 | grid | 137 (round 5) |
-| 62 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 37.1 | 36.7 | 26,961 | 20% | 17 (0 p, 0.0 s) | 10 x 1 | grid | 127 (round 4) |
-| 63 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 37.1 | 36.3 | 26,940 | 10% | 23 (18 p, 1.4 s) | 10 x 1 | grid | 137 (round 5) |
-| 64 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 37.3 | 37.1 | 26,831 | 12% | 16 (0 p, 0.0 s) | 10 x 1 | grid | 117 (round 3) |
-| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 37.3 | 36.8 | 26,828 | 5.9% | 20 (4 p, 0.4 s) | 10 x 1 | grid | 127 (round 4) |
-| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 37.6 | 37.1 | 26,599 | 21% | 16 (0 p, 0.0 s) | 10 x 1 | grid | 107 (round 2) |
-| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 37.7 | 36.7 | 26,536 | 7.8% | 29! (28 p, 3.2 s) | 10 x 1 | grid | 117 (round 3) |
-| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 37.9 | 37.7 | 26,396 | 84% | 16 (1 p, 0.2 s) | 10 x 1 | grid | 137 (round 5) |
-| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 37.9 | 37.6 | 26,354 | 8.6% | 16 (5 p, 0.5 s) | 10 x 1 | grid | 107 (round 2) |
-| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 38.1 | 37.8 | 26,223 | 41% | 16 (10 p, 0.9 s) | 10 x 1 | grid | 127 (round 4) |
-| 71 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 38.4 | 38.0 | 26,065 | 11% | 20 (15 p, 1.3 s) | 10 x 1 | grid | 107 (round 2) |
-| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 38.5 | 37.7 | 25,971 | 51% | 15 (8 p, 0.8 s) | 10 x 1 | grid | 127 (round 4) |
-| 73 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 38.8 | 37.3 | 25,773 | 14% | 24 (9 p, 0.8 s) | 10 x 1 | grid | 137 (round 5) |
-| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 38.8 | 37.8 | 25,760 | 19% | 23 (18 p, 1.5 s) | 10 x 1 | grid | 97 (round 1) |
-| 75 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 38.9 | 37.1 | 25,690 | 28% | 34 (23 p, 2.0 s) | 10 x 1 | grid | 117 (round 3) |
-| 76 | `tdoku-sse41` | tdoku wasm | wasm | api | 42.2 | 40.5 | 23,708 | 37% | 13 (3 p, 0.9 s) | 10 x 1 | grid | 107 (round 2) |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 71.8 | 70.5 | 13,924 | 3.3% | 9 (0 p, 0.0 s) | 10 x 1 | grid | 87 |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 72.9 | 72.8 | 13,711 | 25% | 9 (0 p, 0.2 s) | 10 x 1 | grid | 87 |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 73.1 | 72.1 | 13,680 | 5.1% | 9 (1 p, 0.2 s) | 10 x 1 | grid | 97 (round 1) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 74.9 | 74.5 | 13,349 | 2.8% | 10 (5 p, 1.0 s) | 10 x 1 | grid | 127 (round 4) |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 76.2 | 75.9 | 13,126 | 9.1% | 19 (14 p, 2.3 s) | 10 x 1 | grid | 117 (round 3) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 76.6 | 75.8 | 13,051 | 6.5% | 14 (9 p, 1.6 s) | 10 x 1 | grid | 127 (round 4) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 76.8 | 74.9 | 13,025 | 9.2% | 8 (0 p, 0.2 s) | 10 x 1 | grid | 117 (round 3) |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 76.9 | 72.8 | 13,011 | 11% | 13 (8 p, 1.4 s) | 10 x 1 | grid | 107 (round 2) |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 77.9 | 76.1 | 12,844 | 42% | 17! (17 p, 3.0 s) | 10 x 1 | grid | 137 (round 5) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 77.9 | 75.0 | 12,830 | 21% | 9 (0 p, 0.2 s) | 10 x 1 | grid | 107 (round 2) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 80.4 | 76.8 | 12,433 | 36% | 9 (9 p, 2.3 s) | 10 x 1 | grid | 97 (round 1) |
-| 88 | `tdoku-sse2` | tdoku wasm | wasm | api | 84.4 | 83.7 | 11,854 | 9.0% | 16! (13 p, 2.7 s) | 10 x 1 | grid | 5 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.0 | 18.8 | 52,708 | 2.8% | 16 (6 p, 0.4 s) | 10 x 2 | grid | 149 |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.1 | 19.0 | 52,487 | 5.4% | 16 (4 p, 0.3 s) | 10 x 2 | grid | 199 (round 5) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.1 | 18.1 | 52,274 | 44% | 16 (9 p, 0.7 s) | 10 x 2 | grid | 159 (round 1) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.1 | 18.7 | 52,267 | 6.4% | 32 (15 p, 1.1 s) | 10 x 2 | grid | 179 (round 3) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 19.7 | 19.0 | 50,800 | 15% | 21 (12 p, 1.0 s) | 10 x 2 | grid | 169 (round 2) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 19.9 | 19.6 | 50,182 | 40% | 38 (29 p, 2.4 s) | 10 x 2 | grid | 179 (round 3) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 20.0 | 19.7 | 50,038 | 23% | 20 (15 p, 1.2 s) | 10 x 2 | grid | 169 (round 2) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 20.0 | 19.7 | 50,000 | 16% | 51! (51 p, 3.2 s) | 10 x 1 | grid | 149 |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 20.2 | 19.7 | 49,542 | 6.6% | 38 (29 p, 2.4 s) | 10 x 2 | grid | 159 (round 1) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 21.2 | 18.9 | 47,259 | 47% | 25 (13 p, 1.1 s) | 10 x 2 | grid | 189 (round 4) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 21.8 | 19.8 | 45,840 | 26% | 59 (49 p, 2.5 s) | 10 x 1 | grid | 199 (round 5) |
+| 12 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 28.7 | 27.8 | 34,807 | 11% | 21 (1 p, 0.1 s) | 10 x 1 | grid | 159 (round 1) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.5 | 29.5 | 33,870 | 1.3% | 20 (8 p, 0.5 s) | 10 x 1 | grid | 179 (round 3) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.7 | 29.4 | 33,715 | 15% | 20 (13 p, 0.8 s) | 10 x 1 | grid | 149 |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 29.9 | 29.5 | 33,439 | 19% | 20 (10 p, 0.6 s) | 10 x 1 | grid | 169 (round 2) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.0 | 30.0 | 33,283 | 7.0% | 43 (37 p, 2.5 s) | 10 x 1 | grid | 149 |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.4 | 30.2 | 32,938 | 10% | 20 (7 p, 0.5 s) | 10 x 1 | grid | 199 (round 5) |
+| 18 | `rust-wasm-apex-simd` | ours | wasm | api | 30.4 | 19.6 | 32,900 | 61% | 39! (37 p, 3.1 s) | 10 x 1 | grid | 189 (round 4) |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.4 | 30.2 | 32,900 | 7.6% | 20 (0 p, 0.1 s) | 10 x 1 | grid | 169 (round 2) |
+| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.4 | 30.1 | 32,895 | 39% | 19 (8 p, 0.6 s) | 10 x 1 | grid | 159 (round 1) |
+| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 30.5 | 30.0 | 32,771 | 28% | 35 (19 p, 1.4 s) | 10 x 1 | grid | 179 (round 3) |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 30.8 | 29.4 | 32,483 | 29% | 25 (12 p, 0.7 s) | 10 x 1 | grid | 189 (round 4) |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 31.2 | 30.0 | 32,020 | 104% | 22 (16 p, 1.1 s) | 10 x 1 | grid | 189 (round 4) |
+| 24 | `tdoku-sse41` | tdoku wasm | wasm | api | 33.2 | 32.4 | 30,093 | 5.1% | 18 (0 p, 0.1 s) | 10 x 1 | grid | 159 (round 1) |
+| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 33.6 | 33.0 | 29,802 | 49% | 21 (16 p, 1.1 s) | 10 x 1 | grid | 159 (round 1) |
+| 26 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.6 | 33.4 | 29,727 | 33% | 21 (0 p, 0.0 s) | 10 x 1 | grid | 159 (round 1) |
+| 27 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.7 | 33.6 | 29,700 | 3.3% | 36 (28 p, 2.0 s) | 10 x 1 | grid | 179 (round 3) |
+| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 33.7 | 33.6 | 29,687 | 1.5% | 28 (23 p, 1.6 s) | 10 x 1 | grid | 189 (round 4) |
+| 29 | `tdoku-sse41` | tdoku wasm | wasm | batch | 33.9 | 33.6 | 29,538 | 15% | 24 (8 p, 0.6 s) | 10 x 1 | grid | 199 (round 5) |
+| 30 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 33.9 | 33.8 | 29,538 | 49% | 19 (2 p, 0.1 s) | 10 x 1 | grid | 169 (round 2) |
+| 31 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.0 | 33.7 | 29,403 | 2.4% | 15 (8 p, 0.8 s) | 10 x 1 | grid | 189 (round 4) |
+| 32 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 34.1 | 33.7 | 29,321 | 4.2% | 18 (0 p, 0.0 s) | 10 x 1 | grid | 179 (round 3) |
+| 33 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 34.2 | 34.0 | 29,261 | 2.6% | 22 (10 p, 0.7 s) | 10 x 1 | grid | 149 |
+| 34 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.2 | 33.5 | 29,231 | 14% | 22 (17 p, 1.3 s) | 10 x 1 | grid | 149 |
+| 35 | `tdoku-sse41` | tdoku wasm | wasm | api | 34.4 | 34.1 | 29,040 | 5.5% | 17 (9 p, 0.7 s) | 10 x 1 | grid | 179 (round 3) |
+| 36 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.5 | 34.3 | 28,965 | 5.7% | 37 (29 p, 2.4 s) | 10 x 1 | grid | 189 (round 4) |
+| 37 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.6 | 33.9 | 28,935 | 3.0% | 16 (5 p, 0.5 s) | 10 x 1 | grid | 149 |
+| 38 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.8 | 34.6 | 28,752 | 1.6% | 18 (3 p, 0.3 s) | 10 x 1 | grid | 179 (round 3) |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | api | 34.9 | 34.6 | 28,657 | 2.4% | 21 (4 p, 0.4 s) | 10 x 1 | grid | 169 (round 2) |
+| 40 | `tdoku-sse41` | tdoku wasm | wasm | api | 35.2 | 34.1 | 28,441 | 7.7% | 16 (11 p, 1.1 s) | 10 x 1 | grid | 199 (round 5) |
+| 41 | `tdoku-sse42` | tdoku wasm | wasm | batch | 35.2 | 33.6 | 28,429 | 50% | 17 (12 p, 0.9 s) | 10 x 1 | grid | 6 |
+| 42 | `tdoku-ssse3` | tdoku wasm | wasm | api | 35.3 | 34.5 | 28,361 | 7.7% | 26 (16 p, 1.4 s) | 10 x 1 | grid | 159 (round 1) |
+| 43 | `tdoku-ssse3` | tdoku wasm | wasm | api | 35.5 | 34.4 | 28,185 | 32% | 41! (23 p, 1.8 s) | 10 x 1 | grid | 199 (round 5) |
+| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 35.8 | 33.8 | 27,968 | 36% | 32 (27 p, 1.9 s) | 10 x 1 | grid | 189 (round 4) |
+| 45 | `tdoku-avx2` | tdoku wasm | wasm | batch | 36.1 | 33.9 | 27,705 | 25% | 39 (21 p, 1.5 s) | 10 x 1 | grid | 6 |
+| 46 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 36.1 | 34.8 | 27,705 | 6.0% | 17 (0 p, 0.0 s) | 10 x 1 | grid | 159 (round 1) |
+| 47 | `tdoku-sse42` | tdoku wasm | wasm | api | 36.2 | 34.3 | 27,601 | 21% | 40! (36 p, 2.9 s) | 10 x 1 | grid | 6 |
+| 48 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 36.3 | 35.7 | 27,510 | 5.9% | 17 (0 p, 0.1 s) | 10 x 1 | grid | 159 (round 1) |
+| 49 | `tdoku-sse41` | tdoku wasm | wasm | batch | 36.4 | 33.9 | 27,450 | 92% | 19 (10 p, 0.7 s) | 10 x 1 | grid | 169 (round 2) |
+| 50 | `tdoku-avx2` | tdoku wasm | wasm | api | 36.7 | 34.5 | 27,278 | 12% | 18 (0 p, 0.1 s) | 10 x 1 | grid | 6 |
+| 51 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 36.8 | 36.4 | 27,207 | 1.3% | 17 (0 p, 0.0 s) | 10 x 1 | grid | 159 (round 1) |
+| 52 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 36.9 | 36.3 | 27,122 | 6.0% | 20 (0 p, 0.1 s) | 10 x 1 | grid | 159 (round 1) |
+| 53 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 37.0 | 36.6 | 27,060 | 21% | 39! (32 p, 2.5 s) | 10 x 1 | grid | 199 (round 5) |
+| 54 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 37.0 | 36.7 | 27,053 | 22% | 32 (27 p, 2.3 s) | 10 x 1 | grid | 169 (round 2) |
+| 55 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 37.2 | 36.6 | 26,911 | 30% | 37 (32 p, 2.5 s) | 10 x 1 | grid | 189 (round 4) |
+| 56 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 37.3 | 36.9 | 26,842 | 4.6% | 16 (0 p, 0.0 s) | 10 x 1 | grid | 179 (round 3) |
+| 57 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 37.4 | 36.8 | 26,759 | 8.0% | 22 (17 p, 1.3 s) | 10 x 1 | grid | 149 |
+| 58 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 37.4 | 37.0 | 26,724 | 37% | 26 (0 p, 0.0 s) | 10 x 1 | grid | 179 (round 3) |
+| 59 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 37.4 | 37.0 | 26,709 | 21% | 24 (12 p, 1.1 s) | 10 x 1 | grid | 169 (round 2) |
+| 60 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 37.5 | 37.1 | 26,699 | 7.8% | 18 (9 p, 0.7 s) | 10 x 1 | grid | 149 |
+| 61 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 37.9 | 37.4 | 26,420 | 36% | 26 (21 p, 2.7 s) | 10 x 1 | grid | 179 (round 3) |
+| 62 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 37.9 | 36.9 | 26,417 | 9.6% | 16 (7 p, 0.6 s) | 10 x 1 | grid | 169 (round 2) |
+| 63 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 37.9 | 37.4 | 26,399 | 9.2% | 26 (16 p, 1.4 s) | 10 x 1 | grid | 169 (round 2) |
+| 64 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 38.0 | 37.5 | 26,326 | 5.3% | 16 (9 p, 0.8 s) | 10 x 1 | grid | 149 |
+| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 38.1 | 38.0 | 26,257 | 4.0% | 16 (10 p, 0.9 s) | 10 x 1 | grid | 149 |
+| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 38.2 | 37.8 | 26,151 | 5.2% | 27 (22 p, 1.9 s) | 10 x 1 | grid | 199 (round 5) |
+| 67 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 38.5 | 37.7 | 25,981 | 7.3% | 24 (1 p, 0.1 s) | 10 x 1 | grid | 199 (round 5) |
+| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 38.7 | 37.8 | 25,853 | 31% | 36 (31 p, 2.5 s) | 10 x 1 | grid | 189 (round 4) |
+| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 38.9 | 37.8 | 25,694 | 11% | 17 (4 p, 0.3 s) | 10 x 1 | grid | 199 (round 5) |
+| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 39.3 | 37.6 | 25,449 | 56% | 24 (19 p, 1.6 s) | 10 x 1 | grid | 179 (round 3) |
+| 71 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 39.4 | 38.0 | 25,355 | 9.0% | 35! (28 p, 2.6 s) | 10 x 1 | grid | 189 (round 4) |
+| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 41.6 | 37.1 | 24,021 | 24% | 24 (14 p, 1.1 s) | 10 x 1 | grid | 189 (round 4) |
+| 73 | `tdoku-sse41` | tdoku wasm | wasm | batch | 41.8 | 33.9 | 23,909 | 33% | 30 (0 p, 0.0 s) | 10 x 1 | grid | 149 |
+| 74 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 44.3 | 34.8 | 22,571 | 73% | 18 (0 p, 0.0 s) | 10 x 1 | grid | 199 (round 5) |
+| 75 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 45.0 | 38.0 | 22,220 | 28% | 15 (4 p, 0.5 s) | 10 x 1 | grid | 199 (round 5) |
+| 76 | `tdoku-sse41` | tdoku wasm | wasm | api | 45.2 | 35.7 | 22,143 | 26% | 28! (28 p, 3.3 s) | 10 x 1 | grid | 169 (round 2) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 76.2 | 72.5 | 13,116 | 33% | 9 (4 p, 0.8 s) | 10 x 1 | grid | 159 (round 1) |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 76.5 | 76.1 | 13,079 | 53% | 11 (6 p, 1.0 s) | 10 x 1 | grid | 149 |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 76.7 | 76.3 | 13,030 | 4.1% | 15 (9 p, 1.5 s) | 10 x 1 | grid | 179 (round 3) |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 77.2 | 76.7 | 12,948 | 14% | 11 (0 p, 0.2 s) | 10 x 1 | grid | 169 (round 2) |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 77.4 | 76.2 | 12,921 | 27% | 11 (4 p, 0.9 s) | 10 x 1 | grid | 179 (round 3) |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 77.5 | 76.3 | 12,910 | 3.5% | 11 (6 p, 1.3 s) | 10 x 1 | grid | 189 (round 4) |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 77.6 | 76.9 | 12,888 | 24% | 8 (3 p, 0.7 s) | 10 x 1 | grid | 149 |
+| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 78.4 | 76.6 | 12,750 | 33% | 14! (14 p, 3.4 s) | 10 x 1 | grid | 199 (round 5) |
+| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 79.5 | 77.3 | 12,584 | 22% | 13! (11 p, 3.0 s) | 10 x 1 | grid | 159 (round 1) |
+| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 82.0 | 75.8 | 12,190 | 54% | 19! (15 p, 2.4 s) | 10 x 1 | grid | 199 (round 5) |
+| 87 | `tdoku-sse2` | tdoku wasm | wasm | api | 84.4 | 83.7 | 11,854 | 9.0% | 16! (13 p, 2.7 s) | 10 x 1 | grid | 5 |
+| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 87.0 | 76.9 | 11,491 | 59% | 17! (17 p, 3.1 s) | 10 x 1 | grid | 189 (round 4) |
 | 89 | `tdoku-sse2` | tdoku wasm | wasm | batch | 87.6 | 83.3 | 11,417 | 22% | 17! (14 p, 2.6 s) | 10 x 1 | grid | 5 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 99.2 | 85.7 | 10,085 | 30% | 8 (1 p, 0.9 s) | 10 x 1 | grid | 137 (round 5) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 87.6 | 77.5 | 11,413 | 47% | 13 (7 p, 1.2 s) | 10 x 1 | grid | 169 (round 2) |
 | 91 | `engine-js` | ours | js | api | 254 | 243 | 3,940 | 21% | 5 (0 p, 0.3 s) | 10 x 1 | grid | 142 |
 | 92 | `sudoku-dlx` | npm package | js | package types | 659 | 506 | 1,518 | 31% | 1 (0 p, 0.3 s) | 4 x 1 reduced | grid | 46 |
 | 93 | `algorithm-ts-sudoku` | npm package | js | package types | 722 | 714 | 1,385 | 17% | 1 (1 p, 2.0 s) | 3 x 1 reduced | grid | 46 |
@@ -2654,7 +2654,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 22.0 | 21.0 | 45,361 | 18% | 24 (19 p, 1.0 s) | 10 x 11 | grid | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 20.1 | 19.5 | 49,702 | 3.7% | 30 (20 p, 0.8 s) | 10 x 10 | grid | 203 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 37.7 | 37.6 | 26,533 | 1.2% | 21 (16 p, 1.2 s) | 10 x 9 | grid | 48 |
 | 3 | `engine-js` | ours | js | api | 251 | 249 | 3,989 | 1.0% | 25 (14 p, 0.8 s) | 10 x 1 | grid | 48 |
 | 4 | `rustoku-wasm` | npm package | wasm | api | 4950 | 3711 | 202 | 26% | 3 (0 p, 0.3 s) | 7 x 1 reduced | grid | 46 |
@@ -2668,108 +2668,108 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 32.6 | 32.3 | 30,703 | 4.9% | 27 (22 p, 1.6 s) | 10 x 1 | grid + count | 88 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 32.7 | 32.4 | 30,590 | 8.0% | 18 (10 p, 0.7 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 34.9 | 33.2 | 28,686 | 23% | 17 (2 p, 0.2 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 35.0 | 34.6 | 28,571 | 8.6% | 17 (3 p, 0.2 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 35.1 | 34.8 | 28,523 | 48% | 17 (12 p, 0.9 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 35.3 | 34.4 | 28,305 | 7.0% | 26 (20 p, 1.6 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 35.3 | 35.2 | 28,305 | 9.9% | 16 (3 p, 0.3 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 35.3 | 35.2 | 28,297 | 7.2% | 23 (18 p, 1.6 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 35.5 | 35.3 | 28,153 | 8.1% | 26 (16 p, 1.3 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 36.1 | 35.3 | 27,716 | 23% | 17 (3 p, 0.3 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 43.7 | 35.7 | 22,883 | 34% | 15 (3 p, 0.9 s) | 10 x 1 | grid + count | 88 |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 46.7 | 35.5 | 21,425 | 49% | 13 (5 p, 1.3 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 53.8 | 53.7 | 18,575 | 10% | 12 (0 p, 0.1 s) | 10 x 1 | grid + count | 88 |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 54.5 | 53.7 | 18,350 | 2.7% | 14 (9 p, 1.1 s) | 10 x 1 | grid + count | 88 |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 55.6 | 53.1 | 18,000 | 30% | 12 (0 p, 0.0 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.0 | 55.8 | 17,852 | 22% | 15 (10 p, 1.2 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 56.4 | 54.8 | 17,746 | 4.3% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.6 | 55.1 | 17,658 | 24% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 56.8 | 55.5 | 17,620 | 35% | 18 (13 p, 1.6 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 56.8 | 56.7 | 17,612 | 51% | 22! (21 p, 3.1 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.3 | 57.0 | 17,458 | 17% | 14 (9 p, 1.3 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 58.2 | 56.9 | 17,176 | 15% | 13 (6 p, 0.9 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 58.7 | 55.8 | 17,036 | 39% | 15 (0 p, 0.0 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 24 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 60.6 | 60.6 | 16,488 | 1.3% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 88 |
-| 25 | `tdoku-ssse3` | tdoku wasm | wasm | api | 60.8 | 60.7 | 16,446 | 2.3% | 10 (3 p, 0.5 s) | 10 x 1 | count only | 88 |
-| 26 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 60.9 | 60.8 | 16,418 | 1.4% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 88 |
-| 27 | `tdoku-sse41` | tdoku wasm | wasm | api | 61.3 | 61.0 | 16,301 | 32% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 88 |
-| 28 | `tdoku-sse41` | tdoku wasm | wasm | batch | 61.6 | 60.8 | 16,246 | 4.3% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 88 |
-| 29 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 62.1 | 61.2 | 16,113 | 11% | 10 (0 p, 0.1 s) | 10 x 1 | grid + count | 88 |
-| 30 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 63.5 | 60.9 | 15,759 | 30% | 15 (0 p, 0.0 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 31 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.0 | 63.9 | 15,624 | 78% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 108 (round 2) |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.0 | 63.7 | 15,613 | 3.4% | 10 (1 p, 0.3 s) | 10 x 1 | count only | 128 (round 4) |
-| 33 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.1 | 63.8 | 15,599 | 12% | 14 (9 p, 1.4 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 34 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.1 | 64.0 | 15,597 | 0.3% | 10 (5 p, 0.8 s) | 10 x 1 | count only | 108 (round 2) |
-| 35 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.1 | 61.8 | 15,597 | 21% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 118 (round 3) |
-| 36 | `tdoku-sse41` | tdoku wasm | wasm | api | 64.1 | 63.9 | 15,597 | 29% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 98 (round 1) |
-| 37 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 64.2 | 64.0 | 15,584 | 29% | 18 (13 p, 1.7 s) | 10 x 1 | count only | 138 (round 5) |
-| 38 | `tdoku-sse41` | tdoku wasm | wasm | api | 64.2 | 64.0 | 15,584 | 20% | 17! (13 p, 2.8 s) | 10 x 1 | count only | 108 (round 2) |
-| 39 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.2 | 63.9 | 15,573 | 3.5% | 22 (17 p, 2.4 s) | 10 x 1 | count only | 138 (round 5) |
-| 40 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 64.2 | 63.0 | 15,568 | 7.0% | 12 (0 p, 0.1 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 41 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.3 | 62.0 | 15,559 | 19% | 10 (3 p, 0.4 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 42 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.4 | 63.0 | 15,529 | 8.0% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 98 (round 1) |
-| 43 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.5 | 64.0 | 15,499 | 17% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 98 (round 1) |
-| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.6 | 63.8 | 15,476 | 8.5% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 128 (round 4) |
-| 45 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 64.6 | 64.4 | 15,468 | 0.7% | 21 (16 p, 2.3 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 46 | `tdoku-sse41` | tdoku wasm | wasm | api | 64.9 | 64.2 | 15,398 | 7.9% | 10 (0 p, 0.2 s) | 10 x 1 | count only | 118 (round 3) |
-| 47 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.9 | 64.3 | 15,396 | 35% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 118 (round 3) |
-| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 65.0 | 64.1 | 15,388 | 30% | 22! (19 p, 2.7 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 49 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 65.0 | 63.8 | 15,387 | 3.6% | 16 (0 p, 0.0 s) | 10 x 1 | count only | 98 (round 1) |
-| 50 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 65.1 | 64.8 | 15,353 | 31% | 10 (0 p, 0.2 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 51 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 65.2 | 63.9 | 15,333 | 23% | 12 (7 p, 1.0 s) | 10 x 1 | count only | 118 (round 3) |
-| 52 | `tdoku-ssse3` | tdoku wasm | wasm | api | 65.4 | 64.2 | 15,293 | 5.7% | 20 (0 p, 0.1 s) | 10 x 1 | count only | 138 (round 5) |
-| 53 | `tdoku-avx2` | tdoku wasm | wasm | batch | 65.5 | 64.2 | 15,266 | 48% | 9 (4 p, 0.6 s) | 10 x 1 | count only | 6 |
-| 54 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 65.5 | 64.0 | 15,264 | 4.3% | 9 (4 p, 0.7 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 55 | `tdoku-sse41` | tdoku wasm | wasm | api | 65.7 | 63.9 | 15,209 | 14% | 9 (4 p, 0.7 s) | 10 x 1 | count only | 128 (round 4) |
-| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 65.8 | 55.8 | 15,186 | 32% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 57 | `tdoku-sse42` | tdoku wasm | wasm | batch | 65.9 | 64.1 | 15,169 | 40% | 19 (0 p, 0.0 s) | 10 x 1 | count only | 6 |
-| 58 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 66.0 | 64.5 | 15,158 | 9.3% | 17 (5 p, 0.8 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 59 | `tdoku-sse42` | tdoku wasm | wasm | api | 66.1 | 64.5 | 15,137 | 11% | 22! (18 p, 2.6 s) | 10 x 1 | count only | 6 |
-| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 66.4 | 64.1 | 15,049 | 22% | 11 (0 p, 0.1 s) | 10 x 1 | count only | 138 (round 5) |
-| 61 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 66.8 | 63.8 | 14,969 | 20% | 23! (8 p, 1.1 s) | 10 x 1 | count only | 128 (round 4) |
-| 62 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 68.6 | 64.0 | 14,568 | 41% | 16 (11 p, 1.5 s) | 10 x 1 | count only | 108 (round 2) |
-| 63 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 69.8 | 63.3 | 14,325 | 20% | 23! (0 p, 0.0 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 64 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 72.2 | 71.8 | 13,857 | 5.3% | 12 (0 p, 0.0 s) | 10 x 1 | grid + count | 88 |
-| 65 | `tdoku-avx2` | tdoku wasm | wasm | api | 72.3 | 64.5 | 13,831 | 40% | 22! (13 p, 2.0 s) | 10 x 1 | count only | 6 |
-| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 72.8 | 72.5 | 13,729 | 3.4% | 15 (7 p, 1.2 s) | 10 x 1 | grid + count | 88 |
-| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 73.4 | 72.5 | 13,623 | 9.2% | 9 (0 p, 0.2 s) | 10 x 1 | grid + count | 88 |
-| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 73.5 | 72.4 | 13,614 | 15% | 13 (0 p, 0.0 s) | 10 x 1 | grid + count | 88 |
-| 69 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 74.9 | 71.9 | 13,359 | 14% | 20 (14 p, 2.2 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 70 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 74.9 | 72.2 | 13,344 | 17% | 11 (6 p, 0.9 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 71 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 75.4 | 74.3 | 13,255 | 2.6% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 75.5 | 73.6 | 13,242 | 6.7% | 17 (9 p, 1.4 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 75.7 | 75.6 | 13,208 | 1.2% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 75.8 | 74.9 | 13,192 | 14% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 75.8 | 73.4 | 13,192 | 9.5% | 10 (4 p, 0.7 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 76.7 | 76.1 | 13,043 | 3.7% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 77 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 76.8 | 75.8 | 13,026 | 3.9% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 77.3 | 74.3 | 12,938 | 9.4% | 12 (6 p, 1.1 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 79 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 77.4 | 76.1 | 12,925 | 5.9% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 80 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 77.6 | 76.0 | 12,893 | 21% | 14 (9 p, 1.5 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 81 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 77.6 | 76.8 | 12,887 | 23% | 13 (8 p, 1.5 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 82 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 77.6 | 76.7 | 12,882 | 32% | 8 (1 p, 0.4 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 83 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 78.4 | 74.4 | 12,757 | 32% | 19! (17 p, 2.9 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 84 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 78.6 | 76.7 | 12,721 | 32% | 9 (1 p, 0.2 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 85 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 78.7 | 77.3 | 12,713 | 20% | 13 (8 p, 1.4 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 86 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 79.1 | 76.1 | 12,644 | 44% | 8 (8 p, 2.4 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 79.1 | 76.8 | 12,639 | 11% | 19! (19 p, 3.3 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 88 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 79.9 | 76.5 | 12,518 | 9.1% | 13 (0 p, 0.0 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 138 | 138 | 7,222 | 1.5% | 6 (0 p, 0.0 s) | 10 x 1 | grid + count | 88 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 141 | 139 | 7,091 | 6.0% | 8 (0 p, 0.3 s) | 10 x 1 | grid + count | 88 |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 143 | 140 | 6,983 | 31% | 10! (9 p, 2.8 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 145 | 141 | 6,884 | 4.0% | 11! (11 p, 3.5 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 146 | 142 | 6,855 | 22% | 5 (0 p, 0.0 s) | 10 x 1 | grid + count | 118 (round 3) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 147 | 143 | 6,808 | 19% | 10! (7 p, 2.5 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 147 | 144 | 6,807 | 11% | 10 (5 p, 1.6 s) | 10 x 1 | grid + count | 128 (round 4) |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 147 | 147 | 6,781 | 17% | 8! (7 p, 3.0 s) | 10 x 1 | grid + count | 98 (round 1) |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 147 | 146 | 6,781 | 4.4% | 10! (8 p, 2.6 s) | 10 x 1 | grid + count | 138 (round 5) |
-| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 149 | 146 | 6,731 | 25% | 10! (1 p, 0.3 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 152 | 148 | 6,575 | 48% | 3 (3 p, 1.8 s) | 9 x 1 reduced | grid + count | 138 (round 5) |
-| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 157 | 148 | 6,385 | 41% | 10! (9 p, 3.1 s) | 10 x 1 | grid + count | 108 (round 2) |
-| 101 | `tdoku-sse2` | tdoku wasm | wasm | batch | 172 | 159 | 5,825 | 80% | 8! (3 p, 1.3 s) | 10 x 1 | count only | 5 |
-| 102 | `tdoku-sse2` | tdoku wasm | wasm | api | 193 | 167 | 5,171 | 26% | 8! (1 p, 0.7 s) | 10 x 1 | count only | 5 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 32.8 | 32.0 | 30,469 | 17% | 18 (2 p, 0.2 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 33.6 | 32.8 | 29,757 | 11% | 18 (2 p, 0.2 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 33.6 | 33.6 | 29,740 | 1.1% | 24 (10 p, 0.8 s) | 10 x 1 | grid + count | 150 |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 33.7 | 33.6 | 29,665 | 25% | 31 (31 p, 2.4 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 33.8 | 33.7 | 29,577 | 1.7% | 25 (15 p, 1.5 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 34.3 | 34.2 | 29,121 | 8.6% | 16 (2 p, 0.4 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 34.5 | 34.4 | 28,969 | 8.5% | 17 (1 p, 0.2 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 34.6 | 34.4 | 28,931 | 8.0% | 17 (4 p, 0.4 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 37.2 | 36.1 | 26,874 | 37% | 24! (23 p, 3.2 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 39.1 | 34.4 | 25,582 | 38% | 17 (17 p, 1.5 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 41.7 | 39.4 | 23,972 | 16% | 13 (3 p, 0.8 s) | 10 x 1 | grid + count | 150 |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | batch | 42.6 | 35.6 | 23,460 | 38% | 18 (7 p, 0.6 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 55.9 | 55.0 | 17,895 | 2.2% | 11 (1 p, 0.2 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 55.9 | 55.8 | 17,894 | 1.4% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 55.9 | 55.8 | 17,889 | 12% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 56.0 | 55.7 | 17,868 | 1.1% | 26! (23 p, 2.8 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 57.1 | 56.6 | 17,504 | 54% | 13 (2 p, 0.4 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 58.2 | 56.5 | 17,175 | 13% | 22! (21 p, 3.0 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 59.1 | 56.9 | 16,933 | 16% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 150 |
+| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 63.3 | 57.5 | 15,798 | 34% | 11 (0 p, 0.1 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 21 | `tdoku-ssse3` | tdoku wasm | wasm | api | 63.4 | 62.1 | 15,769 | 19% | 12 (7 p, 1.1 s) | 10 x 1 | count only | 160 (round 1) |
+| 22 | `tdoku-sse41` | tdoku wasm | wasm | api | 63.7 | 63.2 | 15,706 | 2.2% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 160 (round 1) |
+| 23 | `tdoku-sse41` | tdoku wasm | wasm | batch | 63.7 | 62.3 | 15,705 | 3.0% | 16 (0 p, 0.0 s) | 10 x 1 | count only | 160 (round 1) |
+| 24 | `tdoku-sse41` | tdoku wasm | wasm | batch | 63.8 | 63.7 | 15,663 | 57% | 9 (3 p, 0.6 s) | 10 x 1 | count only | 190 (round 4) |
+| 25 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 63.9 | 63.8 | 15,660 | 0.8% | 10 (3 p, 0.4 s) | 10 x 1 | count only | 180 (round 3) |
+| 26 | `tdoku-sse41` | tdoku wasm | wasm | batch | 63.9 | 63.8 | 15,642 | 33% | 13 (0 p, 0.0 s) | 10 x 1 | count only | 180 (round 3) |
+| 27 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 63.9 | 62.8 | 15,642 | 13% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 160 (round 1) |
+| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 64.0 | 63.8 | 15,626 | 1.3% | 10 (0 p, 0.0 s) | 10 x 1 | count only | 150 |
+| 29 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.0 | 63.0 | 15,616 | 12% | 14 (4 p, 0.6 s) | 10 x 1 | count only | 170 (round 2) |
+| 30 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 64.1 | 62.9 | 15,610 | 24% | 9 (2 p, 0.4 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 31 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.3 | 64.0 | 15,558 | 22% | 9 (3 p, 0.6 s) | 10 x 1 | count only | 170 (round 2) |
+| 32 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.3 | 61.6 | 15,551 | 11% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 33 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.3 | 64.2 | 15,545 | 0.9% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 150 |
+| 34 | `tdoku-sse41` | tdoku wasm | wasm | batch | 64.4 | 64.0 | 15,521 | 1.2% | 14 (9 p, 1.2 s) | 10 x 1 | count only | 150 |
+| 35 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 64.5 | 64.2 | 15,498 | 2.4% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 36 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 64.7 | 57.7 | 15,467 | 24% | 19 (13 p, 1.6 s) | 10 x 1 | grid + count | 150 |
+| 37 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 64.8 | 64.5 | 15,443 | 1.9% | 10 (0 p, 0.1 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 38 | `tdoku-sse41` | tdoku wasm | wasm | api | 64.8 | 64.0 | 15,440 | 11% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 150 |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | api | 64.8 | 63.8 | 15,436 | 37% | 22 (0 p, 0.1 s) | 10 x 1 | count only | 180 (round 3) |
+| 40 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 64.9 | 64.1 | 15,398 | 6.9% | 14 (5 p, 0.8 s) | 10 x 1 | count only | 190 (round 4) |
+| 41 | `tdoku-sse41` | tdoku wasm | wasm | api | 65.0 | 64.0 | 15,393 | 61% | 14 (7 p, 1.1 s) | 10 x 1 | count only | 190 (round 4) |
+| 42 | `tdoku-ssse3` | tdoku wasm | wasm | api | 65.1 | 64.3 | 15,365 | 14% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 190 (round 4) |
+| 43 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 65.3 | 64.5 | 15,308 | 7.0% | 13 (0 p, 0.1 s) | 10 x 1 | grid + count | 150 |
+| 44 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 65.3 | 64.2 | 15,302 | 39% | 12 (0 p, 0.0 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 45 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 65.4 | 64.3 | 15,282 | 30% | 22! (22 p, 3.1 s) | 10 x 1 | count only | 170 (round 2) |
+| 46 | `tdoku-avx2` | tdoku wasm | wasm | batch | 65.5 | 64.2 | 15,266 | 48% | 9 (4 p, 0.6 s) | 10 x 1 | count only | 6 |
+| 47 | `tdoku-sse41` | tdoku wasm | wasm | api | 65.6 | 64.9 | 15,256 | 6.7% | 10 (0 p, 0.1 s) | 10 x 1 | count only | 180 (round 3) |
+| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 65.9 | 64.5 | 15,183 | 34% | 18 (13 p, 2.0 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 49 | `tdoku-sse42` | tdoku wasm | wasm | batch | 65.9 | 64.1 | 15,169 | 40% | 19 (0 p, 0.0 s) | 10 x 1 | count only | 6 |
+| 50 | `tdoku-sse42` | tdoku wasm | wasm | api | 66.1 | 64.5 | 15,137 | 11% | 22! (18 p, 2.6 s) | 10 x 1 | count only | 6 |
+| 51 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 66.2 | 65.5 | 15,097 | 19% | 18! (16 p, 2.9 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 52 | `tdoku-ssse3` | tdoku wasm | wasm | api | 66.5 | 65.6 | 15,030 | 21% | 20! (20 p, 3.3 s) | 10 x 1 | count only | 200 (round 5) |
+| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 66.7 | 64.3 | 14,993 | 9.8% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 150 |
+| 54 | `tdoku-sse41` | tdoku wasm | wasm | api | 67.3 | 64.4 | 14,854 | 14% | 16! (16 p, 3.3 s) | 10 x 1 | count only | 170 (round 2) |
+| 55 | `tdoku-sse41` | tdoku wasm | wasm | api | 69.2 | 64.3 | 14,449 | 27% | 20 (9 p, 1.4 s) | 10 x 1 | count only | 200 (round 5) |
+| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 69.9 | 56.6 | 14,296 | 21% | 9 (0 p, 0.2 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 71.3 | 69.6 | 14,018 | 8.5% | 13 (4 p, 0.7 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 58 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 71.5 | 65.0 | 13,995 | 39% | 12 (7 p, 1.1 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 59 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 72.1 | 64.1 | 13,861 | 45% | 22! (0 p, 0.0 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 60 | `tdoku-avx2` | tdoku wasm | wasm | api | 72.3 | 64.5 | 13,831 | 40% | 22! (13 p, 2.0 s) | 10 x 1 | count only | 6 |
+| 61 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 72.6 | 72.6 | 13,769 | 1.5% | 10 (0 p, 0.0 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 62 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 73.7 | 64.7 | 13,575 | 28% | 9 (2 p, 0.3 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 63 | `tdoku-sse41` | tdoku wasm | wasm | batch | 74.1 | 63.9 | 13,497 | 52% | 22! (22 p, 3.0 s) | 10 x 1 | count only | 200 (round 5) |
+| 64 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 75.6 | 74.0 | 13,233 | 33% | 22 (0 p, 0.0 s) | 10 x 1 | count only | 200 (round 5) |
+| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 75.7 | 74.4 | 13,210 | 4.7% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 75.7 | 74.5 | 13,202 | 4.4% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 75.9 | 73.3 | 13,183 | 17% | 13 (8 p, 1.2 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 75.9 | 72.9 | 13,168 | 31% | 18! (16 p, 2.9 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 76.3 | 75.9 | 13,102 | 13% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 76.5 | 76.3 | 13,073 | 3.7% | 8 (2 p, 0.5 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 76.7 | 76.3 | 13,034 | 2.7% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 77.0 | 74.7 | 12,989 | 7.2% | 9 (0 p, 0.0 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 77.1 | 76.3 | 12,979 | 6.5% | 8 (0 p, 0.2 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 77.3 | 76.5 | 12,942 | 21% | 10 (5 p, 1.0 s) | 10 x 1 | grid + count | 150 |
+| 75 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 78.0 | 76.9 | 12,818 | 7.4% | 10 (5 p, 0.8 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 78.3 | 76.5 | 12,767 | 3.9% | 11 (4 p, 0.8 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 77 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 78.4 | 75.7 | 12,761 | 28% | 14 (0 p, 0.0 s) | 10 x 1 | grid + count | 150 |
+| 78 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 78.5 | 76.3 | 12,742 | 17% | 17! (17 p, 3.3 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 79 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 78.6 | 74.8 | 12,721 | 28% | 12 (0 p, 0.0 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 80 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 78.7 | 75.3 | 12,710 | 18% | 16 (5 p, 0.8 s) | 10 x 1 | grid + count | 150 |
+| 81 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 78.7 | 76.4 | 12,704 | 6.9% | 19! (13 p, 2.4 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 82 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 78.8 | 77.7 | 12,686 | 25% | 18! (11 p, 2.2 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 83 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 79.3 | 77.1 | 12,610 | 38% | 19! (15 p, 2.7 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 84 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 79.5 | 76.4 | 12,582 | 26% | 13 (8 p, 1.5 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 85 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 80.7 | 75.8 | 12,389 | 38% | 11 (0 p, 0.0 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 86 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 82.5 | 79.2 | 12,122 | 12% | 8 (0 p, 0.0 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 83.0 | 76.9 | 12,044 | 29% | 18 (13 p, 2.4 s) | 10 x 1 | grid + count | 150 |
+| 88 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 89.5 | 75.5 | 11,178 | 28% | 7 (2 p, 0.9 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 146 | 139 | 6,836 | 29% | 6 (0 p, 0.0 s) | 10 x 1 | grid + count | 160 (round 1) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 147 | 146 | 6,825 | 5.0% | 6 (0 p, 0.0 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 147 | 145 | 6,803 | 14% | 5 (0 p, 0.3 s) | 10 x 1 | grid + count | 180 (round 3) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 149 | 146 | 6,724 | 28% | 10! (8 p, 2.8 s) | 10 x 1 | grid + count | 150 |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 149 | 146 | 6,691 | 11% | 10! (9 p, 2.9 s) | 10 x 1 | grid + count | 150 |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 150 | 146 | 6,658 | 52% | 10! (7 p, 2.2 s) | 10 x 1 | grid + count | 200 (round 5) |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 154 | 147 | 6,492 | 57% | 9! (8 p, 3.2 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 157 | 146 | 6,390 | 39% | 10! (1 p, 0.4 s) | 10 x 1 | grid + count | 170 (round 2) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 165 | 146 | 6,053 | 44% | 6 (0 p, 0.0 s) | 10 x 1 | grid + count | 190 (round 4) |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 167 | 148 | 5,991 | 22% | 3 (1 p, 1.1 s) | 8 x 1 reduced | grid + count | 160 (round 1) |
+| 99 | `tdoku-sse2` | tdoku wasm | wasm | batch | 172 | 159 | 5,825 | 80% | 8! (3 p, 1.3 s) | 10 x 1 | count only | 5 |
+| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 182 | 162 | 5,499 | 27% | 3 (1 p, 1.1 s) | 8 x 1 reduced | grid + count | 200 (round 5) |
+| 101 | `tdoku-sse2` | tdoku wasm | wasm | api | 193 | 167 | 5,171 | 26% | 8! (1 p, 0.7 s) | 10 x 1 | count only | 5 |
+| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 195 | 160 | 5,117 | 58% | 10! (0 p, 0.3 s) | 10 x 1 | grid + count | 190 (round 4) |
 | 103 | `engine-js` | ours | js | api | 508 | 487 | 1,968 | 8.8% | 3 (0 p, 0.3 s) | 6 x 1 reduced | grid + count | 142 |
 | 104 | `sudoku-dlx` | npm package | js | package types | 1069 | 859 | 935 | 21% | 1 (0 p, 0.3 s) | 3 x 1 reduced | grid + count | 46 |
 
@@ -2782,7 +2782,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 39.9 | 38.4 | 25,047 | 55% | 38 (33 p, 1.7 s) | 10 x 6 | grid + count | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 44.0 | 33.9 | 22,736 | 25% | 27 (22 p, 1.4 s) | 10 x 9 | grid + count | 203 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 69.4 | 67.6 | 14,413 | 13% | 29 (18 p, 1.2 s) | 10 x 5 | count only | 48 |
 | 3 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 89.0 | 75.9 | 11,231 | 18% | 24 (0 p, 0.0 s) | 10 x 4 | grid + count | 48 |
 | 4 | `engine-js` | ours | js | api | 530 | 522 | 1,888 | 42% | 12 (0 p, 0.1 s) | 10 x 1 | grid + count | 48 |
@@ -2796,96 +2796,96 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 27.6 | 27.4 | 36,203 | 2.3% | 28 (23 p, 1.4 s) | 10 x 6 | grid | 89 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 27.6 | 27.6 | 36,197 | 7.0% | 20 (13 p, 0.8 s) | 10 x 6 | grid | 99 (round 1) |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | api | 28.7 | 28.1 | 34,841 | 70% | 61 (52 p, 2.6 s) | 10 x 3 | grid | 89 |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 28.9 | 28.3 | 34,615 | 4.2% | 20 (4 p, 0.2 s) | 10 x 6 | grid | 119 (round 3) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.2 | 29.0 | 34,223 | 24% | 39 (34 p, 1.7 s) | 10 x 4 | grid | 129 (round 4) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.3 | 28.4 | 34,161 | 40% | 26 (21 p, 1.0 s) | 10 x 4 | grid | 109 (round 2) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.4 | 29.0 | 34,039 | 14% | 19 (13 p, 0.8 s) | 10 x 6 | grid | 139 (round 5) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 29.7 | 28.9 | 33,715 | 3.9% | 35 (25 p, 1.2 s) | 10 x 4 | grid | 119 (round 3) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 30.0 | 29.7 | 33,357 | 8.4% | 19 (14 p, 1.0 s) | 10 x 5 | grid | 99 (round 1) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 30.5 | 29.8 | 32,787 | 4.1% | 25 (17 p, 0.9 s) | 10 x 4 | grid | 139 (round 5) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 30.6 | 29.9 | 32,637 | 91% | 71 (64 p, 2.5 s) | 10 x 2 | grid | 129 (round 4) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 32.1 | 30.5 | 31,153 | 29% | 44 (36 p, 1.7 s) | 10 x 4 | grid | 109 (round 2) |
-| 13 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 47.0 | 46.6 | 21,277 | 3.1% | 18 (1 p, 0.0 s) | 10 x 4 | grid | 89 |
-| 14 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 47.3 | 46.9 | 21,163 | 8.0% | 23 (18 p, 1.3 s) | 10 x 4 | grid | 89 |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 47.3 | 46.5 | 21,157 | 3.3% | 25 (20 p, 1.4 s) | 10 x 4 | grid | 89 |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.6 | 47.3 | 20,574 | 4.7% | 34 (29 p, 1.6 s) | 10 x 3 | grid | 119 (round 3) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.6 | 46.3 | 20,568 | 12% | 22 (1 p, 0.0 s) | 10 x 4 | grid | 89 |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.1 | 48.7 | 20,373 | 18% | 20 (14 p, 0.9 s) | 10 x 3 | grid | 109 (round 2) |
-| 19 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 49.2 | 48.8 | 20,329 | 3.9% | 22 (8 p, 0.4 s) | 10 x 3 | grid | 119 (round 3) |
-| 20 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.3 | 48.4 | 20,303 | 2.4% | 23 (1 p, 0.0 s) | 10 x 3 | grid | 99 (round 1) |
-| 21 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.3 | 48.1 | 20,287 | 17% | 17 (0 p, 0.0 s) | 10 x 4 | grid | 119 (round 3) |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.4 | 49.2 | 20,227 | 3.6% | 17 (6 p, 0.4 s) | 10 x 4 | grid | 109 (round 2) |
-| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 49.5 | 48.8 | 20,218 | 1.7% | 39! (35 p, 2.7 s) | 10 x 4 | grid | 139 (round 5) |
-| 24 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.5 | 48.8 | 20,197 | 2.5% | 17 (3 p, 0.2 s) | 10 x 4 | grid | 109 (round 2) |
-| 25 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 49.5 | 48.3 | 20,197 | 3.8% | 20 (4 p, 0.3 s) | 10 x 4 | grid | 99 (round 1) |
-| 26 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.5 | 48.6 | 20,194 | 7.4% | 17 (11 p, 0.8 s) | 10 x 4 | grid | 139 (round 5) |
-| 27 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.6 | 49.1 | 20,143 | 6.2% | 21 (10 p, 0.6 s) | 10 x 3 | grid | 129 (round 4) |
-| 28 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 49.7 | 49.3 | 20,121 | 5.7% | 31 (17 p, 1.3 s) | 10 x 4 | grid | 129 (round 4) |
-| 29 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.8 | 49.3 | 20,100 | 6.4% | 26 (12 p, 0.7 s) | 10 x 3 | grid | 99 (round 1) |
-| 30 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.8 | 49.4 | 20,072 | 4.4% | 19 (12 p, 0.9 s) | 10 x 4 | grid | 139 (round 5) |
-| 31 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.8 | 48.4 | 20,068 | 125% | 25 (20 p, 1.1 s) | 10 x 3 | grid | 99 (round 1) |
-| 32 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 49.8 | 49.1 | 20,064 | 50% | 17 (9 p, 0.7 s) | 10 x 4 | grid | 89 |
-| 33 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 50.1 | 47.9 | 19,979 | 18% | 17 (3 p, 0.2 s) | 10 x 4 | grid | 99 (round 1) |
-| 34 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 50.1 | 47.7 | 19,968 | 30% | 18 (0 p, 0.0 s) | 10 x 4 | grid | 89 |
-| 35 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 50.2 | 49.3 | 19,910 | 2.7% | 18 (0 p, 0.0 s) | 10 x 4 | grid | 99 (round 1) |
-| 36 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 50.3 | 49.8 | 19,883 | 4.1% | 17 (0 p, 0.0 s) | 10 x 4 | grid | 139 (round 5) |
-| 37 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 50.4 | 49.9 | 19,831 | 2.7% | 17 (0 p, 0.0 s) | 10 x 4 | grid | 109 (round 2) |
-| 38 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 50.4 | 50.0 | 19,823 | 4.1% | 17 (11 p, 0.8 s) | 10 x 4 | grid | 109 (round 2) |
-| 39 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 50.5 | 49.4 | 19,813 | 22% | 34 (25 p, 1.4 s) | 10 x 3 | grid | 109 (round 2) |
-| 40 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 50.7 | 49.8 | 19,737 | 4.9% | 24 (19 p, 1.5 s) | 10 x 4 | grid | 129 (round 4) |
-| 41 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 50.7 | 50.0 | 19,729 | 14% | 19 (14 p, 1.1 s) | 10 x 4 | grid | 139 (round 5) |
-| 42 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 51.6 | 48.8 | 19,390 | 24% | 16 (6 p, 0.5 s) | 10 x 4 | grid | 129 (round 4) |
-| 43 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 51.6 | 49.8 | 19,380 | 41% | 88 (88 p, 2.7 s) | 10 x 1 | grid | 119 (round 3) |
-| 44 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 51.7 | 49.4 | 19,342 | 21% | 17 (0 p, 0.0 s) | 10 x 4 | grid | 139 (round 5) |
-| 45 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 52.0 | 49.0 | 19,248 | 79% | 22 (16 p, 1.3 s) | 10 x 4 | grid | 119 (round 3) |
-| 46 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 52.2 | 49.8 | 19,164 | 60% | 16 (7 p, 0.6 s) | 10 x 4 | grid | 129 (round 4) |
-| 47 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 52.7 | 49.9 | 18,987 | 17% | 27 (21 p, 1.3 s) | 10 x 3 | grid | 119 (round 3) |
-| 48 | `tdoku-sse41` | tdoku wasm | wasm | batch | 53.0 | 52.3 | 18,873 | 3.1% | 21 (1 p, 0.0 s) | 10 x 3 | grid | 89 |
-| 49 | `tdoku-sse41` | tdoku wasm | wasm | api | 53.1 | 53.0 | 18,828 | 2.7% | 20 (5 p, 0.4 s) | 10 x 3 | grid | 89 |
-| 50 | `tdoku-ssse3` | tdoku wasm | wasm | api | 53.3 | 52.9 | 18,769 | 6.4% | 28 (23 p, 1.5 s) | 10 x 3 | grid | 99 (round 1) |
-| 51 | `tdoku-ssse3` | tdoku wasm | wasm | api | 54.0 | 53.2 | 18,507 | 4.7% | 19 (0 p, 0.0 s) | 10 x 4 | grid | 89 |
-| 52 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.6 | 52.9 | 18,299 | 7.8% | 21 (1 p, 0.0 s) | 10 x 3 | grid | 99 (round 1) |
-| 53 | `tdoku-sse41` | tdoku wasm | wasm | batch | 54.9 | 53.8 | 18,219 | 2.5% | 20 (1 p, 0.0 s) | 10 x 3 | grid | 119 (round 3) |
-| 54 | `tdoku-sse41` | tdoku wasm | wasm | batch | 54.9 | 53.7 | 18,201 | 6.6% | 19 (10 p, 0.6 s) | 10 x 3 | grid | 139 (round 5) |
-| 55 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 54.9 | 52.8 | 18,201 | 32% | 23 (18 p, 1.1 s) | 10 x 3 | grid | 89 |
-| 56 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 55.0 | 48.5 | 18,183 | 58% | 38 (0 p, 0.0 s) | 10 x 3 | grid | 129 (round 4) |
-| 57 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.1 | 54.2 | 18,133 | 3.4% | 26 (21 p, 1.3 s) | 10 x 3 | grid | 109 (round 2) |
-| 58 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.3 | 55.1 | 18,093 | 37% | 30 (25 p, 1.7 s) | 10 x 3 | grid | 129 (round 4) |
-| 59 | `tdoku-sse42` | tdoku wasm | wasm | batch | 55.4 | 55.1 | 18,064 | 7.1% | 42 (32 p, 2.1 s) | 10 x 3 | grid | 7 |
-| 60 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 55.4 | 55.3 | 18,046 | 2.9% | 20 (5 p, 0.3 s) | 10 x 3 | grid | 109 (round 2) |
-| 61 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 55.5 | 55.4 | 18,003 | 48% | 21 (9 p, 0.5 s) | 10 x 3 | grid | 129 (round 4) |
-| 62 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.5 | 55.1 | 18,003 | 22% | 23 (8 p, 0.5 s) | 10 x 3 | grid | 99 (round 1) |
-| 63 | `tdoku-ssse3` | tdoku wasm | wasm | api | 55.6 | 54.2 | 18,000 | 7.0% | 21 (0 p, 0.0 s) | 10 x 3 | grid | 119 (round 3) |
-| 64 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 55.7 | 55.4 | 17,943 | 8.0% | 33 (17 p, 1.1 s) | 10 x 3 | grid | 119 (round 3) |
-| 65 | `tdoku-sse41` | tdoku wasm | wasm | api | 55.8 | 54.2 | 17,937 | 3.4% | 20 (8 p, 0.5 s) | 10 x 3 | grid | 119 (round 3) |
-| 66 | `tdoku-ssse3` | tdoku wasm | wasm | api | 55.8 | 55.3 | 17,911 | 2.2% | 43! (43 p, 3.0 s) | 10 x 3 | grid | 129 (round 4) |
-| 67 | `tdoku-avx2` | tdoku wasm | wasm | batch | 56.0 | 55.1 | 17,857 | 18% | 20 (1 p, 0.0 s) | 10 x 3 | grid | 7 |
-| 68 | `tdoku-sse41` | tdoku wasm | wasm | api | 56.2 | 55.9 | 17,806 | 29% | 23 (0 p, 0.0 s) | 10 x 3 | grid | 129 (round 4) |
-| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 56.5 | 55.9 | 17,705 | 75% | 20 (14 p, 0.9 s) | 10 x 3 | grid | 139 (round 5) |
-| 70 | `tdoku-avx2` | tdoku wasm | wasm | api | 56.8 | 56.2 | 17,617 | 4.4% | 20 (0 p, 0.0 s) | 10 x 3 | grid | 7 |
-| 71 | `tdoku-ssse3` | tdoku wasm | wasm | api | 57.2 | 55.6 | 17,493 | 45% | 25 (20 p, 1.3 s) | 10 x 3 | grid | 139 (round 5) |
-| 72 | `tdoku-sse41` | tdoku wasm | wasm | api | 57.2 | 56.0 | 17,491 | 36% | 76 (67 p, 2.5 s) | 10 x 1 | grid | 109 (round 2) |
-| 73 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 58.3 | 55.4 | 17,144 | 14% | 25 (20 p, 1.3 s) | 10 x 3 | grid | 139 (round 5) |
-| 74 | `tdoku-ssse3` | tdoku wasm | wasm | api | 58.4 | 55.7 | 17,129 | 83% | 35 (30 p, 2.0 s) | 10 x 3 | grid | 109 (round 2) |
-| 75 | `tdoku-sse41` | tdoku wasm | wasm | api | 58.7 | 57.3 | 17,048 | 10% | 24 (14 p, 0.9 s) | 10 x 3 | grid | 99 (round 1) |
-| 76 | `tdoku-sse42` | tdoku wasm | wasm | api | 61.2 | 55.8 | 16,340 | 60% | 16 (16 p, 1.2 s) | 10 x 3 | grid | 7 |
-| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 120 | 118 | 8,355 | 1.5% | 20 (1 p, 0.1 s) | 10 x 2 | grid | 89 |
-| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 121 | 120 | 8,246 | 14% | 29 (24 p, 2.2 s) | 10 x 2 | grid | 89 |
-| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 126 | 125 | 7,950 | 1.6% | 14 (1 p, 0.1 s) | 10 x 2 | grid | 119 (round 3) |
-| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 126 | 124 | 7,947 | 2.2% | 20 (13 p, 1.3 s) | 10 x 2 | grid | 119 (round 3) |
-| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 126 | 125 | 7,939 | 1.0% | 14 (1 p, 0.1 s) | 10 x 2 | grid | 99 (round 1) |
-| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 127 | 127 | 7,876 | 1.2% | 13 (4 p, 0.4 s) | 10 x 2 | grid | 129 (round 4) |
-| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 127 | 126 | 7,859 | 5.4% | 13 (8 p, 0.7 s) | 10 x 2 | grid | 139 (round 5) |
-| 84 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 127 | 127 | 7,845 | 64% | 38 (33 p, 2.7 s) | 10 x 1 | grid | 99 (round 1) |
-| 85 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 128 | 127 | 7,830 | 30% | 14 (0 p, 0.1 s) | 10 x 2 | grid | 109 (round 2) |
-| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 128 | 127 | 7,798 | 4.3% | 14 (1 p, 0.1 s) | 10 x 2 | grid | 109 (round 2) |
-| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 129 | 127 | 7,769 | 1.6% | 20 (1 p, 0.1 s) | 10 x 2 | grid | 129 (round 4) |
-| 88 | `tdoku-sse2` | tdoku wasm | wasm | batch | 137 | 137 | 7,282 | 0.8% | 38 (33 p, 1.8 s) | 10 x 1 | grid | 7 |
-| 89 | `tdoku-sse2` | tdoku wasm | wasm | api | 138 | 138 | 7,253 | 1.9% | 24 (5 p, 0.4 s) | 10 x 1 | grid | 7 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 153 | 150 | 6,532 | 11% | 21 (13 p, 1.5 s) | 10 x 1 | grid | 139 (round 5) |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.1 | 28.9 | 34,372 | 3.1% | 20 (4 p, 0.2 s) | 10 x 6 | grid | 161 (round 1) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.2 | 29.1 | 34,278 | 1.0% | 22 (14 p, 0.8 s) | 10 x 5 | grid | 171 (round 2) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.3 | 29.1 | 34,172 | 43% | 22 (17 p, 1.0 s) | 10 x 5 | grid | 191 (round 4) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 29.3 | 29.1 | 34,114 | 3.3% | 34 (28 p, 1.5 s) | 10 x 4 | grid | 201 (round 5) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | api | 29.9 | 29.6 | 33,464 | 2.2% | 51 (45 p, 2.6 s) | 10 x 5 | grid | 161 (round 1) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 30.0 | 29.7 | 33,351 | 8.5% | 22 (17 p, 1.1 s) | 10 x 5 | grid | 171 (round 2) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 30.5 | 29.8 | 32,837 | 6.1% | 74 (69 p, 2.5 s) | 10 x 2 | grid | 151 |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 30.5 | 29.8 | 32,780 | 24% | 77! (77 p, 3.0 s) | 10 x 2 | grid | 191 (round 4) |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 30.9 | 29.9 | 32,367 | 28% | 22 (5 p, 0.3 s) | 10 x 5 | grid | 181 (round 3) |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 31.1 | 29.2 | 32,161 | 30% | 44 (39 p, 2.5 s) | 10 x 5 | grid | 151 |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | batch | 32.0 | 29.4 | 31,250 | 23% | 52 (25 p, 1.4 s) | 10 x 5 | grid | 181 (round 3) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 38.8 | 37.1 | 25,780 | 9.3% | 41! (22 p, 1.9 s) | 10 x 5 | grid | 201 (round 5) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.4 | 48.3 | 20,669 | 0.4% | 23 (8 p, 0.4 s) | 10 x 3 | grid | 151 |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.4 | 48.3 | 20,650 | 37% | 22 (5 p, 0.3 s) | 10 x 3 | grid | 171 (round 2) |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.6 | 48.4 | 20,570 | 1.5% | 22 (11 p, 0.6 s) | 10 x 3 | grid | 191 (round 4) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.8 | 48.6 | 20,507 | 2.9% | 30 (24 p, 1.6 s) | 10 x 3 | grid | 201 (round 5) |
+| 17 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 48.8 | 47.6 | 20,503 | 28% | 19 (9 p, 0.7 s) | 10 x 4 | grid | 161 (round 1) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 48.8 | 48.2 | 20,499 | 37% | 37 (32 p, 1.8 s) | 10 x 3 | grid | 181 (round 3) |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 49.0 | 48.5 | 20,429 | 30% | 41 (35 p, 2.0 s) | 10 x 3 | grid | 161 (round 1) |
+| 20 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 49.4 | 49.1 | 20,257 | 1.0% | 28 (23 p, 1.7 s) | 10 x 4 | grid | 191 (round 4) |
+| 21 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.4 | 47.8 | 20,234 | 11% | 25 (16 p, 0.9 s) | 10 x 3 | grid | 161 (round 1) |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.4 | 49.3 | 20,227 | 80% | 17 (12 p, 0.9 s) | 10 x 4 | grid | 151 |
+| 23 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 49.5 | 49.3 | 20,221 | 25% | 27 (22 p, 1.6 s) | 10 x 4 | grid | 161 (round 1) |
+| 24 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.6 | 49.2 | 20,150 | 2.2% | 17 (5 p, 0.4 s) | 10 x 4 | grid | 171 (round 2) |
+| 25 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 49.7 | 49.3 | 20,107 | 8.3% | 24 (19 p, 1.2 s) | 10 x 3 | grid | 181 (round 3) |
+| 26 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 49.9 | 49.4 | 20,035 | 40% | 18 (5 p, 0.3 s) | 10 x 4 | grid | 191 (round 4) |
+| 27 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 50.0 | 47.5 | 20,013 | 17% | 28 (17 p, 1.4 s) | 10 x 4 | grid | 151 |
+| 28 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 50.0 | 48.7 | 19,989 | 23% | 21 (16 p, 1.2 s) | 10 x 4 | grid | 161 (round 1) |
+| 29 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 50.2 | 49.0 | 19,926 | 27% | 36! (36 p, 3.1 s) | 10 x 4 | grid | 181 (round 3) |
+| 30 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 50.2 | 49.7 | 19,922 | 13% | 21 (16 p, 0.9 s) | 10 x 3 | grid | 171 (round 2) |
+| 31 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 50.4 | 49.7 | 19,860 | 31% | 25 (20 p, 1.5 s) | 10 x 4 | grid | 161 (round 1) |
+| 32 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 50.4 | 49.7 | 19,841 | 33% | 24 (19 p, 1.4 s) | 10 x 4 | grid | 181 (round 3) |
+| 33 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 50.5 | 49.9 | 19,818 | 13% | 17 (0 p, 0.0 s) | 10 x 4 | grid | 171 (round 2) |
+| 34 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 50.6 | 50.3 | 19,778 | 11% | 21 (8 p, 0.6 s) | 10 x 4 | grid | 151 |
+| 35 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 50.7 | 49.5 | 19,720 | 31% | 32 (23 p, 1.3 s) | 10 x 3 | grid | 181 (round 3) |
+| 36 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 50.8 | 49.7 | 19,680 | 28% | 17 (0 p, 0.0 s) | 10 x 4 | grid | 151 |
+| 37 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 51.3 | 49.9 | 19,491 | 24% | 42 (28 p, 1.9 s) | 10 x 3 | grid | 191 (round 4) |
+| 38 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 51.3 | 50.0 | 19,491 | 16% | 38! (26 p, 2.1 s) | 10 x 4 | grid | 191 (round 4) |
+| 39 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 51.5 | 50.2 | 19,430 | 22% | 84 (79 p, 2.4 s) | 10 x 1 | grid | 181 (round 3) |
+| 40 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 51.7 | 49.4 | 19,357 | 12% | 25 (17 p, 1.0 s) | 10 x 3 | grid | 171 (round 2) |
+| 41 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 51.7 | 50.8 | 19,340 | 30% | 36! (34 p, 2.9 s) | 10 x 4 | grid | 151 |
+| 42 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 52.3 | 49.4 | 19,129 | 34% | 32 (9 p, 0.6 s) | 10 x 3 | grid | 201 (round 5) |
+| 43 | `tdoku-sse41` | tdoku wasm | wasm | batch | 54.3 | 52.5 | 18,400 | 9.9% | 30 (25 p, 1.6 s) | 10 x 3 | grid | 161 (round 1) |
+| 44 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.2 | 55.1 | 18,125 | 0.4% | 20 (9 p, 0.6 s) | 10 x 3 | grid | 181 (round 3) |
+| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.3 | 54.9 | 18,090 | 5.3% | 20 (1 p, 0.0 s) | 10 x 3 | grid | 151 |
+| 46 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 55.3 | 49.9 | 18,070 | 29% | 19 (18 p, 1.6 s) | 10 x 4 | grid | 201 (round 5) |
+| 47 | `tdoku-sse42` | tdoku wasm | wasm | batch | 55.4 | 55.1 | 18,064 | 7.1% | 42 (32 p, 2.1 s) | 10 x 3 | grid | 7 |
+| 48 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 55.4 | 49.9 | 18,061 | 31% | 21 (0 p, 0.0 s) | 10 x 4 | grid | 171 (round 2) |
+| 49 | `tdoku-sse41` | tdoku wasm | wasm | batch | 55.4 | 55.2 | 18,043 | 3.4% | 25 (1 p, 0.0 s) | 10 x 3 | grid | 201 (round 5) |
+| 50 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 55.6 | 55.4 | 17,983 | 2.2% | 20 (1 p, 0.0 s) | 10 x 3 | grid | 151 |
+| 51 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 55.7 | 55.4 | 17,968 | 2.2% | 24 (18 p, 1.3 s) | 10 x 3 | grid | 161 (round 1) |
+| 52 | `tdoku-sse41` | tdoku wasm | wasm | api | 55.7 | 55.4 | 17,960 | 52% | 19 (11 p, 0.8 s) | 10 x 3 | grid | 151 |
+| 53 | `tdoku-avx2` | tdoku wasm | wasm | batch | 56.0 | 55.1 | 17,857 | 18% | 20 (1 p, 0.0 s) | 10 x 3 | grid | 7 |
+| 54 | `tdoku-ssse3` | tdoku wasm | wasm | api | 56.2 | 55.9 | 17,784 | 1.5% | 25 (16 p, 1.1 s) | 10 x 3 | grid | 191 (round 4) |
+| 55 | `tdoku-sse41` | tdoku wasm | wasm | api | 56.3 | 55.7 | 17,756 | 14% | 21 (16 p, 1.0 s) | 10 x 3 | grid | 181 (round 3) |
+| 56 | `tdoku-sse41` | tdoku wasm | wasm | api | 56.4 | 55.4 | 17,733 | 92% | 19 (13 p, 0.9 s) | 10 x 3 | grid | 161 (round 1) |
+| 57 | `tdoku-ssse3` | tdoku wasm | wasm | api | 56.5 | 55.8 | 17,711 | 18% | 20 (10 p, 0.7 s) | 10 x 3 | grid | 171 (round 2) |
+| 58 | `tdoku-ssse3` | tdoku wasm | wasm | api | 56.6 | 56.0 | 17,680 | 3.5% | 28 (22 p, 1.5 s) | 10 x 3 | grid | 161 (round 1) |
+| 59 | `tdoku-avx2` | tdoku wasm | wasm | api | 56.8 | 56.2 | 17,617 | 4.4% | 20 (0 p, 0.0 s) | 10 x 3 | grid | 7 |
+| 60 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 57.4 | 55.3 | 17,431 | 33% | 20 (0 p, 0.0 s) | 10 x 3 | grid | 181 (round 3) |
+| 61 | `tdoku-ssse3` | tdoku wasm | wasm | api | 57.4 | 55.9 | 17,426 | 12% | 19 (4 p, 0.3 s) | 10 x 3 | grid | 181 (round 3) |
+| 62 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 57.6 | 55.8 | 17,373 | 29% | 25 (20 p, 1.0 s) | 10 x 2 | grid | 201 (round 5) |
+| 63 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 57.7 | 55.4 | 17,324 | 57% | 21 (16 p, 1.0 s) | 10 x 3 | grid | 191 (round 4) |
+| 64 | `tdoku-ssse3` | tdoku wasm | wasm | api | 57.8 | 56.6 | 17,300 | 5.5% | 29 (21 p, 1.4 s) | 10 x 3 | grid | 151 |
+| 65 | `tdoku-sse41` | tdoku wasm | wasm | api | 59.4 | 57.1 | 16,849 | 18% | 21 (16 p, 1.2 s) | 10 x 3 | grid | 191 (round 4) |
+| 66 | `tdoku-sse41` | tdoku wasm | wasm | batch | 59.8 | 55.9 | 16,711 | 63% | 26 (19 p, 0.9 s) | 10 x 2 | grid | 191 (round 4) |
+| 67 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 60.2 | 50.4 | 16,608 | 94% | 27 (22 p, 1.5 s) | 10 x 3 | grid | 191 (round 4) |
+| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 60.4 | 49.3 | 16,560 | 35% | 20 (11 p, 0.8 s) | 10 x 4 | grid | 201 (round 5) |
+| 69 | `tdoku-sse41` | tdoku wasm | wasm | api | 60.9 | 58.2 | 16,431 | 17% | 39! (35 p, 2.8 s) | 10 x 3 | grid | 201 (round 5) |
+| 70 | `tdoku-sse42` | tdoku wasm | wasm | api | 61.2 | 55.8 | 16,340 | 60% | 16 (16 p, 1.2 s) | 10 x 3 | grid | 7 |
+| 71 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 62.1 | 56.1 | 16,113 | 12% | 19 (11 p, 0.7 s) | 10 x 3 | grid | 171 (round 2) |
+| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 65.5 | 58.0 | 15,259 | 20% | 25 (0 p, 0.0 s) | 10 x 4 | grid | 201 (round 5) |
+| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 65.7 | 64.7 | 15,225 | 8.2% | 44! (30 p, 2.0 s) | 10 x 3 | grid | 201 (round 5) |
+| 74 | `tdoku-sse41` | tdoku wasm | wasm | batch | 67.1 | 55.3 | 14,909 | 24% | 36 (36 p, 2.6 s) | 10 x 3 | grid | 171 (round 2) |
+| 75 | `tdoku-sse41` | tdoku wasm | wasm | api | 74.3 | 62.1 | 13,455 | 45% | 38 (16 p, 1.1 s) | 10 x 1 | grid | 171 (round 2) |
+| 76 | `tdoku-ssse3` | tdoku wasm | wasm | api | 76.6 | 75.9 | 13,050 | 3.4% | 32 (27 p, 1.4 s) | 10 x 2 | grid | 201 (round 5) |
+| 77 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 127 | 126 | 7,896 | 72% | 14 (1 p, 0.1 s) | 10 x 2 | grid | 161 (round 1) |
+| 78 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 127 | 126 | 7,886 | 24% | 31! (24 p, 2.3 s) | 10 x 2 | grid | 181 (round 3) |
+| 79 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 127 | 126 | 7,861 | 1.6% | 14 (3 p, 0.2 s) | 10 x 2 | grid | 151 |
+| 80 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 128 | 128 | 7,783 | 3.2% | 29 (24 p, 1.3 s) | 10 x 1 | grid | 151 |
+| 81 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 129 | 128 | 7,732 | 76% | 30! (29 p, 3.0 s) | 10 x 2 | grid | 181 (round 3) |
+| 82 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 131 | 127 | 7,641 | 52% | 40 (34 p, 2.7 s) | 10 x 1 | grid | 161 (round 1) |
+| 83 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 134 | 128 | 7,488 | 48% | 23 (13 p, 0.9 s) | 10 x 1 | grid | 171 (round 2) |
+| 84 | `tdoku-sse2` | tdoku wasm | wasm | batch | 137 | 137 | 7,282 | 0.8% | 38 (33 p, 1.8 s) | 10 x 1 | grid | 7 |
+| 85 | `tdoku-sse2` | tdoku wasm | wasm | api | 138 | 138 | 7,253 | 1.9% | 24 (5 p, 0.4 s) | 10 x 1 | grid | 7 |
+| 86 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 142 | 130 | 7,058 | 19% | 16 (16 p, 1.4 s) | 10 x 1 | grid | 201 (round 5) |
+| 87 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 145 | 127 | 6,874 | 66% | 20! (20 p, 3.2 s) | 10 x 1 | grid | 201 (round 5) |
+| 88 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 155 | 134 | 6,448 | 36% | 29 (12 p, 1.2 s) | 10 x 2 | grid | 171 (round 2) |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 195 | 128 | 5,126 | 55% | 19 (7 p, 0.7 s) | 10 x 1 | grid | 191 (round 4) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 203 | 129 | 4,922 | 43% | 33 (0 p, 0.0 s) | 10 x 1 | grid | 191 (round 4) |
 | 91 | `engine-js` | ours | js | api | 440 | 429 | 2,273 | 16% | 10 (0 p, 0.2 s) | 10 x 1 | grid | 142 |
 | 92 | `sudoku-dlx` | npm package | js | package types | 922 | 908 | 1,085 | 12% | 5 (0 p, 0.3 s) | 10 x 1 | grid | 46 |
 | 93 | `algorithm-ts-sudoku` | npm package | js | package types | 1907 | 1712 | 524 | 19% | 1 (1 p, 1.9 s) | 3 x 1 reduced | grid | 47 |
@@ -2899,7 +2899,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 33.0 | 31.6 | 30,329 | 7.7% | 42 (35 p, 1.8 s) | 10 x 7 | grid | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 33.4 | 30.8 | 29,974 | 23% | 40 (35 p, 2.0 s) | 10 x 8 | grid | 203 |
 | 2 | `tdoku-sse41` | tdoku wasm | wasm | api | 50.9 | 46.4 | 19,637 | 78% | 47 (33 p, 2.2 s) | 10 x 6 | grid | 49 |
 | 3 | `engine-js` | ours | js | api | 520 | 427 | 1,921 | 58% | 32! (31 p, 3.0 s) | 10 x 1 | grid | 49 |
 | 4 | `qqwing` | npm package | js | package types | 10322 | 10123 | 97 | 20% | 1 (0 p, 0.3 s) | 3 x 1 reduced | grid | 47 |
@@ -2908,108 +2908,108 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 55.2 | 53.7 | 18,131 | 7.5% | 28 (23 p, 1.5 s) | 10 x 3 | grid + count | 90 |
-| 2 | `rust-wasm-apex-simd` | ours | wasm | api | 55.8 | 54.6 | 17,917 | 2.6% | 80 (75 p, 2.4 s) | 10 x 1 | grid + count | 90 |
-| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 57.8 | 55.5 | 17,300 | 31% | 22 (16 p, 1.0 s) | 10 x 3 | grid + count | 110 (round 2) |
-| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 57.9 | 57.4 | 17,260 | 10% | 22 (5 p, 0.3 s) | 10 x 3 | grid + count | 100 (round 1) |
-| 5 | `rust-wasm-apex-simd` | ours | wasm | batch | 59.9 | 58.4 | 16,696 | 10% | 19 (9 p, 0.6 s) | 10 x 3 | grid + count | 140 (round 5) |
-| 6 | `rust-wasm-apex-simd` | ours | wasm | api | 60.2 | 58.1 | 16,598 | 22% | 38 (31 p, 2.3 s) | 10 x 3 | grid + count | 140 (round 5) |
-| 7 | `rust-wasm-apex-simd` | ours | wasm | batch | 60.3 | 59.0 | 16,586 | 60% | 23 (17 p, 1.0 s) | 10 x 2 | grid + count | 130 (round 4) |
-| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 60.5 | 58.8 | 16,522 | 27% | 19 (4 p, 0.3 s) | 10 x 3 | grid + count | 110 (round 2) |
-| 9 | `rust-wasm-apex-simd` | ours | wasm | api | 60.7 | 59.8 | 16,486 | 12% | 19 (4 p, 0.3 s) | 10 x 3 | grid + count | 100 (round 1) |
-| 10 | `rust-wasm-apex-simd` | ours | wasm | batch | 63.2 | 57.7 | 15,812 | 35% | 44! (44 p, 3.1 s) | 10 x 3 | grid + count | 120 (round 3) |
-| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 66.5 | 59.0 | 15,036 | 26% | 35 (30 p, 2.1 s) | 10 x 3 | grid + count | 120 (round 3) |
-| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 72.9 | 69.0 | 13,716 | 12% | 39 (33 p, 1.6 s) | 10 x 1 | grid + count | 130 (round 4) |
-| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 84.0 | 82.6 | 11,901 | 3.7% | 21 (16 p, 1.1 s) | 10 x 2 | grid + count | 90 |
-| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 86.0 | 85.4 | 11,632 | 16% | 19 (13 p, 0.9 s) | 10 x 2 | grid + count | 90 |
-| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 87.3 | 84.8 | 11,459 | 35% | 18 (4 p, 0.3 s) | 10 x 2 | grid + count | 110 (round 2) |
-| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 89.0 | 87.4 | 11,233 | 3.9% | 19 (0 p, 0.0 s) | 10 x 2 | grid + count | 110 (round 2) |
-| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 89.4 | 88.8 | 11,189 | 1.5% | 29 (19 p, 1.3 s) | 10 x 2 | grid + count | 100 (round 1) |
-| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 89.5 | 87.5 | 11,171 | 7.2% | 25 (1 p, 0.0 s) | 10 x 2 | grid + count | 120 (round 3) |
-| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 89.9 | 86.8 | 11,129 | 54% | 21 (0 p, 0.0 s) | 10 x 2 | grid + count | 100 (round 1) |
-| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 89.9 | 87.8 | 11,124 | 10% | 23 (1 p, 0.1 s) | 10 x 2 | grid + count | 120 (round 3) |
-| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 90.3 | 88.5 | 11,075 | 6.7% | 18 (13 p, 0.9 s) | 10 x 2 | grid + count | 140 (round 5) |
-| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 90.5 | 87.9 | 11,052 | 13% | 20 (15 p, 1.0 s) | 10 x 2 | grid + count | 130 (round 4) |
-| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 90.5 | 88.6 | 11,047 | 18% | 19 (14 p, 1.0 s) | 10 x 2 | grid + count | 130 (round 4) |
-| 24 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 90.9 | 89.6 | 11,007 | 19% | 34 (29 p, 2.0 s) | 10 x 2 | grid + count | 140 (round 5) |
-| 25 | `tdoku-sse41` | tdoku wasm | wasm | batch | 96.0 | 95.0 | 10,420 | 1.9% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 90 |
-| 26 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 96.8 | 96.3 | 10,335 | 1.3% | 17 (1 p, 0.0 s) | 10 x 2 | grid + count | 90 |
-| 27 | `tdoku-sse41` | tdoku wasm | wasm | api | 97.0 | 95.8 | 10,314 | 1.8% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 90 |
-| 28 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 97.8 | 97.3 | 10,226 | 49% | 19 (1 p, 0.0 s) | 10 x 2 | count only | 90 |
-| 29 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 98.0 | 97.3 | 10,204 | 3.5% | 17 (0 p, 0.0 s) | 10 x 2 | grid + count | 90 |
-| 30 | `tdoku-sse41` | tdoku wasm | wasm | api | 98.0 | 97.3 | 10,201 | 46% | 46 (41 p, 2.6 s) | 10 x 1 | count only | 110 (round 2) |
-| 31 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 98.0 | 97.7 | 10,201 | 3.3% | 17 (1 p, 0.0 s) | 10 x 2 | count only | 100 (round 1) |
-| 32 | `tdoku-ssse3` | tdoku wasm | wasm | api | 98.5 | 97.4 | 10,150 | 3.1% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 90 |
-| 33 | `tdoku-sse41` | tdoku wasm | wasm | api | 98.6 | 97.0 | 10,146 | 30% | 27 (2 p, 0.2 s) | 10 x 2 | count only | 100 (round 1) |
-| 34 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 102 | 98.3 | 9,831 | 7.1% | 16 (10 p, 0.8 s) | 10 x 2 | grid + count | 140 (round 5) |
-| 35 | `tdoku-sse41` | tdoku wasm | wasm | api | 102 | 99.7 | 9,813 | 2.6% | 22 (17 p, 1.3 s) | 10 x 2 | count only | 120 (round 3) |
-| 36 | `tdoku-sse41` | tdoku wasm | wasm | batch | 102 | 100.0 | 9,813 | 2.1% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 120 (round 3) |
-| 37 | `tdoku-sse41` | tdoku wasm | wasm | batch | 102 | 99.0 | 9,806 | 19% | 16 (8 p, 0.6 s) | 10 x 2 | count only | 100 (round 1) |
-| 38 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 102 | 99.7 | 9,806 | 3.0% | 17 (7 p, 0.5 s) | 10 x 2 | grid + count | 140 (round 5) |
-| 39 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 102 | 98.7 | 9,798 | 9.6% | 22 (9 p, 0.7 s) | 10 x 2 | grid + count | 120 (round 3) |
-| 40 | `tdoku-sse42` | tdoku wasm | wasm | batch | 102 | 101 | 9,790 | 8.5% | 26 (19 p, 1.6 s) | 10 x 2 | count only | 7 |
-| 41 | `tdoku-ssse3` | tdoku wasm | wasm | api | 102 | 99.5 | 9,780 | 6.8% | 16 (7 p, 0.6 s) | 10 x 2 | count only | 100 (round 1) |
-| 42 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 102 | 98.1 | 9,772 | 8.3% | 17 (1 p, 0.0 s) | 10 x 2 | grid + count | 130 (round 4) |
-| 43 | `tdoku-sse41` | tdoku wasm | wasm | api | 102 | 102 | 9,766 | 1.9% | 22 (13 p, 1.0 s) | 10 x 2 | count only | 130 (round 4) |
-| 44 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 102 | 101 | 9,757 | 5.7% | 17 (12 p, 1.0 s) | 10 x 2 | count only | 110 (round 2) |
-| 45 | `tdoku-sse41` | tdoku wasm | wasm | batch | 103 | 100 | 9,753 | 39% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 110 (round 2) |
-| 46 | `tdoku-ssse3` | tdoku wasm | wasm | api | 103 | 101 | 9,750 | 14% | 17 (11 p, 0.9 s) | 10 x 2 | count only | 110 (round 2) |
-| 47 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 102 | 9,740 | 31% | 17 (0 p, 0.0 s) | 10 x 2 | grid + count | 110 (round 2) |
-| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 103 | 101 | 9,736 | 41% | 30 (25 p, 2.0 s) | 10 x 2 | grid + count | 110 (round 2) |
-| 49 | `tdoku-sse41` | tdoku wasm | wasm | batch | 103 | 99.1 | 9,734 | 11% | 16 (9 p, 0.7 s) | 10 x 2 | count only | 140 (round 5) |
-| 50 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 102 | 9,721 | 11% | 17 (0 p, 0.0 s) | 10 x 2 | grid + count | 100 (round 1) |
-| 51 | `tdoku-ssse3` | tdoku wasm | wasm | api | 103 | 101 | 9,697 | 7.2% | 16 (0 p, 0.0 s) | 10 x 2 | count only | 120 (round 3) |
-| 52 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 104 | 99.0 | 9,660 | 36% | 29 (24 p, 2.0 s) | 10 x 2 | grid + count | 100 (round 1) |
-| 53 | `tdoku-ssse3` | tdoku wasm | wasm | api | 104 | 102 | 9,659 | 43% | 16 (6 p, 0.5 s) | 10 x 2 | count only | 140 (round 5) |
-| 54 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 104 | 101 | 9,653 | 6.9% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 120 (round 3) |
-| 55 | `tdoku-ssse3` | tdoku wasm | wasm | api | 104 | 100 | 9,643 | 8.4% | 22 (17 p, 1.4 s) | 10 x 2 | count only | 130 (round 4) |
-| 56 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 104 | 103 | 9,629 | 27% | 37 (27 p, 2.2 s) | 10 x 2 | count only | 130 (round 4) |
-| 57 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 105 | 104 | 9,537 | 12% | 25 (20 p, 1.6 s) | 10 x 2 | grid + count | 120 (round 3) |
-| 58 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 105 | 103 | 9,531 | 23% | 23 (11 p, 0.8 s) | 10 x 2 | count only | 140 (round 5) |
-| 59 | `tdoku-avx2` | tdoku wasm | wasm | api | 105 | 104 | 9,503 | 77% | 43 (30 p, 2.6 s) | 10 x 1 | count only | 8 |
-| 60 | `tdoku-sse41` | tdoku wasm | wasm | api | 106 | 103 | 9,474 | 39% | 32 (26 p, 2.3 s) | 10 x 2 | count only | 140 (round 5) |
-| 61 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 106 | 103 | 9,457 | 6.7% | 15 (9 p, 0.8 s) | 10 x 2 | grid + count | 130 (round 4) |
-| 62 | `tdoku-sse41` | tdoku wasm | wasm | batch | 106 | 102 | 9,409 | 35% | 16 (0 p, 0.0 s) | 10 x 2 | count only | 130 (round 4) |
-| 63 | `tdoku-avx2` | tdoku wasm | wasm | batch | 108 | 104 | 9,259 | 7.6% | 35! (35 p, 3.1 s) | 10 x 2 | count only | 8 |
-| 64 | `tdoku-sse42` | tdoku wasm | wasm | api | 110 | 103 | 9,082 | 76% | 31 (0 p, 0.0 s) | 10 x 2 | count only | 7 |
-| 65 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 140 | 137 | 7,143 | 8.2% | 23 (16 p, 0.9 s) | 10 x 1 | grid + count | 90 |
-| 66 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 141 | 137 | 7,110 | 4.2% | 40 (35 p, 2.0 s) | 10 x 1 | grid + count | 90 |
-| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 141 | 140 | 7,106 | 1.4% | 23 (0 p, 0.0 s) | 10 x 1 | grid + count | 110 (round 2) |
-| 68 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 141 | 139 | 7,083 | 5.2% | 25 (13 p, 0.7 s) | 10 x 1 | grid + count | 90 |
-| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 142 | 137 | 7,062 | 17% | 23 (0 p, 0.1 s) | 10 x 1 | grid + count | 90 |
-| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 143 | 141 | 6,978 | 3.5% | 22 (12 p, 0.8 s) | 10 x 1 | grid + count | 110 (round 2) |
-| 71 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 145 | 140 | 6,892 | 43% | 22 (0 p, 0.0 s) | 10 x 1 | grid + count | 100 (round 1) |
-| 72 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 146 | 141 | 6,857 | 29% | 27 (18 p, 1.0 s) | 10 x 1 | grid + count | 100 (round 1) |
-| 73 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 146 | 142 | 6,828 | 6.2% | 26 (9 p, 0.5 s) | 10 x 1 | grid + count | 130 (round 4) |
-| 74 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 147 | 144 | 6,811 | 5.7% | 23 (18 p, 1.1 s) | 10 x 1 | grid + count | 100 (round 1) |
-| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 147 | 143 | 6,805 | 3.0% | 21 (11 p, 0.7 s) | 10 x 1 | grid + count | 140 (round 5) |
-| 76 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 147 | 143 | 6,790 | 5.9% | 23 (8 p, 0.5 s) | 10 x 1 | grid + count | 110 (round 2) |
-| 77 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 148 | 146 | 6,775 | 2.6% | 23 (0 p, 0.1 s) | 10 x 1 | grid + count | 110 (round 2) |
-| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 148 | 145 | 6,746 | 2.8% | 25 (0 p, 0.1 s) | 10 x 1 | grid + count | 100 (round 1) |
-| 79 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 148 | 147 | 6,735 | 12% | 22 (0 p, 0.1 s) | 10 x 1 | grid + count | 130 (round 4) |
-| 80 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 149 | 147 | 6,734 | 1.6% | 22 (4 p, 0.3 s) | 10 x 1 | grid + count | 140 (round 5) |
-| 81 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 149 | 148 | 6,714 | 80% | 22 (0 p, 0.1 s) | 10 x 1 | grid + count | 140 (round 5) |
-| 82 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 149 | 148 | 6,710 | 55% | 29 (24 p, 1.5 s) | 10 x 1 | grid + count | 130 (round 4) |
-| 83 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 149 | 148 | 6,708 | 2.9% | 21 (4 p, 0.3 s) | 10 x 1 | grid + count | 120 (round 3) |
-| 84 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 150 | 149 | 6,673 | 11% | 42 (37 p, 2.2 s) | 10 x 1 | grid + count | 120 (round 3) |
-| 85 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 150 | 149 | 6,671 | 25% | 27 (22 p, 1.3 s) | 10 x 1 | grid + count | 140 (round 5) |
-| 86 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 151 | 150 | 6,617 | 22% | 21 (12 p, 0.8 s) | 10 x 1 | grid + count | 120 (round 3) |
-| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 154 | 146 | 6,485 | 41% | 52! (23 p, 1.4 s) | 10 x 1 | grid + count | 130 (round 4) |
-| 88 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 180 | 150 | 5,549 | 50% | 22 (17 p, 2.0 s) | 10 x 1 | grid + count | 120 (round 3) |
-| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 223 | 222 | 4,493 | 2.4% | 14 (3 p, 0.3 s) | 10 x 1 | grid + count | 90 |
-| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 227 | 224 | 4,412 | 4.1% | 15 (0 p, 0.1 s) | 10 x 1 | grid + count | 90 |
-| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 228 | 224 | 4,386 | 33% | 14 (0 p, 0.1 s) | 10 x 1 | grid + count | 110 (round 2) |
-| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 229 | 225 | 4,365 | 7.3% | 18 (13 p, 1.2 s) | 10 x 1 | grid + count | 100 (round 1) |
-| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 235 | 233 | 4,259 | 26% | 15 (10 p, 1.0 s) | 10 x 1 | grid + count | 140 (round 5) |
-| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 235 | 227 | 4,259 | 5.8% | 15 (0 p, 0.0 s) | 10 x 1 | grid + count | 110 (round 2) |
-| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 236 | 234 | 4,236 | 7.6% | 25! (25 p, 3.3 s) | 10 x 1 | grid + count | 140 (round 5) |
-| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 236 | 233 | 4,230 | 7.3% | 22 (17 p, 1.6 s) | 10 x 1 | grid + count | 120 (round 3) |
-| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 237 | 225 | 4,226 | 14% | 19 (10 p, 1.1 s) | 10 x 1 | grid + count | 120 (round 3) |
-| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 246 | 238 | 4,060 | 12% | 32! (28 p, 2.7 s) | 10 x 1 | grid + count | 130 (round 4) |
-| 99 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 257 | 237 | 3,889 | 50% | 13 (1 p, 0.1 s) | 10 x 1 | grid + count | 130 (round 4) |
-| 100 | `tdoku-sse2` | tdoku wasm | wasm | api | 259 | 257 | 3,858 | 3.6% | 14 (0 p, 0.1 s) | 10 x 1 | count only | 7 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | batch | 51.5 | 49.2 | 19,413 | 14% | 21 (10 p, 0.6 s) | 10 x 3 | grid + count | 162 (round 1) |
+| 2 | `rust-wasm-apex-simd` | ours | wasm | batch | 51.7 | 51.4 | 19,333 | 20% | 28 (15 p, 0.9 s) | 10 x 3 | grid + count | 192 (round 4) |
+| 3 | `rust-wasm-apex-simd` | ours | wasm | batch | 51.8 | 51.6 | 19,297 | 9.1% | 21 (5 p, 0.3 s) | 10 x 3 | grid + count | 182 (round 3) |
+| 4 | `rust-wasm-apex-simd` | ours | wasm | batch | 52.2 | 51.8 | 19,155 | 10.0% | 21 (16 p, 1.0 s) | 10 x 3 | grid + count | 202 (round 5) |
+| 5 | `rust-wasm-apex-simd` | ours | wasm | api | 52.3 | 52.3 | 19,103 | 0.8% | 54 (49 p, 2.3 s) | 10 x 2 | grid + count | 202 (round 5) |
+| 6 | `rust-wasm-apex-simd` | ours | wasm | batch | 52.4 | 51.6 | 19,077 | 14% | 38 (31 p, 2.0 s) | 10 x 3 | grid + count | 172 (round 2) |
+| 7 | `rust-wasm-apex-simd` | ours | wasm | api | 52.6 | 52.2 | 19,029 | 22% | 21 (4 p, 0.2 s) | 10 x 3 | grid + count | 172 (round 2) |
+| 8 | `rust-wasm-apex-simd` | ours | wasm | api | 55.8 | 52.2 | 17,934 | 77% | 78 (73 p, 2.4 s) | 10 x 1 | grid + count | 152 |
+| 9 | `rust-wasm-apex-simd` | ours | wasm | batch | 58.4 | 51.7 | 17,136 | 34% | 29 (2 p, 0.1 s) | 10 x 3 | grid + count | 152 |
+| 10 | `rust-wasm-apex-simd` | ours | wasm | api | 58.9 | 52.8 | 16,976 | 41% | 21 (0 p, 0.0 s) | 10 x 3 | grid + count | 182 (round 3) |
+| 11 | `rust-wasm-apex-simd` | ours | wasm | api | 64.2 | 52.9 | 15,580 | 53% | 27 (0 p, 0.0 s) | 10 x 3 | grid + count | 162 (round 1) |
+| 12 | `rust-wasm-apex-simd` | ours | wasm | api | 67.4 | 53.2 | 14,834 | 25% | 76! (76 p, 3.1 s) | 10 x 1 | grid + count | 192 (round 4) |
+| 13 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 89.2 | 88.9 | 11,214 | 2.1% | 33 (27 p, 2.0 s) | 10 x 2 | grid + count | 162 (round 1) |
+| 14 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 90.1 | 89.2 | 11,103 | 25% | 18 (3 p, 0.2 s) | 10 x 2 | grid + count | 152 |
+| 15 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 90.1 | 89.8 | 11,096 | 3.3% | 18 (9 p, 0.6 s) | 10 x 2 | grid + count | 172 (round 2) |
+| 16 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 90.3 | 89.9 | 11,073 | 20% | 20 (13 p, 0.9 s) | 10 x 2 | grid + count | 192 (round 4) |
+| 17 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 90.5 | 89.9 | 11,052 | 2.7% | 18 (10 p, 0.7 s) | 10 x 2 | grid + count | 162 (round 1) |
+| 18 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 92.0 | 90.4 | 10,865 | 49% | 25 (20 p, 1.6 s) | 10 x 2 | grid + count | 152 |
+| 19 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 92.8 | 90.2 | 10,773 | 28% | 28 (23 p, 1.8 s) | 10 x 2 | grid + count | 172 (round 2) |
+| 20 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 93.1 | 89.4 | 10,747 | 28% | 43! (26 p, 1.8 s) | 10 x 2 | grid + count | 182 (round 3) |
+| 21 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 93.4 | 90.3 | 10,711 | 28% | 19 (0 p, 0.1 s) | 10 x 2 | grid + count | 182 (round 3) |
+| 22 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 97.2 | 90.3 | 10,289 | 49% | 24 (14 p, 1.1 s) | 10 x 2 | grid + count | 192 (round 4) |
+| 23 | `rust-wasm-tdoku-port-simd` | ours | wasm | batch | 99.5 | 89.8 | 10,050 | 22% | 27 (21 p, 1.7 s) | 10 x 2 | grid + count | 202 (round 5) |
+| 24 | `tdoku-sse41` | tdoku wasm | wasm | api | 99.5 | 98.3 | 10,046 | 29% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 162 (round 1) |
+| 25 | `tdoku-sse41` | tdoku wasm | wasm | batch | 102 | 101 | 9,800 | 2.0% | 17 (0 p, 0.0 s) | 10 x 2 | count only | 162 (round 1) |
+| 26 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 102 | 101 | 9,799 | 1.9% | 17 (0 p, 0.0 s) | 10 x 2 | grid + count | 152 |
+| 27 | `tdoku-sse42` | tdoku wasm | wasm | batch | 102 | 101 | 9,790 | 8.5% | 26 (19 p, 1.6 s) | 10 x 2 | count only | 7 |
+| 28 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 102 | 102 | 9,790 | 0.7% | 20 (15 p, 1.2 s) | 10 x 2 | grid + count | 162 (round 1) |
+| 29 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 102 | 101 | 9,783 | 2.3% | 16 (5 p, 0.4 s) | 10 x 2 | grid + count | 182 (round 3) |
+| 30 | `tdoku-sse41` | tdoku wasm | wasm | batch | 102 | 102 | 9,766 | 47% | 17 (10 p, 0.8 s) | 10 x 2 | count only | 192 (round 4) |
+| 31 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 102 | 100 | 9,757 | 30% | 23 (14 p, 1.1 s) | 10 x 2 | count only | 162 (round 1) |
+| 32 | `tdoku-ssse3` | tdoku wasm | wasm | api | 103 | 103 | 9,736 | 1.9% | 16 (10 p, 0.8 s) | 10 x 2 | count only | 182 (round 3) |
+| 33 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 103 | 100 | 9,726 | 17% | 15 (10 p, 0.9 s) | 10 x 2 | grid + count | 162 (round 1) |
+| 34 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 102 | 9,724 | 0.9% | 16 (11 p, 0.9 s) | 10 x 2 | grid + count | 172 (round 2) |
+| 35 | `tdoku-ssse3` | tdoku wasm | wasm | api | 103 | 103 | 9,711 | 1.0% | 27 (22 p, 2.1 s) | 10 x 2 | count only | 202 (round 5) |
+| 36 | `tdoku-sse41` | tdoku wasm | wasm | api | 103 | 102 | 9,709 | 1.4% | 21 (14 p, 1.1 s) | 10 x 2 | count only | 152 |
+| 37 | `tdoku-sse41` | tdoku wasm | wasm | batch | 103 | 102 | 9,709 | 11% | 20 (15 p, 1.2 s) | 10 x 2 | count only | 182 (round 3) |
+| 38 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 103 | 102 | 9,709 | 10% | 16 (6 p, 0.5 s) | 10 x 2 | count only | 182 (round 3) |
+| 39 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 103 | 103 | 9,705 | 6.5% | 16 (10 p, 0.8 s) | 10 x 2 | count only | 202 (round 5) |
+| 40 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 103 | 101 | 9,702 | 6.9% | 16 (0 p, 0.0 s) | 10 x 2 | grid + count | 192 (round 4) |
+| 41 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 103 | 102 | 9,697 | 31% | 25 (20 p, 1.8 s) | 10 x 2 | grid + count | 182 (round 3) |
+| 42 | `tdoku-ssse3` | tdoku wasm | wasm | api | 103 | 103 | 9,696 | 22% | 20 (13 p, 1.0 s) | 10 x 2 | count only | 162 (round 1) |
+| 43 | `tdoku-sse41` | tdoku wasm | wasm | api | 103 | 102 | 9,666 | 53% | 31 (26 p, 2.2 s) | 10 x 2 | count only | 192 (round 4) |
+| 44 | `tdoku-ssse3` | tdoku wasm | wasm | api | 104 | 103 | 9,617 | 48% | 16 (1 p, 0.1 s) | 10 x 2 | count only | 152 |
+| 45 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 104 | 103 | 9,617 | 18% | 20 (14 p, 1.1 s) | 10 x 2 | count only | 192 (round 4) |
+| 46 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 104 | 101 | 9,597 | 36% | 27 (21 p, 1.8 s) | 10 x 2 | grid + count | 152 |
+| 47 | `tdoku-sse41` | tdoku wasm | wasm | batch | 104 | 102 | 9,585 | 13% | 16 (11 p, 1.0 s) | 10 x 2 | count only | 152 |
+| 48 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 104 | 103 | 9,571 | 23% | 25 (20 p, 1.8 s) | 10 x 2 | grid + count | 202 (round 5) |
+| 49 | `tdoku-sse41` | tdoku wasm | wasm | api | 105 | 103 | 9,561 | 24% | 21 (7 p, 0.6 s) | 10 x 2 | count only | 182 (round 3) |
+| 50 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 105 | 104 | 9,531 | 31% | 36! (34 p, 2.9 s) | 10 x 2 | count only | 172 (round 2) |
+| 51 | `tdoku-avx2` | tdoku wasm | wasm | api | 105 | 104 | 9,503 | 77% | 43 (30 p, 2.6 s) | 10 x 1 | count only | 8 |
+| 52 | `tdoku-ssse3` | tdoku wasm | wasm | api | 105 | 103 | 9,497 | 7.9% | 26 (21 p, 2.2 s) | 10 x 2 | count only | 192 (round 4) |
+| 53 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 106 | 103 | 9,470 | 20% | 37! (20 p, 1.7 s) | 10 x 2 | grid + count | 202 (round 5) |
+| 54 | `tdoku-ssse3` | tdoku wasm | wasm | batch | 106 | 103 | 9,436 | 14% | 17 (12 p, 0.9 s) | 10 x 2 | count only | 152 |
+| 55 | `tdoku-avx2` | tdoku wasm | wasm | batch | 108 | 104 | 9,259 | 7.6% | 35! (35 p, 3.1 s) | 10 x 2 | count only | 8 |
+| 56 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | batch | 108 | 104 | 9,235 | 21% | 16 (11 p, 0.9 s) | 10 x 2 | grid + count | 192 (round 4) |
+| 57 | `rust-wasm-tdoku-port-simd` | ours | wasm | api | 110 | 97.6 | 9,103 | 38% | 20 (14 p, 1.1 s) | 10 x 2 | grid + count | 202 (round 5) |
+| 58 | `tdoku-sse42` | tdoku wasm | wasm | api | 110 | 103 | 9,082 | 76% | 31 (0 p, 0.0 s) | 10 x 2 | count only | 7 |
+| 59 | `tdoku-sse41` | tdoku wasm | wasm | batch | 110 | 103 | 9,070 | 25% | 34! (20 p, 1.9 s) | 10 x 2 | count only | 202 (round 5) |
+| 60 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 113 | 102 | 8,869 | 36% | 27 (16 p, 1.4 s) | 10 x 2 | grid + count | 172 (round 2) |
+| 61 | `tdoku-sse41` | tdoku wasm | wasm | batch | 119 | 104 | 8,406 | 42% | 16 (7 p, 0.5 s) | 10 x 2 | count only | 172 (round 2) |
+| 62 | `tdoku-sse41` | tdoku wasm | wasm | api | 129 | 123 | 7,770 | 61% | 44! (44 p, 3.2 s) | 10 x 1 | count only | 172 (round 2) |
+| 63 | `tdoku-ssse3` | tdoku wasm | wasm | api | 129 | 104 | 7,765 | 34% | 17 (17 p, 1.6 s) | 10 x 2 | count only | 172 (round 2) |
+| 64 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 144 | 143 | 6,926 | 4.7% | 22 (0 p, 0.1 s) | 10 x 1 | grid + count | 162 (round 1) |
+| 65 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 148 | 144 | 6,776 | 3.8% | 22 (0 p, 0.0 s) | 10 x 1 | grid + count | 162 (round 1) |
+| 66 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 148 | 144 | 6,762 | 23% | 50! (50 p, 3.0 s) | 10 x 1 | grid + count | 152 |
+| 67 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 148 | 147 | 6,754 | 1.2% | 22 (0 p, 0.0 s) | 10 x 1 | grid + count | 152 |
+| 68 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 149 | 147 | 6,732 | 1.3% | 21 (2 p, 0.1 s) | 10 x 1 | grid + count | 182 (round 3) |
+| 69 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 149 | 148 | 6,732 | 1.2% | 21 (12 p, 0.8 s) | 10 x 1 | grid + count | 162 (round 1) |
+| 70 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 149 | 148 | 6,726 | 34% | 24 (19 p, 1.1 s) | 10 x 1 | grid + count | 172 (round 2) |
+| 71 | `tdoku-sse41` | tdoku wasm | wasm | api | 149 | 127 | 6,718 | 30% | 34! (0 p, 0.0 s) | 10 x 2 | count only | 202 (round 5) |
+| 72 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 149 | 149 | 6,689 | 8.9% | 47! (43 p, 2.8 s) | 10 x 1 | grid + count | 202 (round 5) |
+| 73 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 150 | 148 | 6,664 | 27% | 24 (19 p, 1.1 s) | 10 x 1 | grid + count | 162 (round 1) |
+| 74 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 150 | 149 | 6,650 | 10% | 23 (10 p, 0.6 s) | 10 x 1 | grid + count | 192 (round 4) |
+| 75 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 151 | 149 | 6,621 | 50% | 36 (30 p, 2.7 s) | 10 x 1 | grid + count | 182 (round 3) |
+| 76 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 151 | 149 | 6,613 | 24% | 27 (22 p, 1.3 s) | 10 x 1 | grid + count | 192 (round 4) |
+| 77 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 152 | 149 | 6,591 | 8.9% | 28 (23 p, 1.4 s) | 10 x 1 | grid + count | 172 (round 2) |
+| 78 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 152 | 148 | 6,578 | 30% | 21 (13 p, 0.8 s) | 10 x 1 | grid + count | 182 (round 3) |
+| 79 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 153 | 150 | 6,535 | 16% | 18 (8 p, 0.7 s) | 10 x 1 | grid + count | 172 (round 2) |
+| 80 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 155 | 148 | 6,463 | 16% | 48! (45 p, 2.9 s) | 10 x 1 | grid + count | 202 (round 5) |
+| 81 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | batch | 156 | 149 | 6,415 | 12% | 27 (0 p, 0.0 s) | 10 x 1 | grid + count | 202 (round 5) |
+| 82 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 156 | 149 | 6,405 | 28% | 21 (0 p, 0.1 s) | 10 x 1 | grid + count | 202 (round 5) |
+| 83 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | api | 158 | 149 | 6,348 | 9.8% | 21 (12 p, 0.8 s) | 10 x 1 | grid + count | 152 |
+| 84 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 158 | 149 | 6,344 | 35% | 21 (0 p, 0.0 s) | 10 x 1 | grid + count | 182 (round 3) |
+| 85 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 161 | 150 | 6,223 | 26% | 21 (13 p, 0.8 s) | 10 x 1 | grid + count | 172 (round 2) |
+| 86 | `rival-fastdoku-wasm` | rival wasm (our build) | wasm | batch | 161 | 151 | 6,216 | 15% | 41 (35 p, 2.1 s) | 10 x 1 | grid + count | 192 (round 4) |
+| 87 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 163 | 149 | 6,118 | 43% | 26 (24 p, 1.6 s) | 10 x 1 | grid + count | 192 (round 4) |
+| 88 | `rival-hydrosudoku-wasm` | rival wasm (our build) | wasm | api | 206 | 171 | 4,851 | 66% | 21 (0 p, 0.1 s) | 10 x 1 | grid + count | 152 |
+| 89 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 235 | 234 | 4,257 | 41% | 14 (2 p, 0.2 s) | 10 x 1 | grid + count | 162 (round 1) |
+| 90 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 236 | 235 | 4,243 | 71% | 17 (3 p, 0.4 s) | 10 x 1 | grid + count | 182 (round 3) |
+| 91 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 236 | 236 | 4,238 | 1.0% | 14 (0 p, 0.1 s) | 10 x 1 | grid + count | 182 (round 3) |
+| 92 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 239 | 235 | 4,191 | 52% | 17 (17 p, 2.6 s) | 10 x 1 | grid + count | 162 (round 1) |
+| 93 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 239 | 235 | 4,182 | 3.4% | 24 (19 p, 1.9 s) | 10 x 1 | grid + count | 172 (round 2) |
+| 94 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 240 | 238 | 4,159 | 43% | 16 (5 p, 0.6 s) | 10 x 1 | grid + count | 152 |
+| 95 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 251 | 235 | 3,987 | 90% | 26 (21 p, 2.2 s) | 10 x 1 | grid + count | 192 (round 4) |
+| 96 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 252 | 237 | 3,964 | 49% | 13 (7 p, 0.8 s) | 10 x 1 | grid + count | 172 (round 2) |
+| 97 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 258 | 246 | 3,878 | 64% | 20! (20 p, 3.3 s) | 10 x 1 | grid + count | 202 (round 5) |
+| 98 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 258 | 236 | 3,871 | 30% | 13 (3 p, 0.4 s) | 10 x 1 | grid + count | 152 |
+| 99 | `tdoku-sse2` | tdoku wasm | wasm | api | 259 | 257 | 3,858 | 3.6% | 14 (0 p, 0.1 s) | 10 x 1 | count only | 7 |
+| 100 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | batch | 261 | 234 | 3,833 | 42% | 25 (12 p, 1.2 s) | 10 x 1 | grid + count | 202 (round 5) |
 | 101 | `tdoku-sse2` | tdoku wasm | wasm | batch | 266 | 256 | 3,757 | 24% | 28 (22 p, 2.4 s) | 10 x 1 | count only | 7 |
-| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 271 | 255 | 3,686 | 30% | 9 (4 p, 1.2 s) | 10 x 1 | grid + count | 100 (round 1) |
+| 102 | `rust-wasm-tdoku-port-nosimd` | ours | wasm | api | 299 | 238 | 3,343 | 74% | 18 (16 p, 1.6 s) | 10 x 1 | grid + count | 192 (round 4) |
 | 103 | `engine-js` | ours | js | api | 985 | 943 | 1,016 | 19% | 6 (0 p, 0.3 s) | 10 x 1 | grid + count | 142 |
 | 104 | `sudoku-dlx` | npm package | js | package types | 2438 | 1911 | 410 | 43% | 3 (0 p, 0.3 s) | 8 x 1 reduced | grid + count | 46 |
 
@@ -3022,7 +3022,7 @@ Failures and skips (no time is reported for these):
 
 | # | solver | group | kind | boundary | median µs/puzzle | best µs/puzzle | puzzles/s (median) | spread | warm-up W (needed) | timed passes x reps | returns | session |
 |--:|---|---|---|---|--:|--:|--:|--:|---|---|---|--:|
-| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 68.4 | 61.3 | 14,625 | 33% | 48 (38 p, 2.2 s) | 10 x 4 | grid + count | 141 |
+| 1 | `rust-wasm-apex-simd` | ours | wasm | api | 82.1 | 78.6 | 12,188 | 17% | 25 (0 p, 0.0 s) | 10 x 5 | grid + count | 203 |
 | 2 | `tdoku-sse41-firstsol` | tdoku wasm | wasm | api | 93.4 | 86.4 | 10,710 | 26% | 26 (16 p, 0.9 s) | 10 x 3 | grid + count | 49 |
 | 3 | `tdoku-sse41` | tdoku wasm | wasm | api | 95.9 | 85.0 | 10,432 | 20% | 19 (0 p, 0.0 s) | 10 x 4 | count only | 49 |
 | 4 | `engine-js` | ours | js | api | 844 | 795 | 1,184 | 28% | 18! (16 p, 3.0 s) | 10 x 1 | grid + count | 49 |

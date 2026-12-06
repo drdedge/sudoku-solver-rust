@@ -58,7 +58,7 @@ Uniqueness proof (limit 2) gives the same picture: `apex` is 6.7x to 47x faster 
 plain port (kaggle 5.376 vs 0.114; 1106 417.9 vs 28.44; serg 7.780 vs 1.169).
 
 In the browser, against the JavaScript engine the app ships today (`engine.js`), the wasm
-package is 5.0x to 17.6x faster by median time per puzzle, and 4.9x when its fastest pass
+package is 4.4x to 18.8x faster by median time per puzzle, and 4.2x when its fastest pass
 is set against our slowest round (Chrome for Testing 158 and Firefox 161, both headless,
 five datasets).
 
@@ -160,12 +160,13 @@ Weak spots:
 - **kaggle, uniqueness proof.** 1% to 6% ahead of Sudoku Race, which only counts.
 - **AVX2 flags.** Level in 5 of 18 cells (those three plus serg limit 1 and gen_puzzles
   limit 2); measured on the AVX-512 CPU, not on an AVX2-only CPU.
-- **Browser.** Ahead of every rival wasm build on four of five datasets (1.06x to 2.71x,
-  one call per puzzle, every round of both browsers; the rival builds are compiled by us,
-  and hydrosudoku and fastdoku run their scalar engines in wasm). On magictour: at limit 1
-  level with every rival build (0.88 to 1.13) and 5% to 25% slower than our own tdoku port;
-  at limit 2 ahead of hydrosudoku and fastdoku and level with the tdoku builds that only
-  count.
+- **Browser.** Against the rival wasm builds (compiled by us; hydrosudoku and fastdoku run
+  their scalar engines in wasm), one call per puzzle, twelve rounds over both browsers: 15
+  comparisons ahead, 10 level, 0 behind. Level: kaggle limit 2, 17_clue (both modes) and
+  magictour (both modes). The series ran on a busier machine than the previous one, which
+  counted 22, 3, 0 with the previous module; on magictour `apex` is now level with our own
+  tdoku port (it was 5% to 25% slower at limit 1) after the wasm build switched to tdoku's
+  branching rule (D49).
 - **Thin margins.** Four "ahead" cells have a round within one point of the 4% line (serg
   limit 1; unbiased limit 1 on transformed puzzles; gen_puzzles limit 1 with AVX2 flags;
   kaggle limit 2 on full-size samples). With a 5% line the count would be 39 ahead and 15
@@ -198,8 +199,9 @@ It is not, and where one was, the language was not the reason.
 1. **Measurement on a machine with cycle counters** (the owner's Zen 5 machine is
    prepared): settles magictour limit 2 and 17_clue limit 1, where the open questions are
    about cycles, not instructions, and gives a second CPU for every claim.
-2. **Browser magictour** (our own tdoku port is 5% to 25% faster there at limit 1): find
-   which stage or rule costs more than it saves in wasm; an experiment is running.
+2. **Browser series on an idle machine**: the series with the module of D49 was measured
+   beside other work and its ranges are wide (15 ahead, 10 level, 0 behind); repeat it with
+   nothing else running.
 3. **Inputs with several solutions**: a gate that tells them from proper puzzles before the
    template step and the front-end switch; none tried so far works (D25, D38, D39).
 4. **A count-only entry point** for callers that need no solution at limit 2 (kaggle).
@@ -216,9 +218,9 @@ footnotes and caveats):
 | "Fastest Sudoku solver in the world", unqualified | not supported: one virtual machine, single thread, x86-64 only, 12 of 54 cells level, no independent reproduction |
 | "Ahead of or level with every solver timed in our benchmark harness (25 solvers, 28 builds), on all nine datasets of tdoku's benchmark, both modes, single-threaded, on one Intel Xeon (AVX-512) VM, with AVX-512 and AVX2 flags; built on tdoku, tdoku PR #14, hydrosudoku and Sudoku Race" | supported with stated limits: over AVX-512 flags, the same on transformed puzzles, and AVX2 flags, 42 cells ahead, 12 level, 0 behind (41, 13, 0 with a fourth, reversed-order round). gss and Schoku are not in that field |
 | "Faster than the released tdoku on all nine datasets, both modes" | supported: 1.16x to 7.10x at limit 1; at limit 2, 1.18x to 6.92x against the build patched by us to return the solution and 1.20x to 6.52x against the unpatched, count-only build |
-| "Fastest Sudoku solver on the web" | not supported: level with tdoku's wasm build on magictour at limit 1; Safari, phones and four datasets unmeasured |
-| "5 to 17 times faster than our previous engine" | supported (browser, by median; 4.9x under the least favourable pairing) |
-| "Faster than every Sudoku solver package on npm we tested" (26 packages; fastest correct one 11x to 44x slower) | supported |
+| "Fastest Sudoku solver on the web" | not supported: 10 of 25 comparisons with rival wasm builds are level; Safari, phones and four datasets unmeasured |
+| "4 to 18 times faster than our previous engine" | supported (browser, by median: 4.4x to 18.8x; 4.2x under the least favourable pairing) |
+| "Faster than every Sudoku solver package on npm we tested" (26 packages; fastest correct one 7.5x to 47x slower) | supported |
 
 ## 9. Where to publish
 

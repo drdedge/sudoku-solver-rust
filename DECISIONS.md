@@ -795,3 +795,83 @@ Decision: the verdict rule stays as written (three rounds, as the generators imp
 and every statement of the count now carries the four-round figure beside it (41, 13, 0).
 A future protocol should rotate the solver order in every round and record a timestamp per
 row (`CLAIM.md`, section 6).
+
+## D49. WebAssembly only: `apex` branches by tdoku's rule instead of the gated volume rule
+
+Question (open since the first browser measurements): on magictour in the browser `apex`
+was level with tdoku's wasm build at limit 1 and 5% to 25% slower than our own tdoku port
+in the same module, while natively it is ahead of both. Investigation and all variants:
+[`research/round4/WASM_MAGICTOUR.md`](research/round4/WASM_MAGICTOUR.md).
+
+Cause, measured in Node 22 on the shipping module: on magictour 82% (limit 1) and 86%
+(limit 2) of `apex`'s time is the stage 3 search, and 30% of the total is the branch-volume
+chooser of D15. One chooser call costs 0.49 to 0.56 µs in V8; a whole search node under
+tdoku's rule costs 0.82 to 0.98 µs. The volume rule saves 33% to 41% of the stage 3 nodes,
+which is less than it costs there. Natively the same switch is 7% to 30% slower on
+magictour and the hard sets, so the native default is right and the wasm build had
+inherited a rule that does not pay in wasm. Stage 2, the hand-over, the template step and
+the front end each move magictour by less than 3% (ties).
+
+Change: `Config::DEFAULT.policy` is `Policy::Cheap` under `cfg(target_arch = "wasm32")` and
+`Policy::VolumeIfRootWeight(120)` everywhere else (`engine/src/apex/mod.rs`). No threshold
+is involved. Old default -> new default, shipping builds, Node 22, floor µs per puzzle of 3
+invocations (ratio of floors):
+
+| dataset | limit 1 | limit 2 |
+|---|---|---|
+| magictour_top1465 | 7.15 -> 6.32 (0.894) | 10.48 -> 10.16 (0.969) |
+| kaggle | 0.39 -> 0.40 (1.002) | 0.40 -> 0.40 (0.991) |
+| 17_clue | 2.00 -> 2.00 (0.998) | 2.17 -> 2.18 (1.006) |
+| forum_hardest_1106 | 30.26 -> 28.81 (0.959) | 59.66 -> 50.42 (0.856) |
+| forum_hardest_1905_11+ | 19.93 -> 18.51 (0.938) | 34.98 -> 32.54 (0.944) |
+
+Held-out sets in Node (same builds): transformed magictour 0.907 / 0.960, transformed
+17_clue 0.995 / 1.013, transformed 1106 0.905 / 0.867, transformed 1905_11+ 0.987 / 0.962,
+serg 1.004 / 1.002, unbiased 0.983 / 0.989, magictour with several solutions 0.566 / 0.560,
+generated puzzles 0.693 / 0.658. Browsers, new ÷ old in alternating passes (floor, limit 1 /
+limit 2): Chromium 158 magictour 0.919 / 0.984, 1106 0.980 / 0.865, 1905_11+ 0.948 / 0.960,
+kaggle and 17_clue within 1%; Firefox 161 magictour 0.924 / 1.005, 1106 1.003 / 0.895,
+1905_11+ 0.976 / 0.981, kaggle within 1%, 17_clue 0.996 / 1.024.
+
+Costs, accepted:
+
+- **17_clue limit 2** is 0.5% to 2.4% slower in Firefox (two series), 1.1% in Chromium, 0.6%
+  in Node. Inside the 4% tie band; the one cell that gets slower.
+- **The search tree in wasm is no longer the native tree.** Mean stage 3 nodes rise by 49%
+  to 70% on the search-heavy sets and the tail gets longer: the largest node count of a
+  magictour puzzle at limit 1 goes from 48 to 172, of a 1106 puzzle at limit 2 from 88 to
+  277. On the tenth of each set that is hardest for tdoku's rule the new default takes 1.37
+  to 1.56 times as long at limit 2; on the tenth hardest for the volume rule 0.60 to 0.79.
+- Node counts reported by the wasm package differ from the native engine's. For an input
+  with several solutions at limit 1 the solution returned can be a different valid one.
+
+Alternative measured and not chosen: the volume rule only at nodes with at least 140 band
+configurations left (`apex_w140`). No slower cell and a shorter tail, but a smaller gain on
+the target (magictour limit 1: 0.920 Node, 0.928 Chromium, 0.957 Firefox) and a threshold
+picked on the benchmark sets. Also not chosen: the round 3 chooser kernel as wasm default
+(0.953), root-weight gates 140 to 999, volume after k failures or k nodes, a rewrite of the
+chooser kernel for V8 (within 3%).
+
+Checks at the merge (commit `0ea7f66`):
+
+- The module rebuilt from the merged sources is byte-identical to the one the experiment
+  timed (`sudoku_engine.simd.wasm` sha256 `26645bec…`); the scalar module is unchanged
+  (`52e13140…`).
+- Native code is unchanged: the two Code Golf binaries rebuilt at the merge are
+  byte-identical to the round 3 builds (sha256 `35c8390f…` with AVX-512 flags, `7c4a56a4…`
+  with AVX2 flags). The native rows of round 3 therefore stand.
+- `cargo test` (12 tests), `engine/npm/test.mjs` (268,104 checks), and the full wasm
+  differential in Node: 66 runs, 0 not ok, 7,734,954 validated solves each for `apex` and
+  `tdoku_port` with SIMD and `tdoku_port` without (`bench/results/differential_wasm.jsonl`).
+
+Browser head-to-head series with the new module (six rounds per browser, one call per
+puzzle; section 6 of `bench/results/round3_claim_facts.md`): 15 comparisons ahead, 10
+level, 0 behind; one call per batch 23, 2, 0. On magictour against our own tdoku port:
+0.70 to 1.07 at limit 1 and 0.87 to 1.04 at limit 2, level in both modes (it was 0.80 to
+0.95 at limit 1 with the old module). The series with the old module counted 22, 3, 0, but
+the two series are not a comparison of the modules: this one ran beside documentation and
+site work, and the median pass-to-pass spread of a timed cell was 15% (Chromium) and 21%
+(Firefox) against 8% and 14% before. The back-to-back figures above are the comparison.
+
+Decision: kept as the default of the WebAssembly build. Not yet done: the same series on
+an idle machine.

@@ -170,6 +170,7 @@ for bd, label in (('api', 'one JavaScript call per puzzle'), ('batch', 'one call
     print(f'\n### {label}\n\n| dataset | mode | ' + ' | '.join(GROUPS) + ' | rounds: Chromium / Firefox |\n|---|---|' + '---|' * (len(GROUPS) + 1))
     cnt = collections.Counter()
     perds = collections.defaultdict(list)
+    byg, lev = collections.defaultdict(list), []
     for ds in WEB_ORDER:
         for mode in ('limit1', 'limit2'):
             out = []
@@ -181,13 +182,20 @@ for bd, label in (('api', 'one JavaScript call per puzzle'), ('batch', 'one call
                             q += [c[s]['medianUsPerPuzzle'] / c[OURS]['medianUsPerPuzzle'] for s in ss if s in c]
                 out.append(f'{min(q):.2f} to {max(q):.2f} ({len(q)})' if q else '')
                 if q and not g.startswith('our own'):
-                    cnt['ahead' if min(q) > 1.04 else 'behind' if max(q) < 1 / 1.04 else 'level'] += 1
+                    v = 'ahead' if min(q) > 1.04 else 'behind' if max(q) < 1 / 1.04 else 'level'
+                    cnt[v] += 1
                     perds[(ds, mode)] += q
+                    byg[('tdoku' if g.startswith('tdoku') else 'hydrosudoku and fastdoku', 'magictour' in ds)] += q
+                    if v != 'ahead':
+                        lev.append(f'{short(ds)} {mode}, {g}: {min(q):.2f} to {max(q):.2f} ({v})')
                 if q and g.startswith('our own'):
                     perds[(ds, mode, 'port')] += q
             nr = ' / '.join(str(len({rd for (d2, m2, b2, rd), c in web[b][2].items() if (d2, m2, b2) == (ds, mode, bd) and OURS in c})) for b in web)
             print(f'| {short(ds)} | {mode} | ' + ' | '.join(out) + f' | {nr} |')
     print(f"\nComparisons with rival builds: {cnt['ahead']} ahead, {cnt['level']} level, {cnt['behind']} behind.")
+    print('\nComparisons that are not "ahead": ' + ('; '.join(lev) if lev else 'none') + '.')
+    print('\nBy rival, the four datasets other than magictour: ' + '; '.join(f'{k} {min(v):.2f} to {max(v):.2f}' for (k, mt), v in byg.items() if not mt)
+          + '. magictour, both modes: ' + '; '.join(f'{k} {min(v):.2f} to {max(v):.2f}' for (k, mt), v in byg.items() if mt) + '.')
     if bd == 'api':
         print('\nAll rival builds together, per dataset and mode: ' + '; '.join(f"{short(ds)} {mode} {min(v):.2f} to {max(v):.2f}" for (ds, mode, *x), v in perds.items() if not x) + '.')
         four = [x for (ds, mode, *p), v in perds.items() if p and 'magictour' not in ds for x in v]

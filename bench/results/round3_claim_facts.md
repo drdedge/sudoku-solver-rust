@@ -104,45 +104,53 @@ tdoku_port ÷ tdoku over the 18 cells: 0.944 to 1.049.
 
 ## 6. Browser: their median ÷ our median inside the same session
 
-Chromium and Firefox, six rounds each, the largest sample of each dataset, our wasm build sha256 aebc3d62c166315f…; number of ratios in brackets.
+Chromium and Firefox, six rounds each, the largest sample of each dataset, our wasm build sha256 26645becb7a2d24c…; number of ratios in brackets.
 
 ### one JavaScript call per puzzle
 
 | dataset | mode | tdoku wasm (counts only at limit 2) | tdoku wasm that returns the grid | hydrosudoku, fastdoku wasm | our own tdoku port (same module) | rounds: Chromium / Firefox |
 |---|---|---|---|---|---|---|
-| kaggle | limit1 | 1.82 to 2.63 (24) |  | 1.37 to 1.81 (24) | 1.74 to 2.49 (12) | 6 / 6 |
-| kaggle | limit2 | 1.52 to 2.13 (24) | 1.95 to 2.57 (12) | 1.31 to 1.94 (24) | 1.94 to 2.37 (12) | 6 / 6 |
-| 17_clue | limit1 | 1.26 to 1.78 (24) |  | 1.06 to 1.42 (24) | 1.07 to 1.97 (12) | 6 / 6 |
-| 17_clue | limit2 | 1.32 to 1.58 (24) | 1.46 to 1.70 (12) | 1.30 to 1.61 (24) | 1.28 to 1.58 (12) | 6 / 6 |
-| magictour_top1465 | limit1 | 0.88 to 1.07 (24) |  | 0.92 to 1.13 (24) | 0.80 to 0.95 (12) | 6 / 6 |
-| magictour_top1465 | limit2 | 1.00 to 1.20 (24) | 1.06 to 1.11 (12) | 1.20 to 1.35 (24) | 0.94 to 1.02 (12) | 6 / 6 |
-| forum_hardest_1905_11+ | limit1 | 1.39 to 2.05 (24) |  | 1.61 to 2.01 (24) | 1.32 to 1.61 (12) | 6 / 6 |
-| forum_hardest_1905_11+ | limit2 | 1.37 to 1.92 (24) | 1.39 to 1.90 (12) | 1.66 to 2.29 (24) | 1.22 to 1.64 (12) | 6 / 6 |
-| forum_hardest_1106 | limit1 | 1.72 to 1.96 (24) |  | 1.57 to 1.82 (24) | 1.54 to 1.78 (12) | 6 / 6 |
-| forum_hardest_1106 | limit2 | 1.40 to 1.77 (24) | 1.45 to 1.80 (12) | 2.04 to 2.71 (24) | 1.24 to 1.54 (12) | 6 / 6 |
+| kaggle | limit1 | 1.41 to 2.82 (24) |  | 1.16 to 2.39 (24) | 1.70 to 2.43 (12) | 6 / 6 |
+| kaggle | limit2 | 1.02 to 2.92 (24) | 1.65 to 3.07 (12) | 1.02 to 1.86 (24) | 1.33 to 2.40 (12) | 6 / 6 |
+| 17_clue | limit1 | 1.35 to 2.22 (24) |  | 1.03 to 1.77 (24) | 1.25 to 1.60 (12) | 6 / 6 |
+| 17_clue | limit2 | 0.88 to 2.00 (24) | 1.02 to 2.09 (12) | 0.96 to 2.16 (24) | 0.97 to 1.55 (12) | 6 / 6 |
+| magictour_top1465 | limit1 | 0.69 to 1.68 (24) |  | 0.73 to 1.59 (24) | 0.70 to 1.07 (12) | 6 / 6 |
+| magictour_top1465 | limit2 | 0.96 to 1.27 (24) | 0.96 to 1.65 (12) | 1.11 to 1.80 (24) | 0.87 to 1.04 (12) | 6 / 6 |
+| forum_hardest_1905_11+ | limit1 | 1.12 to 2.45 (24) |  | 1.27 to 2.28 (24) | 1.03 to 1.72 (12) | 6 / 6 |
+| forum_hardest_1905_11+ | limit2 | 1.54 to 2.69 (24) | 1.57 to 2.40 (12) | 1.85 to 2.61 (24) | 1.42 to 2.04 (12) | 6 / 6 |
+| forum_hardest_1106 | limit1 | 1.57 to 2.52 (24) |  | 1.43 to 2.22 (24) | 1.35 to 1.97 (12) | 6 / 6 |
+| forum_hardest_1106 | limit2 | 1.53 to 2.84 (24) | 1.53 to 2.15 (12) | 2.24 to 3.70 (24) | 1.34 to 2.10 (12) | 6 / 6 |
 
-Comparisons with rival builds: 22 ahead, 3 level, 0 behind.
+Comparisons with rival builds: 15 ahead, 10 level, 0 behind.
 
-All rival builds together, per dataset and mode: kaggle limit1 1.37 to 2.63; kaggle limit2 1.31 to 2.57; 17_clue limit1 1.06 to 1.78; 17_clue limit2 1.30 to 1.70; magictour_top1465 limit1 0.88 to 1.13; magictour_top1465 limit2 1.00 to 1.35; forum_hardest_1905_11+ limit1 1.39 to 2.05; forum_hardest_1905_11+ limit2 1.37 to 2.29; forum_hardest_1106 limit1 1.57 to 1.96; forum_hardest_1106 limit2 1.40 to 2.71.
+Comparisons that are not "ahead": kaggle limit2, tdoku wasm (counts only at limit 2): 1.02 to 2.92 (level); kaggle limit2, hydrosudoku, fastdoku wasm: 1.02 to 1.86 (level); 17_clue limit1, hydrosudoku, fastdoku wasm: 1.03 to 1.77 (level); 17_clue limit2, tdoku wasm (counts only at limit 2): 0.88 to 2.00 (level); 17_clue limit2, tdoku wasm that returns the grid: 1.02 to 2.09 (level); 17_clue limit2, hydrosudoku, fastdoku wasm: 0.96 to 2.16 (level); magictour_top1465 limit1, tdoku wasm (counts only at limit 2): 0.69 to 1.68 (level); magictour_top1465 limit1, hydrosudoku, fastdoku wasm: 0.73 to 1.59 (level); magictour_top1465 limit2, tdoku wasm (counts only at limit 2): 0.96 to 1.27 (level); magictour_top1465 limit2, tdoku wasm that returns the grid: 0.96 to 1.65 (level).
 
-Our own tdoku port on the four datasets other than magictour: 1.07 to 2.49.
+By rival, the four datasets other than magictour: tdoku 0.88 to 3.07; hydrosudoku and fastdoku 0.96 to 3.70. magictour, both modes: tdoku 0.69 to 1.68; hydrosudoku and fastdoku 0.73 to 1.80.
+
+All rival builds together, per dataset and mode: kaggle limit1 1.16 to 2.82; kaggle limit2 1.02 to 3.07; 17_clue limit1 1.03 to 2.22; 17_clue limit2 0.88 to 2.16; magictour_top1465 limit1 0.69 to 1.68; magictour_top1465 limit2 0.96 to 1.80; forum_hardest_1905_11+ limit1 1.12 to 2.45; forum_hardest_1905_11+ limit2 1.54 to 2.69; forum_hardest_1106 limit1 1.43 to 2.52; forum_hardest_1106 limit2 1.53 to 3.70.
+
+Our own tdoku port on the four datasets other than magictour: 0.97 to 2.43.
 
 ### one call per batch
 
 | dataset | mode | tdoku wasm (counts only at limit 2) | tdoku wasm that returns the grid | hydrosudoku, fastdoku wasm | our own tdoku port (same module) | rounds: Chromium / Firefox |
 |---|---|---|---|---|---|---|
-| kaggle | limit1 | 3.05 to 3.85 (24) |  | 1.97 to 2.16 (24) | 2.81 to 3.13 (12) | 6 / 6 |
-| kaggle | limit2 | 3.03 to 3.47 (24) | 3.18 to 3.73 (12) | 1.95 to 2.20 (24) | 2.77 to 3.13 (12) | 6 / 6 |
-| 17_clue | limit1 | 1.64 to 1.92 (24) |  | 1.23 to 1.82 (24) | 1.43 to 1.61 (12) | 6 / 6 |
-| 17_clue | limit2 | 1.58 to 1.88 (24) | 1.69 to 1.83 (12) | 1.49 to 1.66 (24) | 1.41 to 1.56 (12) | 6 / 6 |
-| magictour_top1465 | limit1 | 0.98 to 1.08 (24) |  | 1.06 to 1.14 (24) | 0.89 to 1.29 (12) | 6 / 6 |
-| magictour_top1465 | limit2 | 1.06 to 1.16 (24) | 1.09 to 1.13 (12) | 1.24 to 1.34 (24) | 0.93 to 1.02 (12) | 6 / 6 |
-| forum_hardest_1905_11+ | limit1 | 1.50 to 1.86 (24) |  | 1.77 to 2.02 (24) | 1.42 to 1.88 (12) | 6 / 6 |
-| forum_hardest_1905_11+ | limit2 | 1.75 to 1.99 (24) | 1.76 to 1.97 (12) | 2.14 to 2.39 (24) | 1.57 to 1.83 (12) | 6 / 6 |
-| forum_hardest_1106 | limit1 | 1.77 to 2.01 (24) |  | 1.66 to 1.79 (24) | 1.61 to 1.88 (12) | 6 / 6 |
-| forum_hardest_1106 | limit2 | 1.61 to 1.77 (24) | 1.61 to 1.78 (12) | 2.36 to 2.66 (24) | 1.42 to 1.64 (12) | 6 / 6 |
+| kaggle | limit1 | 3.10 to 4.82 (24) |  | 1.84 to 3.11 (24) | 2.59 to 3.77 (12) | 6 / 6 |
+| kaggle | limit2 | 2.51 to 3.68 (24) | 2.67 to 6.11 (12) | 1.59 to 2.39 (24) | 2.25 to 3.73 (12) | 6 / 6 |
+| 17_clue | limit1 | 1.49 to 2.51 (24) |  | 1.16 to 1.80 (24) | 1.40 to 1.67 (12) | 6 / 6 |
+| 17_clue | limit2 | 1.42 to 2.76 (24) | 1.69 to 2.42 (12) | 1.27 to 1.92 (24) | 1.23 to 1.53 (12) | 6 / 6 |
+| magictour_top1465 | limit1 | 1.08 to 1.57 (24) |  | 1.12 to 1.58 (24) | 0.98 to 1.05 (12) | 6 / 6 |
+| magictour_top1465 | limit2 | 0.88 to 1.19 (24) | 0.92 to 1.19 (12) | 1.15 to 1.96 (24) | 0.80 to 1.04 (12) | 6 / 6 |
+| forum_hardest_1905_11+ | limit1 | 1.27 to 2.33 (24) |  | 1.50 to 2.07 (24) | 1.15 to 2.02 (12) | 6 / 6 |
+| forum_hardest_1905_11+ | limit2 | 1.50 to 2.24 (24) | 1.69 to 2.38 (12) | 1.80 to 3.00 (24) | 1.31 to 2.15 (12) | 6 / 6 |
+| forum_hardest_1106 | limit1 | 1.72 to 2.30 (24) |  | 1.58 to 2.31 (24) | 1.52 to 2.06 (12) | 6 / 6 |
+| forum_hardest_1106 | limit2 | 1.53 to 2.27 (24) | 1.67 to 2.74 (12) | 2.29 to 3.82 (24) | 1.43 to 1.91 (12) | 6 / 6 |
 
-Comparisons with rival builds: 24 ahead, 1 level, 0 behind.
+Comparisons with rival builds: 23 ahead, 2 level, 0 behind.
+
+Comparisons that are not "ahead": magictour_top1465 limit2, tdoku wasm (counts only at limit 2): 0.88 to 1.19 (level); magictour_top1465 limit2, tdoku wasm that returns the grid: 0.92 to 1.19 (level).
+
+By rival, the four datasets other than magictour: tdoku 1.27 to 6.11; hydrosudoku and fastdoku 1.16 to 3.82. magictour, both modes: tdoku 0.88 to 1.57; hydrosudoku and fastdoku 1.12 to 1.96.
 
 ### `engine.js` and the fastest correct npm package (one call per puzzle)
 
@@ -150,13 +158,13 @@ Their median (one session) ÷ each of our six round medians; "least favourable" 
 
 | dataset | engine.js ÷ ours | least favourable | fastest npm package ÷ ours | least favourable | package | engine.js measured |
 |---|---|--:|---|--:|---|---|
-| kaggle | 9.5 to 13.1 | 9.35 | 11.3 to 19.6 | 11.1 | `rustoku-wasm`, `sudokublitz` | 2026-12-06 |
-| 17_clue | 5.0 to 8.4 | 4.86 | 20.1 to 42.2 | 17.7 | `algorithm-ts-sudoku`, `sudoku-dlx` | 2026-12-06 |
-| magictour_top1465 | 6.5 to 10.4 | 6.17 | 18.5 to 28.5 | 17.1 | `sudoku-dlx` | 2026-12-06 |
-| forum_hardest_1905_11+ | 9.8 to 14.4 | 9.27 | 21.1 to 32.5 | 18.4 | `sudoku-dlx` | 2026-12-06 |
-| forum_hardest_1106 | 12.4 to 17.6 | 12.25 | 28.7 to 43.7 | 26.2 | `sudoku-dlx` | 2026-12-06 |
+| kaggle | 6.5 to 13.0 | 6.32 | 7.5 to 17.6 | 7.3 | `rustoku-wasm`, `sudokublitz` | 2026-12-06 |
+| 17_clue | 4.4 to 8.0 | 4.27 | 22.6 to 40.3 | 19.6 | `algorithm-ts-sudoku`, `sudoku-dlx` | 2026-12-06 |
+| magictour_top1465 | 4.5 to 10.8 | 4.23 | 16.6 to 28.5 | 14.3 | `sudoku-dlx` | 2026-12-06 |
+| forum_hardest_1905_11+ | 8.4 to 14.8 | 8.00 | 21.3 to 33.1 | 16.6 | `sudoku-dlx` | 2026-12-06 |
+| forum_hardest_1106 | 11.3 to 18.8 | 11.07 | 23.8 to 46.6 | 23.4 | `sudoku-dlx` | 2026-12-06 |
 
-Over all datasets, modes and browsers: engine.js 5.01 to 17.64 (least favourable 4.86); fastest correct npm package 11.29 to 43.68 (least favourable 11.08).
+Over all datasets, modes and browsers: engine.js 4.37 to 18.81 (least favourable 4.23); fastest correct npm package 7.47 to 46.57 (least favourable 7.33).
 
 ## 7. Code Golf protocol (whole process, `bench/results/raw/codegolf/`)
 

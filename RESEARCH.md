@@ -347,3 +347,17 @@ identical), so no threshold was added.
 | | AVX-512 template kernel | ±5%, mixed sign, 6 datasets × 2 limits × 3 invocations | variant `_t5` (D45) |
 | | simd128 cell-major front end | estimate only: 36 live vectors on 16 registers | not built (D46) |
 | coordinator ([`research/round3/MERGED_AB.md`](research/round3/MERGED_AB.md)) | merged engine against the round 2 binaries, 3 alternating rounds | kaggle 0.916 / 0.910, gen_puzzles 0.943 / 0.909, serg 0.938 / 0.948 of the old time (AVX-512 flags); other sets within 4% | default kept as merged (D47) |
+
+### Round 4: why `apex` was weak on magictour in WebAssembly (2026-12-06, D49)
+
+Full report: [`research/round4/WASM_MAGICTOUR.md`](research/round4/WASM_MAGICTOUR.md).
+
+| idea | measured | verdict |
+|---|---|---|
+| wasm build branches by tdoku's rule instead of the gated volume rule | Node, shipping builds: magictour 0.894 (limit 1) and 0.969 (limit 2) of the old time; 1106 0.959 and 0.856; kaggle and 17_clue within 1%; Firefox 17_clue limit 2 up to 2.4% slower | kept (D49) |
+| volume rule only at nodes with at least 140 band configurations (`apex_w140`) | magictour limit 1: 0.920 Node, 0.928 Chromium, 0.957 Firefox; no slower cell | not chosen: smaller gain, threshold fitted on the benchmark sets |
+| round 3 chooser kernel as wasm default | 0.953 | not chosen |
+| root-weight gates 140 to 999; volume after k failures or k nodes | no variant better than the plain switch | rejected |
+| chooser kernel rewritten for V8 | within 3% | tie, rejected |
+| stage 2, hand-over, template step, front end as the cause | each moves magictour by less than 3% | ruled out |
+
