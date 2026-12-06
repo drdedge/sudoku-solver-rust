@@ -23,7 +23,7 @@ const [, , dataset, others, out] = process.argv;
 if (!dataset || !others || !out) throw new Error('usage: node bench/routes.mjs <dataset folder> <folder of ordinary photos> <out folder>');
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-// Photos in which src/photo.ts finds the grid's corners correctly (checked by eye), so a
+// Photos in which bench/straightening.ts finds the grid's corners correctly (checked by eye), so a
 // crop can be placed against the grid.
 const CROPPED = ['image1009', 'image1024', 'image1072', 'image1088', 'image120', 'image148', 'image166', 'image18', 'image205', 'image31', 'image46', 'image73'];
 const BLURRED = ['image1019', 'image1041', 'image126', 'image153', 'image208', 'image47', 'image50', 'image1002'];
@@ -127,7 +127,7 @@ for (const name of CROPPED) {
   for (const lost of [1.5, 3.5, 5]) {
     const side = ['right', 'bottom', 'left', 'top'][turn++ % 4];
     const jpeg = await page.evaluate(async ([url, lost, side]) => {
-      const { findGrid } = await import('/src/photo.ts');
+      const { findGrid } = await import('/bench/straightening.ts');
       const bitmap = await createImageBitmap(await (await fetch(url)).blob());
       const canvas = document.createElement('canvas');
       canvas.width = bitmap.width;

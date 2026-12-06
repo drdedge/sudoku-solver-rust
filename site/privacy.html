@@ -19,14 +19,15 @@
 
         <h2>Your photo</h2>
         <p>
-          Your phone or computer finds the grid in your photo, straightens it and cuts away everything around it. That
-          step also removes the place and time your camera saved in the picture.
+          Your phone or computer makes your photo smaller before it is sent. That step also removes the place and time
+          your camera saved in the picture. The whole photo is sent, so anything beside the puzzle is sent with it.
         </p>
         <p>
-          The straightened picture of the grid is sent through our server to Anthropic, the company whose Claude model
-          reads the numbers. Our server passes it on and keeps no copy. Anthropic says it deletes pictures and replies
-          sent this way within 30 days, and its terms for business customers say it does not train its models on them.
-          <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">Anthropic's retention policy</a>
+          The smaller photo is sent through our server to OpenAI, the company whose models read the numbers. Our server
+          passes it on and keeps no copy, and it asks OpenAI not to store the photo or the reply. OpenAI says it keeps
+          records of what is sent this way for up to 30 days to watch for misuse, and that it does not train its models
+          on them.
+          <a href="https://developers.openai.com/api/docs/guides/your-data">How OpenAI handles this data</a>
         </p>
 
         <h2>Your puzzle</h2>

@@ -23,8 +23,8 @@ npm run dev
 npm run check
 ```
 
-`npm run check` type-checks and runs the unit tests (24 tests). Photo reading needs
-`ANTHROPIC_API_KEY` in `.env.local` (see `.env.example`); everything else works without it.
+`npm run check` type-checks and runs the unit tests (31 tests). Photo reading needs
+`OPENAI_API_KEY` in `.env.local` (see `.env.example`); everything else works without it.
 
 A browser check of the built site, with the same security headers as production and a
 stand-in for the photo reader:
@@ -41,26 +41,27 @@ node test/e2e.mjs
 
 1. Import the repository and set **Root Directory** to `site`. The framework is detected as
    Vite; build command and output folder (`dist`) need no change.
-2. Add the environment variable `ANTHROPIC_API_KEY` (Production and Preview).
-3. In the Anthropic Console, set a **monthly spending limit** on the workspace of that key.
-   That limit is the hard cap on cost; the limits in the function are best-effort.
+2. Add the environment variable `OPENAI_API_KEY` (Production and Preview), from a key made
+   for this site in a project of its own at platform.openai.com.
+3. Set a **monthly budget** on that project. That budget is the hard cap on cost; the limits
+   in the function are best-effort.
 4. Deploy. `api/read.ts` becomes the function `/api/read`; `vercel.json` sets the security
    headers, clean addresses (`/privacy`, `/learn/x-wing`) and the function's 60-second limit.
 5. For search engines: the build writes `sitemap.xml` and names it in `robots.txt` when it
    knows the site's address. On Vercel it takes the production address by itself; set
    `SITE_URL` (for example `https://example.org`) to use your own domain.
 
-Not verified here: this has been built and tested locally, not deployed to Vercel, and the
-function has not been run against the live Claude API (this environment has no key). The first
-deploy should be followed by one real photo.
+Not verified here: this has been built and tested locally, not deployed to Vercel. The
+function itself has been run against the live OpenAI API on 150 test pictures in three
+rounds ([`bench/README.md`](bench/README.md)), but not from a browser on a deployed site. The
+first deploy should be followed by one real photo.
 
 ## Settings
 
 | variable | where | meaning |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | server | required for photo reading |
-| `CLAUDE_MODEL` | server | model that reads photos; default `claude-opus-5-5` |
-| `CLAUDE_MODEL_FIRST` | server | optional cheaper model that reads first; `CLAUDE_MODEL` reads again unless that read flags nothing and its printed numbers have exactly one answer; empty by default |
+| `OPENAI_API_KEY` | server | required for photo reading |
+| `READ_MODELS` | server | the readers in order, each as model:effort; default `gpt-6.1-terra:none,gpt-6.2-sol:low`. A read by any but the last is kept only if it flags no square and its printed numbers have exactly one answer; one entry means one call |
 | `READS_PER_DAY` | server | free photo reads per visitor per day; default 5 |
 | `SITE_URL` | build | the site's address, for `sitemap.xml`; on Vercel the production address is used when empty |
 | `VITE_SITE_NAME` | public, `.env` | the name shown on every page; default "Sudoku Nudge" |
@@ -80,38 +81,33 @@ deploy should be followed by one real photo.
   kept in the browser's `localStorage` under the key `puzzle`, so the puzzle is there again
   when the visitor comes back to the bare address; clearing the grid removes it, and a link
   that carries a puzzle replaces it.
-- **By others:** Vercel keeps short-lived request logs. Anthropic deletes API inputs and
-  outputs within 30 days by its published policy. `privacy.html` says both; have the wording
-  checked before launch.
+- **By others:** Vercel keeps short-lived request logs. The function asks OpenAI not to store
+  the photo or the reply (`store: false`); OpenAI's published policy is that it keeps
+  abuse-monitoring logs of API use for up to 30 days and does not train on API data by
+  default. `privacy.html` says both; have the wording checked before launch.
 
 ## Cost of a photo read
 
-One read is one Claude call with one image of about 1,260 pixels square. An estimate, not a
-measurement: about 2,000 input tokens and under 1,000 output tokens. At the list prices of
-2026-12 that is up to about 3 US cents with `claude-opus-5-5` ($4 / $20 per million tokens),
-about 1.5 cents with `claude-sonnet-5-5` ($2 / $10) and under 0.1 cent with `claude-haiku-5-5`
-($0.10 / $0.50). The model is one environment variable.
+Measured on 2026-12-06 with the site's own function on 150 test pictures in three rounds, at
+OpenAI's list prices ([`bench/README.md`](bench/README.md)):
 
-Measured so far, with OpenAI models only ([`bench/README.md`](bench/README.md), 150 test
-pictures, 2026-12-06):
+- **A whole photo:** 0.21 cent and a median of 2.2 seconds; 90% within 3.0 seconds. All 216
+  reads had every square right. `gpt-6.1-terra` reads first; 8 of the 216 were read again by
+  `gpt-6.2-sol`, because a square was flagged, the printed numbers did not have exactly one
+  answer, or the first reader took the photo for cut off.
+- **A cut-off or blurred photo:** 0.32 to 0.42 cent and 1.9 seconds, sent back every time
+  (132 of 132). Both readers look at these.
+- **A picture without a 9x9 Sudoku:** 0.11 to 0.19 cent and about 1 second, refused every
+  time (102 of 102).
+- **Instructions planted in a photo** changed none of 81 reads.
+- 523 of the input tokens of a read are the prompt and the answer format; the rest is the
+  photo, at 1.2 tokens for every 32 x 32 pixels. The device shrinks a photo to 1,280 pixels,
+  the size of the largest photos measured, which is 1,440 tokens. Most of the test photos
+  are smaller; by token counts, a photo from a current phone costs about 0.29 cent.
 
-- `gpt-6.2-sol` read every square of all 45 whole photos for 0.41 cent a photo in a median
-  of 2.5 seconds, when given the photo as taken. `gpt-6.1-terra` read 43 of 45 for 0.19 cent.
-  Given the photo as `src/photo.ts` straightens it, `gpt-6.2-sol` read 42 of 45.
-- Both sent back all 36 cropped photos, all 8 blurred ones and all 34 pictures without a
-  9x9 Sudoku, in about a second each, and neither followed any of 31 instructions planted
-  in a picture.
-- 523 of the 1,260 input tokens are the prompt and the answer format; the rest is the
-  photo, at 1.2 tokens for every 32 x 32 pixels.
-
-- A cheaper model first, with the stronger one reading again only when the printed numbers
-  do not have exactly one answer or a square is flagged: `gpt-6.1-terra` then `gpt-6.2-sol`
-  read as many photos right as `gpt-6.2-sol` alone (287 of 288 reads) for 0.23 instead of
-  0.43 cent a photo; `gpt-6-luna` at low effort first, 216 of 216 for 0.08 cent. The
-  setting `CLAUDE_MODEL_FIRST` turns the two steps on.
-
-No Claude model has been measured, with one step or two, and the site still calls Claude
-and still straightens.
+The photo is sent as taken. Straightening it on the device first made every model read
+worse (42 of 45 photos instead of 45 for `gpt-6.2-sol`), so that step now lives in
+`bench/straightening.ts`, for the measurements only.
 
 ## Advertising
 
@@ -140,8 +136,8 @@ on takes three steps, none of which has been tested here:
 | `src/coach/coach.ts` | what the coach says and shades: check and hint, each in small steps |
 | `src/coach/engine.js` | the coach's own solver and the hint texts (ported from the prototype) |
 | `src/solver.ts`, `src/engine/` | the fast WebAssembly solver (`apex`), copied from `../engine/npm` |
-| `src/photo.ts` | on the device: find the grid in a photo, straighten it, strip metadata |
-| `src/read.ts`, `api/read.ts` | the photo reader: client, and the stateless function that calls Claude |
+| `src/photo.ts` | on the device: make the photo smaller and strip its metadata |
+| `src/read.ts`, `api/read.ts` | the photo reader: client, and the stateless function that calls OpenAI, a cheaper model first and a stronger one when the read does not check out |
 | `src/ads.ts` | the single advertisement slot |
 | `src/style.css` | all styling; the design rules are at its top and in `AGENTS.md` |
 | `test/` | unit tests (`npm test`) and the browser check (`test/e2e.mjs`) |

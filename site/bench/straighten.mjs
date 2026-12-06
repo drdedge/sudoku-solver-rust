@@ -1,4 +1,4 @@
-// Checks the site's own straightening (src/photo.ts) on every labelled photo of the dataset,
+// Checks the site's own straightening (bench/straightening.ts) on every labelled photo of the dataset,
 // without any model: after straightening, the squares that hold a number according to the
 // label must be the squares with ink in their middle.
 //
@@ -31,7 +31,7 @@ for (const path of photos) {
   if (truth.length !== 81) continue;
   const b64 = (await readFile(join(dataset, path))).toString('base64');
   const r = await page.evaluate(async (b64) => {
-    const { prepare } = await import('/src/photo.ts');
+    const { prepare } = await import('/bench/straightening.ts');
     const { blob, straightened } = await prepare(await (await fetch('data:image/jpeg;base64,' + b64)).blob());
     if (!straightened) return { straightened, ink: null };
     const bitmap = await createImageBitmap(blob);

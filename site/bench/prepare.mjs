@@ -1,5 +1,5 @@
-// Turns test photos into exactly what the site would send to be read: every photo goes
-// through src/photo.ts (find the grid, straighten, label) in headless Chromium.
+// Turns test photos into what the site sent to be read until 2026-12-06: every photo goes
+// through bench/straightening.ts (find the grid, straighten, label) in headless Chromium.
 //
 //   node bench/prepare.mjs <dataset folder> <out folder> [datasets/v2_train.desc]
 //
@@ -28,7 +28,7 @@ const cases = [];
 for (const { name, set, camera, size, truth, file } of await photos(dataset, list)) {
   const b64 = (await readFile(file)).toString('base64');
   const r = await page.evaluate(async (b64) => {
-    const { prepare } = await import('/src/photo.ts');
+    const { prepare } = await import('/bench/straightening.ts');
     const blob = await (await fetch('data:image/jpeg;base64,' + b64)).blob();
     const { blob: sent, straightened } = await prepare(blob);
     const bytes = new Uint8Array(await sent.arrayBuffer());

@@ -140,14 +140,14 @@ async function readPhoto(file: File): Promise<void> {
   const label = document.querySelector<HTMLElement>('label[for="photo"]')!;
   label.setAttribute('aria-disabled', 'true');
   try {
-    status.textContent = 'Straightening your photo…';
+    status.textContent = 'Opening your photo…';
     const photo = await prepare(file).catch(() => null);
     if (!photo) {
       status.textContent = "Sorry, that photo couldn't be opened. Please try another.";
       return;
     }
-    status.textContent = (photo.straightened ? 'Found your grid. ' : '') + 'Reading the numbers… this takes a few seconds.';
-    const grid = await readGrid(photo.blob);
+    status.textContent = 'Reading the numbers… this takes a few seconds.';
+    const grid = await readGrid(photo);
     const next = blank();
     grid.rows.forEach((row, r) => row.forEach((token, c) => (next[r * 9 + c] = cellFromToken(token))));
     load(next);

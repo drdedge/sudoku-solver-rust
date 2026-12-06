@@ -12,7 +12,7 @@ function devApi(): Plugin {
     name: 'dev-api',
     apply: 'serve',
     configureServer(server) {
-      Object.assign(process.env, loadEnv(server.config.mode, server.config.root, ['ANTHROPIC_', 'CLAUDE_', 'READS_']));
+      Object.assign(process.env, loadEnv(server.config.mode, server.config.root, ['OPENAI_', 'READ_', 'READS_']));
       server.middlewares.use('/api/read', async (req, res) => {
         try {
           const chunks: Buffer[] = [];

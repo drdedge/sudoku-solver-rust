@@ -47,7 +47,7 @@ import time
 import numpy as np
 from PIL import Image
 
-M, CELL = 56, 128  # margin and square of a straightened photo, see src/photo.ts
+M, CELL = 56, 128  # margin and square of a straightened photo, see bench/straightening.ts
 TURNED = 'glyph'  # the way of preparing a square that the four-turn row uses
 
 

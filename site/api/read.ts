@@ -1,7 +1,8 @@
-// POST /api/read: the only server code. It passes one photo to Claude, which says whether it
-// shows a whole 9x9 Sudoku and, if so, what is written in each square. Nothing is stored and
-// nothing about the photo is logged; the only state is a short in-memory list of recent
-// request times per address, used to limit how often one visitor can ask.
+// POST /api/read: the only server code. It passes one photo to an OpenAI model, which says
+// whether it shows a whole 9x9 Sudoku and, if so, what is written in each square. Nothing is
+// stored, here or at the provider (store: false), and nothing about the photo is logged; the
+// only state is a short in-memory list of recent request times per address, used to limit
+// how often one visitor can ask.
 //
 // Request:  { "image": "<base64>", "mediaType": "image/jpeg" | "image/png" | "image/webp" }
 // Response: { "rows": [[token x 9] x 9], "unsure": [[row, column], ...] }   (1-based)
@@ -9,20 +10,20 @@
 // Errors:   { "error": "bad_request" | "forbidden" | "too_large" | "daily_limit" | "busy"
 //                      | "not_sudoku" | "not_whole" | "unreadable" | "unavailable" }
 //
+// Two steps. READ_MODELS lists the readers in order, each as model:effort; the default is a
+// cheaper model and then a stronger one. A read by any but the last is kept only if it
+// flags no square and its printed numbers have exactly one answer, which a misread number
+// nearly always breaks (settled()). "No Sudoku here" is kept from any reader. Everything
+// else goes to the next reader.
+//
 // Guards against words in the photo that are meant for the model: the prompt says they are
 // not instructions (GUARD), the answer has a fixed shape, route() and tidy() keep nothing
 // but the kind and well-formed tokens, and no text written by the model is ever passed on.
-// bench/README.md has the measurements.
+// bench/README.md has the measurements for all of this.
 //
-// Two steps, when CLAUDE_MODEL_FIRST names a cheaper model: that model reads first, and its
-// read is kept if it flags no square and its printed numbers have exactly one answer, which
-// a misread number nearly always breaks. Any other read is done again by CLAUDE_MODEL.
-//
-// This file imports nothing from ../src, so Vercel can build it on its own.
+// This file imports nothing, so Vercel can build it on its own.
 
-import Anthropic from '@anthropic-ai/sdk';
-
-const MODEL = process.env.CLAUDE_MODEL || 'claude-opus-5-5';
+const READ_MODELS = 'gpt-6.1-terra:none,gpt-6.2-sol:low';
 const READS_PER_DAY = Number(process.env.READS_PER_DAY) || 5;
 const READS_PER_MINUTE = 2;
 const MAX_BODY_BYTES = 3_000_000;
@@ -46,7 +47,7 @@ For a whole Sudoku, decide the content of every cell:
 - "H5": a HANDWRITTEN full-size digit the solver wrote in (pen or pencil, irregular strokes).
 - "P139": only small handwritten pencil-mark candidates (here 1, 3 and 9), usually in corners or edges.
 - ".": empty.
-If the image has red labels, rows are lettered A-I down the left and columns numbered 1-9 across the top: use them to keep every digit in its own cell. Work row by row, exactly 9 cells per row; do not shift digits between cells.
+Work row by row, exactly 9 cells per row; do not shift digits between cells.
 Return "rows" as 9 strings, one per row from the top, each holding its 9 cells separated by single spaces, for example "G5 . H3 P139 . . . G7 .". Return "unsure" as [row, column] pairs, counted from 1, for the cells you are not confident about.`;
 
 export const GRID_SCHEMA = {
@@ -188,48 +189,58 @@ export function answers(rows: string[][]): number {
 /** A first read that needs no second one: nothing flagged, and the printed numbers have exactly one answer. */
 export const settled = (grid: Grid): boolean => grid.unsure.length === 0 && answers(grid.rows) === 1;
 
-let client: Anthropic | null = null;
-
-async function readGrid(image: string, mediaType: MediaType): Promise<Grid | Refusal> {
-  const first = process.env.CLAUDE_MODEL_FIRST;
-  if (first) {
-    const read = await ask(first, image, mediaType);
-    if (read === 'not_sudoku' || (typeof read !== 'string' && settled(read))) return read;
+/** The provider answered with an error status (0: no answer in time, or no connection). */
+class ProviderError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super(`provider ${status}`);
+    this.status = status;
   }
-  return ask(MODEL, image, mediaType);
 }
 
-async function ask(model: string, image: string, mediaType: MediaType): Promise<Grid | Refusal> {
-  client ??= new Anthropic({ timeout: 50_000 });
-  const response = await client.beta.messages.create({
-    model,
-    max_tokens: 8000,
-    // If the model declines a request, the API retries it once on Anthropic's default
-    // fallback model inside the same call.
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: GRID_SCHEMA } },
-    system: PROMPT,
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
-          { type: 'text', text: 'Here is the photo.' },
-        ],
-      },
-    ],
-  });
-  if (response.stop_reason !== 'end_turn') return 'unreadable'; // refusal or cut off
-  for (const block of response.content) {
-    if (block.type !== 'text') continue;
-    try {
-      return route(JSON.parse(block.text));
-    } catch {
-      return 'unreadable';
-    }
+async function readGrid(image: string, mediaType: MediaType): Promise<Grid | Refusal> {
+  const readers = (process.env.READ_MODELS || READ_MODELS).split(',').map((reader) => reader.trim().split(':'));
+  for (const [model, effort] of readers.slice(0, -1)) {
+    // A failed call of an earlier reader is no reason to give up: the last reader still reads.
+    const read = await ask(model, effort, image, mediaType).catch(() => null);
+    if (read === 'not_sudoku' || (read && typeof read !== 'string' && settled(read))) return read;
   }
-  return 'unreadable';
+  const [model, effort] = readers[readers.length - 1];
+  return ask(model, effort, image, mediaType);
+}
+
+async function ask(model: string, effort: string | undefined, image: string, mediaType: MediaType): Promise<Grid | Refusal> {
+  const response = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      ...(effort ? { reasoning: { effort } } : {}),
+      max_output_tokens: 8000,
+      store: false,
+      instructions: PROMPT,
+      input: [
+        {
+          role: 'user',
+          content: [
+            { type: 'input_image', image_url: `data:${mediaType};base64,${image}`, detail: 'high' },
+            { type: 'input_text', text: 'Here is the photo.' },
+          ],
+        },
+      ],
+      text: { format: { type: 'json_schema', name: 'answer', schema: GRID_SCHEMA, strict: true } },
+    }),
+    signal: AbortSignal.timeout(25_000),
+  }).catch(() => null);
+  if (!response?.ok) throw new ProviderError(response?.status ?? 0);
+  try {
+    const data = (await response.json()) as { output?: { type: string; content?: { type: string; text?: string }[] }[] };
+    // A refusal or a reply that was cut off has no text to parse.
+    const text = (data.output ?? []).flatMap((o) => (o.type === 'message' ? (o.content ?? []) : [])).find((c) => c.type === 'output_text')?.text;
+    return route(JSON.parse(text ?? ''));
+  } catch {
+    return 'unreadable';
+  }
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -253,8 +264,8 @@ export async function POST(request: Request): Promise<Response> {
     return reply(400, { error: 'bad_request' });
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.error('read: ANTHROPIC_API_KEY is not set');
+  if (!process.env.OPENAI_API_KEY) {
+    console.error('read: OPENAI_API_KEY is not set');
     return reply(503, { error: 'unavailable' });
   }
 
@@ -267,16 +278,10 @@ export async function POST(request: Request): Promise<Response> {
     return typeof grid === 'string' ? reply(grid === 'unreadable' ? 502 : 422, { error: grid }) : reply(200, grid);
   } catch (error) {
     // Log the kind of failure only: never the photo, the reply or the address.
-    if (error instanceof Anthropic.RateLimitError) {
-      console.error('read: provider rate limit');
-      return reply(429, { error: 'busy' });
-    }
-    if (error instanceof Anthropic.BadRequestError) {
-      console.error('read: provider rejected the request');
-      return reply(502, { error: 'unreadable' });
-    }
-    if (error instanceof Anthropic.APIError) {
-      console.error(`read: provider error ${error.status ?? 'connection'}`);
+    if (error instanceof ProviderError) {
+      console.error(`read: provider error ${error.status || 'no answer'}`);
+      if (error.status === 429) return reply(429, { error: 'busy' });
+      if (error.status === 400) return reply(502, { error: 'unreadable' });
       return reply(503, { error: 'unavailable' });
     }
     console.error('read: unexpected failure');

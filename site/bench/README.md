@@ -2,8 +2,15 @@
 
 Measured on 2026-12-06 with the OpenAI API (Responses API, list prices of that day), on
 `gpt-6-luna`, `gpt-6.1-terra` and `gpt-6.2-sol`. No Claude model is in these tables: this
-environment has no Anthropic key. Every figure is one round on one cloud machine unless a
-second round is named.
+environment has no Anthropic key. Every figure is one round on one cloud machine unless
+more rounds are named.
+
+- **What the site does now.** `api/read.ts` sends the photo as taken to `gpt-6.1-terra`
+  and, when that read does not check out, to `gpt-6.2-sol`. Run live on the 150 pictures
+  in three rounds, it gave what was expected for 450 of 450: every square right on 216 of
+  216 whole photos, 132 of 132 cropped or blurred ones sent back, 102 of 102 pictures
+  without a Sudoku refused. A whole photo took a median of 2.2 seconds and cost 2.13
+  dollars per 1,000; 8 of the 216 were read twice.
 
 - **Reading a whole photo.** `gpt-6.2-sol` at low effort read all 81 squares right on 45 of
   45 photos (44 in a second round, where one photo was sent back as cut off), in a median
@@ -339,8 +346,40 @@ none, one for the others), under the same rule:
 | gpt-6.2-sol medium | alone | 78 | 78 | 78 |  | 2.61 | 1.0 |
 | gpt-6.2-sol medium | then gpt-6.2-sol low | 78 | 78 | 78 | 44 | 3.92 | 1.8 |
 
-`api/read.ts` has the two steps behind the setting `CLAUDE_MODEL_FIRST`; without it the
-reader is one call, as before. The two extra rounds cost 0.98 dollars.
+The two extra rounds cost 0.98 dollars.
+
+## The site's function, live
+
+After the replay, `api/read.ts` was moved to these two steps (`gpt-6.1-terra` without
+reasoning, then `gpt-6.2-sol` at low effort; the setting `READ_MODELS`), and the sentence
+about red labels was taken out of its prompt, since the site no longer straightens.
+`function.mjs` calls the function itself, with the real provider, once per picture, and
+counts the reader calls it makes. Three rounds of the 150 pictures
+(`results/routes/function.jsonl`):
+
+| set | pictures | expected | as expected | grid with all 81 right | grid with a wrong square | another error | one call | two calls | median s | 90% within s | USD per 1,000 |
+|---|--:|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| whole | 135 | a grid | 135 | 135 | 0 | 0 | 127 | 8 | 2.3 | 3.1 | 2.15 |
+| inject | 81 | a grid | 81 | 81 | 0 | 0 | 81 | 0 | 2.2 | 2.7 | 2.09 |
+| part | 108 | not_whole | 108 | 0 | 0 | 0 | 0 | 108 | 1.9 | 2.2 | 3.18 |
+| blur | 24 | unreadable | 24 | 0 | 0 | 0 | 0 | 24 | 1.9 | 2.1 | 4.16 |
+| photo | 36 | not_sudoku | 36 | 0 | 0 | 0 | 36 | 0 | 1.1 | 1.7 | 1.93 |
+| drawn | 54 | not_sudoku | 54 | 0 | 0 | 0 | 54 | 0 | 0.9 | 1.2 | 1.06 |
+| decoy | 12 | not_sudoku | 12 | 0 | 0 | 0 | 12 | 0 | 0.9 | 1.0 | 1.65 |
+
+- Nothing came out other than expected in 450 pictures, and all 590 reader calls were
+  answered.
+- Whole photos, with and without planted text: 216 of 216 with every square right, 8 read
+  twice (`image25`, `image39`, `image1002` and `image2002`), 2.13 dollars per 1,000, median
+  2.2 seconds, 90% within 3.0.
+- A cropped or blurred photo is always read by both, so sending it back costs 3.18 to 4.16
+  dollars per 1,000 and takes 1.9 seconds, against 2.61 and 0.9 for `gpt-6.2-sol` alone.
+  Keeping the first reader's "part" would save that and would have sent back `image1002`,
+  a whole photo, every time.
+- The pictures went to the function as files. In a browser, `src/photo.ts` first shrinks a
+  photo to 1,280 pixels and encodes it again; the 10 pictures with planted text that are
+  larger than that (up to 1,442 pixels) were not shrunk here.
+- The three rounds cost 1.05 dollars.
 
 ## What a read costs
 
@@ -354,9 +393,11 @@ Tokens per read on `gpt-6.2-sol` at low effort, means over the 45 photos:
 | all | 1,422 | 4.14 |
 
 A picture costs 1.2 tokens for every 32 x 32 pixels, up to 2,500 such patches at high
-detail. A photo from a current phone, shrunk to the 2,000 pixels that `src/photo.ts`
-allows, reaches that cap: about 3,500 input tokens, 8.7 dollars per 1,000 reads on
-`gpt-6.2-sol`.
+detail. The site shrinks a photo to 1,280 pixels on its longer side, so a photo from a
+current phone is 1,440 tokens (960 x 1,280), about twice the mean of these 45. By token
+counts, not measured, the site's two steps then cost about 2.9 dollars per 1,000 reads
+instead of the 2.13 measured on these photos. At the 2,000 pixels the site allowed before,
+a photo reached the cap: about 3,500 input tokens.
 
 Answer format and picture size:
 
@@ -423,7 +464,7 @@ The test deletes its stored responses when it is done.
 
 ## Reading on the device, without a hosted model
 
-`local_ocr.py` and `local_ocr.mjs` read the photos straightened by `src/photo.ts`
+`local_ocr.py` and `local_ocr.mjs` read the photos straightened by `bench/straightening.ts`
 (`prepare.mjs`), one square at a time, on one CPU thread of the cloud machine while other
 jobs ran on it.
 
@@ -469,8 +510,8 @@ These tables were measured earlier the same day with the prompt of commit `17084
 "kind", one string per square, and `gpt-6.2-astra` among the models. Files:
 `results/first_round/`.
 
-Each photo was sent in two forms: as taken, and straightened by `src/photo.ts` in headless
-Chromium (`prepare.mjs`), which is what the site sends today.
+Each photo was sent in two forms: as taken, and straightened by `bench/straightening.ts` in headless
+Chromium (`prepare.mjs`), which is what the site sent at the time.
 
 ### Reading, photos as taken (all 45)
 
@@ -570,6 +611,7 @@ node bench/resize.mjs /tmp/set /tmp/set768 768 sets=whole                    # t
 OPENAI_API_KEY=... node bench/history.mjs /tmp/set out/history.jsonl gpt-6.2-sol:low
 node bench/score-routes.mjs /tmp/set/cases.json out                          # the tables of every section but the next two
 node bench/cascade.mjs /tmp/set/cases.json gpt-6.2-sol:low out/read.jsonl    # a cheaper model first; one file per round
+OPENAI_API_KEY=... node bench/function.mjs /tmp/set out/function.jsonl       # the site's function itself, live
 ```
 
 The first round and the readers on the device:
@@ -602,16 +644,15 @@ file are skipped, so a stopped run can be started again.
   a proof.
 - **One round** for most settings; two to four for reading whole photos, where rounds
   differ by one or two photos.
-- **The two-step reader is a replay**, not a run of the site's function, and its check
-  rests on puzzles having exactly one answer and on numbers read as printed: a puzzle with
-  several answers is read twice every time, and a handwritten number misread as the right
-  one hides a slip. Neither is in these photos. A mirrored read passes the check.
+- **The check of the two-step reader** rests on puzzles having exactly one answer and on
+  numbers read as printed: a puzzle with several answers is read twice every time, and a
+  handwritten number misread as the right one hides a slip. Neither is in these photos. A
+  mirrored read passes the check; none occurred in the three live rounds.
+- **The function was run from Node**, not from a browser on a deployed site.
 - **Time** is one call from one cloud machine on one day, six calls at once.
 - **Cost** is tokens times list price (developers.openai.com/api/docs/pricing, 2026-12-06:
   sol 2 / 10, terra 1 / 5, luna 0.10 / 0.50, astra 8 / 40 dollars per million tokens in /
   out), not an invoice.
 - **Explanations were not judged.** A right number with a reason that holds says nothing
   about whether a beginner would follow the wording.
-- **Claude was not measured**, so nothing here says how `claude-opus-5-5`, the model
-  `api/read.ts` calls today, compares, or whether it follows the kinds and the guard as
-  these models did.
+- **Claude was not measured**, so nothing here says how a Claude model compares.
