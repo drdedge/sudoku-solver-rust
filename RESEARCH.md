@@ -284,3 +284,31 @@ clues for the template step, 30 clues for the front-end switch). The only out-of
 checks so far are the mixed and property corpora (`bench/data`).
 
 Code Golf placement: [`bench/CODEGOLF.md`](bench/CODEGOLF.md).
+
+## 11. Round 3 (2026-12-06): where the merged engine spends its instructions, and the seams
+
+Goal set by the repository owner: keep the ported parts with attribution and optimise
+further. Method: profile first ([`research/round3/PROFILE.md`](research/round3/PROFILE.md):
+instructions per puzzle by phase for nine datasets and both limits, AVX2 build under
+callgrind, plus the closest rival phase against phase on the four level cells), then four
+engineers in separate worktrees on the profile's candidates, then the coordinator's check of
+the merge against the round 2 binaries. Decisions: `DECISIONS.md` D40 to D47. No change in
+this round alters the path a puzzle takes or the branch the search picks (node counts
+identical), so no threshold was added.
+
+| track | idea | measured | verdict |
+|---|---|---|---|
+| profile | where the instructions go (AVX2 build, first solution) | kaggle: front end 81%; 17_clue: front end 74%; serg: band-word search 72%; forum_hardest_1106: triad propagation 61%, chooser 28%, template step 6% | basis for the tracks |
+| | level cells against the rival | kaggle limit 2: 1,763 vs 1,774 instructions (Sudoku Race writes no solution); 17_clue limit 1: 9,471 vs 12,355 with only 3% less time; magictour limit 2: 45,166 vs 46,787 with equal time | instruction cuts cannot move 17_clue and magictour |
+| hand ([`research/round3/HAND.md`](research/round3/HAND.md)) | direct hand-over from the cell-major front end to the band-word search, cheaper parse and output, rare paths out of line | instructions: kaggle −6.5%, gen_puzzles −5.0%, serg −3.9%; time (AVX-512 flags, limit 1 / 2): kaggle −5.3% / −7.5%, gen_puzzles −5.2% / −2.3%, serg −2.0% / −2.0% | BUILT, default (D40, D41) |
+| | AVX-512 kernels for that parse and hand-over | fewer instructions, kaggle +10.8% time | rejected (D45) |
+| inject ([`research/round3/INJECT.md`](research/round3/INJECT.md)) | AVX2 injection into the triad search (1,700 → 490 instructions per entry), inline state copies | instructions: magictour −2.9% to −3.8%, hard sets −1.3% to −2.3%; time 0% to −3% | BUILT, default (D42) |
+| | propagation call shapes (inlined pending test, PR #14's shape, `vpermd` peers) | fewer instructions and slower, or more instructions | rejected (D46) |
+| | why magictour limit 2 is level with tdoku + PR #14 | identical tree, 5% fewer instructions, same or up to 5% more time; not mispredicts, not call structure | open: needs cycle counters |
+| chooser ([`research/round3/CHOOSER.md`](research/round3/CHOOSER.md)) | same choices with a cheaper kernel | chooser instructions −11.4% to −11.9% (AVX2 flags); time ratio 0.946 to 1.060, no consistent sign | variant `_cv1` (D43) |
+| | incremental chooser | 35% to 51% of boxes reusable; estimated −2.6% instructions (AVX2 flags), none with AVX-512 flags | not built (D43) |
+| kernel ([`research/round3/KERNEL.md`](research/round3/KERNEL.md)) | simd128 template kernel for wasm | Node: hard sets −5% to −14%, held-out many-solution sets −6% to −18% | BUILT, wasm default (D44) |
+| | packed 8-register front end for wasm | Node: kaggle −11% to −14%, 17_clue −9% to −10%, unbiased −6% to −7%, gen_puzzles −5% to −7% | BUILT, wasm default (D44) |
+| | AVX-512 template kernel | ±5%, mixed sign, 6 datasets × 2 limits × 3 invocations | variant `_t5` (D45) |
+| | simd128 cell-major front end | estimate only: 36 live vectors on 16 registers | not built (D46) |
+| coordinator ([`research/round3/MERGED_AB.md`](research/round3/MERGED_AB.md)) | merged engine against the round 2 binaries, 3 alternating rounds | kaggle 0.916 / 0.910, gen_puzzles 0.943 / 0.909, serg 0.938 / 0.948 of the old time (AVX-512 flags); other sets within 4% | default kept as merged (D47) |
