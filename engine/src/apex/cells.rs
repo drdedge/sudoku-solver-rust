@@ -205,9 +205,10 @@ unsafe fn fixed_consistent(fixed: &[V; 9]) -> bool {
     testz(conflict, all())
 }
 
-/// ASCII row r -> candidate masks ('1'..'9': that digit; anything else: all nine).
+/// ASCII row r -> candidate masks ('1'..'9': that digit; anything else: all nine). Round-2
+/// version, kept for the variant `_oh` (same result as [`load`]).
 #[inline(always)]
-unsafe fn load(p: &[u8; 81], r: usize) -> V {
+unsafe fn load_old(p: &[u8; 81], r: usize) -> V {
     let raw = if r == 8 { _mm_srli_si128::<7>(_mm_loadu_si128(p.as_ptr().add(65) as *const __m128i)) } else { _mm_loadu_si128(p.as_ptr().add(9 * r) as *const __m128i) };
     let x = _mm_shuffle_epi8(raw, _mm_setr_epi8(0, 1, 2, -1, 3, 4, 5, -1, 6, 7, 8, -1, -1, -1, -1, -1));
     let t = _mm_sub_epi8(x, _mm_set1_epi8(b'1' as i8));
@@ -219,9 +220,45 @@ unsafe fn load(p: &[u8; 81], r: usize) -> V {
     and(all(), or(_mm256_cvtepu8_epi16(lo), _mm256_slli_epi16::<8>(_mm256_cvtepu8_epi16(hi))))
 }
 
-/// Decided cells (one-hot masks) -> ASCII digits.
+/// ASCII row r -> candidate masks (AVX-512 BW + VL + VBMI): one byte permutation places and
+/// zero-extends the nine bytes, clues become `1 << (byte - '1')` by a masked variable shift,
+/// every other lane (pads included, where `all()` is 0) takes `all()`.
+#[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"))]
 #[inline(always)]
-unsafe fn save(fixed: &[V; 9], out: &mut [u8; 81]) {
+unsafe fn load512(p: &[u8; 81], r: usize) -> V {
+    let (raw, place) = if r == 8 {
+        (_mm_loadu_si128(p.as_ptr().add(65) as *const __m128i), _mm256_setr_epi16(7, 8, 9, 0, 10, 11, 12, 0, 13, 14, 15, 0, 0, 0, 0, 0))
+    } else {
+        (_mm_loadu_si128(p.as_ptr().add(9 * r) as *const __m128i), _mm256_setr_epi16(0, 1, 2, 0, 3, 4, 5, 0, 6, 7, 8, 0, 0, 0, 0, 0))
+    };
+    // low byte of each cell lane from `raw`; high bytes and pad lanes 0
+    let x = _mm256_maskz_permutexvar_epi8(0x0015_1515, place, _mm256_castsi128_si256(raw));
+    let t = _mm256_sub_epi16(x, _mm256_set1_epi16(b'1' as i16));
+    let k = _mm256_cmplt_epu16_mask(t, _mm256_set1_epi16(9));
+    _mm256_mask_sllv_epi16(all(), k, _mm256_set1_epi16(1), t)
+}
+
+/// ASCII row r -> candidate masks ('1'..'9': that digit; anything else: all nine). The byte
+/// value is clamped to 0..=9 (9 = no clue) and both bytes of the 16-bit mask are looked up
+/// from it; the pad lanes (byte 0 -> 9 -> 511) are cleared by the final `and`.
+#[inline(always)]
+unsafe fn load2(p: &[u8; 81], r: usize) -> V {
+    // row 8 comes from the last 16 bytes (65..80) so the load stays inside the puzzle
+    let (raw, place) = if r == 8 {
+        (_mm_loadu_si128(p.as_ptr().add(65) as *const __m128i), _mm_setr_epi8(7, 8, 9, -1, 10, 11, 12, -1, 13, 14, 15, -1, -1, -1, -1, -1))
+    } else {
+        (_mm_loadu_si128(p.as_ptr().add(9 * r) as *const __m128i), _mm_setr_epi8(0, 1, 2, -1, 3, 4, 5, -1, 6, 7, 8, -1, -1, -1, -1, -1))
+    };
+    let x = _mm_shuffle_epi8(raw, place);
+    let t = _mm_min_epu8(_mm_sub_epi8(x, _mm_set1_epi8(b'1' as i8)), _mm_set1_epi8(9));
+    let lo = _mm_shuffle_epi8(_mm_setr_epi8(1, 2, 4, 8, 16, 32, 64, -128, 0, -1, 0, 0, 0, 0, 0, 0), t);
+    let hi = _mm_shuffle_epi8(_mm_setr_epi8(0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0), t);
+    and(all(), _mm256_set_m128i(_mm_unpackhi_epi8(lo, hi), _mm_unpacklo_epi8(lo, hi)))
+}
+
+/// Decided cells (one-hot masks) -> ASCII digits. Round-2 version, kept for the variant `_oh`.
+#[inline(always)]
+unsafe fn save_old(fixed: &[V; 9], out: &mut [u8; 81]) {
     // top nibble of the 16-bit product by 4945 is distinct for the nine one-hot masks; entry
     // 0 must stay 0 (it is also the lookup of every high byte)
     let lut = _mm256_broadcastsi128_si256(_mm_setr_epi8(0, 49, 50, 53, 51, 57, 54, 0, 0, 52, 56, 0, 0, 55, 0, 0));
@@ -239,6 +276,113 @@ unsafe fn save(fixed: &[V; 9], out: &mut [u8; 81]) {
             *p.add(80) = _mm_extract_epi8::<8>(bytes) as u8;
         }
     }
+}
+
+/// Three rows of 16-bit lanes holding byte values (<= 255) -> the band's 27 cells as bytes
+/// 0..26 in cell order (bit 9 * row + column of a band word); bytes 27..31 are 0. AVX-512
+/// VBMI: one two-source byte permutation of the packed rows.
+#[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"))]
+#[inline(always)]
+unsafe fn band_bytes512(x0: V, x1: V, x2: V) -> V {
+    // a: x0 lanes 0..7 at bytes 0..7, x1 0..7 at 8..15, x0 8..15 at 16..23, x1 8..15 at 24..31;
+    // b (indices 32..63): x2 lanes 0..7 at 32..39, 8..15 at 48..55
+    let a = _mm256_packus_epi16(x0, x1);
+    let b = _mm256_packus_epi16(x2, x2);
+    let idx = _mm256_setr_epi8(0, 1, 2, 4, 5, 6, 16, 17, 18, 8, 9, 10, 12, 13, 14, 24, 25, 26, 32, 33, 34, 36, 37, 38, 48, 49, 50, 0, 0, 0, 0, 0);
+    _mm256_maskz_permutex2var_epi8(0x07ff_ffff, a, idx, b)
+}
+
+/// Three rows of 16-bit lanes holding byte values (<= 255) -> the band's 27 cells as bytes
+/// 0..26 in cell order (bit 9 * row + column of a band word); bytes 27..31 are 0.
+#[inline(always)]
+unsafe fn band_bytes2(x0: V, x1: V, x2: V) -> V {
+    // lane 0 = first row's lanes as bytes, lane 1 = second row's
+    let a = _mm256_permute4x64_epi64::<0xD8>(_mm256_packus_epi16(x0, x1));
+    let c = _mm256_permute4x64_epi64::<0xD8>(_mm256_packus_epi16(x1, x2));
+    let ia = _mm256_setr_epi8(0, 1, 2, 4, 5, 6, 8, 9, 10, -1, -1, -1, -1, -1, -1, -1, 9, 10, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
+    let ic = _mm256_setr_epi8(-1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 1, 2, 4, 5, 6, 8, -1, -1, 0, 1, 2, 4, 5, 6, 8, 9, 10, -1, -1, -1, -1, -1);
+    or(_mm256_shuffle_epi8(a, ia), _mm256_shuffle_epi8(c, ic))
+}
+
+/// Whether this build has the AVX-512 kernels of the cell-major parse and hand-over.
+pub const HAS_WIDE: bool = cfg!(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"));
+
+/// `W`: the AVX-512 kernel where the build has it (variant `_c5`; the AVX2 one is the default).
+#[inline(always)]
+unsafe fn load<const W: bool>(p: &[u8; 81], r: usize) -> V {
+    #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"))]
+    if W {
+        return load512(p, r);
+    }
+    load2(p, r)
+}
+
+#[inline(always)]
+unsafe fn band_bytes<const W: bool>(x0: V, x1: V, x2: V) -> V {
+    #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"))]
+    if W {
+        return band_bytes512(x0, x1, x2);
+    }
+    band_bytes2(x0, x1, x2)
+}
+
+/// Decided cells (one-hot masks) -> ASCII digits, a band (27 bytes) at a time.
+#[inline(always)]
+unsafe fn save<const W: bool>(fixed: &[V; 9], out: &mut [u8; 81]) {
+    // top nibble of the 16-bit product by 4945 is distinct for the nine one-hot masks; entry
+    // 0 must stay 0 (the bytes past the band are 0)
+    let lut = _mm256_broadcastsi128_si256(_mm_setr_epi8(0, 49, 50, 53, 51, 57, 54, 0, 0, 52, 56, 0, 0, 55, 0, 0));
+    let h = |r: usize| _mm256_srli_epi16::<12>(_mm256_mullo_epi16(fixed[r], _mm256_set1_epi16(4945)));
+    let p = out.as_mut_ptr();
+    for b in 0..3 {
+        let v = _mm256_shuffle_epi8(lut, band_bytes::<W>(h(3 * b), h(3 * b + 1), h(3 * b + 2)));
+        if b < 2 {
+            // bytes 27..31 land on the next band's first cells, written after this store
+            _mm256_storeu_si256(p.add(27 * b) as *mut __m256i, v);
+        } else {
+            let lo = _mm256_castsi256_si128(v);
+            _mm_storeu_si128(p.add(54) as *mut __m128i, lo);
+            _mm_storeu_si128(p.add(65) as *mut __m128i, _mm_alignr_epi8::<11>(_mm256_extracti128_si256::<1>(v), lo));
+        }
+    }
+}
+
+/// Stuck state -> stage 2's band words: `poss[9 * band + digit]` and the undecided cells of
+/// each band (`unsolved`), straight from the cell masks (no `Boards`).
+#[inline(always)]
+pub unsafe fn jcz_words<const W: bool>(cells: &[V; 9], fixed: &[V; 9]) -> ([u32; 27], [u32; 3]) {
+    let mut poss = [0u32; 27];
+    let mut unsolved = [0u32; 3];
+    let low = _mm256_set1_epi16(0xff);
+    // high byte: bit 0 = digit 8, bit 7 = undecided
+    let high = |r: usize| or(_mm256_srli_epi16::<8>(cells[r]), and(eq0(fixed[r]), _mm256_set1_epi16(0x80)));
+    for b in 0..3 {
+        let r = 3 * b;
+        let lo = band_bytes::<W>(and(cells[r], low), and(cells[r + 1], low), and(cells[r + 2], low));
+        let hi = band_bytes::<W>(high(r), high(r + 1), high(r + 2));
+        #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl"))]
+        if W {
+            for d in 0..8 {
+                poss[9 * b + d] = _mm256_test_epi8_mask(lo, _mm256_set1_epi8(1 << d));
+            }
+            poss[9 * b + 8] = _mm256_test_epi8_mask(hi, _mm256_set1_epi8(1));
+        }
+        #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl"))]
+        let narrow = !W;
+        #[cfg(not(all(target_feature = "avx512bw", target_feature = "avx512vl")))]
+        let narrow = true;
+        if narrow {
+            macro_rules! plane {
+                ($($d:literal => $k:literal),*) => {$(
+                    poss[9 * b + $d] = _mm256_movemask_epi8(_mm256_slli_epi16::<$k>(lo)) as u32;
+                )*};
+            }
+            plane!(0 => 7, 1 => 6, 2 => 5, 3 => 4, 4 => 3, 5 => 2, 6 => 1, 7 => 0);
+            poss[9 * b + 8] = _mm256_movemask_epi8(_mm256_slli_epi16::<7>(hi)) as u32;
+        }
+        unsolved[b] = _mm256_movemask_epi8(hi) as u32;
+    }
+    (poss, unsolved)
 }
 
 /// 9-bit mask of the cells of a row whose lane has bit 15 set.
@@ -316,6 +460,16 @@ pub enum Front {
     Stuck(Boards, [u32; 4], u32),
 }
 
+/// Outcome of [`front_core`]. On `Stuck` the caller's `cells` (candidate masks) and `fixed`
+/// (decided cells, one-hot) hold the state until it knows which hand-over it needs (passed
+/// by reference: returning them in the enum cost a 576-byte memcpy call per puzzle).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Core {
+    Solved,
+    Contradiction,
+    Stuck,
+}
+
 /// The cell-major front end on its own: (outcome, sweeps, logic steps). `out` receives the
 /// solution when the outcome is `Solved`. `UPFRONT`: test the clues for duplicates before
 /// the first sweep (variant `cmu`; conflict puzzles -62% instructions, kaggle +5.5%) instead
@@ -331,10 +485,27 @@ pub unsafe fn front<const UPFRONT: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (F
 /// take the state over with those cells marked as applied (variant `cmh`).
 #[inline(always)]
 pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
-    let mut cells = [zero(); 9];
-    let mut fixed = [zero(); 9];
+    let (mut cells, mut fixed) = ([zero(); 9], [zero(); 9]);
+    let (c, sweeps, logical) = front_core::<UPFRONT, LOGIC, false, false>(p, out, &mut cells, &mut fixed);
+    let f = match c {
+        Core::Solved => Front::Solved,
+        Core::Contradiction => Front::Contradiction,
+        Core::Stuck => {
+            let mut b = Boards([[0; 4]; 12]);
+            to_boards(&cells, &mut b);
+            let (w, n) = decided_words(&fixed);
+            Front::Stuck(b, w, n)
+        }
+    };
+    (f, sweeps, logical)
+}
+
+/// The front end proper. `OLD`: the round-2 parse and output code (variant `_oh`). `W`: the
+/// AVX-512 kernels of parse and output where the build has them (variant `_c5`).
+#[inline(always)]
+pub unsafe fn front_core<const UPFRONT: bool, const LOGIC: bool, const OLD: bool, const W: bool>(p: &[u8; 81], out: &mut [u8; 81], cells: &mut [__m256i; 9], fixed: &mut [__m256i; 9]) -> (Core, u32, u32) {
     for r in 0..9 {
-        cells[r] = load(p, r);
+        cells[r] = if OLD { load_old(p, r) } else { load::<W>(p, r) };
         fixed[r] = single(cells[r]);
     }
     let mut cols: V;
@@ -350,8 +521,8 @@ pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], o
         };
     }
     refresh!();
-    if UPFRONT && !fixed_consistent(&fixed) {
-        return (Front::Contradiction, 0, 0);
+    if UPFRONT && !fixed_consistent(fixed) {
+        return (Core::Contradiction, 0, 0);
     }
     let (mut sweeps, mut logical) = (0u32, 0u32);
     loop {
@@ -377,7 +548,7 @@ pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], o
             boxes[b] = or(boxes[b], triples(band_delta));
         }
         if !testz(empty, all()) {
-            return (Front::Contradiction, sweeps, logical);
+            return (Core::Contradiction, sweeps, logical);
         }
         if testz(holes, holes) {
             // every cell decided: valid iff every column, box and row holds all nine digits
@@ -387,10 +558,14 @@ pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], o
                 common = and(common, and(whole(fixed[3 * b]), whole(fixed[3 * b + 1])));
             }
             if _mm256_testc_si256(common, all()) == 0 {
-                return (Front::Contradiction, sweeps, logical);
+                return (Core::Contradiction, sweeps, logical);
             }
-            save(&fixed, out);
-            return (Front::Solved, sweeps, logical);
+            if OLD {
+                save_old(fixed, out);
+            } else {
+                save::<W>(fixed, out);
+            }
+            return (Core::Solved, sweeps, logical);
         }
         if !testz(gains, gains) {
             continue;
@@ -398,15 +573,15 @@ pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], o
         // stall: the sweeps never compare decided cells with each other, so test them
         // before the first logic step (duplicate clues end here) and before the hand-over
         // (the final test of a full grid covers the solved case)
-        if !UPFRONT && logical == 0 && !fixed_consistent(&fixed) {
-            return (Front::Contradiction, sweeps, logical);
+        if !UPFRONT && logical == 0 && !fixed_consistent(fixed) {
+            return (Core::Contradiction, sweeps, logical);
         }
         if !LOGIC {
             break;
         }
         logical += 1;
-        match logic(&mut cells) {
-            -1 => return (Front::Contradiction, sweeps, logical),
+        match logic(cells) {
+            -1 => return (Core::Contradiction, sweeps, logical),
             0 => break,
             _ => {}
         }
@@ -415,53 +590,90 @@ pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], o
         }
         refresh!();
     }
-    if logical > (if UPFRONT { 0 } else { 1 }) && !fixed_consistent(&fixed) {
-        return (Front::Contradiction, sweeps, logical);
+    if logical > (if UPFRONT { 0 } else { 1 }) && !fixed_consistent(fixed) {
+        return (Core::Contradiction, sweeps, logical);
     }
-    let mut b = Boards([[0; 4]; 12]);
-    to_boards(&cells, &mut b);
-    let (w, n) = decided_words(&fixed);
-    (Front::Stuck(b, w, n), sweeps, logical)
+    (Core::Stuck, sweeps, logical)
 }
 
 /// `apex` with the cell-major front end; stages 2 and 3 as in `ApexWith::solve` (same gates).
+/// `clues`: the puzzle's clue count (the caller has it from the front-end switch). `OLD`: the
+/// round-2 parse, output and hand-over (cells -> `Boards` -> band-word state; variant `_oh`).
 #[inline(always)]
-pub(crate) unsafe fn solve<R: Reg, const NR: usize>(a: &mut ApexWith<R, NR>, p: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
-    let f = if a.cfg.front == 3 { front::<true>(p, solution).0 } else { front::<false>(p, solution).0 };
-    match f {
-        Front::Solved => 1,
-        Front::Contradiction => 0,
-        Front::Stuck(state, words, decided) => {
+pub(crate) unsafe fn solve<R: Reg, const NR: usize, const UPFRONT: bool, const OLD: bool, const W: bool>(a: &mut ApexWith<R, NR>, p: &[u8; 81], clues: u32, limit: u32, solution: &mut [u8; 81]) -> u32 {
+    let (mut cells, mut fixed) = ([zero(); 9], [zero(); 9]);
+    match front_core::<UPFRONT, true, OLD, W>(p, solution, &mut cells, &mut fixed).0 {
+        Core::Solved => 1,
+        Core::Contradiction => 0,
+        Core::Stuck => {
             if a.cfg.template_clues > 0 {
                 // read by stage 3's template gate, whichever path reaches it
-                a.back.clues = clue_count(p);
+                a.back.clues = if OLD { clue_count(p) } else { clues };
             }
-            if a.cfg.budget > 0 {
-                let open = 81 - decided;
-                let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || decided - clue_count(p) >= a.cfg.min_new);
-                if (gate2 && a.cfg.jcz) || (!gate2 && open <= a.cfg.jcz_open) {
-                    if let Some(c) = a.run_jcz(&state, limit, solution) {
+            if !OLD && a.cfg.budget > 0 && a.cfg.jcz {
+                // default path: band words straight from the cell masks
+                let (poss, unsolved) = jcz_words::<W>(&cells, &fixed);
+                let open = unsolved[0].count_ones() + unsolved[1].count_ones() + unsolved[2].count_ones();
+                let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || 81 - open - clues >= a.cfg.min_new);
+                if gate2 || open <= a.cfg.jcz_open {
+                    if let Some(c) = a.run_jcz_words(&poss, unsolved, limit, solution) {
                         return c;
                     }
-                    return a.back.solve_boards(&state.0, limit, solution);
                 }
-                if gate2 {
-                    let solved = front::x_from_words(words);
-                    let mut node = Node::<R, NR> { m: [R::zero(); NR], n: [R::zero(); NR], any: front::xo::zero(), solved };
-                    node.load(&state);
-                    (a.limit, a.count, a.guesses, a.tried, a.aborted) = (limit, 0, 0, 0, false);
-                    a.search(&mut node);
-                    if !a.aborted {
-                        a.stats.branch_nodes += a.guesses as u64;
-                        a.stats.candidates_tried += a.tried as u64;
-                        if a.count > 0 {
-                            front::format(&a.first, front::allx(), b'0', solution);
-                        }
-                        return a.count;
-                    }
-                }
+                // stage 3 (rare on this path: a stuck puzzle with 30+ clues outside the gate,
+                // or out of budget in stage 2)
+                return stage3_words(a, &poss, limit, solution);
             }
-            a.back.solve_boards(&state.0, limit, solution)
+            stuck_legacy::<R, NR, OLD>(a, p, &cells, &fixed, limit, solution)
         }
     }
+}
+
+/// Stage 3 from the band words of the direct hand-over. Out of line (rare).
+#[inline(never)]
+#[cold]
+unsafe fn stage3_words<R: Reg, const NR: usize>(a: &mut ApexWith<R, NR>, poss: &[u32; 27], limit: u32, solution: &mut [u8; 81]) -> u32 {
+    let mut b = Boards([[0; 4]; 12]);
+    for band in 0..3 {
+        for d in 0..9 {
+            b.0[d][band] = poss[9 * band + d];
+        }
+    }
+    a.back.solve_boards(&b.0, limit, solution)
+}
+
+/// The hand-over of round 2 (cells -> `Boards`; variant `_oh`) and the paths the default
+/// configuration does not take (no stage 2, the round-based stage 2). Out of line.
+#[inline(never)]
+#[cold]
+unsafe fn stuck_legacy<R: Reg, const NR: usize, const OLD: bool>(a: &mut ApexWith<R, NR>, p: &[u8; 81], cells: &[V; 9], fixed: &[V; 9], limit: u32, solution: &mut [u8; 81]) -> u32 {
+    let mut state = Boards([[0; 4]; 12]);
+    to_boards(cells, &mut state);
+    let (words, decided) = decided_words(fixed);
+    if a.cfg.budget > 0 {
+        let open = 81 - decided;
+        let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || decided - clue_count(p) >= a.cfg.min_new);
+        if (gate2 && a.cfg.jcz) || (!gate2 && open <= a.cfg.jcz_open) {
+            if let Some(c) = a.run_jcz(&state, limit, solution) {
+                return c;
+            }
+            return a.back.solve_boards(&state.0, limit, solution);
+        }
+        if gate2 {
+            let solved = front::x_from_words(words);
+            let mut node = Node::<R, NR> { m: [R::zero(); NR], n: [R::zero(); NR], any: front::xo::zero(), solved };
+            node.load(&state);
+            (a.limit, a.count, a.guesses, a.tried, a.aborted) = (limit, 0, 0, 0, false);
+            a.search(&mut node);
+            if !a.aborted {
+                a.stats.branch_nodes += a.guesses as u64;
+                a.stats.candidates_tried += a.tried as u64;
+                if a.count > 0 {
+                    front::format(&a.first, front::allx(), b'0', solution);
+                }
+                return a.count;
+            }
+        }
+    }
+    a.back.solve_boards(&state.0, limit, solution)
 }
