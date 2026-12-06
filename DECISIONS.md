@@ -730,3 +730,34 @@ call (GFNI).
   the triad search itself (not the front end or stage 2), is not explained by simulated
   branch mispredicts (233.7 vs 230.7 per puzzle) or by the call structure, and needs cycle
   counters, which this virtual machine does not have.
+
+## D47. The merged round 3 engine against the round 2 engine: default kept as merged
+
+Coordinator's check after merging D40 to D45 (commit `ae3abc9`), the two benchmark binaries
+run alternately, 3 rounds, both builds, nine datasets
+([`research/round3/MERGED_AB.md`](research/round3/MERGED_AB.md)). Ratio of floors, after /
+before, limit 1 / limit 2:
+
+| dataset | AVX-512 flags | AVX2 flags |
+|---|---|---|
+| kaggle | 0.916 / 0.910 | 0.951 / 0.941 |
+| gen_puzzles | 0.943 / 0.909 | 0.967 / 0.978 |
+| serg | 0.938 / 0.948 | 0.957 / 0.948 |
+| magictour | 0.981 / 0.979 | 0.984 / 0.994 |
+| unbiased | 0.995 / 1.003 | 0.960 / 1.005 |
+| 17_clue | 1.015 / 0.990 | 1.031 / 1.029 |
+| forum_hardest_1905 | 1.009 / 0.979 | 1.040 / 0.997 |
+| forum_hardest_1905_11+ | 0.964 / 0.979 | 1.004 / 0.993 |
+| forum_hardest_1106 | 1.023 / 1.043 | 1.033 / 1.002 |
+
+kaggle, gen_puzzles and serg gain 2% to 9%; the rest is inside the 4% tie band. The one cell
+at the band's edge (forum_hardest_1106, limit 2, AVX-512 flags, 1.043) was re-timed with five
+more alternating pairs: floors 29.28 before, 29.30 after. The concern raised by the "hand"
+track about unbiased limit 1 with AVX-512 flags (possibly +2.5% from code layout) is not
+confirmed: 0.995. The round 3 chooser kernel (`_cv1`) against the default in the same
+invocations: mean ratio within 1% of 1.00 in both builds, no consistent sign; it stays a
+variant (D43).
+
+Still level with the closest rival after round 3: magictour limit 2 (tdoku + PR #14),
+17_clue limit 1 with AVX-512 flags (Sudoku Race), kaggle limit 2 (Sudoku Race, 2% to 7%
+ahead per round, not above 4% in every round).
