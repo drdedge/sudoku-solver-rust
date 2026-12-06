@@ -12,7 +12,7 @@ It is built on [tdoku](https://github.com/t-dillon/tdoku), [tdoku pull request #
 
 ![Uniqueness proof, native, nine datasets. Rival time divided by apex time: closest rival 0.95 to 1.45, released tdoku 1.21 to 6.52.](docs/charts/native_limit2.svg)
 
-- `apex` is ahead of or level with every solver timed in our benchmark harness: 25 solvers in 28 builds, single-threaded, on one Intel Xeon (AVX-512) virtual machine.
+- `apex` is ahead of or level with every solver timed in our benchmark harness: 27 solvers in 41 builds, single-threaded, on Intel Xeon (AVX-512) virtual machines.
 - A first solution takes 0.114 µs per puzzle on kaggle, the easiest dataset, and 14.37 µs on forum_hardest_1106, the hardest, with AVX-512 flags.
 - 0 wrong answers in 7,734,954 validated solves per build.
 - Under the Code Golf Stack Exchange protocol, unofficially and on our machine: 61.7 ms for 49,151 puzzles, against 107.5 ms for Schoku and 136.0 ms for tdoku ([`bench/CODEGOLF.md`](bench/CODEGOLF.md)).
@@ -125,12 +125,12 @@ Ours are the packed round front end, the hand-overs between stages, the gates th
 
 \* "Fastest" covers the native engine and means the following.
 
-- Ahead of or level with every solver timed in our benchmark harness (25 solvers, 28 builds), on 20,000-puzzle samples of all nine datasets of tdoku's benchmark, for both first solution (limit 1) and uniqueness proof (limit 2), single-threaded. The two modes are separate workloads and are never compared with each other.
+- Ahead of or level with every solver timed in our benchmark harness (27 solvers, 41 builds), on 20,000-puzzle samples of all nine datasets of tdoku's benchmark, for both first solution (limit 1) and uniqueness proof (limit 2), single-threaded. The two modes are separate workloads and are never compared with each other.
 - On one Intel Xeon (AVX-512) virtual machine, built with AVX-512 and with AVX2 compiler flags. The AVX2 code was run on that same CPU, not on an AVX2-only CPU.
 - Counted against the closest rival in each of 54 comparisons (9 datasets x 2 modes x 3 conditions: AVX-512 flags, the same on randomly transformed puzzles, AVX2 flags): 42 ahead, 12 level, 0 behind over three rounds, and 41 / 13 / 0 when a fourth round with the solver order reversed is added.
 - "Ahead" means more than 4% faster in every round, "behind" means more than 4% slower in every round, and everything else is "level".
-- The seven builds of tdoku, tdoku + PR #14, hydrosudoku, fastdoku and the single-threaded kernel of Sudoku Race were timed in three rounds in every condition. The other 21 builds were timed in one round, where each took at least 1.39 times our time.
-- gss (built, not timed) and Schoku (timed only under the Code Golf protocol) are not in that field.
+- The seven builds of tdoku, tdoku + PR #14, hydrosudoku, fastdoku and the single-threaded kernel of Sudoku Race were timed in three rounds in every condition. Another 21 builds were timed in one round, where each took at least 1.39 times our time.
+- Schoku (four builds) and gss (nine configurations) were timed later on a second Xeon model and are compared with `apex` inside those runs. Schoku, three rounds in every condition: `apex` is more than 4% faster in every round of all 54 comparisons, with Schoku taking 1.12 to 6.02 times our time. gss, one round on 5,000-puzzle samples with AVX-512 flags: at least 13.5 times our time ([`bench/results/gss_schoku_facts.md`](bench/results/gss_schoku_facts.md)).
 - This result has not been reproduced by a third party, was not measured on ARM, in Safari or on phones, and covers a single thread only.
 - `apex` is built on tdoku, tdoku pull request #14, hydrosudoku and Sudoku Race.
 - Native charts: rival time ÷ `apex` time, from the lowest to the highest single round over the three conditions, each round by its fastest pass. tdoku is commit `af42618`, without the unmerged PR #14. At limit 2 that build and several of the closest rivals only count solutions, while `apex` returns the solution; against a tdoku build patched by us to return it the range is 1.20 to 6.92.

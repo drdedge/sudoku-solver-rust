@@ -875,3 +875,72 @@ site work, and the median pass-to-pass spread of a timed cell was 15% (Chromium)
 
 Decision: kept as the default of the WebAssembly build. Not yet done: the same series on
 an idle machine.
+
+## D50. Schoku and gss in the harness: both timed, `apex` ahead of both
+
+Asked for by the owner on 2026-12-06, after "gss and Schoku are not in the field" was named
+as a gap of the claim.
+
+gss (GPL-3.0-or-later) was already compiled into tdoku's comparison archive and only had to
+be listed in `bench/ffi/solvers.txt` (nine configurations).
+
+Schoku (GPL-3.0) is a program that reads a file of puzzles. To time it through the same
+per-puzzle boundary as every other solver, its unmodified source file is included by an
+adapter of ours (`bench/ffi/schoku_adapter.cc`, built by `bench/scripts/build_schoku.sh`
+into an archive under `third_party/build/`, which is not committed). D3 says Schoku is never
+read for porting. To keep that, a separate agent read the source and wrote the adapter, and
+reported interface facts only: names, options, formats, observed behaviour. The agent that
+maintains `engine/` has seen the adapter and that report, not Schoku's source.
+
+Four builds, each validated on all nine datasets through the harness:
+
+- `schoku`: command-line option `-ro` at limit 1 (first solution) and `-rm` at limit 2
+  (is there a second solution);
+- `schoku_md`: the same with `-md`;
+- `schoku_lib`: Schoku's own entry point for tdoku's benchmark, unchanged; it retunes
+  itself from its call history and the wall clock;
+- `schoku_regular`: `-rr`, the command line's default and the mode of the Code Golf timing.
+  It takes the puzzle to have one solution and never checks, so the harness does not run it
+  at limit 2 (new mode bit 8 in `solvers.txt`), and on serg and gen_puzzles it returns wrong
+  answers at limit 1 (status `wrong`, no time).
+
+The session ran on a different CPU model from the earlier tables (Intel Xeon family 6
+model 207; before: model 173), found from the environment record of the rows. `apex` and
+tdoku were therefore timed again in the same runs, and every ratio is taken inside one run.
+
+Measured (`bench/results/gss_schoku_facts.md`; 4-vCPU KVM guest, model 207, one pinned
+core; C++ built with `-O3 -march=native` or `-march=x86-64-v3`; binary built from the tree
+of commit `7ee7d99`):
+
+- Schoku, 20,000-puzzle samples, three rounds, conditions A, T and 2: `apex` ahead in
+  54 of 54 comparisons, level in 0, behind in 0; per-round ratios 1.12 to 6.02. The lowest is
+  magictour at limit 2 with AVX2 flags. Schoku is not the closest rival of any cell.
+- `schoku_regular` at limit 1, the seven datasets where it is right: 1.13 to 5.86.
+- gss, 5,000-puzzle samples, one round, AVX-512 flags: the fastest configuration takes 13.5
+  (gss1, serg_benchmark, limit 2) to 125.8 (gss2, kaggle, limit 2) times `apex`'s time.
+- Cross-check of the adapter: under the Code Golf protocol Schoku took 107.5 ms for 49,151
+  puzzles with 17 clues on model 173, 2.19 µs per puzzle for the whole process; through the
+  adapter on model 207 `schoku_regular` takes 2.72 µs per puzzle on that dataset, and this
+  machine runs `apex` and tdoku 1.2 to 1.6 times slower than model 173 did.
+- Model 207 against model 173, fastest pass over three rounds: `apex` 1.21 to 1.61 times
+  slower, tdoku 1.21 to 1.89 times. Against tdoku on model 207 by the verdict rule: 50 ahead,
+  4 level, 0 behind (released build); 52, 2, 0 (patched build). On model 173 all were ahead.
+
+Not clean in these runs:
+
+- The first gss run was thrown away: the field binary was rebuilt while it ran, and the
+  agent that wrote the adapter reported an unpinned busy loop of its own in that window.
+  The run reported here was started afterwards. Its job hit a two-hour limit during
+  forum_hardest_1905_11+; the missing rows (four gss configurations of that dataset at
+  limit 2 and all of the last three datasets) were timed straight after, with the same
+  binary and arguments.
+- The checkout changed while the Schoku rounds ran (commits of documentation and scripts);
+  the binary did not. Rows record `dirty` and two commit ids.
+- A clang build of Schoku was about 5% to 10% faster than the g++ build on one hard
+  dataset in the adapter agent's rough check. The tables above use g++, the compiler Schoku
+  is written for. `build_schoku.sh` now builds both; the clang rows are timed with the
+  seven leading builds on model 207 in the next step.
+
+Decision: both solvers are in the field (27 solvers, 41 builds). Sentence A of `CLAIM.md`
+loses "gss and Schoku are not included" and gains their results. The counts 42, 12, 0 are
+unchanged, because neither is the closest rival of any cell.

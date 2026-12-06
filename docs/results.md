@@ -66,6 +66,6 @@ The single steps, the browser runs (`bench/scripts/setup_web.sh`, `bench/web/run
 - **No AVX2-only CPU.** "AVX2 flags" means code built for AVX2 and run on the AVX-512 CPU.
 - **No multi-threaded comparison.** Sudoku Race's two-core race mode and Schoku's multi-threaded mode are a different category and were not measured against `apex` in the harness.
 - **No ARM, Safari or phone result.** There is no ARM back end; `apex` needs x86-64 with AVX2 (the cell-major front end also BMI2) or WebAssembly SIMD.
-- **Solvers outside the field.** gss was built and not timed, Schoku was timed only under the Code Golf protocol, RKCR7 and ZSolver were not built.
+- **Solvers outside the field.** RKCR7 and ZSolver were not built. Schoku and gss are in the field since 2026-12-06, timed on a second Xeon model beside `apex`: Schoku takes 1.12 to 6.02 times `apex`'s time per round over 54 comparisons, the fastest gss configuration 13.5 to 125.8 times ([`bench/results/gss_schoku_facts.md`](../bench/results/gss_schoku_facts.md)).
 - **Rival builds are ours.** We built every rival ourselves, without profile-guided optimisation; hydrosudoku and fastdoku pay a string conversion in our harness that their own benchmark programs do not.
 - **Thresholds were chosen on the benchmark.** The gate thresholds were fitted on the nine benchmark datasets. On held-out inputs with several solutions the template step costs 4% to 13% and the front-end switch 5% to 17%.

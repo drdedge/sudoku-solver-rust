@@ -98,7 +98,8 @@ the four sets and the hash checks: `bench/results/raw/codegolf/`; per-set ratios
 | ours (`apex`) | `-C target-cpu=x86-64-v3` | 4 | 22.5 | 23.1 |
 | Schoku v1.0.2, `-t4` | as above | 4 | 30.1 | 30.6 |
 
-Notes: Schoku writes the same solution lines as ours but no count line. Schoku is GPL-3.0
+Notes: Schoku is also timed one puzzle per call in the main harness since 2026-12-06
+(`bench/results/gss_schoku_facts.md`); this section is the whole-process protocol. Schoku writes the same solution lines as ours but no count line. Schoku is GPL-3.0
 and was run as a black box (built with `-include cerrno`, which its source needs on g++ 13);
 none of its code was read for this engine. tdoku's example prints `puzzle:count:solution`.
 
