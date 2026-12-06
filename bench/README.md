@@ -84,6 +84,13 @@ median. Measured resolution of the floor of three rounds: about 3.5% on kaggle, 
 17_clue, 1.5% on forum_hardest_1106; two different binaries can differ by up to 1.4% from
 code layout alone. A cell with any round that is not `ok` shows that status.
 
+Claims (`CLAIM.md`) use a stricter rule than the pooled floor: a cell counts as "ahead" only
+if `apex` is more than 4% faster than the closest rival in each of the three rounds, each
+round taken by its own fastest pass; "behind" likewise; everything else is "level".
+`bench/scripts/quick_summary.py` applies that rule and writes
+`bench/results/round3_quick_summary.md`. Ratios are rival time ÷ `apex` time in every
+generated file.
+
 ## How a row is produced
 
 `sbench run` starts one child process per (solver, dataset, mode); a crash, a hang or an

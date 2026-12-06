@@ -217,6 +217,10 @@ Two findings shape the benchmark protocol rather than the engine:
 
 ## 9. Red-team audit
 
+This section records the audit of the first deliverable (engine `8143eb1`). Its verdict table
+is history: the engine of rounds 2 and 3 is behind in no cell, and the current verdicts are
+in `CLAIM.md`.
+
 Ran last, independently, on the published tables and raw files (2026-12-05, HEAD c7ab8a5);
 full report: [`research/red_team/REPORT.md`](research/red_team/REPORT.md). It recomputed all
 72 native headline cells from the raw rows with its own scripts (0 arithmetic
@@ -280,8 +284,10 @@ propagation at 9x9; inference deeper than the root costs more than it saves; a c
 "second solution" shortcut for many-solution puzzles was not found.
 
 Three thresholds in the engine were chosen on the benchmark datasets (root weight 150 and 21
-clues for the template step, 30 clues for the front-end switch). The only out-of-sample
-checks so far are the mixed and property corpora (`bench/data`).
+clues for the template step, 30 clues for the front-end switch). Out-of-sample checks: the
+mixed and property corpora (`bench/data`) and, after the advisor's second review, held-out
+and freshly generated puzzles (D38, D39: both thresholds kept; costs of 4% to 17% on inputs
+with several solutions stated there).
 
 Code Golf placement: [`bench/CODEGOLF.md`](bench/CODEGOLF.md).
 
