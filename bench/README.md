@@ -16,7 +16,7 @@ It runs these steps, which can also be run one at a time:
 bench/scripts/fetch_data.sh            # tdoku @ af42618 into third_party/, datasets, sha256 check
 bench/scripts/build_tdoku.sh           # tdoku's own run_benchmark (gcc, clang, clang x86-64-v3) + comparison-solver archives
 bench/scripts/fetch_competitors.sh     # hydrosudoku, fastdoku, tdoku PR #14, sudoku-race at pinned commits
-bench/scripts/build_schoku.sh          # Schoku at its pinned commit behind the same signature (optional; adds its four rows)
+bench/scripts/build_schoku.sh          # Schoku at its pinned commit behind the same signature (optional; adds its rows)
 bench/scripts/make_golden.sh           # golden answers for every dataset; verifies frozen hashes
 bench/scripts/build_field.sh all       # whole-field binary, tuned and portable flavours
 bench/scripts/differential.sh          # every puzzle, both modes: baselines and rivals vs golden

@@ -921,7 +921,7 @@ of commit `7ee7d99`):
 - Cross-check of the adapter: under the Code Golf protocol Schoku took 107.5 ms for 49,151
   puzzles with 17 clues on model 173, 2.19 µs per puzzle for the whole process; through the
   adapter on model 207 `schoku_regular` takes 2.72 µs per puzzle on that dataset, and this
-  machine runs `apex` and tdoku 1.2 to 1.6 times slower than model 173 did.
+  machine runs `apex` and tdoku 1.2 to 1.9 times slower than model 173 did.
 - Model 207 against model 173, fastest pass over three rounds: `apex` 1.21 to 1.61 times
   slower, tdoku 1.21 to 1.89 times. Against tdoku on model 207 by the verdict rule: 50 ahead,
   4 level, 0 behind (released build); 52, 2, 0 (patched build). On model 173 all were ahead.
@@ -934,12 +934,30 @@ Not clean in these runs:
   forum_hardest_1905_11+; the missing rows (four gss configurations of that dataset at
   limit 2 and all of the last three datasets) were timed straight after, with the same
   binary and arguments.
-- The checkout changed while the Schoku rounds ran (commits of documentation and scripts);
-  the binary did not. Rows record `dirty` and two commit ids.
+- The checkout changed while the Schoku rounds ran: the harness code for Schoku itself was
+  committed (`7ee7d99`) during round 1, later commits were scripts and result files. The
+  binary did not change. 79 of the 1,332 rows say `dirty`; the rows record four commit ids and no hash
+  of the binary.
+- The clang build of Schoku was compiled (on the other three cores) while gss rows were
+  being timed.
 - A clang build of Schoku was about 5% to 10% faster than the g++ build on one hard
   dataset in the adapter agent's rough check. The tables above use g++, the compiler Schoku
   is written for. `build_schoku.sh` now builds both; the clang rows are timed with the
-  seven leading builds on model 207 in the next step.
+  seven leading builds on model 207 in the next step. The first attempt at that step timed
+  nothing for clang: the rebuild of the benchmark binary failed at link time (two compilers'
+  copies of the same COMDAT groups in one archive), the runner did not stop on the failure,
+  and the old binary answered "unknown solver" (status `crash`). The reviewer found it. The
+  files of that attempt were thrown away, `build_schoku.sh` now links with
+  `--force-group-allocation`, and the run was started again with a third build added: g++
+  without the distribution's default hardening (stack protector, `_FORTIFY_SOURCE`,
+  control-flow protection), because Schoku was the only rival compiled with it.
+- No round of the Schoku files has the solver order reversed.
+
+Review (2026-12-06, `research/red_team/SCHOKU_GSS.md`): 510 values recomputed, 0 mismatches;
+the wording was not signed as first written. The single-round range 1.12 to 6.02 is now
+given with the range by fastest pass over three rounds (1.33 to 4.59), the second machine is
+described as noisier (median spread of `apex` between rounds 16% against 3%), and the
+compiler is named. Findings and what was done about each: `CLAIM.md` section 8.
 
 Decision: both solvers are in the field (27 solvers, 41 builds). Sentence A of `CLAIM.md`
 loses "gss and Schoku are not included" and gains their results. The counts 42, 12, 0 are

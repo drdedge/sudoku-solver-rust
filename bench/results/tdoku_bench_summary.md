@@ -44,7 +44,7 @@ the remaining runs at `-t5 -w2`, top set only):
   `-t15 -w5`, all 9 datasets;
 - tuned clang, uniqueness, the 18 other solvers (jsolve, fsss, bb_sudoku, kudoku, zerodoku, fast_solv_9r2,
   norvig, lhl_sudoku, 6 `_tdev_*`, 4 `minisat_*`): `-t3 -w1`, **puzzles0, 1, 2 only**; not run on puzzles3-8;
-- gss (9 configurations): built and passes run_tests, **not benchmarked**;
+- gss (9 configurations): built and passes run_tests, **not benchmarked** in tdoku's own harness (timed in ours: `gss_schoku_facts.md`);
 - tuned clang first-solution mode, portable clang, tuned gcc: top set only, `-t5 -w2`, all 9 datasets;
 - gcc and portable builds were not run in first-solution mode.
 

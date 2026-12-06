@@ -28,7 +28,7 @@ Time per puzzle in µs (fastest pass of three rounds) and ratio against the clos
 - **Solvers timed in one round.** JCZSolve, fsss2 (two builds), SK_BFORCE2 and the `sudoku` crate 0.7 each take at least 1.48 times `apex`'s time with AVX-512 flags and 1.39 times with AVX2 flags (their fastest pass ÷ the slowest of `apex`'s three rounds). The 16 other comparison solvers of tdoku's benchmark, on 5,000-puzzle samples with AVX-512 flags only: at least 1.79 times.
 - **Correctness.** 0 wrong answers in 7,734,954 validated solves per build: native with AVX-512 flags, native with AVX2 flags, the same on transformed puzzles, and the WebAssembly package in Node.
 
-These measurements come from one shared virtual machine and do not establish a ranking on other CPUs.
+These measurements come from one shared virtual machine (Schoku and gss: a second one, see the limits below) and do not establish a ranking on other CPUs.
 
 ## In the browser (WebAssembly)
 
@@ -66,6 +66,7 @@ The single steps, the browser runs (`bench/scripts/setup_web.sh`, `bench/web/run
 - **No AVX2-only CPU.** "AVX2 flags" means code built for AVX2 and run on the AVX-512 CPU.
 - **No multi-threaded comparison.** Sudoku Race's two-core race mode and Schoku's multi-threaded mode are a different category and were not measured against `apex` in the harness.
 - **No ARM, Safari or phone result.** There is no ARM back end; `apex` needs x86-64 with AVX2 (the cell-major front end also BMI2) or WebAssembly SIMD.
-- **Solvers outside the field.** RKCR7 and ZSolver were not built. Schoku and gss are in the field since 2026-12-06, timed on a second Xeon model beside `apex`: Schoku takes 1.12 to 6.02 times `apex`'s time per round over 54 comparisons, the fastest gss configuration 13.5 to 125.8 times ([`bench/results/gss_schoku_facts.md`](../bench/results/gss_schoku_facts.md)).
+- **Solvers outside the field.** RKCR7 and ZSolver were not built.
+- **Schoku and gss were timed on another machine.** They are in the field since 2026-12-06, timed beside `apex` on a second, noisier Xeon machine: Schoku (g++ builds) takes 1.12 to 6.02 times `apex`'s time in single rounds over 54 comparisons (1.33 to 4.59 by the fastest pass of three rounds), the fastest gss configuration 13.5 to 125.8 times. Clang builds of Schoku are not timed yet ([`bench/results/gss_schoku_facts.md`](../bench/results/gss_schoku_facts.md)).
 - **Rival builds are ours.** We built every rival ourselves, without profile-guided optimisation; hydrosudoku and fastdoku pay a string conversion in our harness that their own benchmark programs do not.
 - **Thresholds were chosen on the benchmark.** The gate thresholds were fitted on the nine benchmark datasets. On held-out inputs with several solutions the template step costs 4% to 13% and the front-end switch 5% to 17%.
