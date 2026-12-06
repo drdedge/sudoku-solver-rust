@@ -1,0 +1,14 @@
+# Schoku v1.0.2 (github.com/Mart1nSchulz/Schoku, branch speed, commit 56a4bab, GPL-3.0), linked from
+# third_party/build/libschoku_<flavour>_sealed.a (bench/scripts/build_schoku.sh) through
+# bench/ffi/schoku_adapter.cc. These rows are added to solvers.txt when that archive exists.
+# Same columns as solvers.txt. The configuration selects options of Schoku's command line:
+#   schoku          rules by limit: -ro (first solution) at limit 1, -rm (is there a second) at limit 2
+#   schoku_md       the same with -md
+#   schoku_regular  -rr, the command line's default and the mode of the Code Golf timing: it
+#                   takes the puzzle to have exactly one solution and never checks that
+#   schoku_lib      Schoku's own entry point for tdoku's benchmark, unchanged: rules by limit,
+#                   and it retunes itself from its call history and the wall clock
+schoku           | OtherSolverSchoku        | 3  | 3 | Schoku's own guess counter | GPL-3.0
+schoku_md        | OtherSolverSchoku        | 7  | 3 | Schoku's own guess counter | GPL-3.0
+schoku_regular   | OtherSolverSchoku        | 0  | 9 | Schoku's own guess counter | GPL-3.0
+schoku_lib       | OtherSolverSchoku        | 16 | 3 | Schoku's own guess counter | GPL-3.0

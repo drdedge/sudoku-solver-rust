@@ -6,6 +6,7 @@
 #   modes: bit 0 (1) = writes the solution when limit = 1
 #          bit 1 (2) = writes the solution when limit >= 2
 #          bit 2 (4) = ignores limit: always a uniqueness check (not run in limit-1 tables)
+#          bit 3 (8) = never checks uniqueness (not run in limit-2 tables)
 tdoku            | TdokuSolverDpllTriadSimd | 0 | 1 | binary branch nodes | BSD-2-Clause
 jczsolve         | OtherSolverJCZSolve      | 0 | 3 | branch nodes for bivalue cells, candidates otherwise | none stated
 sk_bforce2       | OtherSolverSKBFORCE2     | 0 | 4 | per guess step (4 sites) | GPL-3.0

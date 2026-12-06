@@ -357,7 +357,7 @@ fn worker(a: &Args) {
     };
 
     if !solver.supports_limit(limit) {
-        fail("unsupported", format!("{solver_name} does not implement limit {limit} (it ignores the limit argument)"));
+        fail("unsupported", format!("{solver_name} does not implement limit {limit} (it ignores the limit argument, or never checks for a second solution)"));
     }
 
     // Watchdog: lives on the other cores. `beat` = deadline in ns since `epoch`, 0 = idle.

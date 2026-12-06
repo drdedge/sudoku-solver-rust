@@ -16,6 +16,7 @@ It runs these steps, which can also be run one at a time:
 bench/scripts/fetch_data.sh            # tdoku @ af42618 into third_party/, datasets, sha256 check
 bench/scripts/build_tdoku.sh           # tdoku's own run_benchmark (gcc, clang, clang x86-64-v3) + comparison-solver archives
 bench/scripts/fetch_competitors.sh     # hydrosudoku, fastdoku, tdoku PR #14, sudoku-race at pinned commits
+bench/scripts/build_schoku.sh          # Schoku at its pinned commit behind the same signature (optional; adds its four rows)
 bench/scripts/make_golden.sh           # golden answers for every dataset; verifies frozen hashes
 bench/scripts/build_field.sh all       # whole-field binary, tuned and portable flavours
 bench/scripts/differential.sh          # every puzzle, both modes: baselines and rivals vs golden
@@ -28,6 +29,9 @@ OUT=bench/results/native_quick_tuned_r2.jsonl bench/scripts/run_native.sh quick 
 OUT=bench/results/native_quick_tuned_r3.jsonl bench/scripts/run_native.sh quick tuned "$LEAD"   # same for ..._tuned_permuted_r2/_r3 and ..._portable_r2/_r3
 bench/scripts/run_native.sh full tuned "$LEAD"               # up to 250,000 puzzles per dataset (rounds 2, 3: ..._full_tuned_r2/_r3)
 OUT=bench/results/native_quick_tuned_rest.jsonl bench/scripts/run_native.sh quick tuned rest
+OUT=bench/results/native_quick_tuned_gss.jsonl bench/scripts/run_native.sh quick tuned gss      # the nine gss configurations
+OUT=bench/results/native_quick_tuned_schoku.jsonl bench/scripts/run_native.sh quick tuned schoku  # Schoku; rounds 2, 3 and ..._tuned_permuted_schoku, ..._portable_schoku likewise
+python3 bench/scripts/gss_schoku_facts.py > bench/results/gss_schoku_facts.md
 bench/scripts/run_tdoku_bench.sh       # the same solvers in tdoku's own harness, for cross-checking
 python3 bench/scripts/make_charts.py                         # bench/results/charts/*.svg
 python3 bench/scripts/make_readme_charts.py                  # docs/charts/*.svg, the charts of README.md
@@ -160,6 +164,8 @@ puzzle, produced by the `faithful` engine, cross-checked by the referee, frozen 
   `golden`, `props`, `mix`, `solve`, `env`, `solvers`. Research crates link it and register
   extra engines with `sbench::cli_main` / `cli_main_with` (`research/template`).
 - `src/ffi.rs`, `ffi/solvers.txt`, `build.rs` — C/C++ solvers behind tdoku's signature.
+  `ffi/schoku_adapter.cc`, `ffi/solvers_schoku.txt` — Schoku behind the same signature, linked
+  when `scripts/build_schoku.sh` has built its archive.
 - `scripts/` — fetch, build, run, report. `scripts/patches/` — the two benchmark-only
   patches applied to copies of tdoku sources.
 - `web/` — the browser harness (`web/TOOLCHAIN.md`, `web/COMPETITORS.md`).

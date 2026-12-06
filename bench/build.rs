@@ -32,7 +32,16 @@ fn main() {
         println!("cargo:rustc-link-lib=dylib=stdc++");
         println!("cargo:rustc-link-arg=-Wl,-rpath,{b}/{flavour}");
         println!("cargo:rerun-if-changed={b}/libcompsolvers_{flavour}_sealed.a");
-        let list = fs::read_to_string(manifest.join("ffi/solvers.txt")).expect("bench/ffi/solvers.txt");
+        let mut list = fs::read_to_string(manifest.join("ffi/solvers.txt")).expect("bench/ffi/solvers.txt");
+        // Schoku is a separate archive (bench/scripts/build_schoku.sh); its rows are added
+        // only when that archive has been built.
+        let schoku = libdir.join(format!("libschoku_{flavour}_sealed.a"));
+        println!("cargo:rerun-if-changed={}", schoku.display());
+        println!("cargo:rerun-if-changed=ffi/solvers_schoku.txt");
+        if schoku.exists() {
+            println!("cargo:rustc-link-lib=static=schoku_{flavour}_sealed");
+            list += &fs::read_to_string(manifest.join("ffi/solvers_schoku.txt")).expect("bench/ffi/solvers_schoku.txt");
+        }
         let mut decls = String::new();
         let mut table = String::new();
         let mut seen = std::collections::BTreeSet::new();
