@@ -4,7 +4,7 @@ One trait, four engines (`src/lib.rs`):
 
 | name | what | where it is built |
 |---|---|---|
-| `apex` | the fastest engine. Stage 1: a SIMD front end, either whole-board rounds of singles and locked candidates on band bitboards (`apex/front.rs`) or, on x86-64 for puzzles with 30 or more clues, cell-major naked-single sweeps (`apex/cells.rs`). Stage 2: an incremental band-word search on the stuck state (`apex/jcz.rs`). Stage 3: tdoku-style triad search started from the front end's candidates, with a gated branch-volume rule and a root template-elimination step (`tdoku/template.rs`) | x86-64 with AVX2, wasm32 with simd128 |
+| `apex` | the fastest engine. Stage 1: a SIMD front end, either whole-board rounds of singles and locked candidates on band bitboards (`apex/front.rs`; packed into 4 registers of 256 bits on x86-64 and 8 of 128 bits in wasm) or, on x86-64 for puzzles with 30 or more clues, cell-major naked-single sweeps (`apex/cells.rs`). Stage 2: an incremental band-word search on the stuck state (`apex/jcz.rs`). Stage 3: tdoku-style triad search started from the front end's candidates, with a gated branch-volume rule and a root template-elimination step (`tdoku/template.rs`) | x86-64 with AVX2, wasm32 with simd128 |
 | `tdoku_volume` | `tdoku_port` with the branching rule of tdoku PR #14 | same |
 | `tdoku_port` | Rust port of tdoku (`solver_dpll_triad_simd`), SSE2/SSSE3/AVX2/AVX-512, wasm simd128 and scalar paths | everywhere |
 | `faithful` | port of the app's `engine.js` solver, kept as the baseline | everywhere |
@@ -80,9 +80,10 @@ Three more files carry ported or re-implemented code, each with its notice in th
 |---|---|---|---|
 | `src/apex/jcz.rs` | hydrosudoku `subband.rs` (band-word search) | BSD-2-Clause | [`LICENSE-hydrosudoku`](LICENSE-hydrosudoku) |
 | `src/apex/cells.rs` | Sudoku Race `packed_cells.hpp`, `gridwave_bridge.cpp` (cell-major front end), commit `aeb16ba` | MIT + BSD-2-Clause | [`LICENSE-sudoku-race`](LICENSE-sudoku-race) |
-| `src/tdoku/template.rs`, module `avx2` | Sudoku Race `compact.hpp`, `ternary.hpp` (per-digit template filter, re-implemented) | MIT + BSD-2-Clause | [`LICENSE-sudoku-race`](LICENSE-sudoku-race) |
+| `src/tdoku/template.rs`, modules `avx2` and `simd128` | Sudoku Race `compact.hpp`, `ternary.hpp` (per-digit template filter, re-implemented) | MIT + BSD-2-Clause | [`LICENSE-sudoku-race`](LICENSE-sudoku-race) |
 
-`jcz.rs` is compiled into the SIMD `.wasm` module, so `LICENSE-hydrosudoku` ships with the
-npm package; `cells.rs` and the AVX2 template kernel are x86-64 only. The crate manifests name MIT
+`jcz.rs` and the simd128 template kernel are compiled into the SIMD `.wasm` module, so
+`LICENSE-hydrosudoku` and `LICENSE-sudoku-race` ship with the npm package; `cells.rs` and the
+AVX2 template kernel are x86-64 only. The crate manifests name MIT
 for the remaining code; no MIT licence text is committed yet, and that choice is the
 repository owner's to confirm before anything is published.

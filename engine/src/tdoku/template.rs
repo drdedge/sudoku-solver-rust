@@ -37,8 +37,10 @@
 //! The `_ts` variant forces the scalar kernel, `_tk` runs all of the build's kernels and
 //! panics on any difference.
 //!
-//! The `avx2` module follows Sudoku Race's design closely enough that its notices apply
-//! (full texts in `engine/LICENSE-sudoku-race`):
+//! The `avx2` module (including `kernel512`) and the `simd128` module, which is the same
+//! algorithm on 128-bit vectors, follow Sudoku Race's design closely enough that its notices
+//! apply (full texts in `engine/LICENSE-sudoku-race`, which therefore also ships with the
+//! `.wasm` package):
 //! - Sudoku Race original contributions: MIT License, Copyright (c) 2026 Jaykob Detar.
 //! - fastdoku- and Tdoku-derived parts of Sudoku Race: BSD 2-Clause License,
 //!   Copyright (c) 2019, Tom Dillon; Copyright (c) 2026, rocketbombs.

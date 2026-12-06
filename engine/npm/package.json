@@ -5,7 +5,7 @@
   "type": "module",
   "main": "index.mjs",
   "exports": { ".": "./index.mjs" },
-  "files": ["index.mjs", "sudoku_engine.simd.wasm", "sudoku_engine.nosimd.wasm", "LICENSE-tdoku", "LICENSE-hydrosudoku", "README.md"],
+  "files": ["index.mjs", "sudoku_engine.simd.wasm", "sudoku_engine.nosimd.wasm", "LICENSE-tdoku", "LICENSE-hydrosudoku", "LICENSE-sudoku-race", "README.md"],
   "license": "MIT AND BSD-2-Clause",
   "sideEffects": false
 }

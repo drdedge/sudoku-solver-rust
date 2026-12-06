@@ -1,4 +1,5 @@
-The AVX2 kernel in engine/src/tdoku/template.rs (module avx2) re-implements the per-digit
+The AVX2 kernel in engine/src/tdoku/template.rs (module avx2, with its AVX-512 form kernel512)
+and the WebAssembly simd128 kernel derived from it (module simd128) re-implement the per-digit
 template filter of Sudoku Race (third_party/competitors/sudoku-race/src/challenger/compact.hpp,
 ternary.hpp): the 27-bit column-triple words, 8 lanes and fixed variable shifts. Sudoku Race's own
 contributions are MIT; its fastdoku/tdoku-derived parts are BSD 2-Clause. Both licences follow.

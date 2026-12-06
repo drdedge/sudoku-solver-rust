@@ -83,7 +83,7 @@ texts are in `engine/`.
 | `engine/src/tdoku/volume.rs` | tdoku pull request #14, branch `branch-volume` (TonyCongqianWang) | `e1098a55460bde68a1989ff27ea6c85d5572c5df` | BSD-2-Clause | `engine/LICENSE-tdoku` |
 | `engine/src/apex/jcz.rs` | hydrosudoku `subband.rs` (Tássio Virgínio; its licence names portions derived from tdoku and informed by fastdoku) | `567ac279ddca06c37ebe1ae450daad43a55e8a4a` | BSD-2-Clause | `engine/LICENSE-hydrosudoku` |
 | `engine/src/apex/cells.rs` | Sudoku Race `src/challenger/packed_cells.hpp`, `gridwave_bridge.cpp` (Jaykob Detar). These files have no licence header of their own and sit in a directory that carries fastdoku's BSD-2-Clause licence, so both notices are kept | `aeb16ba301ba3368a510c498b45b9023405c9e29` | MIT + BSD-2-Clause | `engine/LICENSE-sudoku-race` |
-| `engine/src/tdoku/template.rs`, module `avx2` | Sudoku Race `src/challenger/compact.hpp`, `ternary.hpp` (re-implemented after its factorisation) | `aeb16ba301ba3368a510c498b45b9023405c9e29` | MIT + BSD-2-Clause | `engine/LICENSE-sudoku-race` |
+| `engine/src/tdoku/template.rs`, modules `avx2` (with `kernel512`) and `simd128` | Sudoku Race `src/challenger/compact.hpp`, `ternary.hpp` (re-implemented after its factorisation) | `aeb16ba301ba3368a510c498b45b9023405c9e29` | MIT + BSD-2-Clause | `engine/LICENSE-sudoku-race` |
 
 Not ported, benchmarked only: fastdoku (`93250e411ae862cded2a21f8ebd397882485458b`,
 BSD-2-Clause; rocketbombs). Its code reaches `engine/` only through the two projects above
@@ -92,10 +92,11 @@ that build on it, and its copyright line is in both licence files.
 Sudoku Race grants MIT on its own contributions "to the extent the project holds rights in
 them" (its `NOTICE`); that is one more reason to keep its BSD-2-Clause notice next to the MIT one.
 
-The WebAssembly modules contain `jcz.rs` (SIMD module) and no code from `cells.rs` or from
-`template.rs`'s `avx2` module: both are compiled only for `target_arch = "x86_64"`. The npm
-package therefore ships `LICENSE-tdoku` and `LICENSE-hydrosudoku`. If either `cfg` is ever
-widened, `LICENSE-sudoku-race` must ship as well.
+The SIMD WebAssembly module contains `jcz.rs` and, since round 3 (2026-12-06),
+`template.rs`'s `simd128` module, which is the `avx2` module's algorithm on 128-bit vectors
+and so carries the Sudoku Race notices. It contains no code from `cells.rs` (compiled only
+for `target_arch = "x86_64"`). The npm package therefore ships `LICENSE-tdoku`,
+`LICENSE-hydrosudoku` and `LICENSE-sudoku-race`.
 
 ## Downloads performed by the setup scripts
 
