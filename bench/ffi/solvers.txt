@@ -28,3 +28,12 @@ tdev_dpll_triad        | TdokuSolverDpllTriadScc | 0 | 3 | binary branch nodes |
 tdev_dpll_triad_scc_i  | TdokuSolverDpllTriadScc | 1 | 3 | binary branch nodes | BSD-2-Clause
 tdev_dpll_triad_scc_h  | TdokuSolverDpllTriadScc | 2 | 3 | binary branch nodes | BSD-2-Clause
 tdev_dpll_triad_scc_ih | TdokuSolverDpllTriadScc | 3 | 3 | binary branch nodes | BSD-2-Clause
+gss              | OtherSolverGss           | 0 | 3 | counter not functional (always 0) | GPL-3.0-or-later
+gss1             | OtherSolverGss           | 1 | 3 | counter not functional (always 0) | GPL-3.0-or-later
+gss2             | OtherSolverGss           | 2 | 3 | counter not functional (always 0) | GPL-3.0-or-later
+gss3             | OtherSolverGss           | 3 | 3 | counter not functional (always 0) | GPL-3.0-or-later
+gss4             | OtherSolverGss           | 4 | 3 | counter not functional (always 0) | GPL-3.0-or-later
+gss5             | OtherSolverGss           | 5 | 3 | counter not functional (always 0) | GPL-3.0-or-later
+gss6             | OtherSolverGss           | 6 | 3 | counter not functional (always 0) | GPL-3.0-or-later
+gss7             | OtherSolverGss           | 7 | 3 | counter not functional (always 0) | GPL-3.0-or-later
+gss8             | OtherSolverGss           | 8 | 3 | counter not functional (always 0) | GPL-3.0-or-later
