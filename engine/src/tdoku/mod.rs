@@ -327,7 +327,6 @@ fn box_restrict<const FROM_VERTICAL: usize>(state: &mut State, box_idx: usize, c
 
 /// `FORCE`: evaluate the box's clauses even if `candidates` removes nothing (used once to
 /// bring an injected state to a fixpoint of the triad rules, `repropagate`).
-#[inline(always)]
 fn box_restrict_impl<const FROM_VERTICAL: usize, const FORCE: bool>(state: &mut State, box_idx: usize, candidates: V16) -> bool {
     index_hint!(box_idx < 9);
     let mut cells = state.boxen[box_idx];
@@ -434,15 +433,8 @@ fn gather_triad_clause_assertions(cells: V16, rotate: impl Fn(V16) -> V16, asser
     *assertions = V16::andnot_or(cells, two_or_more, *assertions);
 }
 
-/// The test for pending eliminations is inlined into the caller: most calls find none
-/// (they then cost no call, no register saves and no `vzeroupper`).
 #[inline(always)]
 fn band_eliminate<const VERTICAL: usize>(state: &mut State, band_idx: usize, from_peer: usize) -> bool {
-    let band = &state.bands[VERTICAL][band_idx];
-    cnt!(0);
-    if !band.configurations.intersects(band.eliminations) {
-        return true;
-    }
     band_eliminate_impl::<VERTICAL, false>(state, band_idx, from_peer)
 }
 
@@ -462,10 +454,12 @@ pub(super) fn repropagate(state: &mut State) -> bool {
         && (0..9).all(|b| box_restrict_impl::<0, true>(state, b, V16::splat(0xffff)))
 }
 
-#[inline(never)]
 fn band_eliminate_impl<const VERTICAL: usize, const FORCE: bool>(state: &mut State, band_idx: usize, from_peer: usize) -> bool {
     let band = &mut state.bands[VERTICAL][band_idx];
-    // without FORCE the caller (`band_eliminate`) has found pending eliminations
+    cnt!(0);
+    if !FORCE && !band.configurations.intersects(band.eliminations) {
+        return true;
+    }
     cnt!(1);
     cnt!(5);
     let mut configurations = band.configurations.and_not(band.eliminations);
