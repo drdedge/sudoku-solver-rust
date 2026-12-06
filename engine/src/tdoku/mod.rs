@@ -256,6 +256,32 @@ impl State {
         let band = Band { configurations: V8::load(&INIT_CONFIGS), eliminations: V8::zero() };
         State { bands: [[band; 3]; 2], boxen: [V16::splat(K); 9] }
     }
+
+    /// A copy of the state. On x86-64 AVX2 by 15 explicit 256-bit loads and stores: rustc
+    /// lowers `*state` for this 480-byte struct to a libc `memcpy` call (about 60
+    /// instructions per copy with the call and its size dispatch). The loads are volatile
+    /// only so that LLVM does not turn the sequence back into that call.
+    #[inline(always)]
+    fn dup(&self) -> State {
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
+        unsafe {
+            use core::arch::x86_64::*;
+            const N: usize = core::mem::size_of::<State>() / 32;
+            const _: () = assert!(core::mem::size_of::<State>() == 32 * N && core::mem::align_of::<State>() == 32);
+            let mut out = core::mem::MaybeUninit::<State>::uninit();
+            let (src, dst) = (self as *const State as *const __m256i, out.as_mut_ptr() as *mut __m256i);
+            let mut v = [_mm256_setzero_si256(); N];
+            for i in 0..N {
+                v[i] = core::ptr::read_volatile(src.add(i));
+            }
+            for i in 0..N {
+                _mm256_store_si256(dst.add(i), v[i]);
+            }
+            out.assume_init()
+        }
+        #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2")))]
+        *self
+    }
 }
 
 const NONE: u32 = u32::MAX;
@@ -301,6 +327,7 @@ fn box_restrict<const FROM_VERTICAL: usize>(state: &mut State, box_idx: usize, c
 
 /// `FORCE`: evaluate the box's clauses even if `candidates` removes nothing (used once to
 /// bring an injected state to a fixpoint of the triad rules, `repropagate`).
+#[inline(always)]
 fn box_restrict_impl<const FROM_VERTICAL: usize, const FORCE: bool>(state: &mut State, box_idx: usize, candidates: V16) -> bool {
     index_hint!(box_idx < 9);
     let mut cells = state.boxen[box_idx];
@@ -407,8 +434,15 @@ fn gather_triad_clause_assertions(cells: V16, rotate: impl Fn(V16) -> V16, asser
     *assertions = V16::andnot_or(cells, two_or_more, *assertions);
 }
 
+/// The test for pending eliminations is inlined into the caller: most calls find none
+/// (they then cost no call, no register saves and no `vzeroupper`).
 #[inline(always)]
 fn band_eliminate<const VERTICAL: usize>(state: &mut State, band_idx: usize, from_peer: usize) -> bool {
+    let band = &state.bands[VERTICAL][band_idx];
+    cnt!(0);
+    if !band.configurations.intersects(band.eliminations) {
+        return true;
+    }
     band_eliminate_impl::<VERTICAL, false>(state, band_idx, from_peer)
 }
 
@@ -428,12 +462,10 @@ pub(super) fn repropagate(state: &mut State) -> bool {
         && (0..9).all(|b| box_restrict_impl::<0, true>(state, b, V16::splat(0xffff)))
 }
 
+#[inline(never)]
 fn band_eliminate_impl<const VERTICAL: usize, const FORCE: bool>(state: &mut State, band_idx: usize, from_peer: usize) -> bool {
     let band = &mut state.bands[VERTICAL][band_idx];
-    cnt!(0);
-    if !FORCE && !band.configurations.intersects(band.eliminations) {
-        return true;
-    }
+    // without FORCE the caller (`band_eliminate`) has found pending eliminations
     cnt!(1);
     cnt!(5);
     let mut configurations = band.configurations.and_not(band.eliminations);

@@ -85,13 +85,15 @@ pub struct Search {
     pub clues: u32,
     /// inject with the portable code (`inject_ref`) instead of the build's (name token `_ir`)
     inject_ref: bool,
+    /// copy states with `*state` (a libc memcpy call) instead of `State::dup` (token `_lc`)
+    lcopy: bool,
     name: &'static str,
     stats: Stats,
 }
 
 impl Search {
     pub fn new(name: &'static str, policy: Policy) -> Self {
-        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: super::TemplateKernel::Auto, clues: 0, inject_ref: name.split('_').any(|t| t == "ir"), name, stats: Stats::default() }
+        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: super::TemplateKernel::Auto, clues: 0, inject_ref: name.split('_').any(|t| t == "ir"), lcopy: name.split('_').any(|t| t == "lc"), name, stats: Stats::default() }
     }
 
     #[inline(always)]
@@ -99,7 +101,7 @@ impl Search {
         self.nodes += 1;
         self.stats.branch_nodes += 1;
         self.stats.candidates_tried += 1;
-        let mut state_copy = *state;
+        let mut state_copy = if self.lcopy { *state } else { state.dup() };
         let b = &mut state_copy.bands[VERTICAL][band_idx];
         b.eliminations = b.eliminations.or(assignment_elims);
         if band_eliminate::<VERTICAL>(&mut state_copy, band_idx, 0) {
@@ -138,7 +140,7 @@ impl Search {
     fn found(&mut self, state: &State) {
         self.num_solutions += 1;
         if self.num_solutions == 1 {
-            self.solution = *state;
+            self.solution = if self.lcopy { *state } else { state.dup() };
         }
     }
 
