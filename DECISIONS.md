@@ -611,3 +611,122 @@ switch costs 5% to 17% from 30 to 40 clues (the same effect as on serg, D37). Th
 cannot tell the two kinds apart. The switch is kept because a Sudoku puzzle proper has one
 solution; the cost on inputs with several solutions or none goes into the claims. Timings
 taken on the shared machine with nothing else running; scratch data, generator in this entry.
+
+---
+
+# Round 3 (2026-12-06): the seams of the merged engine
+
+Method: a profile of the merged round 2 engine first
+([`research/round3/PROFILE.md`](research/round3/PROFILE.md): instructions per puzzle by phase,
+AVX2 build, callgrind; the AVX-512 build cannot be run under valgrind), then four engineers
+in separate worktrees, each on one group of the profile's candidates. None of the changes
+below alters which path a puzzle takes or which branch the search picks: node counts are
+identical on all nine datasets at both limits, so no threshold was added and no held-out
+check was needed. Reports: `research/round3/{HAND,INJECT,CHOOSER,KERNEL}.md`.
+
+## D40. Direct hand-over from the cell-major front end to the band-word search, cheaper cell-major parse and output: kept (default)
+
+- What: `cells::jcz_words` writes stage 2's band words straight from the cell masks (no
+  `Boards`, no `from_boards`, no zeroing); the parse takes 10 operations per row instead of
+  17; output is one 32-byte store per band; the clue count is computed once and passed to
+  stage 3's template gate; the rare paths (`_ns`, `_cmh`, `_cmu`, the round-based stage 2,
+  the round 2 hand-over) are out of line (`#[cold] #[inline(never)]`). The round 2 code stays
+  reachable as the variant `_oh`.
+- Instructions per puzzle (AVX2 build): kaggle 1,763 → 1,649 (−6.5%), gen_puzzles
+  1,385 → 1,316 (−5.0%), serg limit 1 11,151 → 10,720 (−3.9%); the other six datasets within
+  ±0.2%.
+- Time against `_oh` in the same invocations (3 each; limit 1 / limit 2): AVX-512 flags
+  kaggle −5.3% / −7.5%, gen_puzzles −5.2% / −2.3%, serg −2.0% / −2.0%; AVX2 flags kaggle
+  −4.7% / −4.3%, serg −2.4% / −3.3%, gen_puzzles −2.6% / −1.7%.
+- The profile's "gates 245 to 262 instructions per puzzle" on the rounds path turned out to
+  be mostly the AVX2 parse (`slices`), not gate code; making `Config` a const generic was
+  therefore not done.
+- Rejected inside this track: returning the stuck cell state inside the result enum (a libc
+  `memcpy` of 576 bytes per puzzle: serg +248, kaggle +65 instructions).
+
+## D41. Rounds-path hand-over takes the undecided cells from the front end: kept
+
+`jcz::State::from_boards_open` skips the recount of decided cells. unbiased −34 instructions
+per puzzle (8,951 → 8,917 at limit 1), 17_clue −8. Not timed on its own.
+
+## D42. AVX2 injection into the triad search, inline state copies: kept (default on x86-64 AVX2)
+
+- Injection (`tdoku/inject.rs`, `avx2::inject`): the same state bit for bit (unit test on
+  20,000 random boards), about 490 instructions per stage-3 entry instead of about 1,700.
+  The portable code stays as `inject_ref` (wasm, scalar; token `_ir`).
+- `State::dup`: 15 inline 256-bit moves instead of the libc `memcpy` call that `*state`
+  compiles to, in `branch` and `found`. The loads have to be volatile, otherwise LLVM turns
+  them back into the call. Token `_lc` gives the old copy. This settles D30: a small gain.
+- Instructions per puzzle (AVX2 build, both together): magictour 32,130 → 30,901 (limit 1),
+  45,140 → 43,811 (limit 2); forum_hardest_1106 limit 2 251,676 → 248,382 (−1.3%);
+  forum_hardest_1905 −2.3% / −1.7%.
+- Time: 0% to 3% on magictour and the hard sets, sign mostly but not always consistent over
+  3 invocations; the inline copy alone on magictour limit 2 was faster in 3 of 3 invocations
+  in both builds (−0.8% to −3.1% AVX-512 flags, about −0.6% AVX2 flags).
+
+## D43. Round 3 volume chooser kernel (`_cv1`): variant only, a tie in time
+
+Same arithmetic and the same choice at every node (`_cvk` runs both kernels and panics on a
+difference: no panic on nine datasets, both limits, both builds). 11.4% to 11.9% fewer
+chooser instructions with AVX2 flags (1,795 → 1,581 per call on forum_hardest_1106), i.e.
+2.8% to 3.8% fewer instructions per puzzle on the hard sets, magictour and gen_puzzles; with
+AVX-512 flags 1,147 → 1,050 static instructions. Time over 3 to 4 invocations per cell: new /
+old between 0.946 and 1.060, no consistent sign in either build. The chooser is about 14% of
+time (D28), so an 11% cut of it is 1% to 2% of the total, below what this machine resolves.
+Not the default (a default changes only on a measured gain); `chooser: 1` in
+`Config::DEFAULT` switches it on.
+
+Rejected by measurement without building: an incremental chooser that caches per-box work
+from the parent node. Boxes unchanged between parent and child: 51% (forum_hardest_1106), 46%
+(forum_hardest_1905), 35% (magictour); estimated saving about 2.6% of instructions with AVX2
+flags and none with AVX-512 flags, where the box transposes cost about 45 instructions per
+call (GFNI).
+
+## D44. WebAssembly: simd128 template kernel and packed 8-register front end (`W1P`): kept (wasm default)
+
+- Template kernel on two `v128` halves instead of the scalar kernel: identical results and
+  node counts. Node 22, same module, 3 invocations: forum_hardest_1905_11+ −13% (limit 1) /
+  −8% (limit 2), forum_hardest_1106 −9% / −5%, held-out h1106m1 −17% / −16%, magm1 −6% / −6%.
+- `W1P`: digit 8 moves into the pad words of three registers (the layout of `Y2P`), 8
+  registers instead of 9. Same module, 3 invocations: kaggle −11% to −14%, 17_clue −9% to
+  −10%, unbiased −6% to −7%, gen_puzzles −5% to −7%, serg −2% to −4%, hard sets ±1%.
+- First measurement of round 2's stages in wasm (engine `a598666` against `8143eb1`, separate
+  modules, weaker evidence): the template step gives −18% to −27% on forum_hardest_1905_11+
+  and −21% to −25% on forum_hardest_1106; the band-word search gives −31% to −33% on serg and
+  −10% to −15% on 17_clue; kaggle level.
+- Not won in wasm: on the held-out many-solution sets tdoku compiled to wasm is faster than
+  `apex` (h1106m1 by 12%, magm1 by 47%).
+- Size: `sudoku_engine.simd.wasm` 205,352 → 235,505 bytes for this track alone.
+
+## D45. AVX-512 kernels for the template step (`_t5`) and for the cell-major parse and hand-over (`_c5`): rejected as defaults
+
+- Template: identical results; against the AVX2 kernel on 6 datasets × 2 limits × 3
+  invocations every cell within ±5% with mixed sign. The template step is 1.8% to 5.6% of
+  instructions, so a faster kernel cannot show, and the cost on many-solution inputs (D38)
+  does not shrink this way.
+- Cell-major (`vpermb`, `vpermi2b`, `vptestmb`): fewer instructions, slower: kaggle limit 1
+  0.1282 vs 0.1157 µs (+10.8%) with AVX-512 flags. Third case on this CPU (after D32 and D36)
+  where instruction counts and time disagree for 512-bit code.
+
+## D46. Tried or examined in round 3 and not adopted
+
+- Band-eliminate's "nothing pending" test inlined at the call sites with `box_restrict`
+  forced inline: instructions −2.1% (magictour limit 2) and −1.6% (forum_hardest_1106 limit
+  2), time on forum_hardest_1106 limit 2 1.5% to 4% slower in both builds. Reverted.
+- PR #14's call shape (`box_restrict` not inlined): instructions +2.8% / +3.9%, time not
+  better.
+- Peer box candidates by `vpermd` in `band_eliminate`: +12% instructions on magictour (LLVM
+  hoisted 15 constant loads above the early exit). Not timed.
+- Handing the work of an aborted stage 2 to stage 3: the abort wastes about 800 instructions
+  per magictour puzzle, re-propagation after the hand-over costs about 1,900 (D27). Not built.
+- A shortcut for gen_puzzles' invalid puzzles with 30+ clues: 89.6% of them are already
+  refuted in the first sweep; only the duplicate-clue test would be earlier, and it costs
+  kaggle 6.9% (D36). Not built.
+- A simd128 cell-major front end for wasm: estimate only. 36 live `v128` values against 16
+  registers; the x86 gain came from instructions per cycle, which spilling would undo.
+- Open question, partly answered: on magictour limit 2 our triad search runs 4.9% to 5.9%
+  fewer instructions than tdoku + PR #14 on the identical tree (`search_vol` against
+  `tdoku_pr14_fs`, same node counts) and takes the same time or up to 5% more. The gap is in
+  the triad search itself (not the front end or stage 2), is not explained by simulated
+  branch mispredicts (233.7 vs 230.7 per puzzle) or by the call structure, and needs cycle
+  counters, which this virtual machine does not have.
