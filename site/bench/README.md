@@ -41,6 +41,11 @@ more rounds are named.
   `gpt-6.2-sol`: 287 of 288 reads right, the same as `gpt-6.2-sol` alone, for 2.26 instead
   of 4.26 dollars per 1,000, with 17 of 288 reads done twice. With `gpt-6-luna` at low
   effort first: 216 of 216, 0.75 dollars per 1,000, 20 of 216 done twice.
+- **A decision model before the read** (is it a Sudoku, will it be hard) was slower on
+  every whole photo, 2.9 to 3.8 seconds against 2.3, because it always makes two calls.
+  `gpt-6-luna` as that model sent back 5 to 17 of 216 whole photos and called 30% to 51%
+  of them hard, where about 4% need the stronger reader. It is quicker and cheaper only
+  for pictures that are sent back: 0.6 to 0.8 seconds against 1.7.
 - **Reading on the device.** The best reader without a hosted model got all 81 squares
   right on 36 of the 40 printed photos and on 0 of the 5 hand-filled ones, where
   `gpt-6.2-sol` got 45 of 45.
@@ -381,6 +386,78 @@ counts the reader calls it makes. Three rounds of the 150 pictures
   larger than that (up to 1,442 pixels) were not shrunk here.
 - The three rounds cost 1.05 dollars.
 
+## A decision model before the read
+
+The other way to choose the reader: one small call first, which says whether the photo
+shows a whole Sudoku and whether it will be hard to read (handwriting in the grid, a grid
+lying on its side, a poor photo). What it does not take for a whole Sudoku is sent back at
+once; a photo it calls hard goes to `gpt-6.2-sol`, an easy one to a cheaper reader. The
+task "triage" of `models.mjs` was run three times on the 150 pictures, by `gpt-6-luna`
+with and without reasoning and by `gpt-6.1-terra`, at high and at low picture detail.
+`router.mjs` replays every way from recorded calls, three rounds; "the site" is the way of
+the section before this one. Reads are those recorded before the last change of the
+prompt.
+
+| way | whole photos | every square right | wrong grid shown | whole photo sent back | calls per photo | median s | 90% within s | USD per 1,000 | other pictures | sent back | shown as a grid | median s | USD per 1,000 | USD per 1,000 at 9 whole photos to 1 other |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| sol low alone | 216 | 216 | 0 | 0 | 1.00 | 2.5 | 2.9 | 4.27 | 234 | 234 | 0 | 0.9 | 2.61 | 4.10 |
+| terra none, check, sol low (the site) | 216 | 216 | 0 | 0 | 1.06 | 2.3 | 3.0 | 2.26 | 234 | 234 | 0 | 1.7 | 2.60 | 2.30 |
+| luna low, check, sol low | 216 | 216 | 0 | 0 | 1.09 | 2.8 | 5.3 | 0.75 | 234 | 234 | 0 | 1.8 | 1.47 | 0.82 |
+| luna low, check, terra none, check, sol low | 216 | 216 | 0 | 0 | 1.12 | 2.8 | 5.2 | 0.63 | 234 | 234 | 0 | 2.8 | 2.12 | 0.78 |
+| decision by luna low as a gate; then terra none, check, sol low | 216 | 211 | 0 | 5 | 2.03 | 3.5 | 5.0 | 2.38 | 234 | 234 | 0 | 0.8 | 0.14 | 2.16 |
+| decision by luna low; easy: terra none; hard: sol low | 216 | 211 | 0 | 5 | 1.98 | 3.6 | 4.7 | 2.96 | 234 | 234 | 0 | 0.8 | 0.14 | 2.68 |
+| decision by luna low; easy: luna low; hard: sol low | 216 | 206 | 3 | 7 | 1.98 | 3.8 | 5.0 | 1.90 | 234 | 234 | 0 | 0.8 | 0.14 | 1.73 |
+| decision by luna low; easy: luna low, check, sol low; hard: sol low | 216 | 211 | 0 | 5 | 2.00 | 3.8 | 5.1 | 1.98 | 234 | 234 | 0 | 0.8 | 0.14 | 1.80 |
+| decision by luna none as a gate; then terra none, check, sol low | 216 | 208 | 0 | 8 | 2.02 | 2.9 | 4.1 | 2.32 | 234 | 234 | 0 | 0.6 | 0.23 | 2.11 |
+| decision by luna none; easy: terra none; hard: sol low | 216 | 208 | 0 | 8 | 1.96 | 3.0 | 3.6 | 3.10 | 234 | 234 | 0 | 0.6 | 0.18 | 2.81 |
+| decision by luna none; easy: luna low; hard: sol low | 216 | 204 | 3 | 9 | 1.96 | 3.1 | 4.0 | 2.22 | 234 | 234 | 0 | 0.6 | 0.17 | 2.02 |
+| decision by luna none; easy: luna low, check, sol low; hard: sol low | 216 | 208 | 0 | 8 | 1.98 | 3.1 | 4.1 | 2.29 | 234 | 234 | 0 | 0.6 | 0.19 | 2.08 |
+| decision by luna none, low detail as a gate; then terra none, check, sol low | 216 | 199 | 0 | 17 | 1.97 | 2.9 | 3.6 | 2.12 | 234 | 234 | 0 | 0.6 | 0.27 | 1.94 |
+| decision by luna none, low detail; easy: terra none; hard: sol low | 216 | 199 | 0 | 17 | 1.92 | 3.0 | 3.6 | 2.53 | 234 | 234 | 0 | 0.6 | 0.18 | 2.30 |
+| decision by luna none, low detail; easy: luna low; hard: sol low | 216 | 194 | 4 | 18 | 1.92 | 3.2 | 4.0 | 1.42 | 234 | 234 | 0 | 0.6 | 0.14 | 1.29 |
+| decision by luna none, low detail; easy: luna low, check, sol low; hard: sol low | 216 | 199 | 0 | 17 | 1.95 | 3.2 | 4.0 | 1.54 | 234 | 234 | 0 | 0.6 | 0.20 | 1.41 |
+| decision by terra none as a gate; then terra none, check, sol low | 216 | 213 | 0 | 3 | 2.03 | 3.5 | 4.8 | 3.44 | 234 | 234 | 0 | 1.1 | 1.15 | 3.21 |
+| decision by terra none; easy: terra none; hard: sol low | 216 | 213 | 0 | 3 | 1.99 | 3.6 | 4.4 | 4.54 | 234 | 234 | 0 | 1.1 | 1.15 | 4.21 |
+| decision by terra none; easy: luna low; hard: sol low | 216 | 210 | 3 | 3 | 1.99 | 3.6 | 4.7 | 3.83 | 234 | 234 | 0 | 1.1 | 1.15 | 3.56 |
+| decision by terra none; easy: luna low, check, sol low; hard: sol low | 216 | 213 | 0 | 3 | 2.00 | 3.6 | 4.8 | 3.88 | 234 | 234 | 0 | 1.1 | 1.15 | 3.61 |
+| decision by terra none, low detail as a gate; then terra none, check, sol low | 216 | 216 | 0 | 0 | 2.06 | 3.4 | 4.3 | 2.99 | 234 | 234 | 0 | 1.0 | 0.73 | 2.77 |
+| decision by terra none, low detail; easy: terra none; hard: sol low | 216 | 216 | 0 | 0 | 2.00 | 3.5 | 4.2 | 4.10 | 234 | 234 | 0 | 1.0 | 0.73 | 3.76 |
+| decision by terra none, low detail; easy: luna low; hard: sol low | 216 | 213 | 3 | 0 | 2.00 | 3.5 | 4.3 | 3.40 | 234 | 234 | 0 | 1.0 | 0.73 | 3.14 |
+| decision by terra none, low detail; easy: luna low, check, sol low; hard: sol low | 216 | 216 | 0 | 0 | 2.01 | 3.5 | 4.3 | 3.45 | 234 | 234 | 0 | 1.0 | 0.73 | 3.18 |
+
+The decision call by itself, and how well "hard" foretells a wrong read:
+
+| decision by | whole photos | taken for whole | of those called hard | other pictures | sent back | median s | USD per 1,000 | called easy, and terra none did not read it right | called hard, though terra none read it right | called easy, and luna low did not read it right | called hard, though luna low read it right |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| luna low | 216 | 211 | 81 | 234 | 234 | 1.0 | 0.16 | 0 | 73 | 5 | 72 |
+| luna none | 216 | 208 | 106 | 234 | 224 | 0.6 | 0.12 | 0 | 97 | 4 | 95 |
+| luna none, low detail | 216 | 199 | 59 | 234 | 219 | 0.6 | 0.07 | 0 | 51 | 5 | 50 |
+| terra none | 216 | 213 | 138 | 234 | 234 | 1.2 | 1.22 | 0 | 132 | 3 | 126 |
+| terra none, low detail | 216 | 216 | 144 | 234 | 234 | 1.0 | 0.73 | 0 | 135 | 3 | 132 |
+
+- **On whole photos every way with a decision first is slower and none is better.** It
+  makes two calls for every photo: a median of 2.9 to 3.8 seconds against 2.3 for the
+  site.
+- **`gpt-6-luna` as the decision sends back whole photos:** 5 of 216 at low effort, 8
+  without reasoning, 17 at low detail. `gpt-6.1-terra` at low detail sent back none, and
+  then costs 2.99 to 4.10 dollars per 1,000 against 2.26.
+- **"Hard" is called far too often to route on.** The decision models called 30% to 67%
+  of the whole photos hard; `gpt-6.1-terra` read 51 to 135 of those right, and misreads
+  about 4% of all photos. No photo called easy was misread by `gpt-6.1-terra`, and 3 to 5
+  were by `gpt-6-luna`, which without the check shows 3 or 4 wrong grids.
+- **Where the decision wins is the picture that is sent back:** 0.6 to 0.8 seconds and
+  0.14 to 0.27 dollars per 1,000 with `gpt-6-luna`, against 1.7 seconds and 2.60 dollars
+  for the site, which lets both readers look at a cropped or blurred photo.
+- **At 9 whole photos to 1 other**, an assumed mix, `gpt-6-luna` at low effort as a gate
+  before the site's two steps costs 2.16 dollars per 1,000 against 2.30, sends back 5 of
+  216 whole photos and adds 1.2 seconds to the median.
+- **The cheapest ways with every whole photo right have no decision call:** `gpt-6-luna`
+  at low effort, check, `gpt-6.2-sol` (0.75 dollars per 1,000) and the three steps
+  `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol` (0.63), both with 90% of reads within 5.2
+  to 5.3 seconds against 3.0.
+
+The 2,250 decision calls cost 1.04 dollars.
+
 ## What a read costs
 
 Tokens per read on `gpt-6.2-sol` at low effort, means over the 45 photos:
@@ -612,6 +689,8 @@ OPENAI_API_KEY=... node bench/history.mjs /tmp/set out/history.jsonl gpt-6.2-sol
 node bench/score-routes.mjs /tmp/set/cases.json out                          # the tables of every section but the next two
 node bench/cascade.mjs /tmp/set/cases.json gpt-6.2-sol:low out/read.jsonl    # a cheaper model first; one file per round
 OPENAI_API_KEY=... node bench/function.mjs /tmp/set out/function.jsonl       # the site's function itself, live
+OPENAI_API_KEY=... node bench/models.mjs triage /tmp/set out/triage_r1.jsonl gpt-6-luna:low gpt-6.1-terra:none
+node bench/router.mjs /tmp/set/cases.json gpt-6.2-sol:low out/read.jsonl+out/triage_r1.jsonl   # one argument per round
 ```
 
 The first round and the readers on the device:

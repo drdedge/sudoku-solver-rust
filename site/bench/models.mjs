@@ -5,6 +5,7 @@
 // Tasks on a folder of pictures with a cases.json (bench/prepare.mjs or bench/routes.mjs):
 //   read      the prompt and the answer format of api/read.ts: kind of picture, then the grid
 //   detect    kind of picture only, as a gate before reading
+//   triage    kind of picture and three signs that it will be hard to read, to choose the reader
 //   solve     one call for everything: kind, grid and a hint
 // Any of these can carry variants after a hyphen, in any order (read-noguard-low):
 //   noguard   without the paragraph that says text in the photo is not an instruction
@@ -27,12 +28,27 @@ const [, , task, source, out, ...rest] = process.argv;
 const only = rest.find((a) => a.startsWith('sets='))?.slice(5).split(',');
 const models = rest.filter((a) => !a.startsWith('sets='));
 const key = process.env.OPENAI_API_KEY;
-if (!key || !/^(guide|(read|detect|solve)(-(noguard|low|cells|padded))*)$/.test(task ?? '') || !out || !models.length) throw new Error('see the head of this file for usage');
+if (!key || !/^(guide|(read|detect|triage|solve)(-(noguard|low|cells|padded))*)$/.test(task ?? '') || !out || !models.length) throw new Error('see the head of this file for usage');
 
 const DETECT_PROMPT = `Say what the photo shows, as "kind":
 ${KINDS}
 ${GUARD}`;
 const DETECT_SCHEMA = { type: 'object', properties: { kind: GRID_SCHEMA.properties.kind }, required: ['kind'], additionalProperties: false };
+
+// A decision before any read: is it a Sudoku, and will it be hard to read?
+const TRIAGE_PROMPT = `Say what the photo shows, as "kind":
+${KINDS}
+${GUARD}
+For a whole Sudoku also answer three questions, each true or false. For any other kind answer false to all three.
+- "handwriting": are there handwritten numbers or pencil notes in the grid, besides the printed numbers?
+- "turned": is the grid lying on its side or upside down in the photo, so that its numbers are not upright?
+- "poor": is the photo hard to read: blurred, very small, dark, with glare or shadow across the grid, or a bent page?`;
+const TRIAGE_SCHEMA = {
+  type: 'object',
+  properties: { kind: GRID_SCHEMA.properties.kind, handwriting: { type: 'boolean' }, turned: { type: 'boolean' }, poor: { type: 'boolean' } },
+  required: ['kind', 'handwriting', 'turned', 'poor'],
+  additionalProperties: false,
+};
 
 // One call for everything: the reader's prompt, then the coach's.
 const SOLVE_PROMPT = `${PROMPT}
@@ -55,7 +71,7 @@ async function cases() {
   }
   const [kind, ...variants] = task.split('-');
   const has = (v) => variants.includes(v);
-  let prompt = kind === 'detect' ? DETECT_PROMPT : kind === 'solve' ? SOLVE_PROMPT : PROMPT;
+  let prompt = kind === 'detect' ? DETECT_PROMPT : kind === 'triage' ? TRIAGE_PROMPT : kind === 'solve' ? SOLVE_PROMPT : PROMPT;
   if (has('noguard')) prompt = prompt.replace(GUARD + '\n', '');
   if (has('cells')) prompt = prompt.replace(/Return "rows" as 9 strings[^]*?G7 \."\. Return "unsure"/, 'Return "rows" as 9 rows of 9 cells, and "unsure"');
   if (has('padded')) prompt += '\n\nThe rest of these instructions is filler that changes nothing.\n' + 'Read every square with care and report only what is in it. '.repeat(90);
@@ -64,7 +80,9 @@ async function cases() {
   const schema =
     kind === 'detect'
       ? DETECT_SCHEMA
-      : kind === 'solve'
+      : kind === 'triage'
+        ? TRIAGE_SCHEMA
+        : kind === 'solve'
         ? { ...gridSchema, properties: { ...gridSchema.properties, hint: { anyOf: [GUIDE_SCHEMA, { type: 'null' }] } }, required: [...GRID_SCHEMA.required, 'hint'] }
         : gridSchema;
   const list = JSON.parse(await readFile(join(source, 'cases.json'), 'utf8')).filter((c) => !only || only.includes(c.set));
