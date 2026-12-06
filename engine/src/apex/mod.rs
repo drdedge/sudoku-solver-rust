@@ -459,6 +459,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "rp" => cfg.reprop = true,
             "oh" => cfg.old_hand = true,
             "c5" => cfg.wide_cells = true,
+            "ir" | "lc" => {} // read by `tdoku::search::Search::new` (portable stage-3 injection, memcpy state copies)
             "ts" => cfg.template_kernel = crate::tdoku::TemplateKernel::Scalar,
             "tk" => cfg.template_kernel = crate::tdoku::TemplateKernel::Check,
             "t5" => cfg.template_kernel = crate::tdoku::TemplateKernel::Avx512,

@@ -256,6 +256,32 @@ impl State {
         let band = Band { configurations: V8::load(&INIT_CONFIGS), eliminations: V8::zero() };
         State { bands: [[band; 3]; 2], boxen: [V16::splat(K); 9] }
     }
+
+    /// A copy of the state. On x86-64 AVX2 by 15 explicit 256-bit loads and stores: rustc
+    /// lowers `*state` for this 480-byte struct to a libc `memcpy` call (about 60
+    /// instructions per copy with the call and its size dispatch). The loads are volatile
+    /// only so that LLVM does not turn the sequence back into that call.
+    #[inline(always)]
+    fn dup(&self) -> State {
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
+        unsafe {
+            use core::arch::x86_64::*;
+            const N: usize = core::mem::size_of::<State>() / 32;
+            const _: () = assert!(core::mem::size_of::<State>() == 32 * N && core::mem::align_of::<State>() == 32);
+            let mut out = core::mem::MaybeUninit::<State>::uninit();
+            let (src, dst) = (self as *const State as *const __m256i, out.as_mut_ptr() as *mut __m256i);
+            let mut v = [_mm256_setzero_si256(); N];
+            for i in 0..N {
+                v[i] = core::ptr::read_volatile(src.add(i));
+            }
+            for i in 0..N {
+                _mm256_store_si256(dst.add(i), v[i]);
+            }
+            out.assume_init()
+        }
+        #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2")))]
+        *self
+    }
 }
 
 const NONE: u32 = u32::MAX;
