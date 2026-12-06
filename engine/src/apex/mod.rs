@@ -372,7 +372,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "rp" => cfg.reprop = true,
             "ts" => cfg.template_kernel = crate::tdoku::TemplateKernel::Scalar,
             "tk" => cfg.template_kernel = crate::tdoku::TemplateKernel::Check,
-            "t2" => cfg.template_kernel = crate::tdoku::TemplateKernel::Avx2,
+            "t5" => cfg.template_kernel = crate::tdoku::TemplateKernel::Avx512,
             _ if p.len() > 2 && p.starts_with("cc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.cm_clues = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("tc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_clues = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("tu") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_hi = p[2..].parse().ok()?,

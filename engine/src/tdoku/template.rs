@@ -31,10 +31,11 @@
 //!   permutation sets are produced (no cell domains).
 //! - `simd128::kernel` (WebAssembly simd128): the AVX2 kernel's algorithm on two v128 halves
 //!   (no variable shifts or 8-lane permutes there; see the module);
-//! - `avx2::kernel512` (AVX-512 F/BW/VL builds): the AVX2 kernel with its two pairs of
-//!   independent translates as single 16-lane operations and the outputs from test masks.
-//! The `_ts` variant forces the scalar kernel, `_t2` the AVX2 kernel, `_tk` runs all of the
-//! build's kernels and panics on any difference.
+//! - `avx2::kernel512` (AVX-512 F/BW/VL builds, variant `_t5` only): the AVX2 kernel with its
+//!   two pairs of independent translates as single 16-lane operations and the outputs from
+//!   test masks; timed level with the AVX2 kernel (DECISIONS.md, round 3 kernel track).
+//! The `_ts` variant forces the scalar kernel, `_tk` runs all of the build's kernels and
+//! panics on any difference.
 //!
 //! The `avx2` module follows Sudoku Race's design closely enough that its notices apply
 //! (full texts in `engine/LICENSE-sudoku-race`):
@@ -223,8 +224,9 @@ pub enum Kernel {
     Scalar,
     /// both, panicking on any difference; returns the scalar result
     Check,
-    /// the AVX2 kernel even where the build has AVX-512 (else as `Auto`)
-    Avx2,
+    /// the AVX-512 kernel where the build has AVX-512 F/BW/VL, else as `Auto` (variant
+    /// `_t5`; timed level with the AVX2 kernel, so not the default)
+    Avx512,
 }
 
 /// Per-digit results compared by `Kernel::Check` (for tests).
@@ -735,7 +737,7 @@ fn kernel(m: &[u16; 9], k: Kernel) -> Option<[u8; 6]> {
     #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
     {
         match k {
-            Kernel::Auto | Kernel::Avx2 => simd128::kernel(m),
+            Kernel::Auto | Kernel::Avx512 => simd128::kernel(m),
             Kernel::Scalar => kernel_scalar(m),
             Kernel::Check => {
                 let (a, b) = (kernel_scalar(m), simd128::kernel(m));
@@ -752,8 +754,8 @@ fn kernel(m: &[u16; 9], k: Kernel) -> Option<[u8; 6]> {
         #[cfg(not(all(target_feature = "avx512f", target_feature = "avx512bw", target_feature = "avx512vl")))]
         let wide = avx2::kernel;
         match k {
-            Kernel::Auto => wide(m),
-            Kernel::Avx2 => avx2::kernel(m),
+            Kernel::Auto => avx2::kernel(m),
+            Kernel::Avx512 => wide(m),
             Kernel::Scalar => kernel_scalar(m),
             Kernel::Check => {
                 let (a, b, c) = (kernel_scalar(m), avx2::kernel(m), wide(m));
@@ -778,7 +780,7 @@ fn digit_box_masks(state: &State, k: Kernel) -> [[u16; 9]; 9] {
     #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
     {
         match k {
-            Kernel::Auto | Kernel::Avx2 => digit_box_masks_vec(state),
+            Kernel::Auto | Kernel::Avx512 => digit_box_masks_vec(state),
             Kernel::Scalar => digit_box_masks_scalar(state),
             Kernel::Check => {
                 let a = digit_box_masks_scalar(state);
@@ -790,7 +792,7 @@ fn digit_box_masks(state: &State, k: Kernel) -> [[u16; 9]; 9] {
     #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
     {
         match k {
-            Kernel::Auto | Kernel::Avx2 => digit_box_masks_wasm(state),
+            Kernel::Auto | Kernel::Avx512 => digit_box_masks_wasm(state),
             Kernel::Scalar => digit_box_masks_scalar(state),
             Kernel::Check => {
                 let a = digit_box_masks_scalar(state);
