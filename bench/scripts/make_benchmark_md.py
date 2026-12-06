@@ -55,7 +55,7 @@ def env_lines(rows):
                           for c in (x.get('commits') or [(x.get('env') or {}).get('commit', '?')])})
         out.append(f"- build `{e.get('build_tag')}`: {e.get('rustc')}, RUSTFLAGS=`{e.get('rustflags')}`, profile `{e.get('profile')}`; "
                    f"C/C++ solvers: {ffi_text(e)}; repository `HEAD` while its rows were measured: {', '.join(commits)} "
-                   f"(sources of everything timed are identical in all of them: see `RESULTS.md`, Environment)")
+                   f"(the sources of everything timed were compared across them: see `RESULTS.md`, Environment)")
     e = (rows[0].get('env') or {}) if rows else {}
     head = (f"- CPU: {e.get('cpu')} ({e.get('cpu_model_id')}), {e.get('nproc')} vCPU, KVM guest; ISA extensions used: {e.get('isa')}\n"
             f"- kernel {e.get('kernel')}; every timed process pinned to core {rows[0].get('cpu') if rows else '?'}; one timing job at a time (`flock /tmp/sudoku-bench.lock`)")

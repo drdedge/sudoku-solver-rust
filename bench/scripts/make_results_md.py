@@ -74,17 +74,28 @@ def source_note(rows):
     commits = sorted({c for r in rows for c in (r.get('commits') or [(r.get('env') or {}).get('commit')]) if c and c != '?'})
     if not commits:
         return ''
+    def changed(d, c):
+        """(files, comment_only) for the timed sources between two commits."""
+        files = subprocess.run(['git', 'diff', '--name-only', d, c, '--'] + SRC, capture_output=True, text=True).stdout.split()
+        body = subprocess.run(['git', 'diff', '-U0', d, c, '--'] + SRC, capture_output=True, text=True).stdout.split('\n')
+        lines = [l[1:].strip() for l in body if l[:1] in '+-' and not l.startswith(('+++', '---'))]
+        return files, all(l == '' or l.startswith('//') for l in lines)
     try:
-        differing = [c[:10] for c in commits for d in commits[:1]
-                     if subprocess.run(['git', 'diff', '--quiet', d, c, '--'] + SRC).returncode != 0]
+        diffs = {c[:10]: changed(commits[0], c) for c in commits[1:]}
     except OSError:
         return ''
-    if differing:
-        return f"- **sources differ between the commits of these rows** (first vs {', '.join(differing)}): paths {', '.join(SRC)}"
-    return (f"- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in "
-            f"progress. The generator checked with `git diff` that the sources of everything timed ({', '.join('`' + x + '`' for x in SRC)}) are identical "
-            f"in all {len(commits)} commits named above. Every row also carries `dirty: true` (result files being written were uncommitted), "
-            f"so that flag says nothing by itself; the `git diff` check is the evidence.")
+    differing = {c: v for c, v in diffs.items() if v[0]}
+    tail = (" Every row also carries `dirty: true` (result files being written were uncommitted), so that flag says nothing by itself; "
+            "the `git diff` check is the evidence.")
+    head = ("- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in "
+            f"progress. The generator compared the sources of everything timed ({', '.join('`' + x + '`' for x in SRC)}) across all {len(commits)} commits named above with `git diff`: ")
+    if not differing:
+        return head + 'identical.' + tail
+    if all(v[1] for v in differing.values()):
+        files = sorted({f for v in differing.values() for f in v[0]})
+        return head + (f"identical except for comment lines in {', '.join('`' + f + '`' for f in files)} (every changed line is empty or starts with `//`; "
+                       f"commits {', '.join(differing)} against {commits[0][:10]}).") + tail
+    return f"- **sources differ between the commits of these rows** ({commits[0][:10]} vs {', '.join(differing)}): paths {', '.join(SRC)}"
 
 
 def headline(rows, title):
@@ -370,20 +381,32 @@ else:
 print('''
 ## 6. Winning configuration
 
-`apex` (`engine/src/apex/`), one configuration for every dataset and both modes:
+`apex` (`engine/src/apex/`), one configuration for every dataset and both modes. Each stage
+names the published code it is ported from; the licence texts ship with the crate and the
+npm package (`bench/LICENSES.md`).
 
-1. **Front end**: the candidate cube as per-digit band bitboards in 5 x 256-bit registers
-   (9 x 128-bit in WebAssembly); naked and hidden singles and locked candidates for all
-   digits at once, in rounds, until solved, contradicted or stuck. 256-bit also in AVX-512
-   builds (D12).
-2. **Short search on the front-end state**: only if at most 50 cells are undecided and the
-   front end decided at least 6 cells beyond the clues; at most 16 guesses (D14).
+1. **Front end**, chosen by clue count:
+   - fewer than 30 clues, and every puzzle in WebAssembly: whole-board rounds of naked and
+     hidden singles and locked candidates on per-digit band bitboards, packed into 4
+     registers of 256 bits (8 of 128 bits in WebAssembly), until solved, contradicted or
+     stuck (D11, D32, D44; our own code). 256-bit also in AVX-512 builds (D12).
+   - 30 clues or more, x86-64 with AVX2 and BMI2: cell-major naked-single sweeps (D36, D37;
+     ported from Sudoku Race, BSD-2-Clause + MIT). A stuck board goes straight to stage 2
+     as band words (D40).
+2. **Band-word search on the stuck state** (D21; ported from hydrosudoku, BSD-2-Clause):
+   only if at most 50 cells are undecided; at most 16 guesses.
 3. **Triad search** (Rust port of tdoku, BSD-2-Clause) started from the front end's
-   candidates without initialising from the clues again (D13). Branching: the branch-volume
-   rule of tdoku PR #14 when the root position has at least 120 band configurations left or
-   once a branch has failed, tdoku's own rule otherwise (D15); on two-configuration digits
-   the smaller-volume arm is asserted first (D16).
+   candidates without initialising from the clues again (D13, D42). Before the first branch,
+   when the root position has at least 150 band configurations left and the puzzle has at
+   least 21 clues: one per-digit template elimination (D25; re-implemented after Sudoku
+   Race). Branching: the branch-volume rule of tdoku PR #14 (BSD-2-Clause) when the root
+   position has at least 120 band configurations left or once a branch has failed, tdoku's
+   own rule otherwise (D15); on two-configuration digits the smaller-volume arm is asserted
+   first (D16).
 4. No heap allocation and no state carried between puzzles; the solution is always returned.
+
+The thresholds (30 clues, 50 cells, 16 guesses, 120 and 150 configurations, 21 clues) were
+chosen on the nine benchmark datasets; D38 and D39 state what they cost on held-out puzzles.
 
 Build: `cargo build --release` with `opt-level=3`, fat LTO, one codegen unit, `panic=abort`;
 tuned = `RUSTFLAGS="-C target-cpu=native"`, portable = `RUSTFLAGS="-C target-cpu=x86-64-v3"`.
