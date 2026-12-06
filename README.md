@@ -1,5 +1,7 @@
 # apex: the fastest[\*](#small-print) Sudoku solver
 
+**Status:** active
+
 `apex` is a 9x9 Sudoku solver written in Rust. It finds the first solution of a puzzle or proves that the solution is unique, and returns the solution in both modes. It builds natively for x86-64 with AVX2 or AVX-512, and as a WebAssembly module.
 
 It is built on [tdoku](https://github.com/t-dillon/tdoku), [tdoku pull request #14](https://github.com/t-dillon/tdoku/pull/14), [hydrosudoku](https://github.com/tassiovirginio/hydrosudoku) and [Sudoku Race](https://github.com/jaykobdetar/sudoku-race). Three of its stages are ports of those projects, and the lead over each of them comes from combining them: see [Built on](#built-on).
