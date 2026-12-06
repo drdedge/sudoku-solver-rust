@@ -204,6 +204,19 @@ pub trait Reg: Copy {
     fn digit8(_x0: Self, _x1: Self) -> X {
         xo::zero()
     }
+    /// Packed layouts: how many leading registers hold digit 8 in their pad words (2 for
+    /// `Y2P`, 3 for `W1P`; 0 when not packed). The rounds have one code path per value.
+    const PK: usize = 0;
+    /// `rr_pair` for a group of three registers (`PK == 3`)
+    #[inline(always)]
+    fn rr_triple(x: [Self; 3]) -> [Self; 3] {
+        x.map(|y| y.rot1().or(y.rot2()))
+    }
+    /// `digit8` for a group of three registers (`PK == 3`)
+    #[inline(always)]
+    fn digit8_triple(_x: [Self; 3]) -> X {
+        xo::zero()
+    }
 }
 
 // ------------------------------------------------------------------ 128-bit backend
@@ -561,6 +574,7 @@ pub struct Y2P(pub __m256i);
 impl Reg for Y2P {
     const N: usize = 2;
     const PACKED: bool = true;
+    const PK: usize = 2;
     #[inline(always)]
     unsafe fn load(p: *const u32) -> Self {
         Y2P(Y2::load(p).0)
@@ -802,6 +816,149 @@ impl Reg for W1 {
     }
 }
 
+// ------------------------------------------------------------------ packed wasm backend
+/// simd128, packed: `W1` keeps every digit in its own register with word 3 a pad word, so
+/// 9 registers hold 27 real words of 36. `W1P` moves digit 8 into the pad words of
+/// registers 0, 1 and 2 (word 3 of register b = digit 8, band b) and needs 8 registers.
+/// The memory image (`Boards`) is the one of `Y2P`, so `store`, `load` and the root tables
+/// are shared. Corrections: "the other two bands" of registers 0..3 (`rr_triple`), the
+/// broadcast of per-band words into their word 3 (`bcast_r`) and the folds across digits
+/// (`digit8_triple`).
+#[cfg(target_arch = "wasm32")]
+#[derive(Clone, Copy)]
+pub struct W1P(pub v128);
+
+#[cfg(target_arch = "wasm32")]
+impl Reg for W1P {
+    const N: usize = 1;
+    const PACKED: bool = true;
+    const PK: usize = 3;
+    #[inline(always)]
+    unsafe fn load(p: *const u32) -> Self {
+        W1P(W1::load(p).0)
+    }
+    #[inline(always)]
+    unsafe fn store(self, p: *mut u32) {
+        W1(self.0).store(p)
+    }
+    #[inline(always)]
+    fn splat(x: u32) -> Self {
+        W1P(u32x4_splat(x))
+    }
+    #[inline(always)]
+    fn bcast(x: X) -> Self {
+        W1P(x)
+    }
+    #[inline(always)]
+    fn zero() -> Self {
+        W1P(u32x4_splat(0))
+    }
+    #[inline(always)]
+    fn and(self, o: Self) -> Self {
+        W1P(v128_and(self.0, o.0))
+    }
+    #[inline(always)]
+    fn or(self, o: Self) -> Self {
+        W1P(v128_or(self.0, o.0))
+    }
+    #[inline(always)]
+    fn xor(self, o: Self) -> Self {
+        W1P(v128_xor(self.0, o.0))
+    }
+    #[inline(always)]
+    fn andn(self, o: Self) -> Self {
+        W1P(v128_andnot(self.0, o.0))
+    }
+    #[inline(always)]
+    fn sub(self, o: Self) -> Self {
+        W1P(i32x4_sub(self.0, o.0))
+    }
+    #[inline(always)]
+    fn or3(a: Self, b: Self, c: Self) -> Self {
+        a.or(b).or(c)
+    }
+    #[inline(always)]
+    fn one3(a: Self, b: Self, c: Self) -> Self {
+        W1P(W1::one3(W1(a.0), W1(b.0), W1(c.0)).0)
+    }
+    #[inline(always)]
+    fn keep_or(m: Self, any: Self, n: Self) -> Self {
+        W1P(W1::keep_or(W1(m.0), W1(any.0), W1(n.0)).0)
+    }
+    #[inline(always)]
+    fn clear_or(m: Self, fill: Self, n: Self) -> Self {
+        W1P(W1::clear_or(W1(m.0), W1(fill.0), W1(n.0)).0)
+    }
+    #[inline(always)]
+    fn shr(self, k: u32) -> Self {
+        W1P(u32x4_shr(self.0, k))
+    }
+    #[inline(always)]
+    fn shl(self, k: u32) -> Self {
+        W1P(u32x4_shl(self.0, k))
+    }
+    #[inline(always)]
+    fn rot1(self) -> Self {
+        W1P(W1(self.0).rot1().0)
+    }
+    #[inline(always)]
+    fn rot2(self) -> Self {
+        W1P(W1(self.0).rot2().0)
+    }
+    #[inline(always)]
+    fn sel_sup(acc: Self, noto: Self, p: u32, x: u32) -> Self {
+        W1P(W1::sel_sup(W1(acc.0), W1(noto.0), p, x).0)
+    }
+    #[inline(always)]
+    fn zero_words(self) -> u32 {
+        W1(self.0).zero_words()
+    }
+    #[inline(always)]
+    fn is_zero(self) -> bool {
+        !v128_any_true(self.0)
+    }
+    #[inline(always)]
+    fn fold_or(self) -> X {
+        self.0
+    }
+    #[inline(always)]
+    fn fold_one_two(one: Self, two: Self) -> (X, X) {
+        (one.0, two.0)
+    }
+    #[inline(always)]
+    fn pos(d: usize, band: usize) -> (usize, usize) {
+        if d < 8 {
+            (d, band)
+        } else {
+            (band, 3)
+        }
+    }
+    #[inline(always)]
+    fn bcast_r(x: X, r: usize) -> Self {
+        match r {
+            0 => W1P(i32x4_shuffle::<0, 1, 2, 0>(x, x)),
+            1 => W1P(i32x4_shuffle::<0, 1, 2, 1>(x, x)),
+            2 => W1P(i32x4_shuffle::<0, 1, 2, 2>(x, x)),
+            _ => Self::bcast(x),
+        }
+    }
+    #[inline(always)]
+    fn rr_triple(x: [Self; 3]) -> [Self; 3] {
+        // words 0..2 as usual (rot1/rot2 leave word 3 in place: it ends up wrong); word 3 of
+        // register b: digit 8's other two bands
+        let p = x.map(|y| y.rot1().or(y.rot2()).0);
+        let d8 = Self::digit8_triple(x);
+        let q = v128_or(i32x4_shuffle::<1, 2, 0, 3>(d8, d8), i32x4_shuffle::<2, 0, 1, 3>(d8, d8));
+        [W1P(i32x4_shuffle::<0, 1, 2, 4>(p[0], q)), W1P(i32x4_shuffle::<0, 1, 2, 5>(p[1], q)), W1P(i32x4_shuffle::<0, 1, 2, 6>(p[2], q))]
+    }
+    #[inline(always)]
+    fn digit8_triple(x: [Self; 3]) -> X {
+        // [x0[3], x1[3], x2[3], 0]
+        let a = i32x4_shuffle::<3, 7, 3, 7>(x[0].0, x[1].0);
+        v128_and(i32x4_shuffle::<0, 1, 7, 3>(a, x[2].0), u32x4(!0, !0, !0, 0))
+    }
+}
+
 // ------------------------------------------------------------------ the round
 #[inline(always)]
 pub(crate) fn apply<R: Reg>(m: R, n: R, any: R) -> R {
@@ -935,11 +1092,33 @@ fn complete_pair<R: Reg>(m0: R, m1: R) -> (R, R) {
     let fin = |rowocc: R, boxocc: R, cols: R, rr: R| R::or3(rowocc.xor(R::splat(R1)), boxocc.xor(R::splat(B111)), cols.or(rr).xor(R::splat(LOW9)));
     (fin(r0, b0, c0, q0), fin(r1, b1, c1, q1))
 }
+/// `complete` for registers 0..3 of the `W1P` layout
+#[inline(always)]
+fn complete_triple<R: Reg>(m: [R; 3]) -> [R; 3] {
+    let part = |m: R| {
+        let o = R::or3(m, m.shr(1), m.shr(2)).and(R::splat(M111));
+        let rowocc = R::or3(o, o.shr(3), o.shr(6)).and(R::splat(R1));
+        let boxocc = R::or3(o, o.shr(9), o.shr(18)).and(R::splat(B111));
+        let cols = R::or3(m, m.shr(9), m.shr(18)).and(R::splat(LOW9));
+        (rowocc, boxocc, cols)
+    };
+    let p = m.map(part);
+    let q = R::rr_triple([p[0].2, p[1].2, p[2].2]);
+    let fin = |(rowocc, boxocc, cols): (R, R, R), rr: R| R::or3(rowocc.xor(R::splat(R1)), boxocc.xor(R::splat(B111)), cols.or(rr).xor(R::splat(LOW9)));
+    [fin(p[0], q[0]), fin(p[1], q[1]), fin(p[2], q[2])]
+}
 /// Bad real words of a full assignment candidate (see `complete`), any layout.
 #[inline(always)]
 fn complete_badw<R: Reg, const NR: usize>(m: &[R; NR], real: &[u32; NR]) -> u32 {
     let mut badw = 0u32;
-    if R::PACKED {
+    if R::PK == 3 {
+        for (r, q) in complete_triple([m[0], m[1], m[2]]).into_iter().enumerate() {
+            badw |= !q.zero_words() & real[r];
+        }
+        for r in 3..NR {
+            badw |= !complete(m[r]).zero_words() & real[r];
+        }
+    } else if R::PACKED {
         let (q0, q1) = complete_pair(m[0], m[1]);
         badw |= !q0.zero_words() & real[0];
         badw |= !q1.zero_words() & real[1];
@@ -960,7 +1139,7 @@ fn counts<R: Reg, const NR: usize>(one: R, two: R, m: &[R; NR]) -> (X, X) {
     if R::PACKED {
         // words 0..2 counted digits 0..7; word 3 mixed digit 8's bands: drop it, add digit 8
         let keep = xo::from_words([!0, !0, !0, 0]);
-        let d8 = R::digit8(m[0], m[1]);
+        let d8 = if R::PK == 3 { R::digit8_triple([m[0], m[1], m[2]]) } else { R::digit8(m[0], m[1]) };
         let c2 = xo::and(xo::or(c2, xo::and(c1, d8)), keep);
         let c1 = xo::or(xo::and(c1, keep), d8);
         (c1, c2)
@@ -1096,7 +1275,16 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
         if EMPTY_CELL_FIRST {
             let mut one = R::zero();
             let mut first = 0;
-            if R::PACKED {
+            if R::PK == 3 {
+                let a = [0, 1, 2].map(|r| apply_a(self.m[r], self.n[r], R::bcast_r(self.any, r)));
+                let q = R::rr_triple([a[0].1, a[1].1, a[2].1]);
+                for r in 0..3 {
+                    let (k, c, bf, rf) = a[r];
+                    self.m[r] = apply_b(k, self.n[r], c, q[r], bf, rf);
+                    one = one.or(self.m[r]);
+                }
+                first = 3;
+            } else if R::PACKED {
                 let (k0, c0, bf0, rf0) = apply_a(self.m[0], self.n[0], R::bcast_r(self.any, 0));
                 let (k1, c1, bf1, rf1) = apply_a(self.m[1], self.n[1], R::bcast_r(self.any, 1));
                 let (q0, q1) = R::rr_pair(c0, c1);
@@ -1111,7 +1299,9 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
                 one = one.or(self.m[r]);
             }
             let mut c1 = one.fold_or();
-            if R::PACKED {
+            if R::PK == 3 {
+                c1 = xo::or(xo::and(c1, xo::from_words([!0, !0, !0, 0])), R::digit8_triple([self.m[0], self.m[1], self.m[2]]));
+            } else if R::PACKED {
                 c1 = xo::or(xo::and(c1, xo::from_words([!0, !0, !0, 0])), R::digit8(self.m[0], self.m[1]));
             }
             if !x_is_zero(xo::xor(c1, allx())) {
@@ -1151,7 +1341,29 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
             let mut changed = R::zero();
             let mut zw = 0u32;
             let (mut one, mut two) = (R::zero(), R::zero());
-            if R::PACKED {
+            if R::PK == 3 {
+                // registers 0..3 as a group (digit 8 spans them), the others as usual
+                let skip = APPLIED && rounds == 1;
+                let a = if skip {
+                    [m[0], m[1], m[2]]
+                } else {
+                    let k = [0, 1, 2].map(|r| apply_a(m[r], n[r], R::bcast_r(any, r)));
+                    let q = R::rr_triple([k[0].1, k[1].1, k[2].1]);
+                    [0, 1, 2].map(|r| apply_b(k[r].0, n[r], k[r].1, q[r], k[r].2, k[r].3))
+                };
+                let b = a.map(band_a);
+                let qc = R::rr_triple([b[0].1, b[1].1, b[2].1]);
+                let ql = R::rr_triple([b[0].2, b[1].2, b[2].2]);
+                for r in 0..3 {
+                    let (br, h) = band_b(b[r].0, b[r].1, qc[r], ql[r]);
+                    changed = changed.or(a[r].xor(br));
+                    zw |= br.zero_words() & real[r];
+                    m[r] = br;
+                    hs[r] = h;
+                    two = two.or(one.and(m[r]));
+                    one = one.or(m[r]);
+                }
+            } else if R::PACKED {
                 // registers 0 and 1 as a pair (digit 8 spans them), the others as usual
                 let skip = APPLIED && rounds == 1;
                 let (a0, a1) = if skip {
@@ -1178,7 +1390,7 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
                     one = one.or(m[r]);
                 }
             }
-            for r in (if R::PACKED { 2 } else { 0 })..NR {
+            for r in (if R::PK == 3 { 3 } else if R::PACKED { 2 } else { 0 })..NR {
                 // A register whose candidates are not hit by this round's placements and
                 // whose band logic was at a fixpoint has nothing to do.
                 if !(SKIP_STABLE && stable[r] && n[r].is_zero() && m[r].and(anyr).is_zero()) {
@@ -1212,7 +1424,9 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
                 acc = acc.or(n[r]);
             }
             any = acc.fold_or();
-            if R::PACKED {
+            if R::PK == 3 {
+                any = xo::or(xo::and(any, xo::from_words([!0, !0, !0, 0])), R::digit8_triple([n[0], n[1], n[2]]));
+            } else if R::PACKED {
                 any = xo::or(xo::and(any, xo::from_words([!0, !0, !0, 0])), R::digit8(n[0], n[1]));
             }
             solved = xo::or(solved, any);

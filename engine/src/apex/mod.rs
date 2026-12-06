@@ -34,15 +34,16 @@ use front::{Boards, Node, Outcome, Reg};
 /// front end is 8-12% faster on puzzles it finishes alone, but the 256-bit search behind it
 /// then ran 6-24% slower on this CPU; research/simd/REPORT.md section 1.8), with digit 8 in
 /// the pad words (`front::Y2P`; the 5-register layout `front::Y2` is the variant `_y2`),
-/// 9 x 128-bit in WebAssembly.
+/// 8 x 128-bit in WebAssembly (`front::W1P`, digit 8 in the pad words of registers 0, 1, 2;
+/// the 9-register layout `front::W1` measured 6-13% slower in Node on the easy sets).
 #[cfg(target_arch = "x86_64")]
 pub type DefaultReg = front::Y2P;
 #[cfg(target_arch = "x86_64")]
 pub const DEFAULT_NR: usize = 4;
 #[cfg(target_arch = "wasm32")]
-pub type DefaultReg = front::W1;
+pub type DefaultReg = front::W1P;
 #[cfg(target_arch = "wasm32")]
-pub const DEFAULT_NR: usize = 9;
+pub const DEFAULT_NR: usize = 8;
 
 /// Tuning knobs (see DECISIONS.md for the measurements behind the defaults).
 #[derive(Clone, Copy, Debug)]
@@ -371,6 +372,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "rp" => cfg.reprop = true,
             "ts" => cfg.template_kernel = crate::tdoku::TemplateKernel::Scalar,
             "tk" => cfg.template_kernel = crate::tdoku::TemplateKernel::Check,
+            "t2" => cfg.template_kernel = crate::tdoku::TemplateKernel::Avx2,
             _ if p.len() > 2 && p.starts_with("cc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.cm_clues = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("tc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_clues = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("tu") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_hi = p[2..].parse().ok()?,
