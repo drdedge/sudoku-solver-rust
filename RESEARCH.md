@@ -248,6 +248,35 @@ checked whether the floor statistic favours `apex`: by floor the tuned win/tie/l
 The claim wording that survives, the caveats and the list of what would upgrade each
 statement are in [`CLAIM.md`](CLAIM.md).
 
+### Audit of the round 3 claims (2026-12-06, commit 3da7057)
+
+A second independent review, of the claim documents written for the round 3 engine; full
+report: [`research/red_team/ROUND3.md`](research/red_team/ROUND3.md), scripts and outputs in
+`research/red_team/round3/`.
+
+| checked | result |
+|---|---|
+| 585 values typed in `CLAIM.md`, `STATUS.md`, `SUMMARY.md`, `bench/CODEGOLF.md` | 0 mismatches with the raw files |
+| native verdicts (54 cells; full-size 18) | 42 / 12 / 0 and 15 / 3 / 0 recompute |
+| browser verdicts (25 comparisons; batch) | 22 / 3 / 0 and 24 / 1 / 0 recompute |
+| 12 other statistics and thresholds for the native verdict | "ahead" between 39 and 49 of 54; "behind" 0 in all |
+| any solver faster than `apex` in any cell of any raw file | none |
+| engine sources across the commits of the rows | identical apart from comment lines |
+| sentence A as written | not signable: "every solver we could build and validate" was not true of gss and Schoku; 42 of 54 was quoted beside two of the three conditions |
+
+27 findings: 4 wrong numbers (25 "builds" that are 25 solvers in 28 builds; a correctness
+statement that held for `apex` only; an instruction count from before D17; a level cell
+missing from `SUMMARY.md`), 7 unsupported statements, 5 undisclosed choices, 5 on wording, 6
+notes. None changed a verdict count. All were applied; `CLAIM.md`, section 8, lists what
+changed for each. Three had consequences beyond wording:
+
+- The derived numbers of the claim documents are now generated
+  (`bench/scripts/claim_facts.py` -> `bench/results/round3_claim_facts.md`).
+- The raw outputs of the Code Golf protocol runs are committed
+  (`bench/results/raw/codegolf/`).
+- A fourth native round with the solver order reversed was measured (D48): no effect of
+  the position; 41 ahead, 13 level, 0 behind if all four rounds must agree.
+
 ## 10. Round 2 (2026-12-05): serg, AVX2-only builds, earlier pruning, a new rival
 
 Goal set by the repository owner: win serg and the AVX2 build, find a better way to cut

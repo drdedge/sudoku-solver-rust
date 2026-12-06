@@ -49,7 +49,11 @@ several threads the output is assembled from fixed chunks, so it is the same on 
 
 ## Our entry
 
-`engine/examples/codegolf.rs` (std only, about 80 lines around the engine):
+`engine/examples/codegolf.rs` (std only, about 80 lines around the engine). The engine is
+`apex`, so the entry contains code ported from tdoku and tdoku pull request #14 (triad
+search), hydrosudoku (band-word search) and Sudoku Race (cell-major front end, template
+kernel), under their BSD-2-Clause and MIT licences (`engine/README.md`). Two of the
+programs it is timed against below are therefore among its sources.
 
 ```bash
 RUSTFLAGS="-C target-cpu=native" cargo build --release -p sudoku-engine --example codegolf
@@ -62,8 +66,9 @@ sha256sum out.txt
 `bench/scripts/codegolf_rivals.sh` builds this entry in both flavours together with the two
 rival programs timed below, downloads the input, runs each once and checks the hashes.
 
-The output matches the published MD5 and SHA-256 with one thread, with several threads,
-with `-C target-cpu=native` and with `-C target-cpu=x86-64-v3`. On `hard_sudokus.txt` the
+The output matches the published MD5 and SHA-256 with 1, 3 and 4 threads, with
+`-C target-cpu=native` and with `-C target-cpu=x86-64-v3`
+(`bench/results/raw/codegolf/threads_hash_check.log`). On `hard_sudokus.txt` the
 output is byte-identical to the published `hard_sudokus_solved.txt` (MD5 as published) in
 both builds.
 
@@ -76,7 +81,11 @@ of the two sets are shown), every set under the benchmark lock. Single-thread ru
 pinned to one core. Four-thread runs use all four cores; an untimed build of another task
 may have run on three of them during those sets, so the four-thread rows are upper bounds
 on time. Every program's output was checked against the published SHA-256 before timing
-(solution lines, after normalising the line format for tdoku and Schoku).
+(solution lines, after normalising the line format for tdoku and Schoku). tdoku's program
+reads a file prepared outside the timed run (dots for empty cells, no count line), as its
+own answer prepares it with `sed`; ours and Schoku read the published file. Raw outputs of
+the four sets and the hash checks: `bench/results/raw/codegolf/`; per-set ratios:
+`bench/results/round3_claim_facts.md`, section 7.
 
 | program | build | threads | min ms | median ms |
 |---|---|---:|---:|---:|
@@ -114,17 +123,19 @@ Scores on the page, as pasted on 2026-12-05 (13 answers):
 | Ruben Artmann (TypeScript) | 22 min 12 s | unofficial |
 
 - **Against the official list:** the official machine has no AVX-512, so the AVX2 rows
-  apply. On our machine, under the challenge's protocol, our entry takes 0.45x of tdoku's
-  time (61.7 vs 136.0 ms, both built for `x86-64-v3`, one thread). If the official machine
+  apply. On our machine, under the challenge's protocol, our entry takes 0.45 to 0.46 of
+  tdoku's time (inside each of the two sets, by minimum; 0.44 to 0.45 by median; lower
+  minima 61.7 vs 136.0 ms, both built for `x86-64-v3`, one thread). If the official machine
   scaled the same way, tdoku's 0.201 s would correspond to about 0.09 s for our entry,
   single-threaded. That is an estimate, not a score. It would be first on the official
   list by more than the 2% draw margin, but only the question's author can produce an
   official time, and he has not timed any entry since 2020.
 - **Against the unofficial entries we could run:** Schoku is the only one. Built with the
   flags of its answer (AVX2) and run side by side here, one thread: ours 61.7 ms with AVX2
-  flags and 54.5 ms with AVX-512, Schoku 107.5 ms, i.e. ours takes 0.57x and 0.51x of
-  Schoku's time. On four threads ours 22.5 ms (AVX2 flags) vs Schoku 30.1 ms (0.75x), on a
-  machine with four virtual cores that may not have been idle.
+  flags and 54.5 ms with AVX-512, Schoku 107.5 ms. Inside each set, by minimum, ours takes
+  0.57 to 0.59 of Schoku's time with AVX2 flags and 0.50 to 0.51 with AVX-512 flags. On
+  four threads ours 22.5 ms (AVX2 flags) vs Schoku 30.1 ms (0.73 to 0.75 by minimum, 0.76
+  to 0.78 by median), on a machine with four virtual cores that may not have been idle.
 - **Not compared:** Mirage's C entry and Dokumacı's Zig entry were not built here. Their
   stated times come from machines with more cores than ours (12 and an unstated number of
   threads) and include no single-thread figure, so they cannot be set against our numbers.
@@ -149,7 +160,9 @@ Scores on the page, as pasted on 2026-12-05 (13 answers):
    command) and decide the licence.
 2. Post an answer on the question with: language and build line, the run line, the SHA-256
    of the output, the machine and the measured time, marked "unofficial" like the other
-   recent entries, plus the single-thread and multi-thread figures separately.
+   recent entries, plus the single-thread and multi-thread figures separately. The answer
+   must say that the solver is built on tdoku, tdoku pull request #14, hydrosudoku and
+   Sudoku Race, with links: tdoku is the current winner on that page.
 3. Ask the question's author (maxb) in a comment to time it officially. No entry has been
    timed officially since June 2020, so an official time may not come; state in the answer
    that the official machine needs the AVX2 build.

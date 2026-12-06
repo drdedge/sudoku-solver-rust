@@ -761,3 +761,37 @@ variant (D43).
 Still level with the closest rival after round 3: magictour limit 2 (tdoku + PR #14),
 17_clue limit 1 with AVX-512 flags (Sudoku Race), kaggle limit 2 (Sudoku Race, 2% to 7%
 ahead per round, not above 4% in every round).
+
+## D48. Fourth native round with the solver order reversed: verdict rule kept, result disclosed
+
+The audit of the round 3 claims ([`research/red_team/ROUND3.md`](research/red_team/ROUND3.md),
+finding F23) pointed out that in rounds 1 to 3 `apex` was the first solver timed in every
+hold of the benchmark lock, with its rivals after it. If the position mattered (frequency,
+cache or scheduler state at the start of a hold), every ratio would carry the same bias.
+
+Measured: one more round of the 20,000-puzzle matrix in the three conditions (AVX-512 flags,
+the same on transformed puzzles, AVX2 flags), same binaries, same samples, the nine builds
+in the opposite order with `apex` last (`bench/results/native_quick_*_r4rev.jsonl`, 486
+rows, all `ok`, commit `f3fdd81`, tree clean). Analysis: section 8 of
+`bench/results/round3_claim_facts.md`.
+
+| quantity, over the 54 cells | value |
+|---|---|
+| `apex`, round 4 ÷ its own fastest of rounds 1 to 3 | 0.961 to 1.097, median 1.029 |
+| closest rival, the same | 0.982 to 1.094, median 1.029 |
+| the first ÷ the second, per cell | 0.952 to 1.069, median 0.998 |
+| cells with ratio above 1.04 in round 4 alone | 47 |
+| verdicts over rounds 1 to 3 | 42 ahead, 12 level, 0 behind |
+| verdicts if all four rounds must agree | 41 ahead, 13 level, 0 behind |
+
+Reading: the position has no systematic effect (median 0.998; both solvers are 3% slower
+than their fastest earlier round, which is what a single round against a best-of-three
+gives). One cell changes: gen_puzzles limit 1 with AVX2 flags, 1.05 to 1.09 in rounds 1 to
+3, 0.99 in round 4 (`apex` 5.2% slower than its fastest round, Sudoku Race 0.3% faster). It
+was already listed as a thin margin (lowest round 1.048). magictour limit 2 with AVX-512
+flags had its lowest round so far (0.96); it was level before and stays level.
+
+Decision: the verdict rule stays as written (three rounds, as the generators implement it),
+and every statement of the count now carries the four-round figure beside it (41, 13, 0).
+A future protocol should rotate the solver order in every round and record a timestamp per
+row (`CLAIM.md`, section 6).

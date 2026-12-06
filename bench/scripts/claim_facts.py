@@ -5,7 +5,8 @@
 
 Inputs: bench/results/native_quick_{tuned,tuned_permuted,portable}{,_r2,_r3}.jsonl,
 native_full_tuned{,_r2,_r3}.jsonl, native_quick_tuned_rest.jsonl, raw/web_{chromium,firefox}.json,
-raw/codegolf/*.txt. Nothing is timed here.
+raw/codegolf/*.txt, and for section 8 native_quick_{tuned,tuned_permuted,portable}_r4rev.jsonl.
+Nothing is timed here.
 
 Rules (the same as bench/scripts/quick_summary.py): ratio = rival time / apex time; a round is
 taken by its fastest pass; the closest rival of a cell is the solver, not ours, with the lowest
@@ -235,3 +236,55 @@ if cg:
         mn = [cg[a][s][0] / cg[b][s][0] for s in '12']
         md = [cg[a][s][1] / cg[b][s][1] for s in '12']
         print(f"- {a} ÷ {b}: min {mn[0]:.3f}, {mn[1]:.3f}; median {md[0]:.3f}, {md[1]:.3f}")
+
+# ------------------------------------------------------------------ round 4, solver order reversed
+if os.path.exists(R + 'native_quick_tuned_r4rev.jsonl'):
+    print('\n## 8. Fourth round with the solver order reversed\n')
+    print('''In rounds 1 to 3 `apex` is the first solver timed in every lock hold and its rivals follow. Round 4
+(`native_quick_{tuned,tuned_permuted,portable}_r4rev.jsonl`) times the same nine builds in the opposite
+order, `apex` last, with the same binaries and samples. During round 4 the browser measurements of another
+task alternated with it under the benchmark lock, and the other three cores carried untimed work. Columns: the rival of section 1; the ratio range of
+rounds 1 to 3; the ratio of round 4; each solver's round-4 time ÷ its own fastest of rounds 1 to 3.
+''')
+    R4, order4 = {}, {}
+    for tag, _, base in CONDS[:3]:
+        d = collections.defaultdict(dict)
+        seq = []
+        for l in open(R + base + '_r4rev.jsonl'):
+            r = json.loads(l)
+            if r['solver'] not in seq:
+                seq.append(r['solver'])
+            if r['status'] == 'ok':
+                d[(short(r['dataset']), r['limit'])][r['solver']] = r['best_us']
+        R4[tag], order4[tag] = d, seq
+    print('Order of the solvers in round 4: ' + ', '.join(order4['A']) + '.\n')
+    print('| dataset | limit | condition | closest rival | rounds 1 to 3 | round 4 | apex: round 4 ÷ own fastest | rival: round 4 ÷ own fastest | verdict over 3 rounds | over 4 rounds |\n|---|--:|---|---|---|--:|--:|--:|---|---|')
+    t3, t4, own, riv_own, changed, faster = collections.Counter(), collections.Counter(), [], [], [], []
+    for ds in ORDER:
+        for lim in (1, 2):
+            for tag, _, _ in CONDS[:3]:
+                best, lo, hi, v3 = cell(tag, ds, lim)
+                v = R4[tag][(ds, lim)]
+                q4 = v[best] / v['apex']
+                lo4, hi4 = min(lo, q4), max(hi, q4)
+                v4 = 'ahead' if lo4 > 1.04 else 'behind' if hi4 < 1 / 1.04 else 'level'
+                a_own = v['apex'] / min(D[tag][(ds, lim)]['apex'].values())
+                r_own = v[best] / min(D[tag][(ds, lim)][best].values())
+                own.append(a_own); riv_own.append(r_own)
+                t3[v3] += 1; t4[v4] += 1
+                if v3 != v4:
+                    changed.append(f'{ds} limit {lim} ({tag}): {v3} -> {v4} (round 4: {q4:.3f})')
+                for s, x in v.items():
+                    if s not in OWN and x < v['apex']:
+                        faster.append(f'{ds} limit {lim} ({tag}): {name(s, lim)} {x / v["apex"]:.3f}')
+                print(f'| {ds} | {lim} | {tag} | {name(best, lim)} | {lo:.2f} to {hi:.2f} | {q4:.2f} | {a_own:.3f} | {r_own:.3f} | {v3} | {v4} |')
+    print(f"\n- Verdicts over rounds 1 to 3: {t3['ahead']} ahead, {t3['level']} level, {t3['behind']} behind.")
+    print(f"- Verdicts over all four rounds (more than 4% in each of four): {t4['ahead']} ahead, {t4['level']} level, {t4['behind']} behind.")
+    print('- Cells whose verdict changes: ' + ('; '.join(changed) if changed else 'none') + '.')
+    n4 = sum(1 for tag in 'AT2' for ds in ORDER for lim in (1, 2) if R4[tag][(ds, lim)][cell(tag, ds, lim)[0]] / R4[tag][(ds, lim)]['apex'] > 1.04)
+    print(f'- Round 4 alone: the ratio is above 1.04 in {n4} of 54 cells.')
+    print('- Round 4, any rival build faster than `apex` (ratio below 1): ' + ('; '.join(faster) if faster else 'none') + '.')
+    print(f'- `apex`, round 4 ÷ own fastest of rounds 1 to 3, over the 54 cells: {min(own):.3f} to {max(own):.3f}, median {statistics.median(own):.3f}.')
+    print(f'- Closest rival, the same: {min(riv_own):.3f} to {max(riv_own):.3f}, median {statistics.median(riv_own):.3f}.')
+    both = [a / b for a, b in zip(own, riv_own)]
+    print(f'- `apex` value ÷ rival value per cell (above 1 = `apex` lost more than its rival when timed last): {min(both):.3f} to {max(both):.3f}, median {statistics.median(both):.3f}.')

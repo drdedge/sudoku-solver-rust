@@ -179,3 +179,79 @@ Our time ÷ theirs inside one set (set 1, set 2), by minimum and by median:
 - ours_tuned ÷ schoku_t1: min 0.511, 0.501; median 0.505, 0.510
 - ours_portable_t4 ÷ schoku_t4: min 0.731, 0.748; median 0.776, 0.755
 - ours_tuned_t4 ÷ schoku_t4: min 0.683, 0.678; median 0.693, 0.683
+
+## 8. Fourth round with the solver order reversed
+
+In rounds 1 to 3 `apex` is the first solver timed in every lock hold and its rivals follow. Round 4
+(`native_quick_{tuned,tuned_permuted,portable}_r4rev.jsonl`) times the same nine builds in the opposite
+order, `apex` last, with the same binaries and samples. During round 4 the browser measurements of another
+task alternated with it under the benchmark lock, and the other three cores carried untimed work. Columns: the rival of section 1; the ratio range of
+rounds 1 to 3; the ratio of round 4; each solver's round-4 time ÷ its own fastest of rounds 1 to 3.
+
+Order of the solvers in round 4: sudoku_race, fastdoku, hydrosudoku, tdoku_pr14_fs, tdoku_pr14, tdoku_cc_fs, tdoku, tdoku_port, apex.
+
+| dataset | limit | condition | closest rival | rounds 1 to 3 | round 4 | apex: round 4 ÷ own fastest | rival: round 4 ÷ own fastest | verdict over 3 rounds | over 4 rounds |
+|---|--:|---|---|---|--:|--:|--:|---|---|
+| kaggle | 1 | A | Sudoku Race | 1.14 to 1.17 | 1.17 | 1.013 | 1.041 | ahead | ahead |
+| kaggle | 1 | T | Sudoku Race | 1.14 to 1.17 | 1.13 | 1.064 | 1.050 | ahead | ahead |
+| kaggle | 1 | 2 | Sudoku Race | 1.11 to 1.15 | 1.11 | 1.058 | 1.060 | ahead | ahead |
+| kaggle | 2 | A | Sudoku Race* | 1.04 to 1.05 | 1.01 | 1.056 | 1.022 | level | level |
+| kaggle | 2 | T | Sudoku Race* | 1.02 to 1.06 | 1.04 | 1.034 | 1.017 | level | level |
+| kaggle | 2 | 2 | Sudoku Race* | 1.01 to 1.04 | 1.03 | 1.037 | 1.054 | level | level |
+| unbiased | 1 | A | Sudoku Race | 1.08 to 1.10 | 1.08 | 1.055 | 1.053 | ahead | ahead |
+| unbiased | 1 | T | Sudoku Race | 1.05 to 1.07 | 1.11 | 0.961 | 1.010 | ahead | ahead |
+| unbiased | 1 | 2 | Sudoku Race | 1.08 to 1.11 | 1.09 | 1.053 | 1.046 | ahead | ahead |
+| unbiased | 2 | A | Sudoku Race* | 1.41 to 1.45 | 1.47 | 0.998 | 1.017 | ahead | ahead |
+| unbiased | 2 | T | Sudoku Race* | 1.36 to 1.43 | 1.41 | 1.029 | 1.021 | ahead | ahead |
+| unbiased | 2 | 2 | hydrosudoku* | 1.34 to 1.39 | 1.33 | 1.034 | 1.030 | ahead | ahead |
+| 17_clue | 1 | A | Sudoku Race | 1.01 to 1.03 | 1.02 | 1.010 | 0.999 | level | level |
+| 17_clue | 1 | T | Sudoku Race | 1.01 to 1.04 | 1.07 | 0.992 | 1.027 | level | level |
+| 17_clue | 1 | 2 | Sudoku Race | 1.03 to 1.13 | 1.08 | 1.028 | 1.041 | level | level |
+| 17_clue | 2 | A | Sudoku Race* | 1.13 to 1.19 | 1.15 | 0.995 | 1.002 | ahead | ahead |
+| 17_clue | 2 | T | Sudoku Race* | 1.14 to 1.19 | 1.16 | 1.016 | 1.035 | ahead | ahead |
+| 17_clue | 2 | 2 | Sudoku Race* | 1.19 to 1.23 | 1.19 | 1.018 | 1.018 | ahead | ahead |
+| magictour_top1465 | 1 | A | tdoku + PR #14 | 1.03 to 1.08 | 1.08 | 1.025 | 1.028 | level | level |
+| magictour_top1465 | 1 | T | tdoku + PR #14 | 1.08 to 1.12 | 1.08 | 1.035 | 1.038 | ahead | ahead |
+| magictour_top1465 | 1 | 2 | tdoku + PR #14 | 1.11 to 1.17 | 1.14 | 1.002 | 1.023 | ahead | ahead |
+| magictour_top1465 | 2 | A | tdoku + PR #14 | 1.00 to 1.01 | 0.96 | 1.046 | 1.002 | level | level |
+| magictour_top1465 | 2 | T | tdoku + PR #14* | 0.95 to 1.01 | 1.05 | 1.000 | 1.045 | level | level |
+| magictour_top1465 | 2 | 2 | tdoku + PR #14* | 0.98 to 1.01 | 1.00 | 0.984 | 1.004 | level | level |
+| forum_hardest_1905 | 1 | A | tdoku + PR #14 | 1.27 to 1.35 | 1.34 | 1.030 | 1.053 | ahead | ahead |
+| forum_hardest_1905 | 1 | T | tdoku + PR #14 | 1.28 to 1.33 | 1.32 | 1.048 | 1.061 | ahead | ahead |
+| forum_hardest_1905 | 1 | 2 | Sudoku Race | 1.29 to 1.37 | 1.27 | 1.056 | 1.027 | ahead | ahead |
+| forum_hardest_1905 | 2 | A | tdoku + PR #14 | 1.35 to 1.37 | 1.38 | 1.012 | 1.023 | ahead | ahead |
+| forum_hardest_1905 | 2 | T | tdoku + PR #14 | 1.31 to 1.35 | 1.38 | 1.026 | 1.066 | ahead | ahead |
+| forum_hardest_1905 | 2 | 2 | tdoku + PR #14* | 1.35 to 1.37 | 1.33 | 1.022 | 1.005 | ahead | ahead |
+| forum_hardest_1905_11+ | 1 | A | tdoku + PR #14 | 1.27 to 1.28 | 1.30 | 1.013 | 1.029 | ahead | ahead |
+| forum_hardest_1905_11+ | 1 | T | tdoku + PR #14 | 1.27 to 1.29 | 1.32 | 1.024 | 1.065 | ahead | ahead |
+| forum_hardest_1905_11+ | 1 | 2 | Sudoku Race | 1.23 to 1.28 | 1.28 | 1.045 | 1.050 | ahead | ahead |
+| forum_hardest_1905_11+ | 2 | A | tdoku + PR #14* | 1.30 to 1.36 | 1.35 | 1.017 | 1.054 | ahead | ahead |
+| forum_hardest_1905_11+ | 2 | T | tdoku + PR #14* | 1.24 to 1.37 | 1.23 | 1.050 | 0.994 | ahead | ahead |
+| forum_hardest_1905_11+ | 2 | 2 | tdoku + PR #14* | 1.31 to 1.36 | 1.38 | 1.057 | 1.094 | ahead | ahead |
+| forum_hardest_1106 | 1 | A | Sudoku Race | 1.43 to 1.51 | 1.44 | 1.011 | 1.012 | ahead | ahead |
+| forum_hardest_1106 | 1 | T | tdoku + PR #14 | 1.38 to 1.48 | 1.38 | 1.024 | 1.008 | ahead | ahead |
+| forum_hardest_1106 | 1 | 2 | Sudoku Race | 1.30 to 1.35 | 1.35 | 1.050 | 1.052 | ahead | ahead |
+| forum_hardest_1106 | 2 | A | tdoku + PR #14* | 1.33 to 1.38 | 1.33 | 1.051 | 1.028 | ahead | ahead |
+| forum_hardest_1106 | 2 | T | tdoku + PR #14 | 1.36 to 1.38 | 1.32 | 1.026 | 0.998 | ahead | ahead |
+| forum_hardest_1106 | 2 | 2 | tdoku + PR #14* | 1.41 to 1.43 | 1.33 | 1.050 | 0.982 | ahead | ahead |
+| serg_benchmark | 1 | A | Sudoku Race | 1.05 to 1.12 | 1.12 | 1.012 | 1.046 | ahead | ahead |
+| serg_benchmark | 1 | T | Sudoku Race | 1.10 to 1.12 | 1.12 | 1.057 | 1.056 | ahead | ahead |
+| serg_benchmark | 1 | 2 | Sudoku Race | 1.03 to 1.08 | 1.05 | 1.097 | 1.063 | level | level |
+| serg_benchmark | 2 | A | fastdoku* | 1.21 to 1.29 | 1.23 | 1.012 | 0.992 | ahead | ahead |
+| serg_benchmark | 2 | T | fastdoku* | 1.23 to 1.26 | 1.19 | 1.053 | 1.001 | ahead | ahead |
+| serg_benchmark | 2 | 2 | hydrosudoku* | 1.17 to 1.22 | 1.21 | 1.004 | 1.030 | ahead | ahead |
+| gen_puzzles | 1 | A | Sudoku Race | 1.13 to 1.16 | 1.19 | 0.994 | 1.044 | ahead | ahead |
+| gen_puzzles | 1 | T | Sudoku Race | 1.14 to 1.18 | 1.15 | 1.048 | 1.060 | ahead | ahead |
+| gen_puzzles | 1 | 2 | Sudoku Race | 1.05 to 1.09 | 0.99 | 1.052 | 0.997 | ahead | level |
+| gen_puzzles | 2 | A | Sudoku Race* | 1.12 to 1.19 | 1.09 | 1.082 | 1.025 | ahead | ahead |
+| gen_puzzles | 2 | T | Sudoku Race* | 1.13 to 1.18 | 1.16 | 1.030 | 1.039 | ahead | ahead |
+| gen_puzzles | 2 | 2 | Sudoku Race* | 1.02 to 1.05 | 1.05 | 1.038 | 1.040 | level | level |
+
+- Verdicts over rounds 1 to 3: 42 ahead, 12 level, 0 behind.
+- Verdicts over all four rounds (more than 4% in each of four): 41 ahead, 13 level, 0 behind.
+- Cells whose verdict changes: gen_puzzles limit 1 (2): ahead -> level (round 4: 0.993).
+- Round 4 alone: the ratio is above 1.04 in 47 of 54 cells.
+- Round 4, any rival build faster than `apex` (ratio below 1): magictour_top1465 limit 2 (A): tdoku + PR #14 0.960; magictour_top1465 limit 2 (A): tdoku + PR #14* 0.961; gen_puzzles limit 1 (2): Sudoku Race 0.993.
+- `apex`, round 4 ÷ own fastest of rounds 1 to 3, over the 54 cells: 0.961 to 1.097, median 1.029.
+- Closest rival, the same: 0.982 to 1.094, median 1.029.
+- `apex` value ÷ rival value per cell (above 1 = `apex` lost more than its rival when timed last): 0.952 to 1.069, median 0.998.
