@@ -20,7 +20,7 @@ const MAX_BODY_BYTES = 3_000_000;
 const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 type MediaType = (typeof MEDIA_TYPES)[number];
 
-const PROMPT = `You are reading a photo of a 9x9 Sudoku that a person may be part-way through.
+export const PROMPT = `You are reading a photo of a 9x9 Sudoku that a person may be part-way through.
 For every cell, decide its content:
 - "G5": a PRINTED given digit (uniform typeface, usually bold, centred).
 - "H5": a HANDWRITTEN full-size digit the solver wrote in (pen or pencil, irregular strokes).
@@ -29,7 +29,7 @@ For every cell, decide its content:
 If the image has red labels, rows are lettered A-I down the left and columns numbered 1-9 across the top: use them to keep every digit in its own cell. Work row by row, exactly 9 cells per row; do not shift digits between cells.
 Return "rows" as 9 rows of 9 cells, and "unsure" as [row, column] pairs, counted from 1, for the cells you are not confident about.`;
 
-const GRID_SCHEMA = {
+export const GRID_SCHEMA = {
   type: 'object',
   properties: {
     rows: { type: 'array', items: { type: 'array', items: { type: 'string' } } },

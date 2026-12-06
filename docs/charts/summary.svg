@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 132" width="800" height="132" role="img" aria-label="Native: 42 comparisons ahead, 12 level, 0 behind of 54. Browser: 15 ahead, 10 level, 0 behind of 25." class="viz">
+<style>
+  .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2; --band:#efefef; --level:#c2c2c2; --on-level:#0b0b0b;
+         --s1:#257de0; --s2:#f47230; --s3:#00b894; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747; --band:#2a2a2a; --level:#5c5c5c; --on-level:#ffffff;
+           --s1:#338ced; --s2:#e76624; --s3:#00a888; }
+  }
+  .viz text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink2); font-size: 13px; }
+  .viz .title { fill: var(--ink); font-size: 16px; font-weight: 600; }
+  .viz .name { fill: var(--ink); }
+  .viz .tick { font-variant-numeric: tabular-nums; }
+  .viz .grid { stroke: var(--grid); stroke-width: 1; }
+  .viz .axis { stroke: var(--axis); stroke-width: 1; }
+  .viz .band { fill: var(--band); }
+  .viz .s1 { fill: var(--s1); } .viz .s2 { fill: var(--s2); } .viz .s3 { fill: var(--s3); } .viz .level { fill: var(--level); }
+  .viz .on { fill: #ffffff; font-weight: 600; } .viz .on-level { fill: var(--on-level); font-weight: 600; }
+</style>
+<rect width="800" height="132" fill="var(--surface)"/>
+<rect x="206" y="16" width="16" height="8" rx="4" class="s1"/><text x="228" y="26">ahead: more than 4% faster in every round</text>
+<rect x="541.0999999999999" y="16" width="16" height="8" rx="4" class="level"/><text x="563.0999999999999" y="26">level</text>
+<rect x="620.5999999999999" y="16" width="16" height="8" rx="4" class="s2"/><text x="642.5999999999999" y="26">behind: 0</text>
+<text x="192" y="63" text-anchor="end" class="name">Native, 54 comparisons</text>
+<rect x="206.0" y="44" width="441.3" height="28" rx="4" class="s1"/><text x="216.0" y="63" class="on">42</text>
+<rect x="649.3" y="44" width="124.7" height="28" rx="4" class="level"/><text x="659.3" y="63" class="on-level">12</text>
+<text x="192" y="107" text-anchor="end" class="name">Browser, 25 comparisons</text>
+<rect x="206.0" y="88" width="340.0" height="28" rx="4" class="s1"/><text x="216.0" y="107" class="on">15</text>
+<rect x="548.0" y="88" width="226.0" height="28" rx="4" class="level"/><text x="558.0" y="107" class="on-level">10</text>
+</svg>

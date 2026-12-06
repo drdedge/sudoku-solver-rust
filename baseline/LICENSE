@@ -1,0 +1,6 @@
+Copyright (c) 2026 drdedge. All rights reserved.
+
+This directory is not covered by the MIT licence at the root of this repository. engine.js
+is the solver and hint engine the project started from; it is kept here so that the
+benchmark can be reproduced. You may read and run it for that purpose; you may not copy,
+modify or distribute it otherwise without written permission from the copyright holder.

@@ -30,6 +30,7 @@ bench/scripts/run_native.sh full tuned "$LEAD"               # up to 250,000 puz
 OUT=bench/results/native_quick_tuned_rest.jsonl bench/scripts/run_native.sh quick tuned rest
 bench/scripts/run_tdoku_bench.sh       # the same solvers in tdoku's own harness, for cross-checking
 python3 bench/scripts/make_charts.py                         # bench/results/charts/*.svg
+python3 bench/scripts/make_readme_charts.py                  # docs/charts/*.svg, the charts of README.md
 python3 bench/scripts/make_benchmark_md.py > BENCHMARK.md
 python3 bench/scripts/make_results_md.py > RESULTS.md
 bench/scripts/setup_web.sh             # browser toolchains, wasm builds, bundles (bench/web/TOOLCHAIN.md)

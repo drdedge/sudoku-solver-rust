@@ -136,8 +136,11 @@ mode and machine, any native ratio applied to the browser.
 
 The owner chose the headline "the fastest\* Sudoku solver" for `README.md`. It is not one of
 the sentences this document supports on its own: it may be used only with its small print
-directly under it, in the same view, and the small print is the claim. The small print
-must carry all of the following:
+on the same page, and the small print is the claim. By the owner's second decision of the
+same day the small print is the last section of `README.md`, and the asterisk of the
+headline links to it. Under the headline stand the attribution sentence and a chart of the
+count (42 ahead, 12 level, 0 behind), and the weak spots have their own section ("Limits").
+The small print must carry all of the following:
 
 - "ahead of or level with every solver timed in our benchmark harness", with the field (25
   solvers, 28 builds), the nine datasets, both modes, single-threaded;
@@ -147,12 +150,16 @@ must carry all of the following:
   the fourth round; "ahead" = more than 4% faster in every round;
 - what is outside it: gss and Schoku not in the field, no third-party reproduction, no ARM,
   Safari or phones, a single thread;
-- the attribution sentence (tdoku, tdoku pull request #14, hydrosudoku, Sudoku Race) next
-  to it, and a link to this file.
+- the attribution (tdoku, tdoku pull request #14, hydrosudoku, Sudoku Race), which also
+  stands as a sentence directly under the headline, and a link to this file;
+- the conditions of every chart of the page, since the charts carry no captions.
 
 Without the asterisk and that small print the "Not to be used" list above applies. The
-headline covers the native engine only; the browser results have their own paragraph in
-`README.md` (15 ahead, 10 level, 0 behind of 25 comparisons).
+headline covers the native engine only; the browser results have their own section in
+`README.md` (15 ahead, 10 level, 0 behind of 25 comparisons). The per-dataset tables that
+stood in `README.md` are in `docs/results.md`; the charts are drawn from the raw result
+files by `bench/scripts/make_readme_charts.py`, which stops if its totals differ from
+those above.
 
 ### Technical README (native)
 
@@ -534,6 +541,7 @@ What was done about the findings (numbers as in the report):
 | F25, F26 | `sudoku-wasm-engine`, gss, cells without a time | caveat 7 |
 | F27 | checks that hold (no runtime CPU dispatch, rival flags, wasm hash) | nothing to change |
 
-Open, for the owner to decide: no licence file for our own code is committed (the crate
-manifest names `MIT AND BSD-2-Clause` as a placeholder; the ported parts carry their own notices, see
-`engine/README.md`).
+Licence (owner's decision, 2026-12-06): our own code is under the MIT licence (`LICENSE`);
+the ported parts carry their own BSD-2-Clause and MIT notices (`engine/README.md`), so the
+crate and the npm package are `MIT AND BSD-2-Clause`. `site/` and `baseline/` are excluded
+and stay all rights reserved.

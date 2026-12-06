@@ -1,0 +1,8 @@
+Copyright (c) 2026 drdedge. All rights reserved.
+
+This directory (the Sudoku Nudge site) is not covered by the MIT licence at the root of
+this repository. You may read the source; you may not copy, modify, distribute or host it
+without written permission from the copyright holder.
+
+The solver it ships (src/engine/, built from ../engine) is open source: its licences and
+the notices of the photographs and the typeface are in public/licenses.txt.

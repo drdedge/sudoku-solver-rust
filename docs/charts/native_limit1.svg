@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 492" width="800" height="492" role="img" aria-label="First solution, native, nine datasets. Rival time divided by apex time: closest rival 1.01 to 1.51, released tdoku 1.16 to 7.10." class="viz">
+<style>
+  .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2; --band:#efefef; --level:#c2c2c2; --on-level:#0b0b0b;
+         --s1:#257de0; --s2:#f47230; --s3:#00b894; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747; --band:#2a2a2a; --level:#5c5c5c; --on-level:#ffffff;
+           --s1:#338ced; --s2:#e76624; --s3:#00a888; }
+  }
+  .viz text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink2); font-size: 13px; }
+  .viz .title { fill: var(--ink); font-size: 16px; font-weight: 600; }
+  .viz .name { fill: var(--ink); }
+  .viz .tick { font-variant-numeric: tabular-nums; }
+  .viz .grid { stroke: var(--grid); stroke-width: 1; }
+  .viz .axis { stroke: var(--axis); stroke-width: 1; }
+  .viz .band { fill: var(--band); }
+  .viz .s1 { fill: var(--s1); } .viz .s2 { fill: var(--s2); } .viz .s3 { fill: var(--s3); } .viz .level { fill: var(--level); }
+  .viz .on { fill: #ffffff; font-weight: 600; } .viz .on-level { fill: var(--on-level); font-weight: 600; }
+</style>
+<rect width="800" height="492" fill="var(--surface)"/>
+<text x="16" y="28" class="title">First solution, native: rival time ÷ apex time</text>
+<rect x="16" y="44" width="16" height="8" rx="4" class="s1"/><text x="38" y="54">closest rival</text>
+<rect x="152.3" y="44" width="16" height="8" rx="4" class="s2"/><text x="174.3" y="54">tdoku</text>
+<rect x="231.8" y="44" width="16" height="8" rx="4" class="level"/><text x="253.8" y="54">within 4%: level</text>
+<rect x="223.3" y="78" width="20.5" height="378" class="band"/>
+<line x1="233.5" y1="78" x2="233.5" y2="456" class="axis"/>
+<text x="233.5" y="476" text-anchor="middle" class="tick">1×</text>
+<line x1="339.3" y1="78" x2="339.3" y2="456" class="grid"/>
+<text x="339.3" y="476" text-anchor="middle" class="tick">1.5×</text>
+<line x1="414.3" y1="78" x2="414.3" y2="456" class="grid"/>
+<text x="414.3" y="476" text-anchor="middle" class="tick">2×</text>
+<line x1="520.1" y1="78" x2="520.1" y2="456" class="grid"/>
+<text x="520.1" y="476" text-anchor="middle" class="tick">3×</text>
+<line x1="595.2" y1="78" x2="595.2" y2="456" class="grid"/>
+<text x="595.2" y="476" text-anchor="middle" class="tick">4×</text>
+<line x1="700.9" y1="78" x2="700.9" y2="456" class="grid"/>
+<text x="700.9" y="476" text-anchor="middle" class="tick">6×</text>
+<line x1="776.0" y1="78" x2="776.0" y2="456" class="grid"/>
+<text x="776.0" y="476" text-anchor="middle" class="tick">8×</text>
+<text x="192" y="103.0" text-anchor="end" class="name">kaggle</text>
+<rect x="260.4" y="88" width="14.7" height="8" rx="4" class="s1"/>
+<rect x="706.4" y="102" width="38.5" height="8" rx="4" class="s2"/>
+<text x="192" y="145.0" text-anchor="end" class="name">unbiased</text>
+<rect x="245.8" y="130" width="14.8" height="8" rx="4" class="s1"/>
+<rect x="427.4" y="144" width="30.2" height="8" rx="4" class="s2"/>
+<text x="192" y="187.0" text-anchor="end" class="name">17_clue</text>
+<rect x="234.9" y="172" width="29.9" height="8" rx="4" class="s1"/>
+<rect x="466.4" y="186" width="12.7" height="8" rx="4" class="s2"/>
+<text x="192" y="229.0" text-anchor="end" class="name">magictour_top1465</text>
+<rect x="240.8" y="214" width="34.7" height="8" rx="4" class="s1"/>
+<rect x="271.6" y="228" width="18.8" height="8" rx="4" class="s2"/>
+<text x="192" y="271.0" text-anchor="end" class="name">forum_hardest_1905</text>
+<rect x="296.8" y="256" width="18.2" height="8" rx="4" class="s1"/>
+<rect x="388.4" y="270" width="27.0" height="8" rx="4" class="s2"/>
+<text x="192" y="313.0" text-anchor="end" class="name">forum_hardest_1905_11+</text>
+<rect x="286.8" y="298" width="13.9" height="8" rx="4" class="s1"/>
+<rect x="356.1" y="312" width="30.4" height="8" rx="4" class="s2"/>
+<text x="192" y="355.0" text-anchor="end" class="name">forum_hardest_1106</text>
+<rect x="302.3" y="340" width="37.9" height="8" rx="4" class="s1"/>
+<rect x="425.8" y="354" width="13.7" height="8" rx="4" class="s2"/>
+<text x="192" y="397.0" text-anchor="end" class="name">serg_benchmark</text>
+<rect x="241.2" y="382" width="23.0" height="8" rx="4" class="s1"/>
+<rect x="307.6" y="396" width="28.1" height="8" rx="4" class="s2"/>
+<text x="192" y="439.0" text-anchor="end" class="name">gen_puzzles</text>
+<rect x="245.8" y="424" width="31.4" height="8" rx="4" class="s1"/>
+<rect x="405.1" y="438" width="31.3" height="8" rx="4" class="s2"/>
+</svg>

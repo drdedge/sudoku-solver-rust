@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 394" width="800" height="394" role="img" aria-label="First solution, WebAssembly in Chromium and Firefox, five datasets. Their median time divided by ours: WebAssembly builds of tdoku, hydrosudoku and fastdoku 0.69 to 2.82, fastest correct npm package 9.70 to 40.28, engine.js 4.47 to 14.72." class="viz">
+<style>
+  .viz { --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2; --band:#efefef; --level:#c2c2c2; --on-level:#0b0b0b;
+         --s1:#257de0; --s2:#f47230; --s3:#00b894; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747; --band:#2a2a2a; --level:#5c5c5c; --on-level:#ffffff;
+           --s1:#338ced; --s2:#e76624; --s3:#00a888; }
+  }
+  .viz text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink2); font-size: 13px; }
+  .viz .title { fill: var(--ink); font-size: 16px; font-weight: 600; }
+  .viz .name { fill: var(--ink); }
+  .viz .tick { font-variant-numeric: tabular-nums; }
+  .viz .grid { stroke: var(--grid); stroke-width: 1; }
+  .viz .axis { stroke: var(--axis); stroke-width: 1; }
+  .viz .band { fill: var(--band); }
+  .viz .s1 { fill: var(--s1); } .viz .s2 { fill: var(--s2); } .viz .s3 { fill: var(--s3); } .viz .level { fill: var(--level); }
+  .viz .on { fill: #ffffff; font-weight: 600; } .viz .on-level { fill: var(--on-level); font-weight: 600; }
+</style>
+<rect width="800" height="394" fill="var(--surface)"/>
+<text x="16" y="28" class="title">First solution, browser: their time ÷ apex time</text>
+<rect x="16" y="44" width="16" height="8" rx="4" class="s1"/><text x="38" y="54">tdoku, hydrosudoku, fastdoku in WebAssembly</text>
+<rect x="365.3" y="44" width="16" height="8" rx="4" class="s2"/><text x="387.3" y="54">fastest npm package</text>
+<rect x="544.2" y="44" width="16" height="8" rx="4" class="s3"/><text x="566.2" y="54">engine.js</text>
+<rect x="652.1" y="44" width="16" height="8" rx="4" class="level"/><text x="674.1" y="54">within 4%: level</text>
+<rect x="266.8" y="78" width="10.1" height="280" class="band"/>
+<line x1="271.8" y1="78" x2="271.8" y2="358" class="axis"/>
+<text x="271.8" y="378" text-anchor="middle" class="tick">1×</text>
+<line x1="361.2" y1="78" x2="361.2" y2="358" class="grid"/>
+<text x="361.2" y="378" text-anchor="middle" class="tick">2×</text>
+<line x1="479.3" y1="78" x2="479.3" y2="358" class="grid"/>
+<text x="479.3" y="378" text-anchor="middle" class="tick">5×</text>
+<line x1="568.6" y1="78" x2="568.6" y2="358" class="grid"/>
+<text x="568.6" y="378" text-anchor="middle" class="tick">10×</text>
+<line x1="657.9" y1="78" x2="657.9" y2="358" class="grid"/>
+<text x="657.9" y="378" text-anchor="middle" class="tick">20×</text>
+<line x1="776.0" y1="78" x2="776.0" y2="358" class="grid"/>
+<text x="776.0" y="378" text-anchor="middle" class="tick">50×</text>
+<text x="192" y="110.0" text-anchor="end" class="name">kaggle</text>
+<rect x="290.8" y="88" width="114.6" height="8" rx="4" class="s1"/>
+<rect x="564.7" y="102" width="76.5" height="8" rx="4" class="s2"/>
+<rect x="512.8" y="116" width="89.5" height="8" rx="4" class="s3"/>
+<text x="192" y="166.0" text-anchor="end" class="name">17_clue</text>
+<rect x="275.1" y="144" width="99.5" height="8" rx="4" class="s1"/>
+<rect x="677.5" y="158" width="70.6" height="8" rx="4" class="s2"/>
+<rect x="498.5" y="172" width="41.5" height="8" rx="4" class="s3"/>
+<text x="192" y="222.0" text-anchor="end" class="name">magictour_top1465</text>
+<rect x="224.5" y="200" width="114.4" height="8" rx="4" class="s1"/>
+<rect x="634.2" y="214" width="69.5" height="8" rx="4" class="s2"/>
+<rect x="464.8" y="228" width="113.9" height="8" rx="4" class="s3"/>
+<text x="192" y="278.0" text-anchor="end" class="name">forum_hardest_1905_11+</text>
+<rect x="286.3" y="256" width="101.0" height="8" rx="4" class="s1"/>
+<rect x="666.0" y="270" width="56.7" height="8" rx="4" class="s2"/>
+<rect x="545.3" y="284" width="54.4" height="8" rx="4" class="s3"/>
+<text x="192" y="334.0" text-anchor="end" class="name">forum_hardest_1106</text>
+<rect x="317.6" y="312" width="73.6" height="8" rx="4" class="s1"/>
+<rect x="680.1" y="326" width="45.1" height="8" rx="4" class="s2"/>
+<rect x="584.8" y="340" width="33.6" height="8" rx="4" class="s3"/>
+</svg>

@@ -224,13 +224,14 @@ footnotes and caveats):
 
 ## 9. Where to publish
 
-Prerequisites: the GitHub repository is private today; choose a licence for our own code
-(none is committed; the ported parts must keep their BSD-2-Clause and MIT notices).
+Prerequisite: the GitHub repository is private today. Our own code is under the MIT licence
+(`LICENSE`, owner's decision of 2026-12-06; `site/` and `baseline/` are excluded and stay all
+rights reserved); the ported parts keep their BSD-2-Clause and MIT notices.
 
 | venue | why | note |
 |---|---|---|
 | GitHub (public) with `bench/scripts/reproduce.sh` | makes the "open benchmark" claim true | first step for everything below |
-| npm and crates.io | where the web app and other developers would consume it | needs the licence decision |
+| npm and crates.io | where the web app and other developers would consume it | licence decided (MIT); not published yet |
 | Enjoy Sudoku Players' Forum, Software section (forum.enjoysudoku.com) | where solver authors post and where members re-measure on their own machines | closest thing to a third-party reproduction; they will test many-solution and invalid puzzles first |
 | tdoku repository (t-dillon/tdoku): issue or pull request adding the solver to its benchmark | tdoku's benchmark is the reference everyone cites | PR #14 has sat unmerged, so expect a slow answer |
 | Sudoku Race repository (jaykobdetar/sudoku-race) | we ported its kernel (published 2026-12-05); telling its author, with the measurements, is a courtesy | its two-core mode is a category we have not measured |
