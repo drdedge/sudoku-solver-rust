@@ -1367,11 +1367,32 @@ fn slice_words(b: &Boards, mask: X) -> [[u32; 4]; 5] {
     w
 }
 
-/// Write the decided cells (`mask`) as ASCII digits; other cells get `blank`.
-#[cfg(all(target_feature = "avx512f", target_feature = "avx512bw", target_feature = "avx512vl"))]
+/// Write the cells of [`Boards`] (`mask`: the decided ones; other cells get `blank`).
 #[inline(always)]
 pub unsafe fn format(b: &Boards, mask: X, blank: u8, out: &mut [u8; 81]) {
-    let w = slice_words(b, mask);
+    format_slices(&slice_words(b, mask), blank, out)
+}
+
+/// Write a full grid given as stage 2's band words (`words[9 * band + digit]`, every cell
+/// decided) without going through [`Boards`].
+#[inline(always)]
+pub unsafe fn format_band_words(words: &[u32; 27], out: &mut [u8; 81]) {
+    let mut w = [[0u32; 4]; 5];
+    for band in 0..3 {
+        let p = |d: usize| words[9 * band + d];
+        w[0][band] = p(1) | p(3) | p(5) | p(7);
+        w[1][band] = p(2) | p(3) | p(6) | p(7);
+        w[2][band] = p(4) | p(5) | p(6) | p(7);
+        w[3][band] = p(8);
+        w[4][band] = ALL;
+    }
+    format_slices(&w, b'0', out)
+}
+
+/// Bit-slices (see [`slice_words`]) as ASCII digits; cells outside slice 4 get `blank`.
+#[cfg(all(target_feature = "avx512f", target_feature = "avx512bw", target_feature = "avx512vl"))]
+#[inline(always)]
+unsafe fn format_slices(w: &[[u32; 4]; 5], blank: u8, out: &mut [u8; 81]) {
     let p = out.as_mut_ptr();
     for band in 0..3 {
         let mut v = _mm256_mask_blend_epi8(w[4][band], _mm256_set1_epi8(blank as i8), _mm256_set1_epi8(b'1' as i8));
@@ -1388,8 +1409,7 @@ pub unsafe fn format(b: &Boards, mask: X, blank: u8, out: &mut [u8; 81]) {
 
 #[cfg(all(target_feature = "avx2", not(all(target_feature = "avx512f", target_feature = "avx512bw", target_feature = "avx512vl"))))]
 #[inline(always)]
-pub unsafe fn format(b: &Boards, mask: X, blank: u8, out: &mut [u8; 81]) {
-    let w = slice_words(b, mask);
+unsafe fn format_slices(w: &[[u32; 4]; 5], blank: u8, out: &mut [u8; 81]) {
     // bit i of a 32-bit word -> byte i (the expansion used by hydrosudoku's extract, BSD-2)
     let spread = _mm256_setr_epi8(0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3);
     let bits = _mm256_set1_epi64x(0x8040_2010_0804_0201u64 as i64);
@@ -1431,8 +1451,7 @@ pub unsafe fn slices(p: &[u8; 81]) -> [X; 5] {
 
 #[cfg(target_arch = "wasm32")]
 #[inline(always)]
-pub unsafe fn format(b: &Boards, mask: X, blank: u8, out: &mut [u8; 81]) {
-    let w = slice_words(b, mask);
+unsafe fn format_slices(w: &[[u32; 4]; 5], blank: u8, out: &mut [u8; 81]) {
     let bits = u64x2_splat(0x8040_2010_0804_0201);
     let idx = [u8x16(0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1), u8x16(2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3)];
     let p = out.as_mut_ptr();

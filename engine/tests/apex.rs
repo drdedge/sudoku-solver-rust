@@ -83,7 +83,7 @@ fn front_end_outcomes_are_proofs() {
 #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
 #[test]
 fn cell_major_front_end_outcomes_are_proofs() {
-    use sudoku_engine::apex::cells::{front, Front};
+    use sudoku_engine::apex::cells::{front, front_core, jcz_words, Core, Front};
     let (mut solved, mut dead, mut stuck) = (0, 0, 0);
     for (what, corpus) in corpora() {
         for (i, (p, sol, count)) in corpus.iter().enumerate() {
@@ -94,6 +94,11 @@ fn cell_major_front_end_outcomes_are_proofs() {
                     solved += 1;
                     assert_eq!(*count, 1, "{what} puzzle {i}: cell-major front end solved a puzzle with {count} solutions");
                     assert_eq!(&out, sol, "{what} puzzle {i}: cell-major solution");
+                    let mut o2 = [0u8; 81];
+                    let (mut cells, mut fixed) = unsafe { ([core::arch::x86_64::_mm256_setzero_si256(); 9], [core::arch::x86_64::_mm256_setzero_si256(); 9]) };
+                    let c = unsafe { if what.contains("transformed") { front_core::<true, true, true>(p, &mut o2, &mut cells, &mut fixed) } else { front_core::<false, true, true>(p, &mut o2, &mut cells, &mut fixed) } };
+                    assert_eq!(c.0, Core::Solved);
+                    assert_eq!(&o2, sol, "{what} puzzle {i}: round-2 cell-major output");
                 }
                 Front::Contradiction => {
                     dead += 1;
@@ -102,6 +107,22 @@ fn cell_major_front_end_outcomes_are_proofs() {
                 Front::Stuck(b, words, n) => {
                     stuck += 1;
                     assert_eq!(n, words.iter().map(|w| w.count_ones()).sum::<u32>());
+                    // the direct hand-over to stage 2 (band words from the cell masks) and the
+                    // round-2 parse/output (`OLD`) agree with the converter to `Boards`
+                    for old in [false, true] {
+                        let mut o2 = [0u8; 81];
+                        let (mut cells, mut fixed) = unsafe { ([core::arch::x86_64::_mm256_setzero_si256(); 9], [core::arch::x86_64::_mm256_setzero_si256(); 9]) };
+                        let (cl, fx) = (&mut cells, &mut fixed);
+                        let c = unsafe { if what.contains("transformed") { if old { front_core::<true, true, true>(p, &mut o2, cl, fx) } else { front_core::<true, true, false>(p, &mut o2, cl, fx) } } else if old { front_core::<false, true, true>(p, &mut o2, cl, fx) } else { front_core::<false, true, false>(p, &mut o2, cl, fx) } };
+                        assert_eq!(c.0, Core::Stuck, "{what} puzzle {i}: front_core outcome differs");
+                        let (poss, unsolved) = unsafe { jcz_words(&cells, &fixed) };
+                        for band in 0..3 {
+                            assert_eq!(unsolved[band], 0o777_777_777 & !words[band], "{what} puzzle {i}: undecided cells, band {band}");
+                            for d in 0..9 {
+                                assert_eq!(poss[9 * band + d], b.0[d][band], "{what} puzzle {i}: band word d{d} b{band}");
+                            }
+                        }
+                    }
                     for cell in 0..81 {
                         let (band, bit) = (cell / 27, 1u32 << (cell % 27));
                         let ds: Vec<usize> = (0..9).filter(|&d| b.0[d][band] & bit != 0).collect();
@@ -166,6 +187,9 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_cm_nob",
         #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
         "apex_cmu",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        "apex_cm_oh",
+        "apex_rw120_oh",
         "apex_cmh",
         "apex_rw120_cc30",
         "apex_rw120_cc24",

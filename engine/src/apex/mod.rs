@@ -82,10 +82,13 @@ pub struct Config {
     /// cell-major front end instead (0 = never). Many clues: naked singles do most or all of
     /// the work, which is where its sweeps are cheaper than the rounds.
     pub cm_clues: u32,
+    /// Round-2 cell-major parse, output and hand-over (cells -> `Boards` -> band-word state),
+    /// kept as the variant `_oh` for same-run comparisons.
+    pub old_hand: bool,
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30 };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false };
     /// `policy_by_name` spelling of `DEFAULT.policy`.
     pub const DEFAULT_RULE: &'static str = "rw120";
 }
@@ -227,6 +230,132 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
         }
         Some(j.count)
     }
+
+    /// [`Self::run_jcz`] from band words (`poss[9 * band + digit]`, undecided cells per band),
+    /// written by the cell-major front end without `Boards`.
+    #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+    #[inline(always)]
+    unsafe fn run_jcz_words(&mut self, poss: &[u32; 27], unsolved: [u32; 3], limit: u32, solution: &mut [u8; 81]) -> Option<u32> {
+        let mut st = jcz::State::from_words(*poss, unsolved);
+        let mut j = jcz::Jcz { limit, count: 0, first: [0; 27], guesses: 0, tried: 0, budget: self.cfg.budget, aborted: false };
+        j.run(&mut st);
+        if j.aborted {
+            return None;
+        }
+        self.stats.branch_nodes += j.guesses as u64;
+        self.stats.candidates_tried += j.tried as u64;
+        if j.count > 0 {
+            front::format_band_words(&j.first, solution);
+        }
+        Some(j.count)
+    }
+}
+
+impl<R: Reg, const NR: usize> ApexWith<R, NR> {
+    /// Stages 2 and 3 after the round front end (`outcome`, decided cells `ones`).
+    #[inline(always)]
+    unsafe fn rounds_tail(&mut self, node: &mut Node<R, NR>, outcome: Outcome, ones: front::X, clues: u32, limit: u32, solution: &mut [u8; 81]) -> u32 {
+        match outcome {
+            Outcome::Solved => {
+                let mut state = Boards([[0; 4]; 12]);
+                node.store(&mut state);
+                front::format(&state, ones, b'0', solution);
+                1
+            }
+            Outcome::Contradiction => 0,
+            Outcome::Stuck => {
+                if self.cfg.template_clues > 0 {
+                    // read by stage 3's template gate, whichever path reaches it
+                    self.back.clues = clues;
+                }
+                if self.cfg.budget > 0 {
+                    let w = front::x_to_words(ones);
+                    let decided = w[0].count_ones() + w[1].count_ones() + w[2].count_ones();
+                    let open = 81 - decided;
+                    let gate2 = open <= self.cfg.max_open && (self.cfg.min_new == 0 || decided - clues >= self.cfg.min_new);
+                    if (gate2 && self.cfg.jcz) || (!gate2 && open <= self.cfg.jcz_open) {
+                        let mut state = Boards([[0; 4]; 12]);
+                        node.store(&mut state);
+                        if let Some(c) = self.run_jcz(&state, limit, solution) {
+                            return c;
+                        }
+                        return self.back.solve_boards(&state.0, limit, solution);
+                    }
+                    if gate2 {
+                        if let Some(c) = self.stage2_rounds(node, limit, solution) {
+                            return c;
+                        }
+                    }
+                }
+                let mut state = Boards([[0; 4]; 12]);
+                node.store(&mut state);
+                self.back.solve_boards(&state.0, limit, solution)
+            }
+        }
+    }
+
+    /// The round-based stage 2 of round 1 (variants `_fr`); `None` if it ran out of budget.
+    #[cold]
+    #[inline(never)]
+    unsafe fn stage2_rounds(&mut self, node: &Node<R, NR>, limit: u32, solution: &mut [u8; 81]) -> Option<u32> {
+        (self.limit, self.count, self.guesses, self.tried, self.aborted) = (limit, 0, 0, 0, false);
+        let mut root = *node;
+        self.search(&mut root);
+        if self.aborted {
+            return None;
+        }
+        // counted only when stage 2 finishes the puzzle: an aborted attempt is redone by
+        // stage 3, whose nodes are counted there
+        self.stats.branch_nodes += self.guesses as u64;
+        self.stats.candidates_tried += self.tried as u64;
+        if self.count > 0 {
+            front::format(&self.first, front::allx(), b'0', solution);
+        }
+        Some(self.count)
+    }
+
+    /// Front ends other than the default ones: naked rounds first (`_ns`) and the hybrid
+    /// (`_cmh`). Out of line so that the default `solve` does not carry them.
+    #[cold]
+    #[inline(never)]
+    unsafe fn solve_rounds_rare(&mut self, puzzle: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        if self.cfg.front == 4 {
+            // naked-single sweeps of the cell-major front end to their first stall, then
+            // the round front end on that state (its decided cells are already applied)
+            return match cells::front_with::<false, false>(puzzle, solution).0 {
+                cells::Front::Solved => 1,
+                cells::Front::Contradiction => 0,
+                cells::Front::Stuck(state, words, _) => {
+                    let mut node = Node::<R, NR> { m: [R::zero(); NR], n: [R::zero(); NR], any: front::xo::zero(), solved: front::x_from_words(words) };
+                    node.load(&state);
+                    let (outcome, ones, _) = node.run();
+                    self.rounds_tail(&mut node, outcome, ones, cells::clue_count(puzzle), limit, solution)
+                }
+            };
+        }
+        // `_ns`; elsewhere (no cell-major front end) every other front end falls back to the rounds
+        let s = front::slices(puzzle);
+        let mut node = Node::<R, NR>::root(&s);
+        let (outcome, ones, _) = if self.cfg.front == 1 { naked::run(&mut node) } else { node.run_root() };
+        let w = front::x_to_words(s[0]);
+        let clues = w[0].count_ones() + w[1].count_ones() + w[2].count_ones();
+        self.rounds_tail(&mut node, outcome, ones, clues, limit, solution)
+    }
+
+    /// The cell-major front end with the duplicate-clue test up front (`_cmu`) or with the
+    /// round-2 parse, output and hand-over (`_oh`). Out of line, as above.
+    #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+    #[cold]
+    #[inline(never)]
+    unsafe fn solve_cells_rare(&mut self, puzzle: &[u8; 81], clues: u32, limit: u32, solution: &mut [u8; 81]) -> u32 {
+        match (self.cfg.front == 3, self.cfg.old_hand) {
+            (false, false) => cells::solve::<R, NR, false, false>(self, puzzle, clues, limit, solution),
+            (true, false) => cells::solve::<R, NR, true, false>(self, puzzle, clues, limit, solution),
+            (false, true) => cells::solve::<R, NR, false, true>(self, puzzle, clues, limit, solution),
+            (true, true) => cells::solve::<R, NR, true, true>(self, puzzle, clues, limit, solution),
+        }
+    }
 }
 
 impl<R: Reg, const NR: usize> Default for ApexWith<R, NR> {
@@ -243,97 +372,34 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
     #[inline]
     fn solve(&mut self, puzzle: &[u8; 81], limit: u32, solution: &mut [u8; 81]) -> u32 {
         unsafe {
+            // clue count from the front-end switch, reused by stage 3's template gate
+            // (u32::MAX: not counted yet)
+            #[allow(unused_mut)]
+            let mut clues = u32::MAX;
             #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
-            if self.cfg.front == 2 || self.cfg.front == 3 || (self.cfg.cm_clues > 0 && self.cfg.front == 0 && cells::clue_count(puzzle) >= self.cfg.cm_clues) {
-                return cells::solve(self, puzzle, limit, solution);
-            }
-            #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
-            let hybrid = self.cfg.front == 4;
-            #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2")))]
-            let hybrid = false;
-            // clues as cells (round front end) or counted from the bytes (hybrid)
-            let s0;
-            let mut node;
-            let (outcome, ones);
-            if hybrid {
-                // naked-single sweeps of the cell-major front end to their first stall, then
-                // the round front end on that state (its decided cells are already applied)
-                #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
-                match cells::front_with::<false, false>(puzzle, solution).0 {
-                    cells::Front::Solved => return 1,
-                    cells::Front::Contradiction => return 0,
-                    cells::Front::Stuck(state, words, _) => {
-                        node = Node::<R, NR> { m: [R::zero(); NR], n: [R::zero(); NR], any: front::xo::zero(), solved: front::x_from_words(words) };
-                        node.load(&state);
-                        (outcome, ones, _) = node.run();
-                        s0 = None;
-                    }
-                }
-                #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2")))]
-                unreachable!();
-            } else {
-                let s = front::slices(puzzle);
-                node = Node::<R, NR>::root(&s);
-                (outcome, ones, _) = if self.cfg.front == 1 { naked::run(&mut node) } else { node.run_root() };
-                s0 = Some(s[0]);
-            }
-            let pop = |x: front::X| {
-                let w = front::x_to_words(x);
-                w[0].count_ones() + w[1].count_ones() + w[2].count_ones()
-            };
-            let clue_count = || match s0 {
-                Some(x) => pop(x),
-                #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
-                None => cells::clue_count(puzzle),
-                #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2")))]
-                None => unreachable!(),
-            };
-            match outcome {
-                Outcome::Solved => {
-                    let mut state = Boards([[0; 4]; 12]);
-                    node.store(&mut state);
-                    front::format(&state, ones, b'0', solution);
-                    1
-                }
-                Outcome::Contradiction => 0,
-                Outcome::Stuck => {
-                    if self.cfg.template_clues > 0 {
-                        // read by stage 3's template gate, whichever path reaches it
-                        self.back.clues = clue_count();
-                    }
-                    if self.cfg.budget > 0 {
-                        let (decided, clues) = (pop(ones), if self.cfg.min_new > 0 { clue_count() } else { 0 });
-                        let open = 81 - decided;
-                        let gate2 = open <= self.cfg.max_open && decided - clues >= self.cfg.min_new;
-                        if (gate2 && self.cfg.jcz) || (!gate2 && open <= self.cfg.jcz_open) {
-                            let mut state = Boards([[0; 4]; 12]);
-                            node.store(&mut state);
-                            if let Some(c) = self.run_jcz(&state, limit, solution) {
-                                return c;
-                            }
-                            return self.back.solve_boards(&state.0, limit, solution);
+            {
+                let forced = self.cfg.front == 2 || self.cfg.front == 3;
+                if forced || (self.cfg.cm_clues > 0 && self.cfg.front == 0) {
+                    clues = cells::clue_count(puzzle);
+                    if forced || clues >= self.cfg.cm_clues {
+                        if self.cfg.front == 3 || self.cfg.old_hand {
+                            return self.solve_cells_rare(puzzle, clues, limit, solution);
                         }
-                        if gate2 {
-                            (self.limit, self.count, self.guesses, self.tried, self.aborted) = (limit, 0, 0, 0, false);
-                            let mut root = node;
-                            self.search(&mut root);
-                            if !self.aborted {
-                                // counted only when stage 2 finishes the puzzle: an aborted
-                                // attempt is redone by stage 3, whose nodes are counted there
-                                self.stats.branch_nodes += self.guesses as u64;
-                                self.stats.candidates_tried += self.tried as u64;
-                                if self.count > 0 {
-                                    front::format(&self.first, front::allx(), b'0', solution);
-                                }
-                                return self.count;
-                            }
-                        }
+                        return cells::solve::<R, NR, false, false>(self, puzzle, clues, limit, solution);
                     }
-                    let mut state = Boards([[0; 4]; 12]);
-                    node.store(&mut state);
-                    self.back.solve_boards(&state.0, limit, solution)
                 }
             }
+            if self.cfg.front != 0 {
+                return self.solve_rounds_rare(puzzle, limit, solution);
+            }
+            let s = front::slices(puzzle);
+            let mut node = Node::<R, NR>::root(&s);
+            let (outcome, ones, _) = node.run_root();
+            if clues == u32::MAX {
+                let w = front::x_to_words(s[0]);
+                clues = w[0].count_ones() + w[1].count_ones() + w[2].count_ones();
+            }
+            self.rounds_tail(&mut node, outcome, ones, clues, limit, solution)
         }
     }
 
@@ -349,7 +415,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front, `_cmh` the cell-major naked-single sweeps to their first stall and then the round front end (`apex_ns`, `apex_cm`, `apex_cmu`, `apex_cmh`: default rule); `_cc<n>` sends puzzles with at least n clues to the cell-major front end and the rest to the rounds; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_oh`: the round-2 cell-major parse, output and hand-over (cells -> `Boards` -> band-word state); `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front, `_cmh` the cell-major naked-single sweeps to their first stall and then the round front end (`apex_ns`, `apex_cm`, `apex_cmu`, `apex_cmh`: default rule); `_cc<n>` sends puzzles with at least n clues to the cell-major front end and the rest to the rounds; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let rest = name.strip_prefix("apex_")?;
     // `apex_ns...` / `apex_cm...`: the default rule with another front end
@@ -369,6 +435,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "j" => cfg.jcz = true,
             "fr" => cfg.jcz = false,
             "rp" => cfg.reprop = true,
+            "oh" => cfg.old_hand = true,
             "ts" => cfg.template_kernel = crate::tdoku::TemplateKernel::Scalar,
             "tk" => cfg.template_kernel = crate::tdoku::TemplateKernel::Check,
             _ if p.len() > 2 && p.starts_with("cc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.cm_clues = p[2..].parse().ok()?,

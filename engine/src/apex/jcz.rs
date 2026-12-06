@@ -208,6 +208,13 @@ impl State {
         State { poss, dirty: 0, unsolved, pairs: [0; 3] }
     }
 
+    /// From band words `poss[9 * band + digit]` at a fixpoint and the undecided cells of each
+    /// band (the cell-major front end's direct hand-over; same state as [`Self::from_boards`]).
+    #[inline(always)]
+    pub fn from_words(poss: [u32; 27], unsolved: [u32; 3]) -> State {
+        State { poss, dirty: 0, unsolved, pairs: [0; 3] }
+    }
+
     #[inline(always)]
     unsafe fn update_subband(&mut self, sb: usize) -> Result<u32, Unsat> {
         let m = *self.poss.get_unchecked(sb);
