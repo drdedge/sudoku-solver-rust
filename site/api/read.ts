@@ -14,6 +14,10 @@
 // but the kind and well-formed tokens, and no text written by the model is ever passed on.
 // bench/README.md has the measurements.
 //
+// Two steps, when CLAUDE_MODEL_FIRST names a cheaper model: that model reads first, and its
+// read is kept if it flags no square and its printed numbers have exactly one answer, which
+// a misread number nearly always breaks. Any other read is done again by CLAUDE_MODEL.
+//
 // This file imports nothing from ../src, so Vercel can build it on its own.
 
 import Anthropic from '@anthropic-ai/sdk';
@@ -136,12 +140,69 @@ export function route(value: unknown): Grid | Refusal {
   return tidy(value) ?? 'unreadable';
 }
 
+/** How many answers the printed numbers of a read allow, counted up to 2 (0 also when the search is cut short). */
+export function answers(rows: string[][]): number {
+  const row = new Array<number>(9).fill(0), column = new Array<number>(9).fill(0), box = new Array<number>(9).fill(0);
+  const open: number[] = [];
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i / 9), c = i % 9, b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+    const token = rows[r][c];
+    if (token[0] !== 'G') {
+      open.push(i);
+      continue;
+    }
+    const bit = 1 << Number(token[1]);
+    if ((row[r] | column[c] | box[b]) & bit) return 0;
+    row[r] |= bit, column[c] |= bit, box[b] |= bit;
+  }
+  let steps = 0;
+  const count = (left: number): number => {
+    if (left === 0) return 1;
+    if (++steps > 200_000) return 2;
+    // The open square with the fewest numbers left goes first.
+    let at = 0, least = 10, free = 0;
+    for (let k = 0; k < left && least > 1; k++) {
+      const i = open[k], r = Math.floor(i / 9), c = i % 9;
+      const f = ~(row[r] | column[c] | box[Math.floor(r / 3) * 3 + Math.floor(c / 3)]) & 0x3fe;
+      let n = 0;
+      for (let m = f; m; m &= m - 1) n++;
+      if (n < least) (least = n), (at = k), (free = f);
+    }
+    const i = open[at], r = Math.floor(i / 9), c = i % 9, b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+    open[at] = open[left - 1];
+    let found = 0;
+    for (let m = free; m && found < 2; m &= m - 1) {
+      const bit = m & -m;
+      row[r] |= bit, column[c] |= bit, box[b] |= bit;
+      found += count(left - 1);
+      row[r] ^= bit, column[c] ^= bit, box[b] ^= bit;
+    }
+    open[left - 1] = open[at];
+    open[at] = i;
+    return found;
+  };
+  const found = count(open.length);
+  return steps > 200_000 ? 0 : Math.min(found, 2);
+}
+
+/** A first read that needs no second one: nothing flagged, and the printed numbers have exactly one answer. */
+export const settled = (grid: Grid): boolean => grid.unsure.length === 0 && answers(grid.rows) === 1;
+
 let client: Anthropic | null = null;
 
 async function readGrid(image: string, mediaType: MediaType): Promise<Grid | Refusal> {
+  const first = process.env.CLAUDE_MODEL_FIRST;
+  if (first) {
+    const read = await ask(first, image, mediaType);
+    if (read === 'not_sudoku' || (typeof read !== 'string' && settled(read))) return read;
+  }
+  return ask(MODEL, image, mediaType);
+}
+
+async function ask(model: string, image: string, mediaType: MediaType): Promise<Grid | Refusal> {
   client ??= new Anthropic({ timeout: 50_000 });
   const response = await client.beta.messages.create({
-    model: MODEL,
+    model,
     max_tokens: 8000,
     // If the model declines a request, the API retries it once on Anthropic's default
     // fallback model inside the same call.

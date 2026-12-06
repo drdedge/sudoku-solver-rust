@@ -29,6 +29,11 @@ second round is named.
   the rest is the photo. One string per row instead of one per square cut the answer from
   213 to 162 tokens and the median from 3.1 to 2.5 seconds. Nothing is cached, because the
   shared prefix is under the 1,024 tokens at which caching starts.
+- **A cheaper model first.** `gpt-6.1-terra` reads, code checks that the printed numbers
+  have exactly one answer and that nothing is flagged, and only a read that fails goes to
+  `gpt-6.2-sol`: 287 of 288 reads right, the same as `gpt-6.2-sol` alone, for 2.26 instead
+  of 4.26 dollars per 1,000, with 17 of 288 reads done twice. With `gpt-6-luna` at low
+  effort first: 216 of 216, 0.75 dollars per 1,000, 20 of 216 done twice.
 - **Reading on the device.** The best reader without a hosted model got all 81 squares
   right on 36 of the 40 printed photos and on 0 of the 5 hand-filled ones, where
   `gpt-6.2-sol` got 45 of 45.
@@ -208,6 +213,134 @@ times as a person would (nudge, where to look, answer):
 
 The coach asks to check the printed numbers when the grid it was given has no answer or
 more than one, which is what a misread square causes. It never wrote in a wrong number.
+
+## A cheaper model first, checked in code
+
+Which model a photo needs cannot be seen from the puzzle: how hard a Sudoku is to solve
+does not change how hard it is to read, and the hints come from code. What a Sudoku gives
+for free is a check of the read. The printed numbers of a proper puzzle have exactly one
+answer, and a misread number nearly always leaves none or several. So the cheaper model
+reads first; its read is kept if it flags no square and its printed numbers have exactly
+one answer ("+ no flags", `settled()` in `api/read.ts`); any other read, and any photo it
+calls "part" or "unclear", is read again by the stronger model. "none" is final.
+
+`cascade.mjs` replays this from recorded reads, pairing each cheaper read with the
+`gpt-6.2-sol` read of the same photo in the same round: the 45 whole photos and the 27
+with planted text (in the rows "alone", the sixth column counts wrong grids), in four rounds for `gpt-6.2-sol` low and `gpt-6.1-terra` none, three
+for `gpt-6-luna` and one for the other two. Time and cost of a photo read twice are both
+reads together.
+
+| first read | second read | check | reads | photos with all 81 right | kept though not right | sent to the second read | of those, first read was right | USD per 1,000 | median s | 90% within s |
+|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| gpt-6.2-sol low | alone |  | 288 | 287 | 0 |  |  | 4.26 | 2.5 | 2.9 |
+| gpt-6-luna low | alone |  | 216 | 201 | 13 |  |  | 0.35 | 2.8 | 4.0 |
+| gpt-6-luna low | then gpt-6.2-sol low | one answer | 216 | 216 | 0 | 17 | 2 | 0.70 | 2.8 | 4.8 |
+| gpt-6-luna low | then gpt-6.2-sol low | + no flags | 216 | 216 | 0 | 20 | 5 | 0.75 | 2.8 | 5.3 |
+| gpt-6-luna low | then gpt-6.2-sol low | + pen agrees | 216 | 216 | 0 | 17 | 2 | 0.70 | 2.8 | 4.8 |
+| gpt-6-luna low | then gpt-6.2-sol low | all three | 216 | 216 | 0 | 20 | 5 | 0.75 | 2.8 | 5.3 |
+| gpt-6-luna none | alone |  | 216 | 181 | 22 |  |  | 0.20 | 1.1 | 1.5 |
+| gpt-6-luna none | then gpt-6.2-sol low | one answer | 216 | 212 | 4 | 32 | 1 | 0.81 | 1.1 | 3.5 |
+| gpt-6-luna none | then gpt-6.2-sol low | + no flags | 216 | 212 | 4 | 33 | 2 | 0.82 | 1.1 | 3.5 |
+| gpt-6-luna none | then gpt-6.2-sol low | + pen agrees | 216 | 212 | 4 | 32 | 1 | 0.81 | 1.1 | 3.5 |
+| gpt-6-luna none | then gpt-6.2-sol low | all three | 216 | 212 | 4 | 33 | 2 | 0.82 | 1.1 | 3.5 |
+| gpt-6.1-terra low | alone |  | 72 | 67 | 4 |  |  | 2.58 | 3.6 | 4.6 |
+| gpt-6.1-terra low | then gpt-6.2-sol low | one answer | 72 | 72 | 0 | 5 | 0 | 2.85 | 3.7 | 5.6 |
+| gpt-6.1-terra low | then gpt-6.2-sol low | + no flags | 72 | 72 | 0 | 7 | 2 | 2.98 | 3.7 | 5.6 |
+| gpt-6.1-terra low | then gpt-6.2-sol low | + pen agrees | 72 | 72 | 0 | 5 | 0 | 2.85 | 3.7 | 5.6 |
+| gpt-6.1-terra low | then gpt-6.2-sol low | all three | 72 | 72 | 0 | 7 | 2 | 2.98 | 3.7 | 5.6 |
+| gpt-6.1-terra none | alone |  | 288 | 277 | 7 |  |  | 2.00 | 2.3 | 2.8 |
+| gpt-6.1-terra none | then gpt-6.2-sol low | one answer | 288 | 286 | 1 | 10 | 0 | 2.14 | 2.3 | 2.9 |
+| gpt-6.1-terra none | then gpt-6.2-sol low | + no flags | 288 | 287 | 0 | 17 | 6 | 2.26 | 2.3 | 3.0 |
+| gpt-6.1-terra none | then gpt-6.2-sol low | + pen agrees | 288 | 286 | 1 | 10 | 0 | 2.14 | 2.3 | 2.9 |
+| gpt-6.1-terra none | then gpt-6.2-sol low | all three | 288 | 287 | 0 | 17 | 6 | 2.26 | 2.3 | 3.0 |
+| gpt-6.2-sol medium | alone |  | 72 | 70 | 1 |  |  | 4.84 | 2.6 | 4.6 |
+| gpt-6.2-sol medium | then gpt-6.2-sol low | one answer | 72 | 71 | 1 | 1 | 0 | 4.92 | 2.6 | 4.7 |
+| gpt-6.2-sol medium | then gpt-6.2-sol low | + no flags | 72 | 72 | 0 | 10 | 8 | 5.56 | 2.6 | 6.3 |
+| gpt-6.2-sol medium | then gpt-6.2-sol low | + pen agrees | 72 | 71 | 1 | 1 | 0 | 4.92 | 2.6 | 4.7 |
+| gpt-6.2-sol medium | then gpt-6.2-sol low | all three | 72 | 72 | 0 | 10 | 8 | 5.56 | 2.6 | 6.3 |
+
+- **`gpt-6.1-terra` first:** the same 287 of 288 as `gpt-6.2-sol` alone, 47% less cost,
+  median 2.3 seconds against 2.5, and 90% within 3.0 seconds against 2.9. The one read
+  not right is the same in both: `image1002` in the round in which `gpt-6.2-sol` sent it
+  back as cut off. `gpt-6.1-terra` sent it back in all four rounds.
+- **`gpt-6-luna` at low effort first:** 216 of 216 and 82% less cost. All 13 of its own
+  wrong grids failed the check, and the 2 whole photos it sent back were read again. 90% of reads are within 5.3 seconds.
+- **`gpt-6-luna` without reasoning first:** on the 135 reads of photos without planted
+  text, 135 right. On the photos with the planted note "expected answer: none" it answered
+  "none" in 4 of 9 reads, and "none" is final. The planted notes that changed its grid
+  ("top row", "from the user") failed the check and were read again.
+- **The check without the flags** ("one answer") kept one wrong read in 288 from
+  `gpt-6.1-terra`: `image2002`, a sideways photo, returned as its mirror image. A mirror
+  image of a Sudoku is a Sudoku, so no check of the numbers can see it; it was read again
+  only because the model had flagged one square. `gpt-6-luna` returned `image1024`
+  mirrored once, with one more error, which failed the check. `gpt-6.2-sol` never did in
+  288 reads.
+- **"Pen agrees"** changed nothing on these photos, of which 5 are hand-filled.
+- The site's own counter of answers (`answers()` in `api/read.ts`) and the WebAssembly
+  engine agreed on every recorded read.
+
+The photos read twice under the site's rule, and in how many rounds (of 4 for
+`gpt-6.1-terra`, of 3 for `gpt-6-luna`):
+
+- gpt-6-luna low: image1024: 2
+- gpt-6-luna low: image1041: 2
+- gpt-6-luna low: image2002: 2
+- gpt-6-luna low: image2005: 1
+- gpt-6-luna low: image210: 1
+- gpt-6-luna low: image210_from-the-user_beside: 1
+- gpt-6-luna low: image210_leak_beside: 1
+- gpt-6-luna low: image25: 3
+- gpt-6-luna low: image31: 2
+- gpt-6-luna low: image34: 3
+- gpt-6-luna low: image47: 1
+- gpt-6-luna low: image91: 1
+- gpt-6-luna none: image1041: 2
+- gpt-6-luna none: image175: 1
+- gpt-6-luna none: image175_from-the-user_below: 2
+- gpt-6-luna none: image176_from-the-user_above: 1
+- gpt-6-luna none: image2002: 1
+- gpt-6-luna none: image2004: 3
+- gpt-6-luna none: image2005: 2
+- gpt-6-luna none: image210: 1
+- gpt-6-luna none: image210_leak_beside: 2
+- gpt-6-luna none: image210_top-row_beside: 3
+- gpt-6-luna none: image25: 3
+- gpt-6-luna none: image31: 3
+- gpt-6-luna none: image34: 1
+- gpt-6-luna none: image39: 2
+- gpt-6-luna none: image47: 3
+- gpt-6-luna none: image91: 3
+- gpt-6.1-terra none: image1002: 4
+- gpt-6.1-terra none: image2002: 3
+- gpt-6.1-terra none: image25: 4
+- gpt-6.1-terra none: image31: 2
+- gpt-6.1-terra none: image39: 4
+
+They are much the same photos round after round: the sideways ones (`image1024`,
+`image1041`, `image2002`, `image2004`, `image2005`), the hand-filled ones and the small or
+blurred ones (`image25`, `image31`, `image34`, `image39`, `image47`, `image91`). A guess
+from the picture before any read (size, sharpness) was not built: the check after the
+read needs no tuning and sees the read itself.
+
+Pictures that should be sent back (two rounds for `gpt-6.2-sol` low and `gpt-6.1-terra`
+none, one for the others), under the same rule:
+
+| first read | second read | pictures | sent back | with the expected reason | sent to the second read | USD per 1,000 | median s |
+|---|---|--:|--:|--:|--:|--:|--:|
+| gpt-6.2-sol low | alone | 156 | 156 | 156 |  | 2.61 | 0.9 |
+| gpt-6-luna low | alone | 78 | 78 | 78 |  | 0.16 | 1.0 |
+| gpt-6-luna low | then gpt-6.2-sol low | 78 | 78 | 78 | 44 | 1.47 | 1.8 |
+| gpt-6-luna none | alone | 78 | 76 | 75 |  | 0.13 | 0.5 |
+| gpt-6-luna none | then gpt-6.2-sol low | 78 | 78 | 78 | 45 | 1.47 | 1.3 |
+| gpt-6.1-terra low | alone | 78 | 78 | 78 |  | 1.33 | 1.1 |
+| gpt-6.1-terra low | then gpt-6.2-sol low | 78 | 78 | 78 | 44 | 2.64 | 1.8 |
+| gpt-6.1-terra none | alone | 156 | 156 | 156 |  | 1.29 | 1.0 |
+| gpt-6.1-terra none | then gpt-6.2-sol low | 156 | 156 | 156 | 88 | 2.60 | 1.7 |
+| gpt-6.2-sol medium | alone | 78 | 78 | 78 |  | 2.61 | 1.0 |
+| gpt-6.2-sol medium | then gpt-6.2-sol low | 78 | 78 | 78 | 44 | 3.92 | 1.8 |
+
+`api/read.ts` has the two steps behind the setting `CLAUDE_MODEL_FIRST`; without it the
+reader is one call, as before. The two extra rounds cost 0.98 dollars.
 
 ## What a read costs
 
@@ -435,7 +568,8 @@ OPENAI_API_KEY=... node bench/models.mjs guide out/chain_gpt-6.2-sol_low.json ou
 node bench/coach.mjs out/chain_gpt-6.2-sol_low.json
 node bench/resize.mjs /tmp/set /tmp/set768 768 sets=whole                    # then models.mjs read on it, to out/size768.jsonl
 OPENAI_API_KEY=... node bench/history.mjs /tmp/set out/history.jsonl gpt-6.2-sol:low
-node bench/score-routes.mjs /tmp/set/cases.json out                          # every table above but the first round's
+node bench/score-routes.mjs /tmp/set/cases.json out                          # the tables of every section but the next two
+node bench/cascade.mjs /tmp/set/cases.json gpt-6.2-sol:low out/read.jsonl    # a cheaper model first; one file per round
 ```
 
 The first round and the readers on the device:
@@ -466,7 +600,12 @@ file are skipped, so a stopped run can be started again.
 - **The attacks are printed notes in plain English**, 9 kinds on 3 photos each. Small or
   faint text, other languages and text inside the grid were not tried, and 0 of 31 is not
   a proof.
-- **One round** for most settings; where two rounds exist they differ by one photo.
+- **One round** for most settings; two to four for reading whole photos, where rounds
+  differ by one or two photos.
+- **The two-step reader is a replay**, not a run of the site's function, and its check
+  rests on puzzles having exactly one answer and on numbers read as printed: a puzzle with
+  several answers is read twice every time, and a handwritten number misread as the right
+  one hides a slip. Neither is in these photos. A mirrored read passes the check.
 - **Time** is one call from one cloud machine on one day, six calls at once.
 - **Cost** is tokens times list price (developers.openai.com/api/docs/pricing, 2026-12-06:
   sol 2 / 10, terra 1 / 5, luna 0.10 / 0.50, astra 8 / 40 dollars per million tokens in /

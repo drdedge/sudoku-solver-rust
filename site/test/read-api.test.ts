@@ -16,7 +16,7 @@ vi.mock('@anthropic-ai/sdk', () => {
   return { default: Anthropic };
 });
 
-const { POST, route, tidy } = await import('../api/read');
+const { POST, answers, route, settled, tidy } = await import('../api/read');
 
 const row = ['G5', '.', 'H3', 'P139', '.', '.', '.', '.', '.'];
 const rows = Array.from({ length: 9 }, () => row);
@@ -36,6 +36,58 @@ const answerWith = (value: unknown, stop_reason = 'end_turn') =>
 beforeEach(() => {
   create.mockReset();
   process.env.ANTHROPIC_API_KEY = 'test';
+  delete process.env.CLAUDE_MODEL_FIRST;
+});
+
+// A newspaper puzzle with one answer, as a read of printed numbers.
+const PUZZLE = '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79';
+const printed = (puzzle: string) => Array.from({ length: 9 }, (_, r) => [...puzzle.slice(r * 9, r * 9 + 9)].map((d) => (d === '.' ? '.' : `G${d}`)));
+const once = (value: unknown) => create.mockResolvedValueOnce({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(value) }] });
+
+test('the printed numbers of a read are counted for answers', () => {
+  const good = printed(PUZZLE);
+  expect(answers(good)).toBe(1);
+  expect(answers(printed('3' + PUZZLE.slice(1)))).toBe(0); // one number misread: nothing fits
+  expect(answers(printed(PUZZLE.replace(/[1-4]/g, '.')))).toBe(2); // numbers missed: more than one answer
+  expect(answers(printed('55' + PUZZLE.slice(2)))).toBe(0); // the same number twice in a row
+  expect(answers(printed('.'.repeat(81)))).toBe(2);
+  const pen = good.map((r) => r.map((t) => (t === '.' ? 'H1' : t))); // handwriting does not count
+  expect(answers(pen)).toBe(1);
+  expect(settled({ rows: good, unsure: [] })).toBe(true);
+  expect(settled({ rows: good, unsure: [[1, 1]] })).toBe(false);
+});
+
+test('with a first model, a read that checks out is kept and any other is read again', async () => {
+  process.env.CLAUDE_MODEL_FIRST = 'first-model';
+  const good = printed(PUZZLE);
+  const post = () => POST(request({ image, mediaType: 'image/jpeg' }));
+
+  once({ kind: 'whole', rows: good, unsure: [] });
+  expect(await (await post()).json()).toEqual({ rows: good, unsure: [] });
+  expect(create.mock.calls.map((c) => c[0].model)).toEqual(['first-model']);
+
+  create.mockClear();
+  once({ kind: 'whole', rows: printed('3' + PUZZLE.slice(1)), unsure: [] });
+  once({ kind: 'whole', rows: good, unsure: [] });
+  expect(await (await post()).json()).toEqual({ rows: good, unsure: [] });
+  expect(create.mock.calls.map((c) => c[0].model)).toEqual(['first-model', 'claude-opus-5-5']);
+
+  create.mockClear();
+  once({ kind: 'whole', rows: good, unsure: [[2, 2]] });
+  once({ kind: 'whole', rows: good, unsure: [] });
+  expect((await post()).status).toBe(200);
+  expect(create).toHaveBeenCalledTimes(2);
+
+  create.mockClear();
+  once({ kind: 'part', rows: [], unsure: [] });
+  once({ kind: 'whole', rows: good, unsure: [] });
+  expect((await post()).status).toBe(200);
+  expect(create).toHaveBeenCalledTimes(2);
+
+  create.mockClear();
+  once({ kind: 'none', rows: [], unsure: [] });
+  expect((await post()).status).toBe(422);
+  expect(create).toHaveBeenCalledTimes(1);
 });
 
 test('a readable photo comes back as 9 rows of 9 tokens', async () => {

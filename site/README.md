@@ -60,6 +60,7 @@ deploy should be followed by one real photo.
 |---|---|---|
 | `ANTHROPIC_API_KEY` | server | required for photo reading |
 | `CLAUDE_MODEL` | server | model that reads photos; default `claude-opus-5-5` |
+| `CLAUDE_MODEL_FIRST` | server | optional cheaper model that reads first; `CLAUDE_MODEL` reads again unless that read flags nothing and its printed numbers have exactly one answer; empty by default |
 | `READS_PER_DAY` | server | free photo reads per visitor per day; default 5 |
 | `SITE_URL` | build | the site's address, for `sitemap.xml`; on Vercel the production address is used when empty |
 | `VITE_SITE_NAME` | public, `.env` | the name shown on every page; default "Sudoku Nudge" |
@@ -103,7 +104,14 @@ pictures, 2026-12-06):
 - 523 of the 1,260 input tokens are the prompt and the answer format; the rest is the
   photo, at 1.2 tokens for every 32 x 32 pixels.
 
-No Claude model has been measured, and the site still calls Claude and still straightens.
+- A cheaper model first, with the stronger one reading again only when the printed numbers
+  do not have exactly one answer or a square is flagged: `gpt-6.1-terra` then `gpt-6.2-sol`
+  read as many photos right as `gpt-6.2-sol` alone (287 of 288 reads) for 0.23 instead of
+  0.43 cent a photo; `gpt-6-luna` at low effort first, 216 of 216 for 0.08 cent. The
+  setting `CLAUDE_MODEL_FIRST` turns the two steps on.
+
+No Claude model has been measured, with one step or two, and the site still calls Claude
+and still straightens.
 
 ## Advertising
 
