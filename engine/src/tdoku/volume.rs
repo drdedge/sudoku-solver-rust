@@ -277,14 +277,15 @@ fn half<const SF: bool>(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6], upv: &mu
     lmax
 }
 
-/// The split to branch on: (band 0..6, digit 0..9, configuration 0..6), or None if every band is fixed.
+/// The round-2 chooser: `apex`'s default (`Config::DEFAULT.chooser` 0) and the reference of
+/// the equivalence check (`_cvk`). Same decisions as [`choose`] (`_cv1`).
 ///
 /// `SF` ("smaller first", from research/heuristics, idea 4): the two splits of a digit with
 /// exactly two configurations are the same split, so return the configuration whose
 /// assert arm has the smaller estimated volume; the caller asserts it first. PR #14 itself
 /// returns the lower configuration (`SF = false`).
 #[inline(always)]
-pub(super) fn choose<const SF: bool>(state: &State) -> Option<(usize, usize, usize)> {
+pub(super) fn choose_v0<const SF: bool>(state: &State) -> Option<(usize, usize, usize)> {
     let zero = W::zero();
     let ff = W::splat8(0xff);
     // configuration sets and sizes per digit, [h_x | v_x]
@@ -410,6 +411,332 @@ pub(super) fn choose<const SF: bool>(state: &State) -> Option<(usize, usize, usi
 }
 
 // ---------------------------------------------------------------------------------------
+// Round-3 chooser: the same arithmetic as `choose_v0` (identical choices), with fewer
+// instructions and fewer values live at once:
+//  - each packed half accumulates its six configurations' + / - sums peer by peer, so the
+//    21 Q vectors of a half are never all live (fewer stack spills);
+//  - popcounts of bytes below 64 skip one mask (AVX2 without BITALG);
+//  - without GFNI the six-element configuration transposes use a SWAR 8x8 bit transpose
+//    (19 operations instead of 30);
+//  - the band term R >> 1 stays in vector registers.
+
+/// per lane: element sel[l][k]'s low byte to qword byte k, its high byte to byte 8 + k
+#[allow(dead_code)]
+const fn swar_ctrl(sel: [[usize; 6]; 2], count: usize) -> B32 {
+    let mut b = [0x80u8; 32];
+    let mut lane = 0;
+    while lane < 2 {
+        let mut k = 0;
+        while k < count {
+            b[lane * 16 + k] = (2 * sel[lane][k]) as u8;
+            b[lane * 16 + 8 + k] = (2 * sel[lane][k] + 1) as u8;
+            k += 1;
+        }
+        lane += 1;
+    }
+    B32(b)
+}
+#[allow(dead_code)]
+static SWAR_CFG: B32 = swar_ctrl(SEL_CFG, 6);
+/// byte 0 of each lane to bytes 0..8, 0 elsewhere
+static BCAST9: B32 = bcast([0, 0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80]);
+
+/// Transpose controls with rows given per lane (`rows[lane][r]` = element of that lane for
+/// row r of the 8x8 bit matrix, NO = empty row): the GFNI matrix wants row r at qword byte
+/// 7 - r, the SWAR transpose at byte r. Byte d of the result has bit r set iff digit d is in
+/// the element of row r.
+const NO: u8 = 0xff;
+#[allow(dead_code)]
+const fn rows_ctrl(rows: [[u8; 8]; 2]) -> B32 {
+    let gf = cfg!(all(target_arch = "x86_64", target_feature = "gfni"));
+    let mut b = [0x80u8; 32];
+    let mut lane = 0;
+    while lane < 2 {
+        let mut r = 0;
+        while r < 8 {
+            let el = rows[lane][r];
+            if el != NO {
+                let pos = if gf { 7 - r } else { r };
+                b[lane * 16 + pos] = 2 * el;
+                b[lane * 16 + 8 + pos] = 2 * el + 1;
+            }
+            r += 1;
+        }
+        lane += 1;
+    }
+    B32(b)
+}
+/// box cells (element 4 i + j = cell (i, j)): lane 0 rows 0..2 = row 0, rows 4..6 = row 1;
+/// lane 1 (elements 8..15) rows 0..2 = row 2
+#[cfg(target_arch = "x86_64")]
+static RS_CTRL: B32 = rows_ctrl([[0, 1, 2, NO, 4, 5, 6, NO], [0, 1, 2, NO, NO, NO, NO, NO]]);
+/// after `perm_c02` (lane 0 = cells 0, 1, 4, 5, 8, 9, lane 1 = cells 2, 3, 6, 7, 10, 11):
+/// lane 0 rows 0..2 = column 0, rows 4..6 = column 1; lane 1 rows 0..2 = column 2
+#[cfg(target_arch = "x86_64")]
+static CS_CTRL: B32 = rows_ctrl([[0, 2, 4, NO, 1, 3, 5, NO], [0, 2, 4, NO, NO, NO, NO, NO]]);
+
+/// 8x8 bit transposes of the rows chosen by `ctrl` (see `rows_ctrl`)
+#[cfg(target_arch = "x86_64")]
+#[inline(always)]
+fn transpose_rows(x: W, ctrl: &B32) -> W {
+    let y = x.shuffle(W::load(ctrl));
+    #[cfg(all(target_arch = "x86_64", target_feature = "gfni"))]
+    {
+        y.gf_transpose()
+    }
+    #[cfg(not(all(target_arch = "x86_64", target_feature = "gfni")))]
+    {
+        y.transpose8x8()
+    }
+}
+
+/// the configuration transpose (six elements)
+#[inline(always)]
+fn transpose_cfg(x: W) -> W {
+    #[cfg(all(target_arch = "x86_64", not(target_feature = "gfni")))]
+    {
+        x.shuffle(W::load(&SWAR_CFG)).transpose8x8()
+    }
+    #[cfg(not(all(target_arch = "x86_64", not(target_feature = "gfni"))))]
+    {
+        transpose(x, &TR_CFG)
+    }
+}
+
+/// one peer's contribution to a half: the + and - sums of the six configurations (`half`'s
+/// inner loop body for peer `P`; a const parameter so that every array index is static)
+#[inline(always)]
+fn peer<const P: usize>(e: &[W; 3], cfg: W, nonmember: &[W; 6], fp: W, fm: W, up: &mut [W; 6], um: &mut [W; 6]) {
+    let zero = W::zero();
+    let q = W::load(&Q);
+    let mut qp = [zero; 3];
+    let mut m = [zero; 3];
+    for el in 0..3 {
+        qp[el] = q.shuffle(e[el].pop8_small());
+        if P == 0 {
+            qp[el] = qp[el].adds8(fp);
+        }
+        let unused = cfg.and(W::splat8(USING[P][el])).cmpeq8(zero);
+        m[el] = e[el].and_not(unused);
+    }
+    let x0 = m[1].or(m[2]);
+    let x1 = m[0].or(m[2]);
+    let x2 = m[0].or(m[1]);
+    let tt = x0.or(m[0]);
+    let mut qx = [q.shuffle(x0.pop8_small()), q.shuffle(x1.pop8_small()), q.shuffle(x2.pop8_small())];
+    let mut qt = q.shuffle(tt.pop8_small());
+    if P == 0 {
+        for el in 0..3 {
+            qx[el] = qx[el].adds8(fm);
+        }
+        qt = qt.adds8(fm);
+    }
+    for c in 0..6 {
+        let el = ELEM[c][P];
+        let qm = qx[el].min8(qt.or(nonmember[PARTNER[c][P]]));
+        if P == 0 {
+            up[c] = qp[el];
+            um[c] = qm;
+        } else {
+            up[c] = up[c].adds8(qp[el]);
+            um[c] = um[c].adds8(qm);
+        }
+    }
+}
+
+/// The crossing-compatible sets E[x][p][e] of `choose_v0`, packed per (p, e) into the two
+/// halves. x86: per box two transposes with two sets each, the second set in the high nibble
+/// (bits 3 and 7 stay clear, so the nibbles index COMPAT directly): rs = [R0 + R1 << 4 | R2],
+/// cs = [C0 + C1 << 4 | C2].
+#[cfg(target_arch = "x86_64")]
+#[inline(always)]
+fn crossing_sets(state: &State, cfg: &[W; 3]) -> ([[W; 3]; 3], [[W; 3]; 3]) {
+    let zero = W::zero();
+    let mut rs = [zero; 9];
+    let mut cs = [zero; 9];
+    for b in 0..9 {
+        let cells = W::from_v16(state.boxen[b]);
+        rs[b] = transpose_rows(cells, &RS_CTRL);
+        cs[b] = transpose_rows(cells.perm_c02(), &CS_CTRL);
+    }
+    let mut ea = [[zero; 3]; 3];
+    let mut eb = [[zero; 3]; 3];
+    for p in 0..3 {
+        let mask = cfg[p].swap(); // [v_p | h_p]
+        let mut e = [[zero; 3]; 3];
+        for x in 0..3 {
+            let (hb, vb) = (x * 3 + p, p * 3 + x);
+            let i01 = W::lo_lo(rs[hb], cs[vb]);
+            let i2 = W::hi_hi(rs[hb], cs[vb]);
+            let i1 = i01.shr16_4();
+            let t = W::load(&COMPAT[x]);
+            e[0][x] = mask.and(t.shuffle(i01.idx_lo()));
+            e[1][x] = mask.and(t.shuffle(i1));
+            e[2][x] = mask.and(t.shuffle(i2));
+        }
+        for el in 0..3 {
+            let (a, b) = pack(e[el][0], e[el][1], e[el][2]);
+            ea[p][el] = a;
+            eb[p][el] = b;
+        }
+    }
+    (ea, eb)
+}
+
+/// The same with `choose_v0`'s transposes (simd128 has no cheap 8x8 bit transpose).
+#[cfg(not(target_arch = "x86_64"))]
+#[inline(always)]
+fn crossing_sets(state: &State, cfg: &[W; 3]) -> ([[W; 3]; 3], [[W; 3]; 3]) {
+    let zero = W::zero();
+    let mut r02 = [zero; 9];
+    let mut c02 = [zero; 9];
+    let mut rc1 = [zero; 9];
+    for b in 0..9 {
+        let cells = W::from_v16(state.boxen[b]);
+        r02[b] = transpose(cells, &TR_ROW02);
+        c02[b] = transpose(cells.perm_c02(), &TR_C02);
+        rc1[b] = transpose(cells.perm_r1c1(), &TR_R1C1);
+    }
+    let mut ea = [[zero; 3]; 3];
+    let mut eb = [[zero; 3]; 3];
+    for p in 0..3 {
+        let mask = cfg[p].swap();
+        let mut e = [[zero; 3]; 3];
+        for x in 0..3 {
+            let (hb, vb) = (x * 3 + p, p * 3 + x);
+            let t = W::load(&COMPAT[x]);
+            e[0][x] = mask.and(t.shuffle(W::lo_lo(r02[hb], c02[vb])));
+            e[1][x] = mask.and(t.shuffle(W::lo_hi(rc1[hb], rc1[vb])));
+            e[2][x] = mask.and(t.shuffle(W::hi_hi(r02[hb], c02[vb])));
+        }
+        for el in 0..3 {
+            let (a, b) = pack(e[el][0], e[el][1], e[el][2]);
+            ea[p][el] = a;
+            eb[p][el] = b;
+        }
+    }
+    (ea, eb)
+}
+
+/// `half` with the sums over the three peers accumulated peer by peer
+#[inline(always)]
+fn half2<const SF: bool>(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6], upv: &mut [W; 6]) -> W {
+    let zero = W::zero();
+    let mut nonmember = [zero; 6];
+    for c in 0..6 {
+        nonmember[c] = cfg.and(W::splat8(1 << c)).cmpeq8(zero);
+    }
+    let fp = W::load(&FP).shuffle(n);
+    let fm = W::load(&FM).shuffle(n);
+    let mut up = [zero; 6];
+    let mut um = [zero; 6];
+    peer::<0>(&e[0], cfg, &nonmember, fp, fm, &mut up, &mut um);
+    peer::<1>(&e[1], cfg, &nonmember, fp, fm, &mut up, &mut um);
+    peer::<2>(&e[2], cfg, &nonmember, fp, fm, &mut up, &mut um);
+    let mut lmax = zero;
+    for c in 0..6 {
+        let l = lse(up[c], um[c]).and_not(nonmember[c]);
+        if SF {
+            upv[c] = up[c];
+        }
+        lv[c] = l;
+        lmax = lmax.max8(l);
+    }
+    lmax
+}
+
+/// The split to branch on: (band 0..6, digit 0..9, configuration 0..6), or None if every band is fixed.
+///
+/// `SF` ("smaller first", from research/heuristics, idea 4): the two splits of a digit with
+/// exactly two configurations are the same split, so return the configuration whose
+/// assert arm has the smaller estimated volume; the caller asserts it first. PR #14 itself
+/// returns the lower configuration (`SF = false`).
+#[inline(always)]
+pub(super) fn choose<const SF: bool>(state: &State) -> Option<(usize, usize, usize)> {
+    let zero = W::zero();
+    let ff = W::splat8(0xff);
+    let mut cfg = [zero; 3];
+    let mut n = [zero; 3];
+    for x in 0..3 {
+        let r = W::from_halves(state.bands[0][x].configurations, state.bands[1][x].configurations);
+        cfg[x] = transpose_cfg(r);
+        n[x] = cfg[x].pop8_small();
+    }
+    let (cfg_a, cfg_b) = pack(cfg[0], cfg[1], cfg[2]);
+    let (n_a, n_b) = pack(n[0], n[1], n[2]);
+    let valid = W::load(&VALID);
+    let (valid_a, valid_b) = (valid.shuffle(n_a), valid.shuffle(n_b));
+    if valid_a.or(valid_b).is_zero() {
+        return None;
+    }
+
+    let (ea, eb) = crossing_sets(state, &cfg);
+    let bc9 = W::load(&BCAST9);
+    let mut rtx = [zero; 3];
+    for x in 0..3 {
+        rtx[x] = n[x].lane_sum_half(bc9);
+    }
+    let (rt_a, rt_b) = pack(rtx[0], rtx[1], rtx[2]);
+    let qn_t = W::load(&QN);
+    let qn = qn_t.shuffle(n[0]).add8(qn_t.shuffle(n[1])).add8(qn_t.shuffle(n[2]));
+    let nsw = qn.swap();
+    let (nn_a, nn_b) = pack(nsw, nsw, nsw);
+    let mut lva = [zero; 6];
+    let mut lvb = [zero; 6];
+    let mut upa = [zero; 6];
+    let mut upb = [zero; 6];
+    let la = half2::<SF>(&ea, cfg_a, n_a, &mut lva, &mut upa);
+    let lb = half2::<SF>(&eb, cfg_b, n_b, &mut lvb, &mut upb);
+
+    let g = W::load(&G);
+    let one = W::splat8(1);
+    let ba = nn_a.adds8(g.shuffle(n_a)).adds8(rt_a);
+    let bb = nn_b.adds8(g.shuffle(n_b)).adds8(rt_b);
+    let ya = la.avg8(ba.xor(ff)).max8(one).and(valid_a);
+    let yb = lb.avg8(bb.xor(ff)).max8(one).and(valid_b);
+    let y = ya.max8(yb).hmax8();
+    let target = W::splat8(y);
+    let ma = ya.cmpeq8(target).movemask8();
+    let mb = yb.cmpeq8(target).movemask8();
+    let dm: [u32; 6] = [
+        (ma & 0xff) | ((mb >> 9 & 1) << 8),
+        (ma >> 8 & 0xff) | ((mb >> 10 & 1) << 8),
+        mb & 0x1ff,
+        (ma >> 16 & 0xff) | ((mb >> 25 & 1) << 8),
+        (ma >> 24 & 0xff) | ((mb >> 26 & 1) << 8),
+        mb >> 16 & 0x1ff,
+    ];
+    for b in 0..6 {
+        if dm[b] == 0 {
+            continue;
+        }
+        let d = dm[b].trailing_zeros() as usize;
+        let (hf, k) = where_(b, d);
+        let cs = (if hf == 1 { cfg_b } else { cfg_a }).to_bytes()[k] as u32;
+        let bv = (if hf == 1 { bb } else { ba }).to_bytes()[k] as u32;
+        let lv = if hf == 1 { &lvb } else { &lva };
+        let mut out_c = cs.trailing_zeros() as usize;
+        for c in 0..6 {
+            if cs >> c & 1 == 0 {
+                continue;
+            }
+            let key = (lv[c].to_bytes()[k] as u32 + (255 - bv) + 1) >> 1;
+            if key.max(1) == y as u32 {
+                out_c = c;
+                break;
+            }
+        }
+        if SF && cs.count_ones() == 2 {
+            let up = if hf == 1 { &upb } else { &upa };
+            let (c1, c2) = (cs.trailing_zeros() as usize, 31 - cs.leading_zeros() as usize);
+            out_c = if up[c2].to_bytes()[k] > up[c1].to_bytes()[k] { c2 } else { c1 };
+        }
+        return Some((b, d, out_c));
+    }
+    None // unreachable
+}
+
+// ---------------------------------------------------------------------------------------
 // Engine: the tdoku port's state and propagation with the volume rule at every node
 // (PR #14's default configuration). The reference point for the hard datasets.
 
@@ -468,6 +795,7 @@ impl Volume {
     }
 
     fn count_solutions(&mut self, state: &mut State) {
+        // the round-3 kernel (identical choices to `choose_v0`): the differential test runs it on every puzzle
         match choose::<false>(state) {
             None => {
                 self.num_solutions += 1;

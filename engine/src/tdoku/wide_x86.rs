@@ -152,6 +152,55 @@ impl W {
             W(_mm256_add_epi8(lo, hi))
         }
     }
+    /// popcount of every byte, for bytes below 64 (bit 7 clear: the low-nibble lookup needs no mask)
+    #[inline(always)]
+    pub fn pop8_small(self) -> W {
+        #[cfg(all(target_feature = "avx512bitalg", target_feature = "avx512vl"))]
+        unsafe {
+            W(_mm256_popcnt_epi8(self.0))
+        }
+        #[cfg(not(all(target_feature = "avx512bitalg", target_feature = "avx512vl")))]
+        unsafe {
+            let t = _mm256_setr_epi8(0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4, 0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4);
+            let lo = _mm256_shuffle_epi8(t, self.0);
+            let hi = _mm256_shuffle_epi8(t, _mm256_and_si256(_mm256_srli_epi16(self.0, 4), _mm256_set1_epi8(0x0f)));
+            W(_mm256_add_epi8(lo, hi))
+        }
+    }
+    /// a byte whose low nibble indexes a 16-byte table, ready for `shuffle` (bit 7 clear here)
+    #[inline(always)]
+    pub fn idx_lo(self) -> W {
+        self
+    }
+    /// each u16 >> 4
+    #[inline(always)]
+    pub fn shr16_4(self) -> W {
+        unsafe { W(_mm256_srli_epi16(self.0, 4)) }
+    }
+    /// 8x8 bit-matrix transpose of each qword without GFNI: byte r bit c -> byte c bit r
+    /// (Hacker's Delight, transpose8)
+    #[inline(always)]
+    pub fn transpose8x8(self) -> W {
+        unsafe {
+            let mut x = self.0;
+            let t = _mm256_and_si256(_mm256_xor_si256(x, _mm256_srli_epi64(x, 7)), _mm256_set1_epi64x(0x00AA00AA00AA00AA));
+            x = _mm256_xor_si256(x, _mm256_xor_si256(t, _mm256_slli_epi64(t, 7)));
+            let t = _mm256_and_si256(_mm256_xor_si256(x, _mm256_srli_epi64(x, 14)), _mm256_set1_epi64x(0x0000CCCC0000CCCC));
+            x = _mm256_xor_si256(x, _mm256_xor_si256(t, _mm256_slli_epi64(t, 14)));
+            let t = _mm256_and_si256(_mm256_xor_si256(x, _mm256_srli_epi64(x, 28)), _mm256_set1_epi64x(0x00000000F0F0F0F0));
+            W(_mm256_xor_si256(x, _mm256_xor_si256(t, _mm256_slli_epi64(t, 28))))
+        }
+    }
+    /// per lane: ((byte 0 + byte 8 of `self`) >> 1) in bytes 0..8 (`sel` = 0 in 0..8, 0x80
+    /// elsewhere), from the lane sums `sad` leaves in qwords
+    #[inline(always)]
+    pub fn lane_sum_half(self, sel: W) -> W {
+        unsafe {
+            let sad = _mm256_sad_epu8(self.0, _mm256_setzero_si256());
+            let r = _mm256_srli_epi16(_mm256_add_epi64(sad, _mm256_bsrli_epi128(sad, 8)), 1);
+            W(_mm256_shuffle_epi8(r, sel.0))
+        }
+    }
     #[inline(always)]
     pub fn is_zero(self) -> bool {
         unsafe { _mm256_testz_si256(self.0, self.0) != 0 }

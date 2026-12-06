@@ -46,17 +46,39 @@ fn weight_of(state: &State) -> u32 {
 }
 
 /// Not inlined: the chooser's stack frame must not sit in every level of the recursion.
+/// The default kernel (`Config::DEFAULT.chooser` 0): round 2's `volume::choose_v0`.
 #[cfg(wide_simd)]
 #[inline(never)]
 fn choose_volume(state: &State) -> Option<(usize, usize, usize)> {
+    super::volume::choose_v0::<true>(state)
+}
+
+/// The round-3 kernel (`volume::choose`, same choices, fewer instructions; `_cv1`) as its
+/// own function, for A/B timing against `choose_volume`.
+#[cfg(wide_simd)]
+#[inline(never)]
+fn choose_volume_r3(state: &State) -> Option<(usize, usize, usize)> {
     super::volume::choose::<true>(state)
 }
 
-/// PR #14's own configuration order on two-configuration digits (for A/B tests).
+/// The other choosers: `chooser` 1 = the round-3 kernel, 2 = both kernels, panicking if they
+/// differ (`_cvk`); `sf` false = PR #14's own configuration order on two-configuration digits.
 #[cfg(wide_simd)]
 #[inline(never)]
-fn choose_volume_plain(state: &State) -> Option<(usize, usize, usize)> {
-    super::volume::choose::<false>(state)
+fn choose_volume_other(chooser: u8, sf: bool, state: &State) -> Option<(usize, usize, usize)> {
+    use super::volume::{choose, choose_v0};
+    let new = || if sf { choose::<true>(state) } else { choose::<false>(state) };
+    let old = || if sf { choose_v0::<true>(state) } else { choose_v0::<false>(state) };
+    match chooser {
+        1 if sf => choose_volume_r3(state),
+        1 => new(),
+        2 => {
+            let (a, b) = (new(), old());
+            assert_eq!(a, b, "volume chooser kernels disagree");
+            a
+        }
+        _ => old(),
+    }
 }
 
 pub struct Search {
@@ -72,6 +94,8 @@ pub struct Search {
     pub smaller_first: bool,
     /// re-run the triad rules on the injected state before searching (`solve_boards`)
     pub reprop: bool,
+    /// volume chooser kernel: 0 = round 2's (default), 1 = round 3's, 2 = both, compared
+    pub chooser: u8,
     /// band-level template elimination at the root (`template.rs`) when the injected
     /// position has at least this many band configurations left (0 = never)
     pub template_w: u32,
@@ -89,7 +113,7 @@ pub struct Search {
 
 impl Search {
     pub fn new(name: &'static str, policy: Policy) -> Self {
-        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: super::TemplateKernel::Auto, clues: 0, name, stats: Stats::default() }
+        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, chooser: 0, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: super::TemplateKernel::Auto, clues: 0, name, stats: Stats::default() }
     }
 
     #[inline(always)]
@@ -143,7 +167,7 @@ impl Search {
     fn count_solutions(&mut self, state: &mut State) {
         #[cfg(wide_simd)]
         if self.use_volume(state) {
-            let choice = if self.smaller_first { choose_volume(state) } else { choose_volume_plain(state) };
+            let choice = if self.smaller_first && self.chooser == 0 { choose_volume(state) } else { choose_volume_other(self.chooser, self.smaller_first, state) };
             match choice {
                 None => self.found(state),
                 Some((band, digit, config)) => {

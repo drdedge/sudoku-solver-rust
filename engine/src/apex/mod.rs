@@ -90,10 +90,14 @@ pub struct Config {
     /// has them (variant `_c5`; same results). Off: on this CPU the AVX2 kernels were 8.5%
     /// faster on kaggle with AVX-512 flags (`DECISIONS.md` R3-hand-2).
     pub wide_cells: bool,
+    /// Stage 3 volume chooser kernel (`Search::chooser`): 0 = round 2's (default), 1 = round
+    /// 3's (`_cv1`: same choices, 11-12% fewer chooser instructions with AVX2 flags; timed as a
+    /// tie, so not the default), 2 = both, panicking if they differ (`_cvk`).
+    pub chooser: u8,
 }
 
 impl Config {
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false };
+    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Policy::VolumeIfRootWeight(120), smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0 };
     /// `policy_by_name` spelling of `DEFAULT.policy`.
     pub const DEFAULT_RULE: &'static str = "rw120";
 }
@@ -119,6 +123,7 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
     pub fn with_config(name: &'static str, cfg: Config) -> Self {
         let mut back = Search::new(name, cfg.policy);
         back.smaller_first = cfg.smaller_first;
+        back.chooser = cfg.chooser;
         back.reprop = cfg.reprop;
         back.template_w = cfg.template_w;
         back.template_hi = cfg.template_hi;
@@ -430,7 +435,7 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_oh`: the round-2 cell-major parse, output and hand-over (cells -> `Boards` -> band-word state); `_c5`: the cell-major parse, output and hand-over with AVX-512 BW/VL/VBMI kernels (rejected as default); `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front, `_cmh` the cell-major naked-single sweeps to their first stall and then the round front end (`apex_ns`, `apex_cm`, `apex_cmu`, `apex_cmh`: default rule); `_cc<n>` sends puzzles with at least n clues to the cell-major front end and the rest to the rounds; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_cv1` uses the round-3 volume chooser kernel (same choices, fewer instructions), `_cvk` runs both kernels and panics if they differ; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_oh`: the round-2 cell-major parse, output and hand-over (cells -> `Boards` -> band-word state); `_c5`: the cell-major parse, output and hand-over with AVX-512 BW/VL/VBMI kernels (rejected as default); `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front, `_cmh` the cell-major naked-single sweeps to their first stall and then the round front end (`apex_ns`, `apex_cm`, `apex_cmu`, `apex_cmh`: default rule); `_cc<n>` sends puzzles with at least n clues to the cell-major front end and the rest to the rounds; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let rest = name.strip_prefix("apex_")?;
     // `apex_ns...` / `apex_cm...`: the default rule with another front end
@@ -447,6 +452,8 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "cmh" => cfg.front = 4,
             "nob" => cfg.budget = 0,
             "nosf" => cfg.smaller_first = false,
+            "cv1" => cfg.chooser = 1,
+            "cvk" => cfg.chooser = 2,
             "j" => cfg.jcz = true,
             "fr" => cfg.jcz = false,
             "rp" => cfg.reprop = true,

@@ -175,6 +175,11 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_rw120_te1_ts",
         "apex_vol_nob_rp_te1",
         "apex_cheap_te1",
+        // the round-3 volume chooser checked against the round-2 kernel at every node (panics
+        // on any difference), with both value orders; and the round-3 kernel alone
+        "apex_vol_cvk",
+        "apex_vol_nosf_cvk",
+        "apex_rw120_cv1",
         // naked rounds first; the cell-major front end with each stage-2 path
         "apex_ns",
         "apex_ns_fr_m6",
