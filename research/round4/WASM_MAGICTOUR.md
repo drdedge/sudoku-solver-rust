@@ -42,8 +42,9 @@ more than 2% on the other four datasets at either limit, and without touching na
 - **Browsers** (sections 6.2, 6.3): Chromium 158: magictour limit 1 0.919 (floor) / 0.906
   (median), no dataset above 1.012. Firefox 161: magictour limit 1 0.924 / 0.923; magictour
   limit 2 and 1106 limit 1 unchanged (1.005 / 1.001 and 1.003 / 1.001); 17_clue limit 2
-  costs 0.5% to 2.0% there (5 invocations; Chromium 0.8% to 1.2%, Node 0.4% to 0.9%), the
-  one benchmark cell that gets slower and the one closest to the 2% limit.
+  costs 0.5% to 2.0% there (5 invocations of 25 passes; the 3-invocation series of 6.2 has
+  1.024 by the floor and 1.012 by the median; Chromium 0.8% to 1.2%, Node 0.4% to 0.9%): the
+  one benchmark cell that gets slower, and in Firefox it is at the 2% limit.
 - **What it costs.** The search tree in wasm is no longer the native tree. Mean node counts
   rise by 49% to 70% on the three search-heavy sets and the distribution gets a longer tail:
   the largest node count of a magictour puzzle at limit 1 goes from 48 to 172, of a 1106
@@ -874,13 +875,14 @@ limit); all per-invocation ratios of `new1:apex` to `ship0:apex`, Chromium, then
 | k17p | 2 | `new1:apex` |  | 2.164 | 2.291 | 1.018 / 1.011 / 1.020 / 1.020 / 1.017 | 1.016 / 1.024 / 1.025 / 1.016 / 1.020 |
 
 17_clue limit 2 is the one benchmark cell that gets slower: Chromium +0.8% to +1.2% (floor) in
-all five invocations, Firefox +0.5% to +1.9% (floor) and +0.8% to +2.0% (median); limit 1 is
-unchanged (0.990 to 1.008). On the transformed 17_clue set at limit 2 the cost is +0.3% to
-+2.9% in Chromium and +1.1% to +2.0% (floor), +1.6% to +2.5% (median) in Firefox: at the 2%
-limit there. In Node the same cells are +0.4% to +0.9% (`k17`) and +0.9% to +1.3% (`k17p`),
-and the stride sample of the whole 17_clue file is 0.988 / 0.993 (6.1). Cause: the 17_clue
-puzzles that reach the search need 0.60 / 0.70 nodes per puzzle with tdoku's rule against
-0.50 / 0.57.
+all five invocations, Firefox +0.5% to +1.9% (floor) and +0.8% to +2.0% (median) here, and
++2.4% (floor) / +1.2% (median) in the shorter series above; limit 1 is unchanged (0.990 to
+1.008). On the transformed 17_clue set at limit 2 the cost is +0.3% to +2.9% in Chromium and
++1.1% to +2.0% (floor), +1.6% to +2.5% (median) in Firefox. So in Firefox this cell sits at the
+2% limit, not clearly inside it. In Node the same cells are +0.4% to +0.9% (`k17`) and +0.9%
+to +1.3% (`k17p`), and the stride sample of the whole 17_clue file is 0.988 / 0.993 (6.1).
+Cause: the 17_clue puzzles that reach the search need 0.60 / 0.70 nodes per puzzle with
+tdoku's rule against 0.50 / 0.57.
 
 ### 6.3 Candidates in the browsers (lab4, 3 invocations)
 
@@ -1005,9 +1007,9 @@ Reasons for this variant rather than the others that pass the same test:
 
 What speaks against it, for the caller to weigh:
 
-- 17_clue limit 2 gets slower: +0.6% (Node), +1.1% (Chromium), +0.5% to +2.0% (Firefox); on
-  the transformed 17_clue set up to +2.5% (Firefox median). Inside the 2% allowance on the
-  benchmark set, at it on the held-out one (6.2).
+- 17_clue limit 2 gets slower: +0.6% (Node), +1.1% (Chromium), +0.5% to +2.4% (Firefox, two
+  series); on the transformed 17_clue set up to +2.5% (Firefox median). Inside the 2%
+  allowance in Node and Chromium, at it in Firefox (6.2).
 - The tail (5.2, 5.3).
 - In Firefox the gain is confined to magictour limit 1 and 1106 limit 2 (6.3).
 

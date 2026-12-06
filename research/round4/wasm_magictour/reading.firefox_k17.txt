@@ -1,2 +1,3 @@
-  costs 0.5% to 2.0% there (5 invocations; Chromium 0.8% to 1.2%, Node 0.4% to 0.9%), the
-  one benchmark cell that gets slower and the one closest to the 2% limit.
+  costs 0.5% to 2.0% there (5 invocations of 25 passes; the 3-invocation series of 6.2 has
+  1.024 by the floor and 1.012 by the median; Chromium 0.8% to 1.2%, Node 0.4% to 0.9%): the
+  one benchmark cell that gets slower, and in Firefox it is at the 2% limit.

@@ -476,9 +476,9 @@ Reasons for this variant rather than the others that pass the same test:
 
 What speaks against it, for the caller to weigh:
 
-- 17_clue limit 2 gets slower: +0.6% (Node), +1.1% (Chromium), +0.5% to +2.0% (Firefox); on
-  the transformed 17_clue set up to +2.5% (Firefox median). Inside the 2% allowance on the
-  benchmark set, at it on the held-out one (6.2).
+- 17_clue limit 2 gets slower: +0.6% (Node), +1.1% (Chromium), +0.5% to +2.4% (Firefox, two
+  series); on the transformed 17_clue set up to +2.5% (Firefox median). Inside the 2%
+  allowance in Node and Chromium, at it in Firefox (6.2).
 - The tail (5.2, 5.3).
 - In Firefox the gain is confined to magictour limit 1 and 1106 limit 2 (6.3).
 
