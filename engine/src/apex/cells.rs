@@ -225,7 +225,7 @@ unsafe fn load_old(p: &[u8; 81], r: usize) -> V {
 /// every other lane (pads included, where `all()` is 0) takes `all()`.
 #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"))]
 #[inline(always)]
-unsafe fn load(p: &[u8; 81], r: usize) -> V {
+unsafe fn load512(p: &[u8; 81], r: usize) -> V {
     let (raw, place) = if r == 8 {
         (_mm_loadu_si128(p.as_ptr().add(65) as *const __m128i), _mm256_setr_epi16(7, 8, 9, 0, 10, 11, 12, 0, 13, 14, 15, 0, 0, 0, 0, 0))
     } else {
@@ -241,9 +241,8 @@ unsafe fn load(p: &[u8; 81], r: usize) -> V {
 /// ASCII row r -> candidate masks ('1'..'9': that digit; anything else: all nine). The byte
 /// value is clamped to 0..=9 (9 = no clue) and both bytes of the 16-bit mask are looked up
 /// from it; the pad lanes (byte 0 -> 9 -> 511) are cleared by the final `and`.
-#[cfg(not(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi")))]
 #[inline(always)]
-unsafe fn load(p: &[u8; 81], r: usize) -> V {
+unsafe fn load2(p: &[u8; 81], r: usize) -> V {
     // row 8 comes from the last 16 bytes (65..80) so the load stays inside the puzzle
     let (raw, place) = if r == 8 {
         (_mm_loadu_si128(p.as_ptr().add(65) as *const __m128i), _mm_setr_epi8(7, 8, 9, -1, 10, 11, 12, -1, 13, 14, 15, -1, -1, -1, -1, -1))
@@ -284,7 +283,7 @@ unsafe fn save_old(fixed: &[V; 9], out: &mut [u8; 81]) {
 /// VBMI: one two-source byte permutation of the packed rows.
 #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"))]
 #[inline(always)]
-unsafe fn band_bytes(x0: V, x1: V, x2: V) -> V {
+unsafe fn band_bytes512(x0: V, x1: V, x2: V) -> V {
     // a: x0 lanes 0..7 at bytes 0..7, x1 0..7 at 8..15, x0 8..15 at 16..23, x1 8..15 at 24..31;
     // b (indices 32..63): x2 lanes 0..7 at 32..39, 8..15 at 48..55
     let a = _mm256_packus_epi16(x0, x1);
@@ -295,9 +294,8 @@ unsafe fn band_bytes(x0: V, x1: V, x2: V) -> V {
 
 /// Three rows of 16-bit lanes holding byte values (<= 255) -> the band's 27 cells as bytes
 /// 0..26 in cell order (bit 9 * row + column of a band word); bytes 27..31 are 0.
-#[cfg(not(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi")))]
 #[inline(always)]
-unsafe fn band_bytes(x0: V, x1: V, x2: V) -> V {
+unsafe fn band_bytes2(x0: V, x1: V, x2: V) -> V {
     // lane 0 = first row's lanes as bytes, lane 1 = second row's
     let a = _mm256_permute4x64_epi64::<0xD8>(_mm256_packus_epi16(x0, x1));
     let c = _mm256_permute4x64_epi64::<0xD8>(_mm256_packus_epi16(x1, x2));
@@ -306,16 +304,38 @@ unsafe fn band_bytes(x0: V, x1: V, x2: V) -> V {
     or(_mm256_shuffle_epi8(a, ia), _mm256_shuffle_epi8(c, ic))
 }
 
+/// Whether this build has the AVX-512 kernels of the cell-major parse and hand-over.
+pub const HAS_WIDE: bool = cfg!(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"));
+
+/// `W`: the AVX-512 kernel where the build has it (variant `_c5`; the AVX2 one is the default).
+#[inline(always)]
+unsafe fn load<const W: bool>(p: &[u8; 81], r: usize) -> V {
+    #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"))]
+    if W {
+        return load512(p, r);
+    }
+    load2(p, r)
+}
+
+#[inline(always)]
+unsafe fn band_bytes<const W: bool>(x0: V, x1: V, x2: V) -> V {
+    #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl", target_feature = "avx512vbmi"))]
+    if W {
+        return band_bytes512(x0, x1, x2);
+    }
+    band_bytes2(x0, x1, x2)
+}
+
 /// Decided cells (one-hot masks) -> ASCII digits, a band (27 bytes) at a time.
 #[inline(always)]
-unsafe fn save(fixed: &[V; 9], out: &mut [u8; 81]) {
+unsafe fn save<const W: bool>(fixed: &[V; 9], out: &mut [u8; 81]) {
     // top nibble of the 16-bit product by 4945 is distinct for the nine one-hot masks; entry
     // 0 must stay 0 (the bytes past the band are 0)
     let lut = _mm256_broadcastsi128_si256(_mm_setr_epi8(0, 49, 50, 53, 51, 57, 54, 0, 0, 52, 56, 0, 0, 55, 0, 0));
     let h = |r: usize| _mm256_srli_epi16::<12>(_mm256_mullo_epi16(fixed[r], _mm256_set1_epi16(4945)));
     let p = out.as_mut_ptr();
     for b in 0..3 {
-        let v = _mm256_shuffle_epi8(lut, band_bytes(h(3 * b), h(3 * b + 1), h(3 * b + 2)));
+        let v = _mm256_shuffle_epi8(lut, band_bytes::<W>(h(3 * b), h(3 * b + 1), h(3 * b + 2)));
         if b < 2 {
             // bytes 27..31 land on the next band's first cells, written after this store
             _mm256_storeu_si256(p.add(27 * b) as *mut __m256i, v);
@@ -330,7 +350,7 @@ unsafe fn save(fixed: &[V; 9], out: &mut [u8; 81]) {
 /// Stuck state -> stage 2's band words: `poss[9 * band + digit]` and the undecided cells of
 /// each band (`unsolved`), straight from the cell masks (no `Boards`).
 #[inline(always)]
-pub unsafe fn jcz_words(cells: &[V; 9], fixed: &[V; 9]) -> ([u32; 27], [u32; 3]) {
+pub unsafe fn jcz_words<const W: bool>(cells: &[V; 9], fixed: &[V; 9]) -> ([u32; 27], [u32; 3]) {
     let mut poss = [0u32; 27];
     let mut unsolved = [0u32; 3];
     let low = _mm256_set1_epi16(0xff);
@@ -338,17 +358,20 @@ pub unsafe fn jcz_words(cells: &[V; 9], fixed: &[V; 9]) -> ([u32; 27], [u32; 3])
     let high = |r: usize| or(_mm256_srli_epi16::<8>(cells[r]), and(eq0(fixed[r]), _mm256_set1_epi16(0x80)));
     for b in 0..3 {
         let r = 3 * b;
-        let lo = band_bytes(and(cells[r], low), and(cells[r + 1], low), and(cells[r + 2], low));
-        let hi = band_bytes(high(r), high(r + 1), high(r + 2));
+        let lo = band_bytes::<W>(and(cells[r], low), and(cells[r + 1], low), and(cells[r + 2], low));
+        let hi = band_bytes::<W>(high(r), high(r + 1), high(r + 2));
         #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl"))]
-        {
+        if W {
             for d in 0..8 {
                 poss[9 * b + d] = _mm256_test_epi8_mask(lo, _mm256_set1_epi8(1 << d));
             }
             poss[9 * b + 8] = _mm256_test_epi8_mask(hi, _mm256_set1_epi8(1));
         }
+        #[cfg(all(target_feature = "avx512bw", target_feature = "avx512vl"))]
+        let narrow = !W;
         #[cfg(not(all(target_feature = "avx512bw", target_feature = "avx512vl")))]
-        {
+        let narrow = true;
+        if narrow {
             macro_rules! plane {
                 ($($d:literal => $k:literal),*) => {$(
                     poss[9 * b + $d] = _mm256_movemask_epi8(_mm256_slli_epi16::<$k>(lo)) as u32;
@@ -463,7 +486,7 @@ pub unsafe fn front<const UPFRONT: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (F
 #[inline(always)]
 pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], out: &mut [u8; 81]) -> (Front, u32, u32) {
     let (mut cells, mut fixed) = ([zero(); 9], [zero(); 9]);
-    let (c, sweeps, logical) = front_core::<UPFRONT, LOGIC, false>(p, out, &mut cells, &mut fixed);
+    let (c, sweeps, logical) = front_core::<UPFRONT, LOGIC, false, false>(p, out, &mut cells, &mut fixed);
     let f = match c {
         Core::Solved => Front::Solved,
         Core::Contradiction => Front::Contradiction,
@@ -477,11 +500,12 @@ pub unsafe fn front_with<const UPFRONT: bool, const LOGIC: bool>(p: &[u8; 81], o
     (f, sweeps, logical)
 }
 
-/// The front end proper. `OLD`: the round-2 parse and output code (variant `_oh`).
+/// The front end proper. `OLD`: the round-2 parse and output code (variant `_oh`). `W`: the
+/// AVX-512 kernels of parse and output where the build has them (variant `_c5`).
 #[inline(always)]
-pub unsafe fn front_core<const UPFRONT: bool, const LOGIC: bool, const OLD: bool>(p: &[u8; 81], out: &mut [u8; 81], cells: &mut [__m256i; 9], fixed: &mut [__m256i; 9]) -> (Core, u32, u32) {
+pub unsafe fn front_core<const UPFRONT: bool, const LOGIC: bool, const OLD: bool, const W: bool>(p: &[u8; 81], out: &mut [u8; 81], cells: &mut [__m256i; 9], fixed: &mut [__m256i; 9]) -> (Core, u32, u32) {
     for r in 0..9 {
-        cells[r] = if OLD { load_old(p, r) } else { load(p, r) };
+        cells[r] = if OLD { load_old(p, r) } else { load::<W>(p, r) };
         fixed[r] = single(cells[r]);
     }
     let mut cols: V;
@@ -539,7 +563,7 @@ pub unsafe fn front_core<const UPFRONT: bool, const LOGIC: bool, const OLD: bool
             if OLD {
                 save_old(fixed, out);
             } else {
-                save(fixed, out);
+                save::<W>(fixed, out);
             }
             return (Core::Solved, sweeps, logical);
         }
@@ -576,9 +600,9 @@ pub unsafe fn front_core<const UPFRONT: bool, const LOGIC: bool, const OLD: bool
 /// `clues`: the puzzle's clue count (the caller has it from the front-end switch). `OLD`: the
 /// round-2 parse, output and hand-over (cells -> `Boards` -> band-word state; variant `_oh`).
 #[inline(always)]
-pub(crate) unsafe fn solve<R: Reg, const NR: usize, const UPFRONT: bool, const OLD: bool>(a: &mut ApexWith<R, NR>, p: &[u8; 81], clues: u32, limit: u32, solution: &mut [u8; 81]) -> u32 {
+pub(crate) unsafe fn solve<R: Reg, const NR: usize, const UPFRONT: bool, const OLD: bool, const W: bool>(a: &mut ApexWith<R, NR>, p: &[u8; 81], clues: u32, limit: u32, solution: &mut [u8; 81]) -> u32 {
     let (mut cells, mut fixed) = ([zero(); 9], [zero(); 9]);
-    match front_core::<UPFRONT, true, OLD>(p, solution, &mut cells, &mut fixed).0 {
+    match front_core::<UPFRONT, true, OLD, W>(p, solution, &mut cells, &mut fixed).0 {
         Core::Solved => 1,
         Core::Contradiction => 0,
         Core::Stuck => {
@@ -588,7 +612,7 @@ pub(crate) unsafe fn solve<R: Reg, const NR: usize, const UPFRONT: bool, const O
             }
             if !OLD && a.cfg.budget > 0 && a.cfg.jcz {
                 // default path: band words straight from the cell masks
-                let (poss, unsolved) = jcz_words(&cells, &fixed);
+                let (poss, unsolved) = jcz_words::<W>(&cells, &fixed);
                 let open = unsolved[0].count_ones() + unsolved[1].count_ones() + unsolved[2].count_ones();
                 let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || 81 - open - clues >= a.cfg.min_new);
                 if gate2 || open <= a.cfg.jcz_open {

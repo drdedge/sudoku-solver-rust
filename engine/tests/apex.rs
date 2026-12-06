@@ -96,7 +96,7 @@ fn cell_major_front_end_outcomes_are_proofs() {
                     assert_eq!(&out, sol, "{what} puzzle {i}: cell-major solution");
                     let mut o2 = [0u8; 81];
                     let (mut cells, mut fixed) = unsafe { ([core::arch::x86_64::_mm256_setzero_si256(); 9], [core::arch::x86_64::_mm256_setzero_si256(); 9]) };
-                    let c = unsafe { if what.contains("transformed") { front_core::<true, true, true>(p, &mut o2, &mut cells, &mut fixed) } else { front_core::<false, true, true>(p, &mut o2, &mut cells, &mut fixed) } };
+                    let c = unsafe { if what.contains("transformed") { front_core::<true, true, true, true>(p, &mut o2, &mut cells, &mut fixed) } else { front_core::<false, true, true, true>(p, &mut o2, &mut cells, &mut fixed) } };
                     assert_eq!(c.0, Core::Solved);
                     assert_eq!(&o2, sol, "{what} puzzle {i}: round-2 cell-major output");
                 }
@@ -113,9 +113,10 @@ fn cell_major_front_end_outcomes_are_proofs() {
                         let mut o2 = [0u8; 81];
                         let (mut cells, mut fixed) = unsafe { ([core::arch::x86_64::_mm256_setzero_si256(); 9], [core::arch::x86_64::_mm256_setzero_si256(); 9]) };
                         let (cl, fx) = (&mut cells, &mut fixed);
-                        let c = unsafe { if what.contains("transformed") { if old { front_core::<true, true, true>(p, &mut o2, cl, fx) } else { front_core::<true, true, false>(p, &mut o2, cl, fx) } } else if old { front_core::<false, true, true>(p, &mut o2, cl, fx) } else { front_core::<false, true, false>(p, &mut o2, cl, fx) } };
+                        let c = unsafe { if what.contains("transformed") { if old { front_core::<true, true, true, true>(p, &mut o2, cl, fx) } else { front_core::<true, true, false, true>(p, &mut o2, cl, fx) } } else if old { front_core::<false, true, true, true>(p, &mut o2, cl, fx) } else { front_core::<false, true, false, true>(p, &mut o2, cl, fx) } };
                         assert_eq!(c.0, Core::Stuck, "{what} puzzle {i}: front_core outcome differs");
-                        let (poss, unsolved) = unsafe { jcz_words(&cells, &fixed) };
+                        let (poss, unsolved) = unsafe { jcz_words::<true>(&cells, &fixed) };
+                        assert_eq!((poss, unsolved), unsafe { jcz_words::<false>(&cells, &fixed) });
                         for band in 0..3 {
                             assert_eq!(unsolved[band], 0o777_777_777 & !words[band], "{what} puzzle {i}: undecided cells, band {band}");
                             for d in 0..9 {
@@ -190,6 +191,8 @@ fn every_hand_over_path_agrees_with_golden() {
         #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
         "apex_cm_oh",
         "apex_rw120_oh",
+        #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2"))]
+        "apex_rw120_c5",
         "apex_cmh",
         "apex_rw120_cc30",
         "apex_rw120_cc24",
