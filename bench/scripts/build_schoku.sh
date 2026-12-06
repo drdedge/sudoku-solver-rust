@@ -5,11 +5,14 @@
 #   bench/scripts/build_schoku.sh
 #
 # Produces (under third_party/, which is git-ignored):
-#   build/libschoku_native_sealed.a   g++ -O3 -march=native      ("tuned")
-#   build/libschoku_v3_sealed.a       g++ -O3 -march=x86-64-v3   ("portable": AVX2, no AVX-512)
-#   build/SCHOKU_BUILD.txt            commit, compiler, flags, hashes
-# Each archive holds one relocatable object whose only global symbol is OtherSolverSchoku
-# (bench/ffi/schoku_adapter.cc, which includes Schoku's unmodified src/schoku.cpp).
+#   build/libschoku_native_sealed.a   -O3 -march=native      ("tuned")
+#   build/libschoku_v3_sealed.a       -O3 -march=x86-64-v3   ("portable": AVX2, no AVX-512)
+#   build/SCHOKU_BUILD.txt            commit, compilers, flags, hashes
+# Each archive holds two relocatable objects, the same source built by two compilers:
+#   OtherSolverSchoku        g++, the compiler Schoku is written for
+#   OtherSolverSchokuClang   clang++, the compiler of the other C/C++ solvers in the field
+# Each object's only global symbol is its entry point (bench/ffi/schoku_adapter.cc, which
+# includes Schoku's unmodified src/schoku.cpp).
 # Link with -lstdc++ (std::chrono clock used by Schoku's own library entry); libgcc supplies
 # __cpu_model. No OpenMP runtime is needed: with Schoku's LIB_ONLY switch its main(), the only
 # place with OpenMP constructs, is not compiled, and -fopenmp then changes nothing in the
@@ -26,7 +29,7 @@
 # Environment overrides:
 #   THIRD_PARTY_DIR  where codegolf/schoku-src and build/ live   (default <repo>/third_party)
 #   BUILD_CPUS       cores used for building                      (default 0-2; core 3 is the timing core)
-#   CXX              compiler                                     (default g++, the one Schoku is written for)
+#   CXX, CLANGXX     the two compilers                            (default g++ and clang++)
 #   SCHOKU_DEFS      preprocessor options                         (default "-DNDEBUG -DOPT_DGT")
 #   OUT              output directory                             (default $THIRD_PARTY_DIR/build)
 #   VARIANTS         "name:march" pairs                           (default "native:native v3:x86-64-v3";
@@ -40,6 +43,7 @@ OUT=${OUT:-$TP/build}
 ADAPTER=$ROOT/bench/ffi/schoku_adapter.cc
 T="taskset -c ${BUILD_CPUS:-0-2}"
 CXX=${CXX:-g++}
+CLANGXX=${CLANGXX:-clang++}
 SCHOKU_DEFS=${SCHOKU_DEFS:--DNDEBUG -DOPT_DGT}
 VARIANTS=${VARIANTS:-native:native v3:x86-64-v3}
 
@@ -64,36 +68,48 @@ dirty=$(git -C "$SRC" status --porcelain --untracked-files=no)
 # ---------------------------------------------------------------------------- 2. archives
 mkdir -p "$OUT"
 manifest=$OUT/SCHOKU_BUILD.txt.tmp
-trap 'rm -f "$manifest"' EXIT
 {
     echo "schoku $SCHOKU_COMMIT ($SCHOKU_URL, branch speed)"
     echo "adapter bench/ffi/schoku_adapter.cc sha256 $(sha256sum "$ADAPTER" | cut -d' ' -f1)"
     echo "source src/schoku.cpp sha256 $(sha256sum "$SRC/src/schoku.cpp" | cut -d' ' -f1)"
-    echo "compiler $($CXX --version | head -1)"
 } > "$manifest"
 
+# clang has no OpenMP header in this toolchain; Schoku includes <omp.h> and, with LIB_ONLY,
+# uses nothing from it, so clang gets an empty stand-in on its include path.
+STUB=$(mktemp -d)
+: > "$STUB/omp.h"
+trap 'rm -f "$manifest"; rm -rf "$STUB"' EXIT
+
 mklib() { # variant march
-    local variant=$1 march=$2 lib=$OUT/libschoku_$1_sealed.a tmp globals
+    local variant=$1 march=$2 lib=$OUT/libschoku_$1_sealed.a tmp globals cxx entry obj
     local flags=(-std=gnu++17 -O3 ${march:+"-march=$march"} -mavx2 -mbmi -mbmi2 -mlzcnt $SCHOKU_DEFS -w)
     tmp=$(mktemp -d)
-    log "compiling ($variant): $CXX ${flags[*]}"
-    $T "$CXX" "${flags[@]}" "-DSCHOKU_SRC=\"$SRC/src/schoku.cpp\"" -c "$ADAPTER" -o "$tmp/schoku_adapter.o"
-    # "Sealed" as in build_tdoku.sh: one relocatable object in which only the entry point
-    # stays global, so Schoku's other names cannot collide with anything else in the binary.
-    ld -r "$tmp/schoku_adapter.o" -o "$tmp/schoku_$variant.o"
-    objcopy --keep-global-symbol=OtherSolverSchoku "$tmp/schoku_$variant.o"
-    globals=$(nm --defined-only -g "$tmp/schoku_$variant.o" | awk '{print $3}' | tr '\n' ' ')
-    [ "$globals" = "OtherSolverSchoku " ] || { echo "unexpected global symbols: $globals" >&2; exit 1; }
-    if nm -u "$tmp/schoku_$variant.o" | grep -q -e GOMP_ -e omp_; then
-        echo "the object references the OpenMP runtime" >&2; exit 1
-    fi
+    echo "libschoku_${variant}_sealed.a: ${flags[*]}" >> "$manifest"
+    # One object per compiler, "sealed" as in build_tdoku.sh: a relocatable object in which
+    # only the entry point stays global, so Schoku's other names cannot collide with
+    # anything else in the binary (or with the other compiler's copy).
+    for pair in "$CXX:OtherSolverSchoku" "$CLANGXX:OtherSolverSchokuClang"; do
+        cxx=${pair%%:*}; entry=${pair#*:}; obj=schoku_${variant}_$(basename "$cxx" | tr -c 'a-z0-9\n' _).o
+        log "compiling ($variant, $cxx): ${flags[*]}"
+        $T "$cxx" "${flags[@]}" -idirafter "$STUB" "-DSCHOKU_ENTRY=$entry" "-DSCHOKU_SRC=\"$SRC/src/schoku.cpp\"" \
+            -c "$ADAPTER" -o "$tmp/adapter.o"
+        ld -r "$tmp/adapter.o" -o "$tmp/$obj"
+        objcopy --keep-global-symbol="$entry" "$tmp/$obj"
+        globals=$(nm --defined-only -g "$tmp/$obj" | awk '{print $3}' | tr '\n' ' ')
+        [ "$globals" = "$entry " ] || { echo "unexpected global symbols: $globals" >&2; exit 1; }
+        if nm -u "$tmp/$obj" | grep -q -e GOMP_ -e omp_; then
+            echo "the object references the OpenMP runtime" >&2; exit 1
+        fi
+        {
+            echo "  $entry: $($cxx --version | head -1)"
+            echo "    object sha256 $(sha256sum "$tmp/$obj" | cut -d' ' -f1)"
+            echo "    undefined: $(nm -u "$tmp/$obj" | awk '{print $2}' | tr '\n' ' ')"
+        } >> "$manifest"
+        rm -f "$tmp/adapter.o"
+    done
     rm -f "$lib"
-    (cd "$tmp" && ar rcsD "$lib" "schoku_$variant.o")
-    {
-        echo "libschoku_${variant}_sealed.a: $CXX ${flags[*]}"
-        echo "  sha256 $(sha256sum "$lib" | cut -d' ' -f1)"
-        echo "  undefined: $(nm -u "$tmp/schoku_$variant.o" | awk '{print $2}' | tr '\n' ' ')"
-    } >> "$manifest"
+    (cd "$tmp" && ar rcsD "$lib" $(ls | LC_ALL=C sort))
+    echo "  archive sha256 $(sha256sum "$lib" | cut -d' ' -f1)" >> "$manifest"
     rm -rf "$tmp"
     log "wrote $lib"
 }

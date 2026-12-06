@@ -10,6 +10,7 @@
 // Build (see bench/scripts/build_schoku.sh):
 //   g++ -std=gnu++17 -O3 -march=... -mavx2 -mbmi -mbmi2 -mlzcnt -DNDEBUG -DOPT_DGT -w \
 //       -DSCHOKU_SRC='"<path>/schoku-src/src/schoku.cpp"' -c schoku_adapter.cc
+// and the same with clang++ and -DSCHOKU_ENTRY=OtherSolverSchokuClang.
 //
 // What is used from Schoku (names as they appear in its source, pinned commit 56a4baba):
 //   LIB_ONLY                       its compile switch that leaves out main() and compiles its
@@ -47,6 +48,12 @@
 
 #ifndef SCHOKU_SRC
 #error "pass -DSCHOKU_SRC='\"/path/to/schoku-src/src/schoku.cpp\"'"
+#endif
+
+// Name of the exported entry point; a second build of this file (another compiler) can live
+// in the same binary under another name.
+#ifndef SCHOKU_ENTRY
+#define SCHOKU_ENTRY OtherSolverSchoku
 #endif
 
 #define LIB_ONLY 1
@@ -109,8 +116,8 @@ __attribute__((noinline, cold)) void select_configuration(uint32_t configuration
 
 }  // namespace
 
-extern "C" size_t OtherSolverSchoku(const char *input, size_t limit, uint32_t configuration,
-                                    char *solution, size_t *num_guesses) {
+extern "C" size_t SCHOKU_ENTRY(const char *input, size_t limit, uint32_t configuration,
+                               char *solution, size_t *num_guesses) {
     if (__builtin_expect(configuration != state.current, 0)) select_configuration(configuration);
 
     size_t found;
