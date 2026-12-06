@@ -331,7 +331,7 @@ props, both limits, both builds. Timing (floor µs, 3 invocations, its time ÷ `
 magictour 1.19, 1905 1.13, 1905_11+ 1.14, 1106 1.04; portable kaggle 0.67, unbiased 0.76,
 17_clue 0.77, serg 0.72, gen 0.68, magictour 1.09, 1905 0.98, 1905_11+ 1.03, 1106 0.98.
 Permuted puzzles change its ratios by at most 0.07. Raw rows:
-`bench/results/native_sudoku_race_*.jsonl`. Consequence: the field statements of `CLAIM.md`
+`bench/results/round1/native_sudoku_race_*.jsonl`. Consequence: the field statements of `CLAIM.md`
 of the first deliverable set are out of date (notice added there). Where its speed comes
 from: `research/round2/SUDOKU_RACE_DISSECTION.md`. An "H2+PR" variant described in its
 documents has no source in the repository and could not be measured.

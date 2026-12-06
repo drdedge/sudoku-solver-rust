@@ -109,10 +109,10 @@ def headline(rows, title):
         if not any(r['solver'] == OURS for r in rs):
             continue
         out.append(f'\n**{title}: {mode}**\n')
-        h = f'| dataset (puzzles timed) | {OURS} µs: floor / median | fastest rival by floor | its µs: floor / median | {OURS} ÷ rival: floor ÷ best rival floor / median ÷ best rival median |'
+        h = f'| dataset (puzzles timed) | {OURS} µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ {OURS} time: by floor / by median (above 1 = {OURS} faster) |'
         a = '|---|---:|---|---:|---:|'
         if limit == 2:
-            h += ' fastest rival that returns the solution | its µs: floor | ' + OURS + ' ÷ it (floor) |'
+            h += ' fastest rival that returns the solution | its µs: floor | its time ÷ ' + OURS + ' time (floor) |'
             a += '---|---:|---:|'
         out += [h + ' rounds: ' + OURS + ' / rival |', a + '---:|']
         wins = ties = behind = 0
@@ -128,21 +128,21 @@ def headline(rows, title):
             if not riv:
                 continue
             lead = min(riv.values(), key=lambda r: r['best_us'])
-            ratio = a_['best_us'] / lead['best_us']
-            wins += ratio < 0.96
-            ties += 0.96 <= ratio <= 1.04
-            behind += ratio > 1.04
+            ratio = lead['best_us'] / a_['best_us']
+            wins += ratio > 1.04
+            ties += 1 / 1.04 <= ratio <= 1.04
+            behind += ratio < 1 / 1.04
             star = '' if lead.get('returns_solution') else '*'
             mlead = min(riv.values(), key=lambda r: r['median_us'])     # the rival with the best median may be another one
             mnote = '' if mlead is lead else f" ({mlead['solver']}{'' if mlead.get('returns_solution') else '*'} {sig(mlead['median_us'])})"
             few = '' if min(a_.get('rounds', 1), lead.get('rounds', 1)) >= 3 else ' †'
             line = (f"| {short(ds)} ({a_['n']:,}) | {sig(a_['best_us'])} / {sig(a_['median_us'])} | {lead['solver']}{star} | {sig(lead['best_us'])} / {sig(lead['median_us'])} | "
-                    f"**{ratio:.2f}**{few} / {a_['median_us'] / mlead['median_us']:.2f}{mnote} |")
+                    f"**{ratio:.2f}**{few} / {mlead['median_us'] / a_['median_us']:.2f}{mnote} |")
             if limit == 2:
                 full = {k: v for k, v in riv.items() if v.get('returns_solution')}
                 if full:
                     lf = min(full.values(), key=lambda r: r['best_us'])
-                    line += f" {lf['solver']} | {sig(lf['best_us'])} | {a_['best_us'] / lf['best_us']:.2f} |"
+                    line += f" {lf['solver']} | {sig(lf['best_us'])} | {lf['best_us'] / a_['best_us']:.2f} |"
                 else:
                     line += ' — | — | — |'
             out.append(line + f" {a_.get('rounds', 1)} / {lead.get('rounds', 1)} |")
@@ -291,6 +291,11 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
 ## 1. Native headline: apex against the fastest rival
 
 "Rival" = every solver in the field that is not ours (`bench/LICENSES.md` lists the field).
+Every ratio in this section is rival time ÷ apex time, so a number above 1 means apex is
+faster. The verdict lines below pool the rounds (floor over all passes of all rounds). The
+stricter per-round verdicts ("ahead" only when more than 4% faster in each of the three
+rounds) are in [`bench/results/round3_quick_summary.md`](bench/results/round3_quick_summary.md);
+claims in `CLAIM.md` use the per-round rule.
 ''')
 print(headline(tuned, 'Tuned build (`-C target-cpu=native`, AVX-512), original files'))
 if permuted:

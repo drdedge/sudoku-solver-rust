@@ -11,7 +11,7 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
   proof* (limit 2: find a solution and prove there is no second) are different workloads.
   Every table and figure is one mode.
 - **`*` = the solver returned no solution grid in that mode** (count only). Upstream tdoku,
-  tdoku + PR #14, hydrosudoku and fastdoku do this at limit 2; `apex` always returns the
+  tdoku + PR #14, hydrosudoku, fastdoku and sudoku_race do this at limit 2; `apex` always returns the
   solution. `tdoku_cc_fs` and `tdoku_pr14_fs` are the C++ solvers patched to keep the first
   solution; the limit-2 headline also names the fastest rival that returns the solution.
 - **Floor and median.** "Floor" is the fastest whole pass over the puzzle list among all
@@ -35,149 +35,154 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
 
 - CPU: Intel(R) Xeon(R) Processor @ 2.30GHz (family 6 model 173 stepping 1), 4 vCPU, KVM guest; ISA extensions: sse4_1 avx2 bmi2 avx512f avx512bw avx512vl avx512_bitalg avx512_vpopcntdq avx512vbmi gfni
 - kernel Linux 6.18.44-fc-v1252; every timed process pinned to core 3; one timing job at a time (`flock /tmp/sudoku-bench.lock`)
-- build `tuned`: rustc 1.97.0 (2d8144b78 2026-07-07), RUSTFLAGS=`-C target-cpu=native`, profile `release lto=fat codegen-units=1 panic=abort`; C/C++ solvers: Ubuntu clang version 18.1.3 (1ubuntu1), `-O3 -march=native` (`bench/scripts/build_tdoku.sh`); repository `HEAD` while its rows were measured: 1ad2e64c3e, 63a7d39e70, 70ae6ec32a, 9026848ea3, 96c8210fc5, c389c81653, c7ab8a5abe, df55918c7e, e712e18748, edc2b1d18c, f20ab68266
-- build `portable`: rustc 1.97.0 (2d8144b78 2026-07-07), RUSTFLAGS=`-C target-cpu=x86-64-v3`, profile `release lto=fat codegen-units=1 panic=abort`; C/C++ solvers: Ubuntu clang version 18.1.3 (1ubuntu1), `-O3 -march=x86-64-v3` (`bench/scripts/build_tdoku.sh`); repository `HEAD` while its rows were measured: 1549625908, 63a7d39e70, 70ae6ec32a, 96c8210fc5, c389c81653, df55918c7e, edc2b1d18c
-- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in progress. The generator checked with `git diff` that the sources of everything timed (`engine/src`, `engine/build.rs`, `engine/Cargo.toml`, `Cargo.toml`, `Cargo.lock`, `bench/src`, `bench/build.rs`, `bench/ffi`, `research/competitors`) are identical in all 12 commits named above. Every row also carries `dirty: true` (result files being written were uncommitted), so that flag says nothing by itself; the `git diff` check is the evidence.
+- build `tuned`: rustc 1.97.0 (2d8144b78 2026-07-07), RUSTFLAGS=`-C target-cpu=native`, profile `release lto=fat codegen-units=1 panic=abort`; C/C++ solvers: Ubuntu clang version 18.1.3 (1ubuntu1), `-O3 -march=native` (`bench/scripts/build_tdoku.sh`); repository `HEAD` while its rows were measured: 2ac5702f9c, 3be2cdcd38, 497c117fde, 6539d925a4, f2934a744d
+- build `portable`: rustc 1.97.0 (2d8144b78 2026-07-07), RUSTFLAGS=`-C target-cpu=x86-64-v3`, profile `release lto=fat codegen-units=1 panic=abort`; C/C++ solvers: Ubuntu clang version 18.1.3 (1ubuntu1), `-O3 -march=x86-64-v3` (`bench/scripts/build_tdoku.sh`); repository `HEAD` while its rows were measured: f2934a744d
+- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in progress. The generator compared the sources of everything timed (`engine/src`, `engine/build.rs`, `engine/Cargo.toml`, `Cargo.toml`, `Cargo.lock`, `bench/src`, `bench/build.rs`, `bench/ffi`, `research/competitors`) across all 5 commits named above with `git diff`: identical except for comment lines in `engine/src/tdoku/template.rs` (every changed line is empty or starts with `//`; commits 3be2cdcd38, 497c117fde against 2ac5702f9c). Every row also carries `dirty: true` (result files being written were uncommitted), so that flag says nothing by itself; the `git diff` check is the evidence.
 - datasets: tdoku commit af42618 `data/puzzles0..8`, unchanged (sha256 in `bench/data/SHA256SUMS`).
 
 ## 1. Native headline: apex against the fastest rival
 
 "Rival" = every solver in the field that is not ours (`bench/LICENSES.md` lists the field).
+Every ratio in this section is rival time ÷ apex time, so a number above 1 means apex is
+faster. The verdict lines below pool the rounds (floor over all passes of all rounds). The
+stricter per-round verdicts ("ahead" only when more than 4% faster in each of the three
+rounds) are in [`bench/results/round3_quick_summary.md`](bench/results/round3_quick_summary.md);
+claims in `CLAIM.md` use the per-round rule.
 
 
 **Tuned build (`-C target-cpu=native`, AVX-512), original files: first solution (limit 1)**
 
-| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | rounds: apex / rival |
+| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ apex time: by floor / by median (above 1 = apex faster) | rounds: apex / rival |
 |---|---:|---|---:|---:|---:|
-| kaggle (20,000) | 0.196 / 0.206 | fastdoku | 0.521 / 0.528 | **0.38** / 0.39 | 3 / 3 |
-| unbiased (20,000) | 1.133 / 1.157 | fastdoku | 1.445 / 1.475 | **0.78** / 0.78 | 3 / 3 |
-| 17_clue (20,000) | 1.122 / 1.139 | fastdoku | 1.492 / 2.027 | **0.75** / 0.71 (hydrosudoku 1.609) | 3 / 3 |
-| magictour_top1465 (1,465) | 3.826 / 3.940 | tdoku_pr14_fs | 3.981 / 4.030 | **0.96** / 0.98 | 3 / 3 |
-| forum_hardest_1905 (20,000) | 11.61 / 11.96 | tdoku_pr14_fs | 11.93 / 12.65 | **0.97** / 0.94 | 3 / 3 |
-| forum_hardest_1905_11+ (20,000) | 14.44 / 14.49 | tdoku_pr14_fs | 15.15 / 16.09 | **0.95** / 0.91 (tdoku_pr14 15.97) | 3 / 3 |
-| forum_hardest_1106 (375) | 20.63 / 21.68 | tdoku_pr14_fs | 21.33 / 22.19 | **0.97** / 0.98 | 3 / 3 |
-| serg_benchmark (10,000) | 1.441 / 1.458 | fastdoku | 1.332 / 1.386 | **1.08** / 1.05 | 3 / 3 |
-| gen_puzzles (20,000) | 0.164 / 0.169 | hydrosudoku | 0.182 / 0.185 | **0.90** / 0.91 | 3 / 3 |
+| kaggle (20,000) | 0.114 / 0.118 | sudoku_race | 0.130 / 0.136 | **1.14** / 1.16 | 3 / 3 |
+| unbiased (20,000) | 0.889 / 0.909 | sudoku_race | 0.963 / 1.001 | **1.08** / 1.10 | 3 / 3 |
+| 17_clue (20,000) | 0.886 / 0.903 | sudoku_race | 0.911 / 0.914 | **1.03** / 1.01 | 3 / 3 |
+| magictour_top1465 (1,465) | 3.506 / 3.694 | tdoku_pr14_fs | 3.788 / 3.953 | **1.08** / 1.07 | 3 / 3 |
+| forum_hardest_1905 (20,000) | 8.619 / 8.949 | tdoku_pr14_fs | 11.33 / 11.91 | **1.31** / 1.33 (tdoku_pr14 11.90) | 3 / 3 |
+| forum_hardest_1905_11+ (20,000) | 11.18 / 11.39 | tdoku_pr14 | 14.35 / 14.39 | **1.28** / 1.26 | 3 / 3 |
+| forum_hardest_1106 (375) | 14.37 / 14.86 | sudoku_race | 20.62 / 21.61 | **1.43** / 1.45 | 3 / 3 |
+| serg_benchmark (10,000) | 0.987 / 1.027 | sudoku_race | 1.073 / 1.102 | **1.09** / 1.07 | 3 / 3 |
+| gen_puzzles (20,000) | 0.104 / 0.110 | sudoku_race | 0.118 / 0.127 | **1.14** / 1.15 | 3 / 3 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 5 dataset(s), within 4% (tie) on 3, behind by more than 4% on 1. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 8 dataset(s), within 4% (tie) on 1, behind by more than 4% on 0. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 **Tuned build (`-C target-cpu=native`, AVX-512), original files: uniqueness proof (limit 2)**
 
-| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | fastest rival that returns the solution | its µs: floor | apex ÷ it (floor) | rounds: apex / rival |
+| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ apex time: by floor / by median (above 1 = apex faster) | fastest rival that returns the solution | its µs: floor | its time ÷ apex time (floor) | rounds: apex / rival |
 |---|---:|---|---:|---:|---|---:|---:|---:|
-| kaggle (20,000) | 0.195 / 0.203 | fastdoku* | 0.480 / 0.554 | **0.41** / 0.37 | tdoku_cc_fs | 0.815 | 0.24 | 3 / 3 |
-| unbiased (20,000) | 1.444 / 1.493 | fastdoku* | 1.703 / 1.719 | **0.85** / 0.87 | tdoku_pr14_fs | 2.303 | 0.63 | 3 / 3 |
-| 17_clue (20,000) | 1.245 / 1.259 | hydrosudoku* | 1.661 / 1.806 | **0.75** / 0.75 (fastdoku* 1.681) | tdoku_pr14_fs | 2.387 | 0.52 | 3 / 3 |
-| magictour_top1465 (1,465) | 5.539 / 5.576 | tdoku_pr14_fs | 5.242 / 5.503 | **1.06** / 1.03 (tdoku_pr14* 5.413) | tdoku_pr14_fs | 5.242 | 1.06 | 3 / 3 |
-| forum_hardest_1905 (20,000) | 21.43 / 23.07 | tdoku_pr14* | 20.54 / 21.57 | **1.04** / 1.08 (tdoku_pr14_fs 21.28) | tdoku_pr14_fs | 20.93 | 1.02 | 3 / 3 |
-| forum_hardest_1905_11+ (20,000) | 27.22 / 28.12 | tdoku_pr14_fs | 26.98 / 27.21 | **1.01** / 1.03 | tdoku_pr14_fs | 26.98 | 1.01 | 3 / 3 |
-| forum_hardest_1106 (375) | 39.04 / 42.06 | tdoku_pr14_fs | 40.57 / 41.72 | **0.96** / 1.01 | tdoku_pr14_fs | 40.57 | 0.96 | 3 / 3 |
-| serg_benchmark (10,000) | 1.654 / 1.695 | fastdoku* | 1.505 / 1.511 | **1.10** / 1.12 | tdoku_cc_fs | 1.597 | 1.04 | 3 / 3 |
-| gen_puzzles (20,000) | 0.168 / 0.175 | hydrosudoku* | 0.182 / 0.185 | **0.92** / 0.94 | tdoku_cc_fs | 0.236 | 0.71 | 3 / 3 |
+| kaggle (20,000) | 0.114 / 0.120 | sudoku_race* | 0.119 / 0.126 | **1.04** / 1.06 | tdoku_cc_fs | 0.769 | 6.72 | 3 / 3 |
+| unbiased (20,000) | 1.121 / 1.158 | sudoku_race* | 1.622 / 1.667 | **1.45** / 1.42 (hydrosudoku* 1.650) | tdoku_pr14_fs | 2.200 | 1.96 | 3 / 3 |
+| 17_clue (20,000) | 0.971 / 0.986 | sudoku_race* | 1.112 / 1.168 | **1.14** / 1.18 | tdoku_pr14_fs | 2.247 | 2.31 | 3 / 3 |
+| magictour_top1465 (1,465) | 5.095 / 5.249 | tdoku_pr14_fs | 5.103 / 5.376 | **1.00** / 1.02 | tdoku_pr14_fs | 5.103 | 1.00 | 3 / 3 |
+| forum_hardest_1905 (20,000) | 14.59 / 14.91 | tdoku_pr14_fs | 19.89 / 20.31 | **1.36** / 1.36 | tdoku_pr14_fs | 19.89 | 1.36 | 3 / 3 |
+| forum_hardest_1905_11+ (20,000) | 19.73 / 19.92 | tdoku_pr14* | 25.71 / 27.02 | **1.30** / 1.35 (tdoku_pr14_fs 26.82) | tdoku_pr14_fs | 25.84 | 1.31 | 3 / 3 |
+| forum_hardest_1106 (375) | 28.44 / 29.46 | tdoku_pr14* | 38.64 / 39.72 | **1.36** / 1.35 | tdoku_pr14_fs | 38.72 | 1.36 | 3 / 3 |
+| serg_benchmark (10,000) | 1.169 / 1.213 | fastdoku* | 1.462 / 1.518 | **1.25** / 1.25 | tdoku_cc_fs | 1.516 | 1.30 | 3 / 3 |
+| gen_puzzles (20,000) | 0.106 / 0.111 | sudoku_race* | 0.122 / 0.127 | **1.15** / 1.15 | tdoku_cc_fs | 0.225 | 2.13 | 3 / 3 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 4 dataset(s), within 4% (tie) on 2, behind by more than 4% on 3. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 8 dataset(s), within 4% (tie) on 1, behind by more than 4% on 0. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 The same with every puzzle passed through a random validity-preserving transformation (digits relabelled, rows/columns and bands/stacks permuted, possibly transposed; seed 20261205). A solver tuned to the orientation or order of the benchmark files, or one that carried information between puzzles, would lose here.
 
 **Tuned build, permuted puzzles: first solution (limit 1)**
 
-| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | rounds: apex / rival |
+| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ apex time: by floor / by median (above 1 = apex faster) | rounds: apex / rival |
 |---|---:|---|---:|---:|---:|
-| kaggle (20,000) | 0.197 / 0.206 | fastdoku | 0.520 / 0.525 | **0.38** / 0.39 | 3 / 3 |
-| unbiased (20,000) | 1.198 / 1.218 | hydrosudoku | 1.506 / 1.535 | **0.80** / 0.79 | 3 / 3 |
-| 17_clue (20,000) | 1.109 / 1.131 | hydrosudoku | 1.694 / 1.715 | **0.65** / 0.66 | 3 / 3 |
-| magictour_top1465 (1,465) | 3.683 / 3.827 | tdoku_pr14 | 3.732 / 3.944 | **0.99** / 0.98 (tdoku_pr14_fs 3.903) | 3 / 3 |
-| forum_hardest_1905 (20,000) | 11.32 / 11.70 | tdoku_pr14 | 11.84 / 11.94 | **0.96** / 0.98 | 3 / 3 |
-| forum_hardest_1905_11+ (20,000) | 14.34 / 14.96 | tdoku_pr14 | 15.09 / 15.94 | **0.95** / 0.94 | 3 / 3 |
-| forum_hardest_1106 (375) | 20.21 / 22.06 | tdoku_pr14_fs | 21.77 / 22.19 | **0.93** / 0.99 | 3 / 3 |
-| serg_benchmark (10,000) | 1.580 / 1.589 | fastdoku | 1.460 / 1.743 | **1.08** / 0.99 (hydrosudoku 1.601) | 3 / 3 |
-| gen_puzzles (20,000) | 0.167 / 0.177 | fastdoku | 0.183 / 0.189 | **0.91** / 0.94 | 3 / 3 |
+| kaggle (20,000) | 0.114 / 0.119 | sudoku_race | 0.131 / 0.139 | **1.14** / 1.18 | 3 / 3 |
+| unbiased (20,000) | 0.971 / 0.996 | sudoku_race | 1.024 / 1.038 | **1.06** / 1.04 | 3 / 3 |
+| 17_clue (20,000) | 0.893 / 0.929 | sudoku_race | 0.926 / 0.946 | **1.04** / 1.02 | 3 / 3 |
+| magictour_top1465 (1,465) | 3.436 / 3.549 | tdoku_pr14 | 3.715 / 3.882 | **1.08** / 1.09 (tdoku_pr14_fs 3.879) | 3 / 3 |
+| forum_hardest_1905 (20,000) | 8.621 / 8.779 | tdoku_pr14_fs | 11.23 / 11.45 | **1.30** / 1.28 (tdoku_pr14 11.28) | 3 / 3 |
+| forum_hardest_1905_11+ (20,000) | 11.26 / 11.32 | tdoku_pr14_fs | 14.29 / 14.74 | **1.27** / 1.30 | 3 / 3 |
+| forum_hardest_1106 (375) | 14.70 / 15.48 | tdoku_pr14_fs | 20.61 / 21.23 | **1.40** / 1.37 | 3 / 3 |
+| serg_benchmark (10,000) | 1.051 / 1.088 | sudoku_race | 1.177 / 1.205 | **1.12** / 1.11 | 3 / 3 |
+| gen_puzzles (20,000) | 0.106 / 0.108 | sudoku_race | 0.121 / 0.124 | **1.14** / 1.14 | 3 / 3 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 7 dataset(s), within 4% (tie) on 1, behind by more than 4% on 1. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 8 dataset(s), within 4% (tie) on 1, behind by more than 4% on 0. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 **Tuned build, permuted puzzles: uniqueness proof (limit 2)**
 
-| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | fastest rival that returns the solution | its µs: floor | apex ÷ it (floor) | rounds: apex / rival |
+| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ apex time: by floor / by median (above 1 = apex faster) | fastest rival that returns the solution | its µs: floor | its time ÷ apex time (floor) | rounds: apex / rival |
 |---|---:|---|---:|---:|---|---:|---:|---:|
-| kaggle (20,000) | 0.195 / 0.201 | fastdoku* | 0.502 / 0.577 | **0.39** / 0.36 (hydrosudoku* 0.560) | tdoku_pr14_fs | 0.816 | 0.24 | 3 / 3 |
-| unbiased (20,000) | 1.446 / 1.455 | fastdoku* | 1.694 / 1.717 | **0.85** / 0.85 | tdoku_pr14_fs | 2.269 | 0.64 | 3 / 3 |
-| 17_clue (20,000) | 1.249 / 1.268 | hydrosudoku* | 1.807 / 1.881 | **0.69** / 0.67 | tdoku_pr14_fs | 2.442 | 0.51 | 3 / 3 |
-| magictour_top1465 (1,465) | 5.421 / 5.623 | tdoku_pr14* | 5.384 / 5.428 | **1.01** / 1.04 | tdoku_pr14_fs | 5.402 | 1.00 | 3 / 3 |
-| forum_hardest_1905 (20,000) | 20.95 / 21.45 | tdoku_pr14* | 20.96 / 22.09 | **1.00** / 0.98 (tdoku_pr14_fs 22.00) | tdoku_pr14_fs | 20.99 | 1.00 | 3 / 3 |
-| forum_hardest_1905_11+ (20,000) | 27.58 / 29.55 | tdoku_pr14* | 27.33 / 28.94 | **1.01** / 1.02 | tdoku_pr14_fs | 27.48 | 1.00 | 3 / 3 |
-| forum_hardest_1106 (375) | 41.00 / 41.96 | tdoku_pr14_fs | 41.29 / 41.79 | **0.99** / 1.00 | tdoku_pr14_fs | 41.29 | 0.99 | 3 / 3 |
-| serg_benchmark (10,000) | 1.868 / 1.887 | fastdoku* | 1.626 / 2.145 | **1.15** / 1.05 (hydrosudoku* 1.794) | tdoku_cc_fs | 1.830 | 1.02 | 3 / 3 |
-| gen_puzzles (20,000) | 0.174 / 0.179 | hydrosudoku* | 0.183 / 0.186 | **0.95** / 0.96 | tdoku_cc_fs | 0.233 | 0.75 | 3 / 3 |
+| kaggle (20,000) | 0.115 / 0.122 | sudoku_race* | 0.121 / 0.127 | **1.05** / 1.04 | tdoku_pr14_fs | 0.774 | 6.75 | 3 / 3 |
+| unbiased (20,000) | 1.138 / 1.186 | sudoku_race* | 1.621 / 1.654 | **1.42** / 1.39 | tdoku_cc_fs | 2.194 | 1.93 | 3 / 3 |
+| 17_clue (20,000) | 0.995 / 1.029 | sudoku_race* | 1.138 / 1.201 | **1.14** / 1.17 | tdoku_pr14_fs | 2.343 | 2.35 | 3 / 3 |
+| magictour_top1465 (1,465) | 5.077 / 5.384 | tdoku_pr14* | 5.109 / 5.340 | **1.01** / 0.99 | tdoku_pr14_fs | 5.141 | 1.01 | 3 / 3 |
+| forum_hardest_1905 (20,000) | 14.65 / 15.31 | tdoku_pr14_fs | 19.49 / 20.09 | **1.33** / 1.31 | tdoku_pr14_fs | 19.49 | 1.33 | 3 / 3 |
+| forum_hardest_1905_11+ (20,000) | 19.94 / 20.61 | tdoku_pr14* | 25.96 / 26.68 | **1.30** / 1.29 | tdoku_pr14_fs | 26.02 | 1.30 | 3 / 3 |
+| forum_hardest_1106 (375) | 28.88 / 30.42 | tdoku_pr14_fs | 39.25 / 40.53 | **1.36** / 1.31 (tdoku_pr14* 39.74) | tdoku_pr14_fs | 39.25 | 1.36 | 3 / 3 |
+| serg_benchmark (10,000) | 1.220 / 1.231 | fastdoku* | 1.534 / 1.562 | **1.26** / 1.27 | tdoku_cc_fs | 1.735 | 1.42 | 3 / 3 |
+| gen_puzzles (20,000) | 0.108 / 0.113 | sudoku_race* | 0.125 / 0.132 | **1.15** / 1.17 | tdoku_cc_fs | 0.221 | 2.04 | 3 / 3 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 4 dataset(s), within 4% (tie) on 4, behind by more than 4% on 1. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 8 dataset(s), within 4% (tie) on 1, behind by more than 4% on 0. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 The same on the portable build: no AVX-512, no GFNI.
 
 **Portable build (`-C target-cpu=x86-64-v3`, AVX2): first solution (limit 1)**
 
-| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | rounds: apex / rival |
+| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ apex time: by floor / by median (above 1 = apex faster) | rounds: apex / rival |
 |---|---:|---|---:|---:|---:|
-| kaggle (20,000) | 0.251 / 0.258 | hydrosudoku | 0.501 / 0.507 | **0.50** / 0.51 | 3 / 3 |
-| unbiased (20,000) | 1.502 / 1.523 | hydrosudoku | 1.450 / 1.490 | **1.04** / 1.02 | 3 / 3 |
-| 17_clue (20,000) | 1.529 / 1.626 | hydrosudoku | 1.546 / 1.560 | **0.99** / 1.04 | 3 / 3 |
-| magictour_top1465 (1,465) | 4.501 / 4.568 | tdoku_pr14 | 4.500 / 4.650 | **1.00** / 0.98 | 3 / 3 |
-| forum_hardest_1905 (20,000) | 13.46 / 13.90 | tdoku_pr14_fs | 13.89 / 14.55 | **0.97** / 0.99 (tdoku_pr14 14.03) | 3 / 3 |
-| forum_hardest_1905_11+ (20,000) | 16.64 / 17.64 | tdoku_pr14_fs | 17.51 / 17.97 | **0.95** / 1.00 (tdoku_pr14 17.71) | 3 / 3 |
-| forum_hardest_1106 (375) | 23.67 / 23.95 | tdoku_pr14_fs | 25.84 / 26.12 | **0.92** / 0.92 | 3 / 3 |
-| serg_benchmark (10,000) | 1.657 / 1.700 | hydrosudoku | 1.322 / 1.406 | **1.25** / 1.21 | 3 / 3 |
-| gen_puzzles (20,000) | 0.196 / 0.200 | hydrosudoku | 0.184 / 0.189 | **1.06** / 1.06 | 3 / 3 |
+| kaggle (20,000) | 0.139 / 0.144 | sudoku_race | 0.154 / 0.162 | **1.11** / 1.13 | 3 / 3 |
+| unbiased (20,000) | 0.994 / 1.025 | sudoku_race | 1.092 / 1.121 | **1.10** / 1.09 | 3 / 3 |
+| 17_clue (20,000) | 1.026 / 1.081 | sudoku_race | 1.091 / 1.150 | **1.06** / 1.06 | 3 / 3 |
+| magictour_top1465 (1,465) | 3.961 / 4.049 | tdoku_pr14 | 4.412 / 4.653 | **1.11** / 1.15 (tdoku_pr14_fs 4.647) | 3 / 3 |
+| forum_hardest_1905 (20,000) | 9.789 / 10.12 | sudoku_race | 12.76 / 13.37 | **1.30** / 1.32 | 3 / 3 |
+| forum_hardest_1905_11+ (20,000) | 12.78 / 13.01 | sudoku_race | 16.25 / 16.60 | **1.27** / 1.28 | 3 / 3 |
+| forum_hardest_1106 (375) | 15.87 / 16.81 | sudoku_race | 21.44 / 22.10 | **1.35** / 1.31 | 3 / 3 |
+| serg_benchmark (10,000) | 1.031 / 1.087 | sudoku_race | 1.118 / 1.147 | **1.08** / 1.05 | 3 / 3 |
+| gen_puzzles (20,000) | 0.126 / 0.131 | sudoku_race | 0.132 / 0.141 | **1.05** / 1.08 | 3 / 3 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 3 dataset(s), within 4% (tie) on 4, behind by more than 4% on 2. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 9 dataset(s), within 4% (tie) on 0, behind by more than 4% on 0. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 **Portable build (`-C target-cpu=x86-64-v3`, AVX2): uniqueness proof (limit 2)**
 
-| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | fastest rival that returns the solution | its µs: floor | apex ÷ it (floor) | rounds: apex / rival |
+| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ apex time: by floor / by median (above 1 = apex faster) | fastest rival that returns the solution | its µs: floor | its time ÷ apex time (floor) | rounds: apex / rival |
 |---|---:|---|---:|---:|---|---:|---:|---:|
-| kaggle (20,000) | 0.250 / 0.255 | hydrosudoku* | 0.473 / 0.504 | **0.53** / 0.50 | tdoku_cc_fs | 0.899 | 0.28 | 3 / 3 |
-| unbiased (20,000) | 1.887 / 1.911 | hydrosudoku* | 1.705 / 1.726 | **1.11** / 1.11 | tdoku_cc_fs | 2.571 | 0.73 | 3 / 3 |
-| 17_clue (20,000) | 1.659 / 1.949 | hydrosudoku* | 1.676 / 2.047 | **0.99** / 0.97 (fastdoku* 2.005) | tdoku_pr14_fs | 2.672 | 0.62 | 3 / 3 |
-| magictour_top1465 (1,465) | 6.494 / 6.629 | tdoku_pr14_fs | 6.200 / 6.314 | **1.05** / 1.05 | tdoku_pr14_fs | 6.200 | 1.05 | 3 / 3 |
-| forum_hardest_1905 (20,000) | 24.33 / 25.75 | tdoku_pr14_fs | 24.29 / 24.67 | **1.00** / 1.04 | tdoku_pr14_fs | 24.29 | 1.00 | 3 / 3 |
-| forum_hardest_1905_11+ (20,000) | 31.23 / 32.73 | tdoku_pr14_fs | 31.54 / 31.75 | **0.99** / 1.03 | tdoku_pr14_fs | 31.54 | 0.99 | 3 / 3 |
-| forum_hardest_1106 (375) | 47.25 / 47.65 | tdoku_pr14_fs | 47.46 / 48.09 | **1.00** / 0.99 (tdoku_pr14* 48.07) | tdoku_pr14_fs | 47.46 | 1.00 | 3 / 3 |
-| serg_benchmark (10,000) | 1.945 / 2.244 | hydrosudoku* | 1.491 / 1.545 | **1.30** / 1.47 (fastdoku* 1.523) | tdoku_cc_fs | 1.801 | 1.08 | 3 / 3 |
-| gen_puzzles (20,000) | 0.204 / 0.207 | hydrosudoku* | 0.185 / 0.198 | **1.10** / 1.08 (fastdoku* 0.192) | tdoku_cc_fs | 0.261 | 0.78 | 3 / 3 |
+| kaggle (20,000) | 0.141 / 0.147 | sudoku_race* | 0.143 / 0.149 | **1.02** / 1.02 | tdoku_cc_fs | 0.861 | 6.11 | 3 / 3 |
+| unbiased (20,000) | 1.220 / 1.268 | hydrosudoku* | 1.632 / 1.719 | **1.34** / 1.36 | tdoku_cc_fs | 2.457 | 2.01 | 3 / 3 |
+| 17_clue (20,000) | 1.116 / 1.132 | sudoku_race* | 1.328 / 1.380 | **1.19** / 1.22 | tdoku_pr14_fs | 2.542 | 2.28 | 3 / 3 |
+| magictour_top1465 (1,465) | 5.934 / 6.091 | tdoku_pr14* | 5.824 / 6.149 | **0.98** / 1.01 | tdoku_pr14_fs | 6.086 | 1.03 | 3 / 3 |
+| forum_hardest_1905 (20,000) | 16.98 / 17.32 | tdoku_pr14* | 23.01 / 23.23 | **1.35** / 1.34 | tdoku_pr14_fs | 23.20 | 1.37 | 3 / 3 |
+| forum_hardest_1905_11+ (20,000) | 22.48 / 22.98 | tdoku_pr14* | 29.86 / 30.34 | **1.33** / 1.32 | tdoku_pr14_fs | 30.09 | 1.34 | 3 / 3 |
+| forum_hardest_1106 (375) | 32.32 / 34.11 | tdoku_pr14* | 45.89 / 47.30 | **1.42** / 1.39 | tdoku_pr14_fs | 46.52 | 1.44 | 3 / 3 |
+| serg_benchmark (10,000) | 1.204 / 1.234 | hydrosudoku* | 1.419 / 1.496 | **1.18** / 1.20 (fastdoku* 1.483) | tdoku_cc_fs | 1.715 | 1.42 | 3 / 3 |
+| gen_puzzles (20,000) | 0.132 / 0.141 | sudoku_race* | 0.138 / 0.141 | **1.05** / 1.00 | tdoku_cc_fs | 0.250 | 1.90 | 3 / 3 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 1 dataset(s), within 4% (tie) on 4, behind by more than 4% on 4. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 7 dataset(s), within 4% (tie) on 2, behind by more than 4% on 0. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 The same on larger samples (up to 250,000 puzzles per dataset: whole files except unbiased, forum_hardest_1905 and gen_puzzles; at least 9 passes; 3 round(s)).
 
 **Tuned build, full profile: first solution (limit 1)**
 
-| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | rounds: apex / rival |
+| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ apex time: by floor / by median (above 1 = apex faster) | rounds: apex / rival |
 |---|---:|---|---:|---:|---:|
-| kaggle (100,000) | 0.193 / 0.200 | fastdoku | 0.518 / 0.530 | **0.37** / 0.38 | 3 / 3 |
-| unbiased (250,000) | 1.157 / 1.213 | fastdoku | 1.467 / 1.486 | **0.79** / 0.82 | 3 / 3 |
-| 17_clue (49,158) | 1.099 / 1.123 | hydrosudoku | 1.510 / 1.599 | **0.73** / 0.71 (fastdoku 1.591) | 3 / 3 |
-| magictour_top1465 (1,465) | 3.809 / 3.870 | tdoku_pr14 | 3.964 / 4.065 | **0.96** / 0.96 (tdoku_pr14_fs 4.022) | 3 / 3 |
-| forum_hardest_1905 (250,000) | 11.57 / 12.05 | tdoku_pr14_fs | 11.82 / 12.23 | **0.98** / 1.00 (tdoku_pr14 12.07) | 3 / 3 |
-| forum_hardest_1905_11+ (48,766) | 14.41 / 14.78 | tdoku_pr14_fs | 15.13 / 15.22 | **0.95** / 0.97 | 3 / 3 |
-| forum_hardest_1106 (375) | 20.21 / 20.75 | tdoku_pr14_fs | 22.07 / 22.37 | **0.92** / 0.93 | 3 / 3 |
-| serg_benchmark (10,000) | 1.411 / 1.474 | fastdoku | 1.308 / 1.344 | **1.08** / 1.10 | 3 / 3 |
-| gen_puzzles (250,000) | 0.171 / 0.172 | hydrosudoku | 0.184 / 0.189 | **0.93** / 0.91 | 3 / 3 |
+| kaggle (100,000) | 0.116 / 0.120 | sudoku_race | 0.130 / 0.133 | **1.12** / 1.11 | 3 / 3 |
+| unbiased (250,000) | 0.894 / 0.904 | sudoku_race | 0.966 / 0.985 | **1.08** / 1.09 | 3 / 3 |
+| 17_clue (49,158) | 0.860 / 0.885 | sudoku_race | 0.888 / 0.906 | **1.03** / 1.02 | 3 / 3 |
+| magictour_top1465 (1,465) | 3.491 / 3.586 | tdoku_pr14_fs | 3.786 / 3.830 | **1.08** / 1.07 | 3 / 3 |
+| forum_hardest_1905 (250,000) | 8.532 / 8.719 | tdoku_pr14 | 11.26 / 11.69 | **1.32** / 1.34 | 3 / 3 |
+| forum_hardest_1905_11+ (48,766) | 11.16 / 11.74 | tdoku_pr14 | 14.39 / 15.25 | **1.29** / 1.27 (tdoku_pr14_fs 14.95) | 3 / 3 |
+| forum_hardest_1106 (375) | 14.18 / 14.86 | sudoku_race | 20.53 / 20.84 | **1.45** / 1.40 | 3 / 3 |
+| serg_benchmark (10,000) | 0.951 / 1.003 | sudoku_race | 1.056 / 1.106 | **1.11** / 1.10 | 3 / 3 |
+| gen_puzzles (250,000) | 0.105 / 0.107 | sudoku_race | 0.128 / 0.135 | **1.22** / 1.27 | 3 / 3 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 6 dataset(s), within 4% (tie) on 2, behind by more than 4% on 1. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 8 dataset(s), within 4% (tie) on 1, behind by more than 4% on 0. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 **Tuned build, full profile: uniqueness proof (limit 2)**
 
-| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | apex ÷ rival: floor ÷ best rival floor / median ÷ best rival median | fastest rival that returns the solution | its µs: floor | apex ÷ it (floor) | rounds: apex / rival |
+| dataset (puzzles timed) | apex µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ apex time: by floor / by median (above 1 = apex faster) | fastest rival that returns the solution | its µs: floor | its time ÷ apex time (floor) | rounds: apex / rival |
 |---|---:|---|---:|---:|---|---:|---:|---:|
-| kaggle (100,000) | 0.196 / 0.200 | fastdoku* | 0.492 / 0.505 | **0.40** / 0.40 | tdoku_cc_fs | 0.824 | 0.24 | 3 / 3 |
-| unbiased (250,000) | 1.449 / 1.457 | fastdoku* | 1.707 / 1.739 | **0.85** / 0.84 | tdoku_pr14_fs | 2.266 | 0.64 | 3 / 3 |
-| 17_clue (49,158) | 1.244 / 1.263 | hydrosudoku* | 1.633 / 1.654 | **0.76** / 0.76 | tdoku_pr14_fs | 2.217 | 0.56 | 3 / 3 |
-| magictour_top1465 (1,465) | 5.409 / 5.646 | tdoku_pr14* | 5.139 / 5.399 | **1.05** / 1.05 | tdoku_pr14_fs | 5.352 | 1.01 | 3 / 3 |
-| forum_hardest_1905 (250,000) | 21.15 / 22.01 | tdoku_pr14_fs | 20.78 / 21.25 | **1.02** / 1.04 | tdoku_pr14_fs | 20.78 | 1.02 | 3 / 3 |
-| forum_hardest_1905_11+ (48,766) | 27.03 / 27.33 | tdoku_pr14_fs | 27.02 / 27.81 | **1.00** / 0.98 | tdoku_pr14_fs | 27.02 | 1.00 | 3 / 3 |
-| forum_hardest_1106 (375) | 40.18 / 41.66 | tdoku_pr14* | 39.91 / 40.82 | **1.01** / 1.02 (tdoku_pr14_fs 40.78) | tdoku_pr14_fs | 39.96 | 1.01 | 3 / 3 |
-| serg_benchmark (10,000) | 1.611 / 1.690 | hydrosudoku* | 1.446 / 1.523 | **1.11** / 1.12 (fastdoku* 1.512) | tdoku_cc_fs | 1.591 | 1.01 | 3 / 3 |
-| gen_puzzles (250,000) | 0.174 / 0.179 | fastdoku* | 0.182 / 0.192 | **0.96** / 0.95 (hydrosudoku* 0.188) | tdoku_cc_fs | 0.248 | 0.70 | 3 / 3 |
+| kaggle (100,000) | 0.114 / 0.121 | sudoku_race* | 0.121 / 0.128 | **1.06** / 1.06 | tdoku_cc_fs | 0.764 | 6.68 | 3 / 3 |
+| unbiased (250,000) | 1.132 / 1.144 | sudoku_race* | 1.611 / 1.650 | **1.42** / 1.44 | tdoku_pr14_fs | 2.198 | 1.94 | 3 / 3 |
+| 17_clue (49,158) | 0.967 / 0.982 | sudoku_race* | 1.104 / 1.140 | **1.14** / 1.16 | tdoku_pr14_fs | 2.188 | 2.26 | 3 / 3 |
+| magictour_top1465 (1,465) | 5.070 / 5.228 | tdoku_pr14* | 4.980 / 5.121 | **0.98** / 0.98 | tdoku_pr14_fs | 5.094 | 1.00 | 3 / 3 |
+| forum_hardest_1905 (250,000) | 14.52 / 14.99 | tdoku_pr14_fs | 19.80 / 20.62 | **1.36** / 1.38 | tdoku_pr14_fs | 19.80 | 1.36 | 3 / 3 |
+| forum_hardest_1905_11+ (48,766) | 19.77 / 20.37 | tdoku_pr14_fs | 25.73 / 26.24 | **1.30** / 1.29 | tdoku_pr14_fs | 25.73 | 1.30 | 3 / 3 |
+| forum_hardest_1106 (375) | 28.38 / 28.66 | tdoku_pr14_fs | 38.43 / 40.51 | **1.35** / 1.39 (tdoku_pr14* 39.74) | tdoku_pr14_fs | 38.43 | 1.35 | 3 / 3 |
+| serg_benchmark (10,000) | 1.126 / 1.213 | fastdoku* | 1.421 / 1.444 | **1.26** / 1.19 | tdoku_cc_fs | 1.473 | 1.31 | 3 / 3 |
+| gen_puzzles (250,000) | 0.110 / 0.114 | sudoku_race* | 0.133 / 0.140 | **1.21** / 1.23 | tdoku_cc_fs | 0.234 | 2.13 | 3 / 3 |
 
-By floor against the fastest rival: apex ahead by more than 4% on 3 dataset(s), within 4% (tie) on 4, behind by more than 4% on 2. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
+By floor against the fastest rival: apex ahead by more than 4% on 8 dataset(s), within 4% (tie) on 1, behind by more than 4% on 0. Where the rival with the best median is not the rival with the best floor, it is named in brackets with its median. † = fewer than three rounds on one side: a single round can be 6-64% slow as a whole, so such a cell cannot carry a claim.
 
 ## 2. Figures
 
@@ -196,7 +201,7 @@ are the table view of these figures. Light and dark colour schemes are both supp
 
 ![Puzzles per second, limit 2](bench/results/charts/throughput_limit2.svg)
 
-In the guesses figure all three solvers count the same thing (binary decision nodes), so the horizontal axis is comparable between them; hydrosudoku and fastdoku count differently and are left out of that figure.
+In the guesses figure all three solvers count the same thing (binary decision nodes), so the horizontal axis is comparable between them; hydrosudoku, fastdoku and sudoku_race count differently or not at all and are left out of that figure.
 
 ## 3. Native tables
 
@@ -205,31 +210,31 @@ In the guesses figure all three solvers count the same thing (binary decision no
 
 #### first solution (limit 1) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | tdoku_port | tdoku | tdoku_cc_fs | tdoku_pr14 | tdoku_pr14_fs | hydrosudoku | fastdoku | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (20,000) | **0.196** | 0.761 | 0.804 | 0.800 | 0.797 | 0.812 | 0.582 | 0.521 | apex | 1.00 |
-| puzzles1_unbiased (20,000) | **1.133** | 2.014 | 2.154 | 2.108 | 2.116 | 2.103 | 1.458 | 1.445 | apex | 1.00 |
-| puzzles2_17_clue (20,000) | **1.122** | 2.260 | 2.350 | 2.330 | 2.209 | 2.262 | 1.502 | 1.492 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | **3.826** | 4.423 | 4.484 | 4.444 | 3.989 | 3.981 | 4.786 | 4.959 | apex | 1.00 |
-| puzzles4_forum_hardest_1905 (20,000) | **11.61** | 16.87 | 17.00 | 16.97 | 11.95 | 11.93 | 16.67 | 17.60 | apex | 1.00 |
-| puzzles5_forum_hardest_1905_11+ (20,000) | **14.44** | 20.10 | 20.19 | 19.95 | 15.18 | 15.15 | 19.76 | 20.01 | apex | 1.00 |
-| puzzles6_forum_hardest_1106 (375) | **20.63** | 32.01 | 32.16 | 31.19 | 21.60 | 21.33 | 28.11 | 29.34 | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.441 | 1.409 | 1.403 | 1.390 | 1.906 | 1.909 | 1.362 | **1.332** | fastdoku | 1.08 |
-| puzzles8_gen_puzzles (20,000) | **0.164** | 0.224 | 0.235 | 0.234 | 0.249 | 0.248 | 0.182 | 0.185 | apex | 1.00 |
+| dataset (puzzles timed) | apex | tdoku_port | tdoku | tdoku_cc_fs | tdoku_pr14 | tdoku_pr14_fs | hydrosudoku | fastdoku | sudoku_race | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (20,000) | **0.114** | 0.734 | 0.777 | 0.771 | 0.772 | 0.772 | 0.554 | 0.495 | 0.130 | apex | 1.00 |
+| puzzles1_unbiased (20,000) | **0.889** | 1.967 | 2.019 | 2.007 | 2.035 | 2.032 | 1.387 | 1.376 | 0.963 | apex | 1.00 |
+| puzzles2_17_clue (20,000) | **0.886** | 2.178 | 2.212 | 2.212 | 2.201 | 2.199 | 1.478 | 1.487 | 0.911 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **3.506** | 4.370 | 4.241 | 4.233 | 3.795 | 3.788 | 4.531 | 4.695 | 4.475 | apex | 1.00 |
+| puzzles4_forum_hardest_1905 (20,000) | **8.619** | 16.21 | 16.05 | 15.93 | 11.38 | 11.33 | 16.72 | 17.00 | 12.25 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (20,000) | **11.18** | 19.20 | 18.92 | 18.93 | 14.35 | 14.37 | 18.79 | 19.55 | 15.64 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **14.37** | 30.93 | 30.34 | 30.26 | 21.02 | 21.00 | 27.92 | 28.82 | 20.62 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **0.987** | 1.355 | 1.333 | 1.323 | 1.819 | 1.820 | 1.296 | 1.269 | 1.073 | apex | 1.00 |
+| puzzles8_gen_puzzles (20,000) | **0.104** | 0.219 | 0.223 | 0.217 | 0.229 | 0.230 | 0.169 | 0.171 | 0.118 | apex | 1.00 |
 
 #### uniqueness proof (limit 2) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | tdoku_port | tdoku | tdoku_cc_fs | tdoku_pr14 | tdoku_pr14_fs | hydrosudoku | fastdoku | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (20,000) | **0.195** | 0.745 | 0.772* | 0.815 | 0.776* | 0.816 | 0.552* | 0.480* | apex | 1.00 |
-| puzzles1_unbiased (20,000) | **1.444** | 2.249 | 2.283* | 2.319 | 2.283* | 2.303 | 1.712* | 1.703* | apex | 1.00 |
-| puzzles2_17_clue (20,000) | **1.245** | 2.356 | 2.378* | 2.412 | 2.339* | 2.387 | 1.661* | 1.669* | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | 5.539 | 6.458 | 6.611* | 6.483 | 5.302* | **5.242** | 7.039* | 7.167* | tdoku_pr14_fs | 1.06 |
-| puzzles4_forum_hardest_1905 (20,000) | 21.43 | 31.24 | 30.74* | 31.07 | **20.54*** | 20.93 | 31.00* | 30.38* | tdoku_pr14 | 1.04 |
-| puzzles5_forum_hardest_1905_11+ (20,000) | 27.22 | 37.12 | 37.08* | 37.02 | 27.14* | **26.98** | 36.49* | 37.49* | tdoku_pr14_fs | 1.01 |
-| puzzles6_forum_hardest_1106 (375) | **39.04** | 57.81 | 56.01* | 58.62 | 40.70* | 40.57 | 57.04* | 57.67* | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.654 | 1.624 | 1.562* | 1.597 | 2.104* | 2.133 | 1.524* | **1.505*** | fastdoku | 1.10 |
-| puzzles8_gen_puzzles (20,000) | **0.168** | 0.229 | 0.237* | 0.236 | 0.254* | 0.248 | 0.182* | 0.187* | apex | 1.00 |
+| dataset (puzzles timed) | apex | tdoku_port | tdoku | tdoku_cc_fs | tdoku_pr14 | tdoku_pr14_fs | hydrosudoku | fastdoku | sudoku_race | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (20,000) | **0.114** | 0.738 | 0.733* | 0.769 | 0.735* | 0.770 | 0.526* | 0.476* | 0.119* | apex | 1.00 |
+| puzzles1_unbiased (20,000) | **1.121** | 2.161 | 2.170* | 2.203 | 2.170* | 2.200 | 1.628* | 1.625* | 1.622* | apex | 1.00 |
+| puzzles2_17_clue (20,000) | **0.971** | 2.261 | 2.251* | 2.295 | 2.212* | 2.247 | 1.577* | 1.590* | 1.112* | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **5.095** | 6.388 | 6.288* | 6.326 | 5.105* | 5.103 | 6.696* | 6.817* | 6.817* | apex | 1.00 |
+| puzzles4_forum_hardest_1905 (20,000) | **14.59** | 30.05 | 29.62* | 29.57 | 19.95* | 19.89 | 29.28* | 29.93* | 24.08* | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (20,000) | **19.73** | 35.83 | 35.21* | 35.38 | 25.71* | 25.84 | 34.68* | 35.30* | 30.70* | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **28.44** | 57.17 | 55.75* | 55.82 | 38.64* | 38.72 | 55.54* | 57.39* | 46.22* | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **1.169** | 1.586 | 1.511* | 1.516 | 2.038* | 2.080 | 1.467* | 1.462* | 2.052* | apex | 1.00 |
+| puzzles8_gen_puzzles (20,000) | **0.106** | 0.214 | 0.224* | 0.225 | 0.242* | 0.234 | 0.169* | 0.172* | 0.122* | apex | 1.00 |
 
 ### 3.2 Whole top field, tuned build
 
@@ -237,124 +242,124 @@ Every solver that has ever led a dataset in any harness we ran, plus ours. Cells
 
 #### first solution (limit 1) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | faithful | fastdoku | fsss2 | fsss2_locked | hydrosudoku | jczsolve | rust_sudoku | sk_bforce2 | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (20,000) | **0.196** | 5.278 | 0.521 | 0.588* | 0.588* | 0.582 | 1.774 | 0.946* | unsupported | 0.804 | 0.800 | 0.761 | 0.797 | 0.812 | apex | 1.00 |
-| puzzles1_unbiased (20,000) | **1.133** | 7.564 | 1.445 | 2.069* | 2.926* | 1.458 | 2.807 | 1.832* | unsupported | 2.154 | 2.108 | 2.014 | 2.116 | 2.103 | apex | 1.00 |
-| puzzles2_17_clue (20,000) | **1.122** | 7.138 | 1.492 | 2.897* | 2.705* | 1.502 | 3.012 | 2.286* | unsupported | 2.350 | 2.330 | 2.260 | 2.209 | 2.262 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | **3.826** | 23.34 | 4.959 | 11.76* | 11.27* | 4.786 | 8.170 | 6.275* | unsupported | 4.484 | 4.444 | 4.423 | 3.989 | 3.981 | apex | 1.00 |
-| puzzles4_forum_hardest_1905 (20,000) | **11.61** | 102.0 | 17.60 | 31.32* | 47.01* | 16.67 | 31.68 | 29.62* | unsupported | 17.00 | 16.97 | 16.87 | 11.95 | 11.93 | apex | 1.00 |
-| puzzles5_forum_hardest_1905_11+ (20,000) | **14.44** | 116.2 | 20.01 | 37.78* | 55.70* | 19.76 | 37.07 | 31.21* | unsupported | 20.19 | 19.95 | 20.10 | 15.18 | 15.15 | apex | 1.00 |
-| puzzles6_forum_hardest_1106 (375) | **20.63** | 193.0 | 29.34 | 89.65* | 133.0* | 28.11 | 49.08 | 38.22* | unsupported | 32.16 | 31.19 | 32.01 | 21.60 | 21.33 | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.441 | 7.192 | **1.332** | 1.579* | 2.999* | 1.362 | 2.254 | 1.643* | unsupported | 1.403 | 1.390 | 1.409 | 1.906 | 1.909 | fastdoku | 1.08 |
-| puzzles8_gen_puzzles (20,000) | **0.164** | 1.867 | 0.185 | 0.328* | 0.425* | 0.182 | 0.719 | 0.514* | unsupported | 0.235 | 0.234 | 0.224 | 0.249 | 0.248 | apex | 1.00 |
+| dataset (puzzles timed) | apex | faithful | fastdoku | fsss2 | fsss2_locked | hydrosudoku | jczsolve | rust_sudoku | sk_bforce2 | sudoku_race | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (20,000) | **0.114** | 5.384 | 0.495 | 0.572* | 0.573* | 0.554 | 1.789 | 0.939* | unsupported | 0.130 | 0.777 | 0.771 | 0.734 | 0.772 | 0.772 | apex | 1.00 |
+| puzzles1_unbiased (20,000) | **0.889** | 7.627 | 1.376 | 2.045* | 2.789* | 1.387 | 2.657 | 1.814* | unsupported | 0.963 | 2.019 | 2.007 | 1.967 | 2.035 | 2.032 | apex | 1.00 |
+| puzzles2_17_clue (20,000) | **0.886** | 6.777 | 1.487 | 2.652* | 2.591* | 1.478 | 2.842 | 1.926* | unsupported | 0.911 | 2.212 | 2.212 | 2.178 | 2.201 | 2.199 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **3.506** | 22.51 | 4.695 | 11.50* | 10.72* | 4.531 | 7.717 | 6.091* | unsupported | 4.475 | 4.241 | 4.233 | 4.370 | 3.795 | 3.788 | apex | 1.00 |
+| puzzles4_forum_hardest_1905 (20,000) | **8.619** | 93.64 | 17.00 | 30.10* | 45.01* | 16.72 | 30.36 | 25.96* | unsupported | 12.25 | 16.05 | 15.93 | 16.21 | 11.38 | 11.33 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (20,000) | **11.18** | 110.8 | 19.55 | 37.82* | 53.41* | 18.79 | 36.99 | 30.73* | unsupported | 15.64 | 18.92 | 18.93 | 19.20 | 14.35 | 14.37 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **14.37** | 185.4 | 28.82 | 68.91* | 99.16* | 27.92 | 39.51 | 36.25* | unsupported | 20.62 | 30.34 | 30.26 | 30.93 | 21.02 | 21.00 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **0.987** | 6.730 | 1.269 | 1.524* | 2.942* | 1.296 | 2.126 | 1.543* | unsupported | 1.073 | 1.333 | 1.323 | 1.355 | 1.819 | 1.820 | apex | 1.00 |
+| puzzles8_gen_puzzles (20,000) | **0.104** | 1.857 | 0.171 | 0.316* | 0.410* | 0.169 | 0.694 | 0.483* | unsupported | 0.118 | 0.223 | 0.217 | 0.219 | 0.229 | 0.230 | apex | 1.00 |
 
 #### uniqueness proof (limit 2) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | faithful | fastdoku | fsss2 | fsss2_locked | hydrosudoku | jczsolve | rust_sudoku | sk_bforce2 | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (20,000) | **0.195** | 5.286 | 0.480* | 0.600* | 0.600* | 0.552* | 1.780 | 0.928* | 0.787* | 0.772* | 0.815 | 0.745 | 0.776* | 0.816 | apex | 1.00 |
-| puzzles1_unbiased (20,000) | **1.444** | 8.693 | 1.703* | 2.668* | 3.382* | 1.712* | 3.483 | 2.211* | 2.754* | 2.283* | 2.319 | 2.249 | 2.283* | 2.303 | apex | 1.00 |
-| puzzles2_17_clue (20,000) | **1.245** | 8.015 | 1.669* | 3.734* | 2.989* | 1.661* | 3.303 | 2.311* | 2.406* | 2.378* | 2.412 | 2.356 | 2.339* | 2.387 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | 5.539 | 39.21 | 7.167* | 22.14* | 18.01* | 7.039* | 13.01 | 10.60* | 14.60* | 6.611* | 6.483 | 6.458 | 5.302* | **5.242** | tdoku_pr14_fs | 1.06 |
-| puzzles4_forum_hardest_1905 (20,000) | 21.43 | 194.9 | 30.38* | 65.15* | 91.30* | 31.00* | 60.93 | 50.35* | 53.02* | 30.74* | 31.07 | 31.24 | **20.54*** | 20.93 | tdoku_pr14 | 1.04 |
-| puzzles5_forum_hardest_1905_11+ (20,000) | 27.22 | 240.9 | 37.49* | 79.99* | 112.2* | 36.49* | 72.08 | 66.35* | 72.52* | 37.08* | 37.02 | 37.12 | 27.14* | **26.98** | tdoku_pr14_fs | 1.01 |
-| puzzles6_forum_hardest_1106 (375) | **39.04** | 433.2 | 57.67* | 145.0* | 198.0* | 57.04* | 142.3 | 141.2* | 132.7* | 56.01* | 58.62 | 57.81 | 40.70* | 40.57 | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.654 | 7.864 | **1.505*** | 1.989* | 3.598* | 1.524* | 2.641 | 1.847* | 2.059* | 1.562* | 1.597 | 1.624 | 2.104* | 2.133 | fastdoku | 1.10 |
-| puzzles8_gen_puzzles (20,000) | **0.168** | 1.854 | 0.187* | 0.381* | 0.441* | 0.182* | 0.726 | 0.517* | wrong | 0.237* | 0.236 | 0.229 | 0.254* | 0.248 | apex | 1.00 |
+| dataset (puzzles timed) | apex | faithful | fastdoku | fsss2 | fsss2_locked | hydrosudoku | jczsolve | rust_sudoku | sk_bforce2 | sudoku_race | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (20,000) | **0.114** | 5.376 | 0.476* | 0.583* | 0.615* | 0.526* | 1.775 | 0.895* | 0.805* | 0.119* | 0.733* | 0.769 | 0.738 | 0.735* | 0.770 | apex | 1.00 |
+| puzzles1_unbiased (20,000) | **1.121** | 8.634 | 1.625* | 2.567* | 3.286* | 1.628* | 3.118 | 2.078* | 2.626* | 1.622* | 2.170* | 2.203 | 2.161 | 2.170* | 2.200 | apex | 1.00 |
+| puzzles2_17_clue (20,000) | **0.971** | 7.450 | 1.590* | 3.558* | 2.857* | 1.577* | 3.244 | 2.195* | 2.407* | 1.112* | 2.251* | 2.295 | 2.261 | 2.212* | 2.247 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **5.095** | 35.66 | 6.817* | 21.08* | 17.05* | 6.696* | 12.68 | 10.10* | 10.85* | 6.817* | 6.288* | 6.326 | 6.388 | 5.105* | 5.103 | apex | 1.00 |
+| puzzles4_forum_hardest_1905 (20,000) | **14.59** | 179.8 | 29.93* | 64.03* | 93.32* | 29.28* | 57.99 | 47.95* | 52.31* | 24.08* | 29.62* | 29.57 | 30.05 | 19.95* | 19.89 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (20,000) | **19.73** | 216.1 | 35.30* | 75.51* | 104.9* | 34.68* | 69.91 | 58.78* | 64.24* | 30.70* | 35.21* | 35.38 | 35.83 | 25.71* | 25.84 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **28.44** | 417.9 | 57.39* | 144.7* | 191.8* | 55.54* | 135.9 | 112.2* | 127.7* | 46.22* | 55.75* | 55.82 | 57.17 | 38.64* | 38.72 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **1.169** | 7.780 | 1.462* | 1.900* | 3.390* | 1.467* | 2.435 | 1.825* | 1.993* | 2.052* | 1.511* | 1.516 | 1.586 | 2.038* | 2.080 | apex | 1.00 |
+| puzzles8_gen_puzzles (20,000) | **0.106** | 1.881 | 0.172* | 0.318* | 0.410* | 0.169* | 0.701 | 0.478* | wrong | 0.122* | 0.224* | 0.225 | 0.214 | 0.242* | 0.234 | apex | 1.00 |
 
 ### 3.3 Tuned build, permuted puzzles
 
 
 #### first solution (limit 1) — build `tuned` — permuted (seed 20261205) — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | fastdoku | hydrosudoku | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (20,000) | **0.197** | 0.520 | 0.581 | 0.829 | 0.816 | 0.762 | 0.801 | 0.816 | apex | 1.00 |
-| puzzles1_unbiased (20,000) | **1.198** | 1.508 | 1.506 | 2.109 | 2.086 | 2.026 | 2.154 | 2.122 | apex | 1.00 |
-| puzzles2_17_clue (20,000) | **1.109** | 1.705 | 1.694 | 2.393 | 2.374 | 2.283 | 2.367 | 2.356 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | **3.683** | 5.076 | 4.847 | 4.334 | 4.240 | 4.096 | 3.732 | 3.743 | apex | 1.00 |
-| puzzles4_forum_hardest_1905 (20,000) | **11.32** | 18.00 | 17.24 | 17.59 | 17.32 | 17.40 | 11.84 | 11.92 | apex | 1.00 |
-| puzzles5_forum_hardest_1905_11+ (20,000) | **14.34** | 21.36 | 20.75 | 21.07 | 20.70 | 21.06 | 15.09 | 15.29 | apex | 1.00 |
-| puzzles6_forum_hardest_1106 (375) | **20.21** | 32.26 | 31.33 | 33.44 | 33.12 | 33.29 | 21.77 | 21.77 | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.580 | **1.460** | 1.491 | 1.578 | 1.573 | 1.595 | 2.149 | 2.152 | fastdoku | 1.08 |
-| puzzles8_gen_puzzles (20,000) | **0.167** | 0.183 | 0.185 | 0.231 | 0.228 | 0.219 | 0.247 | 0.247 | apex | 1.00 |
+| dataset (puzzles timed) | apex | fastdoku | hydrosudoku | sudoku_race | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (20,000) | **0.114** | 0.493 | 0.553 | 0.131 | 0.769 | 0.770 | 0.735 | 0.769 | 0.773 | apex | 1.00 |
+| puzzles1_unbiased (20,000) | **0.971** | 1.445 | 1.480 | 1.024 | 2.067 | 2.013 | 1.967 | 2.038 | 2.106 | apex | 1.00 |
+| puzzles2_17_clue (20,000) | **0.893** | 1.663 | 1.626 | 0.926 | 2.263 | 2.254 | 2.227 | 2.250 | 2.273 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **3.436** | 5.015 | 4.825 | 4.635 | 4.149 | 4.140 | 4.160 | 3.715 | 3.750 | apex | 1.00 |
+| puzzles4_forum_hardest_1905 (20,000) | **8.621** | 17.19 | 16.71 | 12.40 | 16.32 | 16.45 | 16.69 | 11.24 | 11.23 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (20,000) | **11.26** | 20.23 | 19.68 | 16.01 | 19.87 | 19.85 | 20.04 | 14.31 | 14.29 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **14.70** | 30.70 | 29.78 | 22.63 | 32.16 | 31.46 | 32.05 | 20.63 | 20.61 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **1.051** | 1.381 | 1.410 | 1.177 | 1.507 | 1.500 | 1.538 | 2.030 | 2.031 | apex | 1.00 |
+| puzzles8_gen_puzzles (20,000) | **0.106** | 0.175 | 0.174 | 0.121 | 0.219 | 0.217 | 0.210 | 0.227 | 0.229 | apex | 1.00 |
 
 #### uniqueness proof (limit 2) — build `tuned` — permuted (seed 20261205) — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | fastdoku | hydrosudoku | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (20,000) | **0.195** | 0.502* | 0.554* | 0.774* | 0.821 | 0.763 | 0.775* | 0.816 | apex | 1.00 |
-| puzzles1_unbiased (20,000) | **1.446** | 1.694* | 1.716* | 2.274* | 2.314 | 2.242 | 2.254* | 2.269 | apex | 1.00 |
-| puzzles2_17_clue (20,000) | **1.249** | 1.808* | 1.807* | 2.437* | 2.478 | 2.416 | 2.423* | 2.442 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | 5.421 | 7.238* | 6.992* | 6.476* | 6.762 | 6.579 | **5.384*** | 5.402 | tdoku_pr14 | 1.01 |
-| puzzles4_forum_hardest_1905 (20,000) | **20.95** | 32.73* | 31.83* | 31.98* | 32.06 | 31.94 | 20.96* | 20.99 | apex | 1.00 |
-| puzzles5_forum_hardest_1905_11+ (20,000) | 27.58 | 39.58* | 38.53* | 38.76* | 38.67 | 39.06 | **27.33*** | 27.48 | tdoku_pr14 | 1.01 |
-| puzzles6_forum_hardest_1106 (375) | **41.00** | 61.69* | 60.08* | 61.35* | 61.59 | 62.16 | 41.49* | 41.29 | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.868 | **1.626*** | 1.642* | 1.793* | 1.830 | 1.854 | 2.402* | 2.413 | fastdoku | 1.15 |
-| puzzles8_gen_puzzles (20,000) | **0.174** | 0.187* | 0.183* | 0.233* | 0.233 | 0.224 | 0.253* | 0.252 | apex | 1.00 |
+| dataset (puzzles timed) | apex | fastdoku | hydrosudoku | sudoku_race | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (20,000) | **0.115** | 0.478* | 0.528* | 0.121* | 0.747* | 0.793 | 0.758 | 0.736* | 0.774 | apex | 1.00 |
+| puzzles1_unbiased (20,000) | **1.138** | 1.633* | 1.664* | 1.621* | 2.228* | 2.194 | 2.216 | 2.158* | 2.214 | apex | 1.00 |
+| puzzles2_17_clue (20,000) | **0.995** | 1.771* | 1.761* | 1.138* | 2.351* | 2.471 | 2.345 | 2.286* | 2.343 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **5.077** | 6.914* | 6.799* | 6.938* | 6.406* | 6.605 | 6.489 | 5.109* | 5.141 | apex | 1.00 |
+| puzzles4_forum_hardest_1905 (20,000) | **14.65** | 30.96* | 30.21* | 25.25* | 30.52* | 30.39 | 31.22 | 19.77* | 19.49 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (20,000) | **19.94** | 37.37* | 36.62* | 32.05* | 37.41* | 36.80 | 37.43 | 25.96* | 26.02 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **28.88** | 58.50* | 57.25* | 47.09* | 58.31* | 58.32 | 59.61 | 39.30* | 39.25 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **1.220** | 1.534* | 1.558* | 2.248* | 1.678* | 1.735 | 1.778 | 2.258* | 2.277 | apex | 1.00 |
+| puzzles8_gen_puzzles (20,000) | **0.108** | 0.178* | 0.174* | 0.125* | 0.222* | 0.221 | 0.215 | 0.234* | 0.234 | apex | 1.00 |
 
 ### 3.4 Portable build (`x86-64-v3`)
 
 
 #### first solution (limit 1) — build `portable` — file order, original orientation — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | faithful | fastdoku | fsss2 | fsss2_locked | hydrosudoku | jczsolve | rust_sudoku | sk_bforce2 | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (20,000) | **0.251** | 5.593 | 0.526 | 0.593* | 0.593* | 0.501 | 1.785 | 0.946* | unsupported | 0.905 | 0.901 | 0.844 | 0.916 | 0.913 | apex | 1.00 |
-| puzzles1_unbiased (20,000) | 1.502 | 7.840 | 1.507 | 2.208* | 2.976* | **1.450** | 2.811 | 2.201* | unsupported | 2.364 | 2.356 | 2.255 | 2.425 | 2.439 | hydrosudoku | 1.04 |
-| puzzles2_17_clue (20,000) | **1.529** | 7.899 | 1.598 | 2.863* | 2.753* | 1.546 | 3.761 | 2.029* | unsupported | 2.610 | 2.608 | 2.521 | 2.625 | 2.632 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | 4.501 | 23.92 | 5.207 | 12.25* | 11.46* | 4.947 | 8.226 | 6.445* | unsupported | 4.875 | 4.725 | 4.874 | **4.500** | 4.605 | tdoku_pr14 | 1.00 |
-| puzzles4_forum_hardest_1905 (20,000) | **13.46** | 105.9 | 18.04 | 32.43* | 47.65* | 17.83 | 32.90 | 26.76* | unsupported | 18.88 | 18.79 | 18.02 | 13.91 | 13.89 | apex | 1.00 |
-| puzzles5_forum_hardest_1905_11+ (20,000) | **16.64** | 121.5 | 21.42 | 39.62* | 56.52* | 20.65 | 37.54 | 31.46* | unsupported | 21.93 | 22.15 | 22.11 | 17.52 | 17.51 | apex | 1.00 |
-| puzzles6_forum_hardest_1106 (375) | **23.67** | 286.9 | 32.06 | 81.14* | 116.6* | 30.86 | 40.97 | 46.27* | unsupported | 35.87 | 35.72 | 35.40 | 25.89 | 25.84 | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.657 | 11.26 | 1.335 | 1.625* | 4.096* | **1.322** | 2.216 | 1.657* | unsupported | 1.575 | 1.573 | 1.537 | 2.375 | 2.385 | hydrosudoku | 1.25 |
-| puzzles8_gen_puzzles (20,000) | 0.196 | 1.922 | 0.187 | 0.327* | 0.418* | **0.184** | 0.731 | 0.504* | unsupported | 0.257 | 0.252 | 0.245 | 0.279 | 0.280 | hydrosudoku | 1.06 |
+| dataset (puzzles timed) | apex | faithful | fastdoku | fsss2 | fsss2_locked | hydrosudoku | jczsolve | rust_sudoku | sk_bforce2 | sudoku_race | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (20,000) | **0.139** | 5.270 | 0.500 | 0.583* | 0.582* | 0.477 | 1.734 | 0.939* | unsupported | 0.154 | 0.860 | 0.861 | 0.813 | 0.866 | 0.865 | apex | 1.00 |
+| puzzles1_unbiased (20,000) | **0.994** | 7.698 | 1.418 | 2.085* | 2.964* | 1.385 | 2.752 | 1.813* | unsupported | 1.092 | 2.230 | 2.244 | 2.168 | 2.309 | 2.300 | apex | 1.00 |
+| puzzles2_17_clue (20,000) | **1.026** | 7.275 | 1.597 | 2.787* | 2.637* | 1.554 | 2.848 | 1.918* | unsupported | 1.091 | 2.543 | 2.572 | 2.396 | 2.561 | 2.569 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **3.961** | 22.39 | 4.991 | 12.24* | 11.25* | 4.732 | 8.110 | 6.299* | unsupported | 4.772 | 4.733 | 4.758 | 4.680 | 4.412 | 4.530 | apex | 1.00 |
+| puzzles4_forum_hardest_1905 (20,000) | **9.789** | 95.53 | 18.29 | 32.09* | 47.62* | 17.19 | 31.00 | 25.05* | unsupported | 12.76 | 17.93 | 17.96 | 17.72 | 13.25 | 13.21 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (20,000) | **12.78** | 111.8 | 20.45 | 36.97* | 53.63* | 19.74 | 36.48 | 29.57* | unsupported | 16.25 | 21.20 | 21.31 | 20.89 | 16.83 | 16.82 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **15.87** | 191.3 | 30.63 | 72.01* | 99.68* | 29.72 | 39.33 | 37.49* | unsupported | 21.44 | 34.92 | 35.02 | 33.95 | 24.77 | 24.69 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **1.031** | 7.121 | 1.301 | 1.548* | 2.879* | 1.266 | 2.100 | 1.613* | unsupported | 1.118 | 1.500 | 1.495 | 1.473 | 2.289 | 2.265 | apex | 1.00 |
+| puzzles8_gen_puzzles (20,000) | **0.126** | 1.762 | 0.177 | 0.318* | 0.410* | 0.175 | 0.688 | 0.491* | unsupported | 0.132 | 0.244 | 0.244 | 0.235 | 0.268 | 0.266 | apex | 1.00 |
 
 #### uniqueness proof (limit 2) — build `portable` — file order, original orientation — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | faithful | fastdoku | fsss2 | fsss2_locked | hydrosudoku | jczsolve | rust_sudoku | sk_bforce2 | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (20,000) | **0.250** | 5.645 | 0.507* | 0.647* | 0.646* | 0.473* | 1.757 | 0.943* | 0.808* | 0.868* | 0.899 | 0.843 | 0.872* | 0.915 | apex | 1.00 |
-| puzzles1_unbiased (20,000) | 1.887 | 8.916 | 1.741* | 2.722* | 4.736* | **1.705*** | 4.245 | 2.195* | 3.638* | 2.532* | 2.571 | 2.438 | 2.583* | 2.612 | hydrosudoku | 1.11 |
-| puzzles2_17_clue (20,000) | **1.659** | 8.113 | 1.705* | 3.844* | 3.056* | 1.676* | 3.952 | 2.296* | 2.908* | 2.675* | 2.727 | 2.599 | 2.637* | 2.672 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | 6.494 | 38.20 | 7.632* | 25.55* | 18.11* | 7.343* | 13.17 | 12.61* | 11.52* | 7.477* | 7.449 | 7.325 | 6.224* | **6.200** | tdoku_pr14_fs | 1.05 |
-| puzzles4_forum_hardest_1905 (20,000) | 24.33 | 218.7 | 33.50* | 67.37* | 101.5* | 32.25* | 62.43 | 52.03* | 58.86* | 34.82* | 34.79 | 34.18 | 24.47* | **24.29** | tdoku_pr14_fs | 1.00 |
-| puzzles5_forum_hardest_1905_11+ (20,000) | **31.23** | 241.8 | 39.44* | 80.61* | 115.5* | 37.82* | 73.06 | 62.74* | 66.81* | 41.50* | 41.50 | 41.08 | 31.88* | 31.54 | apex | 1.00 |
-| puzzles6_forum_hardest_1106 (375) | **47.25** | 487.6 | 62.23* | 192.8* | 205.3* | 60.00* | 145.4 | 118.5* | 137.6* | 66.40* | 66.20 | 65.49 | 47.66* | 47.46 | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.945 | 8.540 | 1.509* | 2.055* | 3.527* | **1.491*** | 2.691 | 1.863* | 2.108* | 1.778* | 1.801 | 1.769 | 2.618* | 2.671 | hydrosudoku | 1.30 |
-| puzzles8_gen_puzzles (20,000) | 0.204 | 1.949 | 0.188* | 0.479* | 0.602* | **0.185*** | 0.730 | 0.507* | wrong | 0.262* | 0.261 | 0.251 | 0.290* | 0.287 | hydrosudoku | 1.10 |
+| dataset (puzzles timed) | apex | faithful | fastdoku | fsss2 | fsss2_locked | hydrosudoku | jczsolve | rust_sudoku | sk_bforce2 | sudoku_race | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (20,000) | **0.141** | 5.429 | 0.482* | 0.636* | 0.647* | 0.451* | 1.738 | 0.922* | 0.799* | 0.143* | 0.825* | 0.861 | 0.815 | 0.825* | 0.865 | apex | 1.00 |
+| puzzles1_unbiased (20,000) | **1.220** | 8.309 | 1.673* | 2.648* | 3.498* | 1.632* | 3.270 | 2.177* | 2.769* | 1.804* | 2.427* | 2.457 | 2.387 | 2.435* | 2.503 | apex | 1.00 |
+| puzzles2_17_clue (20,000) | **1.116** | 7.535 | 1.638* | 3.792* | 2.963* | 1.623* | 3.214 | 2.248* | 2.417* | 1.328* | 2.530* | 2.574 | 2.493 | 2.487* | 2.542 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | 5.934 | 36.92 | 7.212* | 22.10* | 17.88* | 7.221* | 12.60 | 10.65* | 11.39* | 7.360* | 7.299* | 7.109 | 7.386 | **5.824*** | 6.086 | tdoku_pr14 | 1.02 |
+| puzzles4_forum_hardest_1905 (20,000) | **16.98** | 186.2 | 31.65* | 63.71* | 89.15* | 30.57* | 57.04 | 47.46* | 50.19* | 24.85* | 33.36* | 33.23 | 33.02 | 23.01* | 23.20 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (20,000) | **22.48** | 218.5 | 37.75* | 76.95* | 107.9* | 36.30* | 70.38 | 59.72* | 63.92* | 31.37* | 39.71* | 39.88 | 39.41 | 29.86* | 30.09 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **32.32** | 437.6 | 60.82* | 150.2* | 203.1* | 57.66* | 142.5 | 110.7* | 131.7* | 46.71* | 63.30* | 63.30 | 62.73 | 45.89* | 46.52 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **1.204** | 8.043 | 1.445* | 2.020* | 3.423* | 1.419* | 2.369 | 1.772* | 1.983* | 2.109* | 1.682* | 1.715 | 1.691 | 2.469* | 2.523 | apex | 1.00 |
+| puzzles8_gen_puzzles (20,000) | **0.132** | 1.870 | 0.179* | 0.343* | 0.434* | 0.176* | 0.697 | 0.498* | wrong | 0.138* | 0.250* | 0.250 | 0.239 | 0.273* | 0.274 | apex | 1.00 |
 
 ### 3.5 Tuned build, full profile
 
 
 #### first solution (limit 1) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | fastdoku | hydrosudoku | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (100,000) | **0.193** | 0.518 | 0.578 | 0.829 | 0.818 | 0.766 | 0.822 | 0.823 | apex | 1.00 |
-| puzzles1_unbiased (250,000) | **1.157** | 1.467 | 1.470 | 2.142 | 2.131 | 2.046 | 2.142 | 2.149 | apex | 1.00 |
-| puzzles2_17_clue (49,158) | **1.099** | 1.537 | 1.510 | 2.287 | 2.259 | 2.159 | 2.253 | 2.246 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | **3.809** | 4.948 | 4.772 | 4.278 | 4.440 | 4.305 | 3.964 | 3.977 | apex | 1.00 |
-| puzzles4_forum_hardest_1905 (250,000) | **11.57** | 17.43 | 17.01 | 16.98 | 16.75 | 16.76 | 11.87 | 11.82 | apex | 1.00 |
-| puzzles5_forum_hardest_1905_11+ (48,766) | **14.41** | 20.18 | 19.65 | 19.87 | 19.77 | 19.76 | 15.14 | 15.13 | apex | 1.00 |
-| puzzles6_forum_hardest_1106 (375) | **20.21** | 29.55 | 29.06 | 32.19 | 31.84 | 31.38 | 22.09 | 22.07 | apex | 1.00 |
-| puzzles7_serg_benchmark (10,000) | 1.411 | **1.308** | 1.313 | 1.401 | 1.387 | 1.374 | 1.837 | 1.828 | fastdoku | 1.08 |
-| puzzles8_gen_puzzles (250,000) | **0.171** | 0.187 | 0.184 | 0.243 | 0.244 | 0.239 | 0.253 | 0.258 | apex | 1.00 |
+| dataset (puzzles timed) | apex | fastdoku | hydrosudoku | sudoku_race | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (100,000) | **0.116** | 0.487 | 0.550 | 0.130 | 0.778 | 0.751 | 0.735 | 0.754 | 0.764 | apex | 1.00 |
+| puzzles1_unbiased (250,000) | **0.894** | 1.379 | 1.392 | 0.966 | 2.014 | 2.009 | 1.960 | 2.037 | 2.035 | apex | 1.00 |
+| puzzles2_17_clue (49,158) | **0.860** | 1.432 | 1.412 | 0.888 | 2.094 | 2.091 | 2.107 | 2.084 | 2.112 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | **3.491** | 4.699 | 4.545 | 4.467 | 4.230 | 4.226 | 4.247 | 3.794 | 3.786 | apex | 1.00 |
+| puzzles4_forum_hardest_1905 (250,000) | **8.532** | 16.53 | 15.75 | 12.00 | 16.07 | 16.04 | 16.37 | 11.26 | 11.27 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (48,766) | **11.16** | 19.12 | 18.71 | 15.79 | 18.95 | 19.45 | 19.23 | 14.39 | 14.46 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **14.18** | 28.79 | 27.96 | 20.53 | 30.21 | 30.30 | 30.75 | 20.98 | 20.99 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **0.951** | 1.267 | 1.288 | 1.056 | 1.303 | 1.288 | 1.320 | 1.767 | 1.771 | apex | 1.00 |
+| puzzles8_gen_puzzles (250,000) | **0.105** | 0.181 | 0.177 | 0.128 | 0.232 | 0.231 | 0.225 | 0.241 | 0.243 | apex | 1.00 |
 
 #### uniqueness proof (limit 2) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
-| dataset (puzzles timed) | apex | fastdoku | hydrosudoku | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| puzzles0_kaggle (100,000) | **0.196** | 0.492* | 0.555* | 0.781* | 0.824 | 0.769 | 0.777* | 0.825 | apex | 1.00 |
-| puzzles1_unbiased (250,000) | **1.449** | 1.707* | 1.721* | 2.282* | 2.318 | 2.237 | 2.273* | 2.266 | apex | 1.00 |
-| puzzles2_17_clue (49,158) | **1.244** | 1.642* | 1.633* | 2.313* | 2.254 | 2.299 | 2.174* | 2.217 | apex | 1.00 |
-| puzzles3_magictour_top1465 (1,465) | 5.409 | 7.046* | 6.940* | 6.462* | 6.502 | 6.558 | **5.139*** | 5.352 | tdoku_pr14 | 1.05 |
-| puzzles4_forum_hardest_1905 (250,000) | 21.15 | 31.23* | 30.43* | 30.45* | 30.91 | 30.91 | 21.03* | **20.78** | tdoku_pr14_fs | 1.02 |
-| puzzles5_forum_hardest_1905_11+ (48,766) | 27.03 | 36.89* | 36.26* | 36.54* | 36.78 | 36.94 | 27.04* | **27.02** | tdoku_pr14_fs | 1.00 |
-| puzzles6_forum_hardest_1106 (375) | 40.18 | 57.36* | 56.74* | 57.57* | 58.32 | 58.81 | **39.91*** | 39.96 | tdoku_pr14 | 1.01 |
-| puzzles7_serg_benchmark (10,000) | 1.611 | 1.500* | **1.446*** | 1.556* | 1.591 | 1.615 | 2.102* | 2.093 | hydrosudoku | 1.11 |
-| puzzles8_gen_puzzles (250,000) | **0.174** | 0.182* | 0.186* | 0.248* | 0.248 | 0.241 | 0.256* | 0.264 | apex | 1.00 |
+| dataset (puzzles timed) | apex | fastdoku | hydrosudoku | sudoku_race | tdoku | tdoku_cc_fs | tdoku_port | tdoku_pr14 | tdoku_pr14_fs | leader | apex ÷ leader |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| puzzles0_kaggle (100,000) | **0.114** | 0.478* | 0.527* | 0.121* | 0.726* | 0.764 | 0.720 | 0.736* | 0.780 | apex | 1.00 |
+| puzzles1_unbiased (250,000) | **1.132** | 1.631* | 1.637* | 1.611* | 2.184* | 2.210 | 2.171 | 2.171* | 2.198 | apex | 1.00 |
+| puzzles2_17_clue (49,158) | **0.967** | 1.566* | 1.550* | 1.104* | 2.187* | 2.230 | 2.209 | 2.158* | 2.188 | apex | 1.00 |
+| puzzles3_magictour_top1465 (1,465) | 5.070 | 6.807* | 6.688* | 6.806* | 6.270* | 6.175 | 6.391 | **4.980*** | 5.094 | tdoku_pr14 | 1.02 |
+| puzzles4_forum_hardest_1905 (250,000) | **14.52** | 29.96* | 29.22* | 23.99* | 29.40* | 29.51 | 29.87 | 20.08* | 19.80 | apex | 1.00 |
+| puzzles5_forum_hardest_1905_11+ (48,766) | **19.77** | 35.44* | 34.55* | 30.12* | 35.06* | 35.38 | 35.63 | 25.78* | 25.73 | apex | 1.00 |
+| puzzles6_forum_hardest_1106 (375) | **28.38** | 55.77* | 54.37* | 44.70* | 55.77* | 55.84 | 56.82 | 38.63* | 38.43 | apex | 1.00 |
+| puzzles7_serg_benchmark (10,000) | **1.126** | 1.421* | 1.441* | 1.958* | 1.445* | 1.473 | 1.517 | 1.968* | 2.022 | apex | 1.00 |
+| puzzles8_gen_puzzles (250,000) | **0.110** | 0.175* | 0.176* | 0.133* | 0.236* | 0.234 | 0.229 | 0.249* | 0.249 | apex | 1.00 |
 
 ### 3.6 The remaining comparison solvers of tdoku's benchmark (tuned build, 5,000-puzzle samples, one round)
 
@@ -363,29 +368,29 @@ Every solver that has ever led a dataset in any harness we ran, plus ours. Cells
 
 | dataset (puzzles timed) | bb_sudoku | fast_solv_9r2 | fsss | jsolve | kudoku | lhl_sudoku | minisat_augmented | minisat_complete | minisat_minimal | minisat_natural | norvig | tdev_dpll_triad | tdev_dpll_triad_scc_h | tdev_dpll_triad_scc_i | tdev_dpll_triad_scc_ih | zerodoku | leader | 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| puzzles0_kaggle (5,000) | 3.589 | 12.32* | 2.950 | **2.243** | 8.055 | 2.444* | 65.18 | 42.53 | 26.42 | 27.73 | 73.10 | 61.58 | 63.67 | 60.88 | 60.13 | 2.607* | jsolve |
-| puzzles1_unbiased (5,000) | 5.629 | 16.42* | **3.924** | 4.360 | 10.68 | 9.103* | 231.9 | 209.8 | 204.2 | 222.7 | 81.33 | 65.94 | 90.09 | 97.52 | 91.12 | 9.194* | fsss |
-| puzzles2_17_clue (5,000) | 5.597 | 21.62* | **4.083** | 4.639 | 12.38 | 983.0* | 200.2 | 174.6 | 2140.4 | 2058.7 | 85.13 | 61.67 | 69.73 | 68.84 | 66.61 | 14.44* | fsss |
-| puzzles3_magictour_top1465 (1,465) | 13.66 | 67.40* | **11.55** | 11.72 | 43.74 | 138.8* | 372.2 | 410.2 | 1182.0 | 1172.5 | 216.9 | 118.0 | 225.9 | 301.0 | 219.1 | 48.50* | fsss |
-| puzzles4_forum_hardest_1905 (5,000) | 64.23 | 177.4* | 60.57 | **57.96** | 151.4 | 179.4* | 995.4 | 1073.9 | 4023.3 | 3966.9 | 467.4 | 535.3 | 1243.0 | 1399.7 | 1109.7 | 157.9* | jsolve |
-| puzzles5_forum_hardest_1905_11+ (5,000) | 76.32 | 204.4* | 72.75 | **69.81** | 186.2 | 224.0* | 1119.6 | 1249.7 | 4658.1 | 4975.2 | 550.3 | 677.0 | 1886.3 | 1830.5 | 1378.3 | 205.2* | jsolve |
-| puzzles6_forum_hardest_1106 (375) | 126.0 | 462.0* | **102.6** | 113.7 | 379.7 | 521.1* | 1260.5 | 1724.9 | 5603.5 | 5195.9 | 918.4 | 1075.3 | 2732.2 | 2826.7 | 2385.8 | 436.2* | fsss |
-| puzzles7_serg_benchmark (5,000) | 3.713 | 13.59* | 3.120 | 3.331 | 9.109 | **1.996*** | 105.0 | 71.65 | 69.42 | 66.35 | 69.46 | 53.59 | 205.8 | 179.7 | 214.1 | 4.999* | lhl_sudoku |
-| puzzles8_gen_puzzles (5,000) | 1.434 | wrong | **0.580** | 0.681 | 7.864 | 1.947* | 44.00 | 46.44 | 51.48 | 65.61 | 38.18 | 24.99 | 33.54 | 31.61 | 32.74 | wrong | fsss |
+| puzzles0_kaggle (5,000) | 3.603 | 11.98* | 2.861 | **2.002** | 8.028 | 2.248* | 61.67 | 39.82 | 25.20 | 26.87 | 73.95 | 60.77 | 62.79 | 59.56 | 63.32 | 2.602* | jsolve |
+| puzzles1_unbiased (5,000) | 5.697 | 16.29* | **3.760** | 3.973 | 10.47 | 8.565* | 225.7 | 205.3 | 196.0 | 218.0 | 77.94 | 66.86 | 87.77 | 95.34 | 86.39 | 9.159* | fsss |
+| puzzles2_17_clue (5,000) | 5.550 | 21.14* | **3.885** | 4.155 | 11.60 | 952.2* | 191.2 | 163.3 | 2025.4 | 1988.7 | 84.67 | 61.32 | 67.33 | 67.79 | 66.95 | 14.13* | fsss |
+| puzzles3_magictour_top1465 (1,465) | 14.35 | 67.95* | 11.36 | **10.93** | 42.90 | 135.7* | 366.6 | 380.6 | 1073.5 | 1083.6 | 213.9 | 121.8 | 225.5 | 302.8 | 218.1 | 50.30* | jsolve |
+| puzzles4_forum_hardest_1905 (5,000) | 66.97 | 160.7* | 57.79 | **54.70** | 142.0 | 170.8* | 954.3 | 997.9 | 3708.0 | 3646.7 | 448.0 | 548.7 | 1280.1 | 1407.9 | 1088.0 | 164.5* | jsolve |
+| puzzles5_forum_hardest_1905_11+ (5,000) | 79.34 | 196.8* | 70.74 | **64.61** | 186.3 | 219.0* | 1046.1 | 1112.7 | 4399.1 | 4345.5 | 550.8 | 617.9 | 1450.9 | 1604.9 | 1272.9 | 201.5* | jsolve |
+| puzzles6_forum_hardest_1106 (375) | 128.2 | 440.6* | **99.74** | 109.4 | 406.2 | 450.6* | 1231.4 | 1265.5 | 4726.9 | 4905.8 | 904.5 | 1003.3 | 2570.1 | 2494.7 | 2214.8 | 420.1* | fsss |
+| puzzles7_serg_benchmark (5,000) | 3.820 | 13.73* | 3.120 | 3.146 | 6.918 | **1.903*** | 100.4 | 67.60 | 55.76 | 58.58 | 64.68 | 55.89 | 194.9 | 173.6 | 210.6 | 5.163* | lhl_sudoku |
+| puzzles8_gen_puzzles (5,000) | 1.126 | wrong | **0.558** | 0.626 | 5.574 | 1.591* | 39.74 | 42.11 | 48.98 | 65.66 | 35.97 | 24.20 | 31.88 | 31.70 | 32.06 | wrong | fsss |
 
 #### uniqueness proof (limit 2) — build `tuned` — file order, original orientation — best (floor) µs/puzzle
 
 | dataset (puzzles timed) | bb_sudoku | fast_solv_9r2 | fsss | jsolve | kudoku | lhl_sudoku | minisat_augmented | minisat_complete | minisat_minimal | minisat_natural | norvig | tdev_dpll_triad | tdev_dpll_triad_scc_h | tdev_dpll_triad_scc_i | tdev_dpll_triad_scc_ih | zerodoku | leader | 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| puzzles0_kaggle (5,000) | 3.608 | 12.07* | 3.226* | **2.238** | 10.31 | 2.530* | 161.9* | 114.4* | 86.73* | 92.11* | 73.57* | 61.05 | 59.94 | 60.58 | 60.38 | 2.514* | jsolve |
-| puzzles1_unbiased (5,000) | 6.241 | 18.71* | **4.503*** | 4.972 | 16.07 | 14.31* | 251.1* | 180.5* | 372.9* | 351.8* | 89.07* | 74.99 | 99.35 | 103.7 | 106.6 | 11.14* | fsss |
-| puzzles2_17_clue (5,000) | 5.937 | 26.35* | **4.389*** | 4.907 | 20.62 | 1568.0* | 186.9* | 161.9* | 3369.6* | 3433.7* | 97.75* | 85.68 | 71.16 | 71.28 | 67.53 | 18.15* | fsss |
-| puzzles3_magictour_top1465 (1,465) | 21.53 | 109.1* | **18.59*** | 18.90 | 85.94 | 235.2* | 461.1* | 382.3* | 1671.7* | 1559.7* | 332.5* | 184.9 | 286.1 | 421.6 | 260.9 | 85.84* | fsss |
-| puzzles4_forum_hardest_1905 (5,000) | 119.7 | 322.4* | 114.1* | **106.7** | 288.5 | 321.8* | 1472.7* | 1285.4* | 6282.3* | 6344.8* | 860.8* | 1029.3 | 1998.2 | 2503.6 | 1723.3 | 309.1* | jsolve |
-| puzzles5_forum_hardest_1905_11+ (5,000) | **148.0** | 424.7* | 150.5* | 178.9 | 376.8 | 450.7* | 1734.7* | 1682.4* | 8369.1* | 8039.6* | 1051.0* | 1193.9 | 2520.3 | 3358.8 | 2304.1 | 407.8* | bb_sudoku |
-| puzzles6_forum_hardest_1106 (375) | 245.9 | 815.3* | **228.8*** | 237.8 | 743.3 | 800.7* | 1930.6* | 1964.9* | 9421.7* | 9587.1* | 2074.1* | 2146.6 | 4689.2 | 5143.5 | 4086.9 | 943.5* | fsss |
-| puzzles7_serg_benchmark (5,000) | 4.192 | 13.95* | 3.441* | 3.863 | 8.302 | **2.291*** | 221.4* | 153.4* | 165.1* | 173.5* | 67.24* | 56.77 | 211.5 | 189.5 | 223.8 | 5.769* | lhl_sudoku |
-| puzzles8_gen_puzzles (5,000) | 1.129 | wrong | **0.608*** | 0.690 | 5.745 | 1.984* | 54.35* | 48.88* | 36.62* | 39.92* | 43.63* | 25.04 | 33.72 | 33.08 | 32.63 | wrong | fsss |
+| puzzles0_kaggle (5,000) | 3.605 | 11.88* | 2.883* | **2.109** | 10.08 | 2.404* | 156.5* | 112.8* | 85.03* | 89.58* | 72.98* | 61.41 | 60.07 | 60.93 | 61.72 | 2.540* | jsolve |
+| puzzles1_unbiased (5,000) | 6.222 | 17.88* | **4.210*** | 4.472 | 15.63 | 13.30* | 240.5* | 180.1* | 353.6* | 335.6* | 83.93* | 74.67 | 93.71 | 99.56 | 90.79 | 10.97* | fsss |
+| puzzles2_17_clue (5,000) | 6.211 | 26.31* | **4.341*** | 4.727 | 20.57 | 1602.6* | 181.6* | 157.9* | 3193.5* | 3290.3* | 95.35* | 67.84 | 72.20 | 73.70 | 69.62 | 18.94* | fsss |
+| puzzles3_magictour_top1465 (1,465) | 22.61 | 107.4* | 18.39* | **17.60** | 87.87 | 226.4* | 426.8* | 380.6* | 1534.0* | 1471.0* | 323.5* | 178.3 | 283.4 | 403.3 | 263.5 | 89.39* | jsolve |
+| puzzles4_forum_hardest_1905 (5,000) | 128.1 | 312.5* | 107.2* | **99.26** | 286.5 | 308.4* | 1367.6* | 1214.9* | 5919.8* | 5837.3* | 834.2* | 1007.1 | 1960.1 | 2464.7 | 1663.3 | 300.7* | jsolve |
+| puzzles5_forum_hardest_1905_11+ (5,000) | 151.3 | 385.9* | 133.3* | **124.5** | 347.1 | 376.8* | 1615.9* | 1490.6* | 7168.5* | 7153.1* | 985.8* | 1161.6 | 2361.3 | 2949.1 | 2056.4 | 389.2* | jsolve |
+| puzzles6_forum_hardest_1106 (375) | 251.3 | 819.8* | 215.9* | **201.2** | 744.6 | 779.9* | 1912.3* | 1776.6* | 9237.9* | 8909.2* | 1998.0* | 2224.9 | 4786.0 | 5159.8 | 4043.0 | 847.7* | jsolve |
+| puzzles7_serg_benchmark (5,000) | 4.197 | 13.66* | 3.400* | 3.463 | 8.357 | **2.177*** | 193.8* | 145.7* | 152.8* | 151.9* | 68.29* | 57.02 | 208.1 | 186.5 | 219.0 | 5.941* | lhl_sudoku |
+| puzzles8_gen_puzzles (5,000) | 1.081 | wrong | **0.554*** | 0.630 | 5.449 | 1.870* | 53.68* | 48.54* | 36.49* | 40.10* | 33.99* | 24.94 | 32.93 | 31.92 | 32.50 | wrong | fsss |
 
 ## 4. Per-dataset detail, leaders, tuned build
 
@@ -400,235 +405,253 @@ on its own).
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 0.196 | 0.206 | 5,114,849 | 0.000 | 0.000 | 100.0% | 0.22 / 0.38 | yes | 3 x 57 |
-| fastdoku | 0.521 | 0.528 | 1,919,329 | 0.000† | — | 100.0% | 0.53 / 0.68 | yes | 3 x 23 |
-| hydrosudoku | 0.582 | 0.584 | 1,717,319 | 0.000† | — | 100.0% | 0.57 / 0.69 | yes | 3 x 21 |
-| tdoku_port | 0.761 | 0.774 | 1,314,747 | 0.000 | 0.000 | 100.0% | 0.78 / 1.13 | yes | 3 x 15 |
-| tdoku_pr14 | 0.797 | 0.820 | 1,254,535 | 0.000 | — | 100.0% | 0.81 / 1.14 | yes | 3 x 15 |
-| tdoku_cc_fs | 0.800 | 0.818 | 1,250,215 | 0.000 | — | 100.0% | 0.81 / 1.14 | yes | 3 x 14 |
-| tdoku | 0.804 | 0.825 | 1,243,678 | 0.000 | — | 100.0% | 0.82 / 1.15 | yes | 3 x 15 |
-| tdoku_pr14_fs | 0.812 | 0.819 | 1,231,366 | 0.000 | — | 100.0% | 0.81 / 1.14 | yes | 3 x 15 |
+| apex | 0.114 | 0.118 | 8,742,076 | 0.000 | 0.000 | 100.0% | 0.13 / 0.21 | yes | 3 x 100 |
+| sudoku_race | 0.130 | 0.136 | 7,670,797 | 0.000† | — | 100.0% | 0.15 / 0.24 | yes | 3 x 88 |
+| fastdoku | 0.495 | 0.516 | 2,021,469 | 0.000† | — | 100.0% | 0.52 / 0.76 | yes | 3 x 24 |
+| hydrosudoku | 0.554 | 0.569 | 1,806,086 | 0.000† | — | 100.0% | 0.57 / 0.69 | yes | 3 x 21 |
+| tdoku_port | 0.734 | 0.771 | 1,362,722 | 0.000 | 0.000 | 100.0% | 0.75 / 1.04 | yes | 3 x 16 |
+| tdoku_cc_fs | 0.771 | 0.810 | 1,296,637 | 0.000 | — | 100.0% | 0.79 / 1.10 | yes | 3 x 15 |
+| tdoku_pr14_fs | 0.772 | 0.778 | 1,295,449 | 0.000 | — | 100.0% | 0.77 / 1.07 | yes | 3 x 16 |
+| tdoku_pr14 | 0.772 | 0.782 | 1,295,440 | 0.000 | — | 100.0% | 0.77 / 1.07 | yes | 3 x 16 |
+| tdoku | 0.777 | 0.802 | 1,286,586 | 0.000 | — | 100.0% | 0.79 / 1.10 | yes | 3 x 15 |
 
 #### kaggle — uniqueness proof (limit 2) — 20,000 of 100,000 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 0.195 | 0.203 | 5,127,560 | 0.000 | 0.000 | 100.0% | 0.20 / 0.34 | yes | 3 x 56 |
-| fastdoku | 0.480 | 0.554 | 2,082,688 | 0.000† | — | 100.0% | 0.63 / 1.30 | no | 3 x 22 |
-| hydrosudoku | 0.552 | 0.563 | 1,810,737 | 0.000† | — | 100.0% | 0.56 / 0.70 | no | 3 x 21 |
-| tdoku_port | 0.745 | 0.767 | 1,342,540 | 0.000 | 0.000 | 100.0% | 0.78 / 1.10 | yes | 3 x 16 |
-| tdoku | 0.772 | 0.777 | 1,294,790 | 0.000 | — | 100.0% | 0.78 / 1.10 | no | 3 x 16 |
-| tdoku_pr14 | 0.776 | 0.782 | 1,289,358 | 0.000 | — | 100.0% | 0.96 / 1.34 | no | 3 x 16 |
-| tdoku_cc_fs | 0.815 | 0.820 | 1,227,491 | 0.000 | — | 100.0% | 0.81 / 1.13 | yes | 3 x 15 |
-| tdoku_pr14_fs | 0.816 | 0.831 | 1,225,032 | 0.000 | — | 100.0% | 0.81 / 1.15 | yes | 3 x 14 |
+| apex | 0.114 | 0.120 | 8,739,059 | 0.000 | 0.000 | 100.0% | 0.14 / 0.23 | yes | 3 x 99 |
+| sudoku_race | 0.119 | 0.126 | 8,401,903 | 0.000† | — | 100.0% | 0.15 / 0.23 | no | 3 x 99 |
+| fastdoku | 0.476 | 0.494 | 2,099,536 | 0.000† | — | 100.0% | 0.50 / 0.61 | no | 3 x 25 |
+| hydrosudoku | 0.526 | 0.551 | 1,901,250 | 0.000† | — | 100.0% | 0.53 / 0.64 | no | 3 x 22 |
+| tdoku | 0.733 | 0.771 | 1,363,514 | 0.000 | — | 100.0% | 0.77 / 1.09 | no | 3 x 16 |
+| tdoku_pr14 | 0.735 | 0.743 | 1,361,217 | 0.000 | — | 100.0% | 0.78 / 1.09 | no | 3 x 16 |
+| tdoku_port | 0.738 | 0.775 | 1,355,541 | 0.000 | 0.000 | 100.0% | 0.75 / 1.05 | yes | 3 x 16 |
+| tdoku_cc_fs | 0.769 | 0.778 | 1,301,209 | 0.000 | — | 100.0% | 0.77 / 1.07 | yes | 3 x 16 |
+| tdoku_pr14_fs | 0.770 | 0.811 | 1,299,545 | 0.000 | — | 100.0% | 0.81 / 1.12 | yes | 3 x 15 |
 
 #### unbiased — first solution (limit 1) — 20,000 of 1,000,000 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 1.133 | 1.157 | 882,540 | 1.202 | 1.745 | 45.8% | 0.93 / 4.69 | yes | 3 x 10 |
-| fastdoku | 1.445 | 1.475 | 691,978 | 0.000† | — | 100.0% | 1.25 / 4.23 | yes | 3 x 8 |
-| hydrosudoku | 1.458 | 1.475 | 685,920 | 0.000† | — | 100.0% | 1.27 / 4.16 | yes | 3 x 8 |
-| tdoku_port | 2.014 | 2.065 | 496,565 | 1.013 | 1.624 | 48.1% | 1.88 / 4.84 | yes | 3 x 6 |
-| tdoku_pr14_fs | 2.103 | 2.146 | 475,530 | 0.815 | — | 48.1% | 1.99 / 4.68 | yes | 3 x 6 |
-| tdoku_cc_fs | 2.108 | 2.137 | 474,316 | 1.013 | — | 48.1% | 2.38 / 6.09 | yes | 3 x 6 |
-| tdoku_pr14 | 2.116 | 2.189 | 472,545 | 0.815 | — | 48.1% | 1.99 / 4.73 | yes | 3 x 5 |
-| tdoku | 2.154 | 2.213 | 464,287 | 1.013 | — | 48.1% | 1.96 / 4.94 | yes | 3 x 6 |
+| apex | 0.889 | 0.909 | 1,125,072 | 1.259 | 1.831 | 45.8% | 0.74 / 3.55 | yes | 3 x 13 |
+| sudoku_race | 0.963 | 1.001 | 1,037,961 | 0.000† | — | 100.0% | 1.08 / 5.33 | yes | 3 x 12 |
+| fastdoku | 1.376 | 1.401 | 726,894 | 0.000† | — | 100.0% | 1.19 / 4.03 | yes | 3 x 9 |
+| hydrosudoku | 1.387 | 1.410 | 721,217 | 0.000† | — | 100.0% | 1.24 / 4.34 | yes | 3 x 9 |
+| tdoku_port | 1.967 | 2.033 | 508,378 | 1.013 | 1.624 | 48.1% | 1.88 / 4.81 | yes | 3 x 6 |
+| tdoku_cc_fs | 2.007 | 2.063 | 498,232 | 1.013 | — | 48.1% | 1.86 / 4.73 | yes | 3 x 6 |
+| tdoku | 2.019 | 2.065 | 495,379 | 1.013 | — | 48.1% | 1.85 / 4.57 | yes | 3 x 6 |
+| tdoku_pr14_fs | 2.032 | 2.111 | 492,014 | 0.815 | — | 48.1% | 1.89 / 4.33 | yes | 3 x 6 |
+| tdoku_pr14 | 2.035 | 2.061 | 491,495 | 0.815 | — | 48.1% | 1.95 / 4.50 | yes | 3 x 6 |
 
 #### unbiased — uniqueness proof (limit 2) — 20,000 of 1,000,000 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 1.444 | 1.493 | 692,680 | 1.407 | 2.813 | 45.8% | 1.08 / 5.94 | yes | 3 x 8 |
-| fastdoku | 1.703 | 1.719 | 587,181 | 0.000† | — | 100.0% | 1.46 / 6.42 | no | 3 x 7 |
-| hydrosudoku | 1.712 | 1.751 | 584,211 | 0.000† | — | 100.0% | 1.39 / 5.96 | no | 3 x 7 |
-| tdoku_port | 2.249 | 2.267 | 444,618 | 1.113 | 2.225 | 48.1% | 1.97 / 5.85 | yes | 3 x 5 |
-| tdoku_pr14 | 2.283 | 2.295 | 437,967 | 0.870 | — | 48.1% | 2.08 / 5.46 | no | 3 x 5 |
-| tdoku | 2.283 | 2.312 | 437,957 | 1.113 | — | 48.1% | 2.00 / 5.88 | no | 3 x 5 |
-| tdoku_pr14_fs | 2.303 | 2.327 | 434,263 | 0.870 | — | 48.1% | 2.09 / 5.48 | yes | 3 x 6 |
-| tdoku_cc_fs | 2.319 | 2.380 | 431,228 | 1.113 | — | 48.1% | 2.06 / 6.14 | yes | 3 x 5 |
+| apex | 1.121 | 1.158 | 892,248 | 1.493 | 2.986 | 45.8% | 0.85 / 4.89 | yes | 3 x 11 |
+| sudoku_race | 1.622 | 1.667 | 616,471 | 0.000† | — | 100.0% | 1.58 / 5.87 | no | 3 x 8 |
+| fastdoku | 1.625 | 1.665 | 615,328 | 0.000† | — | 100.0% | 1.33 / 5.66 | no | 3 x 8 |
+| hydrosudoku | 1.628 | 1.650 | 614,138 | 0.000† | — | 100.0% | 1.35 / 5.64 | no | 3 x 8 |
+| tdoku_port | 2.161 | 2.271 | 462,731 | 1.113 | 2.225 | 48.1% | 1.92 / 5.63 | yes | 3 x 6 |
+| tdoku | 2.170 | 2.269 | 460,830 | 1.113 | — | 48.1% | 1.89 / 5.45 | no | 3 x 6 |
+| tdoku_pr14 | 2.170 | 2.244 | 460,755 | 0.870 | — | 48.1% | 2.22 / 5.97 | no | 3 x 6 |
+| tdoku_pr14_fs | 2.200 | 2.278 | 454,609 | 0.870 | — | 48.1% | 1.98 / 5.00 | yes | 3 x 6 |
+| tdoku_cc_fs | 2.203 | 2.307 | 453,955 | 1.113 | — | 48.1% | 1.97 / 5.63 | yes | 3 x 6 |
 
 #### 17_clue — first solution (limit 1) — 20,000 of 49,158 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 1.122 | 1.139 | 891,216 | 0.526 | 0.851 | 76.0% | 0.92 / 4.91 | yes | 3 x 10 |
-| fastdoku | 1.492 | 2.027 | 670,030 | 0.000† | — | 100.0% | 1.29 / 5.19 | yes | 3 x 7 |
-| hydrosudoku | 1.502 | 1.609 | 665,676 | 0.000† | — | 100.0% | 1.35 / 5.33 | yes | 3 x 7 |
-| tdoku_pr14 | 2.209 | 2.317 | 452,699 | 0.305 | — | 78.6% | 2.47 / 5.09 | yes | 3 x 6 |
-| tdoku_port | 2.260 | 2.359 | 442,455 | 0.449 | 0.728 | 78.6% | 2.15 / 4.91 | yes | 3 x 5 |
-| tdoku_pr14_fs | 2.262 | 2.376 | 442,140 | 0.305 | — | 78.6% | 2.12 / 3.88 | yes | 3 x 5 |
-| tdoku_cc_fs | 2.330 | 2.539 | 429,127 | 0.449 | — | 78.6% | 2.23 / 4.86 | yes | 3 x 5 |
-| tdoku | 2.350 | 2.650 | 425,557 | 0.449 | — | 78.6% | 2.34 / 18.54 | yes | 3 x 5 |
+| apex | 0.886 | 0.903 | 1,129,150 | 0.531 | 0.856 | 76.0% | 0.75 / 3.57 | yes | 3 x 14 |
+| sudoku_race | 0.911 | 0.914 | 1,097,748 | 0.000† | — | 100.0% | 0.70 / 4.18 | yes | 3 x 13 |
+| hydrosudoku | 1.478 | 1.509 | 676,716 | 0.000† | — | 100.0% | 1.29 / 4.94 | yes | 3 x 9 |
+| fastdoku | 1.487 | 1.493 | 672,531 | 0.000† | — | 100.0% | 1.40 / 5.18 | yes | 3 x 8 |
+| tdoku_port | 2.178 | 2.230 | 459,070 | 0.449 | 0.728 | 78.6% | 2.08 / 4.47 | yes | 3 x 6 |
+| tdoku_pr14_fs | 2.199 | 2.229 | 454,732 | 0.305 | — | 78.6% | 2.12 / 3.93 | yes | 3 x 6 |
+| tdoku_pr14 | 2.201 | 2.228 | 454,253 | 0.305 | — | 78.6% | 2.11 / 3.84 | yes | 3 x 6 |
+| tdoku_cc_fs | 2.212 | 2.272 | 452,137 | 0.449 | — | 78.6% | 2.11 / 4.41 | yes | 3 x 6 |
+| tdoku | 2.212 | 2.231 | 452,109 | 0.449 | — | 78.6% | 2.15 / 4.53 | yes | 3 x 6 |
 
 #### 17_clue — uniqueness proof (limit 2) — 20,000 of 49,158 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 1.245 | 1.259 | 803,255 | 0.621 | 1.243 | 76.0% | 0.94 / 8.30 | yes | 3 x 10 |
-| hydrosudoku | 1.661 | 1.806 | 601,975 | 0.000† | — | 100.0% | 1.55 / 9.52 | no | 3 x 7 |
-| fastdoku | 1.669 | 1.681 | 599,129 | 0.000† | — | 100.0% | 1.35 / 7.64 | no | 3 x 7 |
-| tdoku_pr14 | 2.339 | 2.448 | 427,566 | 0.340 | — | 78.6% | 2.20 / 5.11 | no | 3 x 5 |
-| tdoku_port | 2.356 | 2.524 | 424,463 | 0.553 | 1.107 | 78.6% | 2.78 / 8.71 | yes | 3 x 5 |
-| tdoku | 2.378 | 2.395 | 420,610 | 0.553 | — | 78.6% | 3.85 / 13.37 | no | 3 x 5 |
-| tdoku_pr14_fs | 2.387 | 2.834 | 418,941 | 0.340 | — | 78.6% | 2.25 / 5.12 | yes | 3 x 5 |
-| tdoku_cc_fs | 2.412 | 2.429 | 414,525 | 0.553 | — | 78.6% | 2.22 / 6.49 | yes | 3 x 5 |
+| apex | 0.971 | 0.986 | 1,029,509 | 0.622 | 1.244 | 76.0% | 0.81 / 5.93 | yes | 3 x 13 |
+| sudoku_race | 1.112 | 1.168 | 899,338 | 0.000† | — | 100.0% | 0.73 / 5.99 | no | 3 x 11 |
+| hydrosudoku | 1.577 | 1.582 | 634,203 | 0.000† | — | 100.0% | 1.34 / 7.70 | no | 3 x 7 |
+| fastdoku | 1.590 | 1.670 | 628,794 | 0.000† | — | 100.0% | 1.30 / 7.45 | no | 3 x 8 |
+| tdoku_pr14 | 2.212 | 2.320 | 452,103 | 0.340 | — | 78.6% | 2.10 / 4.72 | no | 3 x 6 |
+| tdoku_pr14_fs | 2.247 | 2.299 | 444,940 | 0.340 | — | 78.6% | 2.23 / 5.01 | yes | 3 x 6 |
+| tdoku | 2.251 | 2.267 | 444,200 | 0.553 | — | 78.6% | 2.08 / 6.01 | no | 3 x 6 |
+| tdoku_port | 2.261 | 2.321 | 442,250 | 0.553 | 1.107 | 78.6% | 2.09 / 6.11 | yes | 3 x 6 |
+| tdoku_cc_fs | 2.295 | 2.396 | 435,814 | 0.553 | — | 78.6% | 2.17 / 6.52 | yes | 3 x 5 |
 
 #### magictour_top1465 — first solution (limit 1) — all 1,465 puzzles
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 3.826 | 3.940 | 261,391 | 4.186 | 7.099 | 4.1% | 3.22 / 17.95 | yes | 3 x 41 |
-| tdoku_pr14_fs | 3.981 | 4.030 | 251,208 | 3.838 | — | 7.9% | 3.39 / 13.53 | yes | 3 x 41 |
-| tdoku_pr14 | 3.989 | 5.345 | 250,699 | 3.838 | — | 7.9% | 3.44 / 12.48 | yes | 3 x 35 |
-| tdoku_port | 4.423 | 4.742 | 226,102 | 6.072 | 10.568 | 7.9% | 3.43 / 20.70 | yes | 3 x 36 |
-| tdoku_cc_fs | 4.444 | 4.500 | 225,025 | 6.072 | — | 7.9% | 3.43 / 19.58 | yes | 3 x 35 |
-| tdoku | 4.484 | 4.675 | 223,015 | 6.072 | — | 7.9% | 3.72 / 20.89 | yes | 3 x 34 |
-| hydrosudoku | 4.786 | 4.821 | 208,923 | 0.000† | — | 100.0% | 3.79 / 19.85 | yes | 3 x 34 |
-| fastdoku | 4.959 | 4.997 | 201,664 | 0.000† | — | 100.0% | 3.98 / 19.93 | yes | 3 x 33 |
+| apex | 3.506 | 3.694 | 285,208 | 4.214 | 7.146 | 4.1% | 3.10 / 12.95 | yes | 3 x 47 |
+| tdoku_pr14_fs | 3.788 | 3.953 | 264,006 | 3.838 | — | 7.9% | 3.35 / 12.81 | yes | 3 x 43 |
+| tdoku_pr14 | 3.795 | 4.032 | 263,506 | 3.838 | — | 7.9% | 3.30 / 12.65 | yes | 3 x 43 |
+| tdoku_cc_fs | 4.233 | 4.373 | 236,215 | 6.072 | — | 7.9% | 3.47 / 18.89 | yes | 3 x 38 |
+| tdoku | 4.241 | 4.350 | 235,779 | 6.072 | — | 7.9% | 3.45 / 19.18 | yes | 3 x 39 |
+| tdoku_port | 4.370 | 4.496 | 228,815 | 6.072 | 10.568 | 7.9% | 3.49 / 19.67 | yes | 3 x 38 |
+| sudoku_race | 4.475 | 4.643 | 223,457 | 0.000† | — | 100.0% | 3.75 / 24.65 | yes | 3 x 36 |
+| hydrosudoku | 4.531 | 4.766 | 220,681 | 0.000† | — | 100.0% | 3.88 / 19.87 | yes | 3 x 36 |
+| fastdoku | 4.695 | 4.725 | 212,983 | 0.000† | — | 100.0% | 3.87 / 19.68 | yes | 3 x 36 |
 
 #### magictour_top1465 — uniqueness proof (limit 2) — all 1,465 puzzles
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| tdoku_pr14_fs | 5.242 | 5.503 | 190,757 | 5.047 | — | 7.9% | 4.68 / 18.88 | yes | 3 x 28 |
-| tdoku_pr14 | 5.302 | 5.413 | 188,616 | 5.047 | — | 7.9% | 4.75 / 19.25 | no | 3 x 28 |
-| apex | 5.539 | 5.576 | 180,546 | 5.708 | 11.416 | 4.1% | 4.94 / 19.90 | yes | 3 x 30 |
-| tdoku_port | 6.458 | 6.649 | 154,856 | 8.945 | 17.889 | 7.9% | 5.45 / 24.21 | yes | 3 x 25 |
-| tdoku_cc_fs | 6.483 | 6.689 | 154,251 | 8.945 | — | 7.9% | 5.57 / 26.77 | yes | 3 x 23 |
-| tdoku | 6.611 | 6.660 | 151,254 | 8.945 | — | 7.9% | 5.51 / 26.85 | no | 3 x 24 |
-| hydrosudoku | 7.039 | 7.148 | 142,067 | 0.000† | — | 100.0% | 5.93 / 25.40 | no | 3 x 22 |
-| fastdoku | 7.167 | 7.303 | 139,531 | 0.000† | — | 100.0% | 6.02 / 25.74 | no | 3 x 21 |
+| apex | 5.095 | 5.249 | 196,278 | 5.715 | 11.431 | 4.1% | 5.64 / 71.79 | yes | 3 x 32 |
+| tdoku_pr14_fs | 5.103 | 5.376 | 195,979 | 5.047 | — | 7.9% | 4.77 / 18.71 | yes | 3 x 32 |
+| tdoku_pr14 | 5.105 | 5.385 | 195,870 | 5.047 | — | 7.9% | 4.72 / 18.98 | no | 3 x 30 |
+| tdoku | 6.288 | 6.531 | 159,038 | 8.945 | — | 7.9% | 5.35 / 23.92 | no | 3 x 26 |
+| tdoku_cc_fs | 6.326 | 6.670 | 158,079 | 8.945 | — | 7.9% | 5.59 / 24.63 | yes | 3 x 25 |
+| tdoku_port | 6.388 | 6.586 | 156,540 | 8.945 | 17.889 | 7.9% | 5.61 / 24.76 | yes | 3 x 26 |
+| hydrosudoku | 6.696 | 6.817 | 149,346 | 0.000† | — | 100.0% | 5.95 / 26.78 | no | 3 x 25 |
+| fastdoku | 6.817 | 7.014 | 146,699 | 0.000† | — | 100.0% | 6.28 / 28.91 | no | 3 x 24 |
+| sudoku_race | 6.817 | 7.001 | 146,693 | 0.000† | — | 100.0% | 6.10 / 28.95 | no | 3 x 25 |
 
 #### forum_hardest_1905 — first solution (limit 1) — 20,000 of 2,135,371 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 11.61 | 11.96 | 86,097 | 15.061 | 27.808 | 0.0% | 10.87 / 40.33 | yes | 3 x 5 |
-| tdoku_pr14_fs | 11.93 | 12.65 | 83,796 | 15.675 | — | 0.0% | 10.70 / 36.92 | yes | 3 x 5 |
-| tdoku_pr14 | 11.95 | 12.89 | 83,713 | 15.675 | — | 0.0% | 10.63 / 36.38 | yes | 3 x 5 |
-| hydrosudoku | 16.67 | 17.72 | 59,989 | 0.000† | — | 100.0% | 15.40 / 65.36 | yes | 3 x 5 |
-| tdoku_port | 16.87 | 17.29 | 59,273 | 29.448 | 55.817 | 0.0% | 14.76 / 61.41 | yes | 3 x 5 |
-| tdoku_cc_fs | 16.97 | 18.20 | 58,914 | 29.448 | — | 0.0% | 14.47 / 57.98 | yes | 3 x 5 |
-| tdoku | 17.00 | 18.12 | 58,819 | 29.448 | — | 0.0% | 14.73 / 56.90 | yes | 3 x 5 |
-| fastdoku | 17.60 | 18.22 | 56,829 | 0.000† | — | 100.0% | 15.32 / 56.11 | yes | 3 x 5 |
+| apex | 8.619 | 8.949 | 116,019 | 10.066 | 18.084 | 0.0% | 7.58 / 29.19 | yes | 3 x 5 |
+| tdoku_pr14_fs | 11.33 | 11.91 | 88,261 | 15.675 | — | 0.0% | 10.15 / 34.27 | yes | 3 x 5 |
+| tdoku_pr14 | 11.38 | 11.90 | 87,847 | 15.675 | — | 0.0% | 10.53 / 35.71 | yes | 3 x 5 |
+| sudoku_race | 12.25 | 12.52 | 81,623 | 0.000† | — | 100.0% | 10.66 / 45.24 | yes | 3 x 5 |
+| tdoku_cc_fs | 15.93 | 16.44 | 62,763 | 29.448 | — | 0.0% | 14.71 / 60.27 | yes | 3 x 5 |
+| tdoku | 16.05 | 16.68 | 62,291 | 29.448 | — | 0.0% | 14.30 / 55.85 | yes | 3 x 5 |
+| tdoku_port | 16.21 | 16.54 | 61,679 | 29.448 | 55.817 | 0.0% | 14.21 / 56.25 | yes | 3 x 5 |
+| hydrosudoku | 16.72 | 17.04 | 59,826 | 0.000† | — | 100.0% | 14.78 / 58.94 | yes | 3 x 5 |
+| fastdoku | 17.00 | 17.33 | 58,825 | 0.000† | — | 100.0% | 15.42 / 60.62 | yes | 3 x 5 |
 
 #### forum_hardest_1905 — uniqueness proof (limit 2) — 20,000 of 2,135,371 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| tdoku_pr14 | 20.54 | 21.57 | 48,674 | 26.388 | — | 0.0% | 20.02 / 49.89 | no | 3 x 5 |
-| tdoku_pr14_fs | 20.93 | 21.28 | 47,772 | 26.388 | — | 0.0% | 20.41 / 55.69 | yes | 3 x 5 |
-| apex | 21.43 | 23.07 | 46,662 | 26.385 | 52.770 | 0.0% | 20.12 / 48.32 | yes | 3 x 5 |
-| fastdoku | 30.38 | 32.96 | 32,912 | 0.000† | — | 100.0% | 30.68 / 109.02 | no | 3 x 5 |
-| tdoku | 30.74 | 31.46 | 32,527 | 53.000 | — | 0.0% | 29.47 / 88.36 | no | 3 x 5 |
-| hydrosudoku | 31.00 | 32.29 | 32,253 | 0.000† | — | 100.0% | 44.25 / 132.08 | no | 3 x 5 |
-| tdoku_cc_fs | 31.07 | 33.16 | 32,189 | 53.000 | — | 0.0% | 28.79 / 82.86 | yes | 3 x 5 |
-| tdoku_port | 31.24 | 31.96 | 32,014 | 53.000 | 106.000 | 0.0% | 30.17 / 83.69 | yes | 3 x 5 |
+| apex | 14.59 | 14.91 | 68,523 | 17.050 | 34.101 | 0.0% | 13.90 / 36.31 | yes | 3 x 5 |
+| tdoku_pr14_fs | 19.89 | 20.31 | 50,286 | 26.388 | — | 0.0% | 19.64 / 46.25 | yes | 3 x 5 |
+| tdoku_pr14 | 19.95 | 20.51 | 50,132 | 26.388 | — | 0.0% | 18.88 / 43.77 | no | 3 x 5 |
+| sudoku_race | 24.08 | 24.51 | 41,528 | 0.000† | — | 100.0% | 22.25 / 58.12 | no | 3 x 5 |
+| hydrosudoku | 29.28 | 29.71 | 34,151 | 0.000† | — | 100.0% | 26.99 / 73.72 | no | 3 x 5 |
+| tdoku_cc_fs | 29.57 | 30.20 | 33,816 | 53.000 | — | 0.0% | 27.09 / 75.66 | yes | 3 x 5 |
+| tdoku | 29.62 | 30.52 | 33,762 | 53.000 | — | 0.0% | 26.74 / 73.82 | no | 3 x 5 |
+| fastdoku | 29.93 | 30.12 | 33,407 | 0.000† | — | 100.0% | 28.92 / 90.06 | no | 3 x 5 |
+| tdoku_port | 30.05 | 30.38 | 33,280 | 53.000 | 106.000 | 0.0% | 27.35 / 77.38 | yes | 3 x 5 |
 
 #### forum_hardest_1905_11+ — first solution (limit 1) — 20,000 of 48,766 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 14.44 | 14.49 | 69,244 | 18.739 | 34.948 | 0.0% | 13.57 / 56.58 | yes | 3 x 5 |
-| tdoku_pr14_fs | 15.15 | 16.09 | 65,994 | 19.778 | — | 0.0% | 13.52 / 44.71 | yes | 3 x 5 |
-| tdoku_pr14 | 15.18 | 15.97 | 65,882 | 19.778 | — | 0.0% | 16.20 / 59.23 | yes | 3 x 5 |
-| hydrosudoku | 19.76 | 20.08 | 50,599 | 0.000† | — | 100.0% | 19.80 / 85.96 | yes | 3 x 5 |
-| tdoku_cc_fs | 19.95 | 20.71 | 50,124 | 34.089 | — | 0.0% | 18.69 / 79.83 | yes | 3 x 5 |
-| fastdoku | 20.01 | 20.39 | 49,971 | 0.000† | — | 100.0% | 17.86 / 64.10 | yes | 3 x 5 |
-| tdoku_port | 20.10 | 21.25 | 49,742 | 34.089 | 64.951 | 0.0% | 17.83 / 67.75 | yes | 3 x 5 |
-| tdoku | 20.19 | 20.79 | 49,527 | 34.089 | — | 0.0% | 17.68 / 65.50 | yes | 3 x 5 |
+| apex | 11.18 | 11.39 | 89,482 | 13.472 | 24.693 | 0.0% | 9.08 / 36.11 | yes | 3 x 5 |
+| tdoku_pr14 | 14.35 | 14.39 | 69,706 | 19.778 | — | 0.0% | 12.75 / 41.96 | yes | 3 x 5 |
+| tdoku_pr14_fs | 14.37 | 14.52 | 69,567 | 19.778 | — | 0.0% | 12.72 / 41.82 | yes | 3 x 5 |
+| sudoku_race | 15.64 | 16.30 | 63,931 | 0.000† | — | 100.0% | 13.14 / 54.20 | yes | 3 x 5 |
+| hydrosudoku | 18.79 | 19.00 | 53,220 | 0.000† | — | 100.0% | 16.46 / 59.24 | yes | 3 x 5 |
+| tdoku | 18.92 | 19.00 | 52,845 | 34.089 | — | 0.0% | 16.56 / 62.59 | yes | 3 x 5 |
+| tdoku_cc_fs | 18.93 | 19.35 | 52,829 | 34.089 | — | 0.0% | 16.58 / 62.42 | yes | 3 x 5 |
+| tdoku_port | 19.20 | 19.58 | 52,073 | 34.089 | 64.951 | 0.0% | 16.91 / 63.38 | yes | 3 x 5 |
+| fastdoku | 19.55 | 19.90 | 51,157 | 0.000† | — | 100.0% | 17.09 / 61.62 | yes | 3 x 5 |
 
 #### forum_hardest_1905_11+ — uniqueness proof (limit 2) — 20,000 of 48,766 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| tdoku_pr14_fs | 26.98 | 27.21 | 37,070 | 33.976 | — | 0.0% | 26.28 / 55.45 | yes | 3 x 5 |
-| tdoku_pr14 | 27.14 | 28.16 | 36,842 | 33.976 | — | 0.0% | 26.70 / 58.51 | no | 3 x 5 |
-| apex | 27.22 | 28.12 | 36,743 | 33.968 | 67.935 | 0.0% | 27.96 / 68.36 | yes | 3 x 5 |
-| hydrosudoku | 36.49 | 36.64 | 27,404 | 0.000† | — | 100.0% | 33.78 / 85.38 | no | 3 x 5 |
-| tdoku_cc_fs | 37.02 | 39.23 | 27,010 | 61.598 | — | 0.0% | 37.41 / 105.73 | yes | 3 x 5 |
-| tdoku | 37.08 | 38.16 | 26,969 | 61.598 | — | 0.0% | 35.42 / 96.18 | no | 3 x 5 |
-| tdoku_port | 37.12 | 39.88 | 26,941 | 61.598 | 123.196 | 0.0% | 34.58 / 89.66 | yes | 3 x 5 |
-| fastdoku | 37.49 | 38.51 | 26,672 | 0.000† | — | 100.0% | 35.72 / 97.91 | no | 3 x 5 |
+| apex | 19.73 | 19.92 | 50,672 | 23.720 | 47.440 | 0.0% | 18.38 / 48.04 | yes | 3 x 5 |
+| tdoku_pr14 | 25.71 | 27.02 | 38,891 | 33.976 | — | 0.0% | 25.06 / 54.28 | no | 3 x 5 |
+| tdoku_pr14_fs | 25.84 | 26.82 | 38,696 | 33.976 | — | 0.0% | 25.36 / 55.80 | yes | 3 x 5 |
+| sudoku_race | 30.70 | 31.68 | 32,575 | 0.000† | — | 100.0% | 29.79 / 74.13 | no | 3 x 5 |
+| hydrosudoku | 34.68 | 34.99 | 28,833 | 0.000† | — | 100.0% | 32.68 / 87.22 | no | 3 x 5 |
+| tdoku | 35.21 | 35.77 | 28,404 | 61.598 | — | 0.0% | 32.39 / 85.18 | no | 3 x 5 |
+| fastdoku | 35.30 | 35.75 | 28,327 | 0.000† | — | 100.0% | 33.80 / 89.36 | no | 3 x 5 |
+| tdoku_cc_fs | 35.38 | 36.76 | 28,263 | 61.598 | — | 0.0% | 32.63 / 85.49 | yes | 3 x 5 |
+| tdoku_port | 35.83 | 36.61 | 27,906 | 61.598 | 123.196 | 0.0% | 33.08 / 86.59 | yes | 3 x 5 |
 
 #### forum_hardest_1106 — first solution (limit 1) — all 375 puzzles
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 20.63 | 21.68 | 48,478 | 28.040 | 53.136 | 0.0% | 18.13 / 60.72 | yes | 3 x 30 |
-| tdoku_pr14_fs | 21.33 | 22.19 | 46,878 | 30.480 | — | 0.0% | 20.66 / 54.10 | yes | 3 x 29 |
-| tdoku_pr14 | 21.60 | 22.25 | 46,303 | 30.480 | — | 0.0% | 20.31 / 60.97 | yes | 3 x 30 |
-| hydrosudoku | 28.11 | 29.62 | 35,568 | 0.000† | — | 100.0% | 24.94 / 93.25 | yes | 3 x 23 |
-| fastdoku | 29.34 | 30.58 | 34,083 | 0.000† | — | 100.0% | 26.17 / 100.31 | yes | 3 x 21 |
-| tdoku_cc_fs | 31.19 | 34.14 | 32,065 | 59.760 | — | 0.0% | 26.26 / 90.59 | yes | 3 x 19 |
-| tdoku_port | 32.01 | 32.53 | 31,240 | 59.760 | 116.096 | 0.0% | 26.26 / 87.09 | yes | 3 x 20 |
-| tdoku | 32.16 | 32.74 | 31,092 | 59.760 | — | 0.0% | 26.55 / 90.45 | yes | 3 x 20 |
+| apex | 14.37 | 14.86 | 69,586 | 19.088 | 35.408 | 0.0% | 11.91 / 41.65 | yes | 3 x 44 |
+| sudoku_race | 20.62 | 21.61 | 48,499 | 0.000† | — | 100.0% | 17.32 / 88.76 | yes | 3 x 31 |
+| tdoku_pr14_fs | 21.00 | 21.83 | 47,617 | 30.480 | — | 0.0% | 19.98 / 60.56 | yes | 3 x 31 |
+| tdoku_pr14 | 21.02 | 21.77 | 47,585 | 30.480 | — | 0.0% | 19.72 / 60.30 | yes | 3 x 31 |
+| hydrosudoku | 27.92 | 28.75 | 35,813 | 0.000† | — | 100.0% | 25.61 / 98.35 | yes | 3 x 23 |
+| fastdoku | 28.82 | 30.41 | 34,695 | 0.000† | — | 100.0% | 25.30 / 93.33 | yes | 3 x 22 |
+| tdoku_cc_fs | 30.26 | 31.09 | 33,045 | 59.760 | — | 0.0% | 25.48 / 84.25 | yes | 3 x 22 |
+| tdoku | 30.34 | 31.13 | 32,955 | 59.760 | — | 0.0% | 25.49 / 84.33 | yes | 3 x 21 |
+| tdoku_port | 30.93 | 31.76 | 32,326 | 59.760 | 116.096 | 0.0% | 26.51 / 91.45 | yes | 3 x 21 |
 
 #### forum_hardest_1106 — uniqueness proof (limit 2) — all 375 puzzles
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 39.04 | 42.06 | 25,616 | 54.608 | 109.216 | 0.0% | 39.37 / 92.31 | yes | 3 x 16 |
-| tdoku_pr14_fs | 40.57 | 41.72 | 24,649 | 54.555 | — | 0.0% | 39.03 / 90.03 | yes | 3 x 15 |
-| tdoku_pr14 | 40.70 | 48.74 | 24,568 | 54.555 | — | 0.0% | 39.56 / 89.97 | no | 3 x 14 |
-| tdoku | 56.01 | 59.45 | 17,854 | 110.443 | — | 0.0% | 50.41 / 142.90 | no | 3 x 11 |
-| hydrosudoku | 57.04 | 57.63 | 17,531 | 0.000† | — | 100.0% | 62.76 / 179.60 | no | 3 x 11 |
-| fastdoku | 57.67 | 59.55 | 17,339 | 0.000† | — | 100.0% | 53.59 / 149.98 | no | 3 x 11 |
-| tdoku_port | 57.81 | 65.01 | 17,298 | 110.443 | 220.885 | 0.0% | 54.48 / 150.66 | yes | 3 x 11 |
-| tdoku_cc_fs | 58.62 | 60.98 | 17,058 | 110.443 | — | 0.0% | 52.61 / 145.52 | yes | 3 x 10 |
+| apex | 28.44 | 29.46 | 35,158 | 38.624 | 77.248 | 0.0% | 29.18 / 60.23 | yes | 3 x 23 |
+| tdoku_pr14 | 38.64 | 39.72 | 25,881 | 54.555 | — | 0.0% | 38.07 / 87.21 | no | 3 x 16 |
+| tdoku_pr14_fs | 38.72 | 39.78 | 25,826 | 54.555 | — | 0.0% | 38.06 / 86.14 | yes | 3 x 17 |
+| sudoku_race | 46.22 | 47.31 | 21,635 | 0.000† | — | 100.0% | 43.50 / 107.23 | no | 3 x 14 |
+| hydrosudoku | 55.54 | 56.74 | 18,005 | 0.000† | — | 100.0% | 52.27 / 144.90 | no | 3 x 12 |
+| tdoku | 55.75 | 57.33 | 17,937 | 110.443 | — | 0.0% | 51.99 / 148.84 | no | 3 x 12 |
+| tdoku_cc_fs | 55.82 | 56.18 | 17,914 | 110.443 | — | 0.0% | 51.51 / 143.61 | yes | 3 x 12 |
+| tdoku_port | 57.17 | 58.91 | 17,492 | 110.443 | 220.885 | 0.0% | 54.52 / 154.67 | yes | 3 x 12 |
+| fastdoku | 57.39 | 58.97 | 17,426 | 0.000† | — | 100.0% | 66.94 / 186.33 | no | 3 x 11 |
 
 #### serg_benchmark — first solution (limit 1) — all 10,000 puzzles
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| fastdoku | 1.332 | 1.386 | 750,670 | 0.000† | — | 100.0% | 1.31 / 1.98 | yes | 3 x 14 |
-| hydrosudoku | 1.362 | 1.415 | 734,142 | 0.000† | — | 100.0% | 1.48 / 2.45 | yes | 3 x 14 |
-| tdoku_cc_fs | 1.390 | 1.405 | 719,400 | 6.403 | — | 0.0% | 1.64 / 2.33 | yes | 3 x 14 |
-| tdoku | 1.403 | 1.712 | 712,915 | 6.403 | — | 0.0% | 1.39 / 1.96 | yes | 3 x 13 |
-| tdoku_port | 1.409 | 1.423 | 709,642 | 6.403 | 6.638 | 0.0% | 1.42 / 1.99 | yes | 3 x 15 |
-| apex | 1.441 | 1.458 | 693,906 | 6.413 | 6.662 | 0.0% | 1.41 / 2.33 | yes | 3 x 15 |
-| tdoku_pr14 | 1.906 | 1.913 | 524,653 | 5.875 | — | 0.0% | 1.89 / 2.81 | yes | 3 x 11 |
-| tdoku_pr14_fs | 1.909 | 1.925 | 523,867 | 5.875 | — | 0.0% | 1.89 / 2.87 | yes | 3 x 11 |
+| apex | 0.987 | 1.027 | 1,012,784 | 5.796 | 5.952 | 0.0% | 1.01 / 1.69 | yes | 3 x 21 |
+| sudoku_race | 1.073 | 1.102 | 932,265 | 0.000† | — | 100.0% | 1.08 / 2.54 | yes | 3 x 19 |
+| fastdoku | 1.269 | 1.312 | 787,846 | 0.000† | — | 100.0% | 1.31 / 1.99 | yes | 3 x 17 |
+| hydrosudoku | 1.296 | 1.360 | 771,505 | 0.000† | — | 100.0% | 1.33 / 2.00 | yes | 3 x 17 |
+| tdoku_cc_fs | 1.323 | 1.361 | 755,999 | 6.403 | — | 0.0% | 1.37 / 1.89 | yes | 3 x 16 |
+| tdoku | 1.333 | 1.384 | 750,190 | 6.403 | — | 0.0% | 1.40 / 1.98 | yes | 3 x 15 |
+| tdoku_port | 1.355 | 1.418 | 737,977 | 6.403 | 6.638 | 0.0% | 1.96 / 3.45 | yes | 3 x 16 |
+| tdoku_pr14 | 1.819 | 1.880 | 549,871 | 5.875 | — | 0.0% | 1.81 / 2.69 | yes | 3 x 12 |
+| tdoku_pr14_fs | 1.820 | 1.876 | 549,500 | 5.875 | — | 0.0% | 1.87 / 2.79 | yes | 3 x 12 |
 
 #### serg_benchmark — uniqueness proof (limit 2) — all 10,000 puzzles
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| fastdoku | 1.505 | 1.511 | 664,547 | 0.000† | — | 100.0% | 1.46 / 2.49 | no | 3 x 15 |
-| hydrosudoku | 1.524 | 1.599 | 656,102 | 0.000† | — | 100.0% | 1.54 / 2.52 | no | 3 x 15 |
-| tdoku | 1.562 | 1.582 | 640,017 | 7.045 | — | 0.0% | 1.53 / 2.43 | no | 3 x 15 |
-| tdoku_cc_fs | 1.597 | 1.632 | 626,284 | 7.045 | — | 0.0% | 1.56 / 2.47 | yes | 3 x 12 |
-| tdoku_port | 1.624 | 1.653 | 615,931 | 7.045 | 8.334 | 0.0% | 1.61 / 2.68 | yes | 3 x 13 |
-| apex | 1.654 | 1.695 | 604,672 | 7.013 | 8.322 | 0.0% | 1.62 / 3.03 | yes | 3 x 13 |
-| tdoku_pr14 | 2.104 | 2.134 | 475,264 | 6.454 | — | 0.0% | 2.07 / 3.29 | no | 3 x 11 |
-| tdoku_pr14_fs | 2.133 | 2.145 | 468,750 | 6.454 | — | 0.0% | 2.82 / 4.76 | yes | 3 x 11 |
+| apex | 1.169 | 1.213 | 855,681 | 6.422 | 7.632 | 0.0% | 1.14 / 2.09 | yes | 3 x 17 |
+| fastdoku | 1.462 | 1.518 | 683,806 | 0.000† | — | 100.0% | 1.46 / 2.47 | no | 3 x 16 |
+| hydrosudoku | 1.467 | 1.530 | 681,439 | 0.000† | — | 100.0% | 1.47 / 2.44 | no | 3 x 16 |
+| tdoku | 1.511 | 1.560 | 661,688 | 7.045 | — | 0.0% | 1.48 / 2.35 | no | 3 x 15 |
+| tdoku_cc_fs | 1.516 | 1.594 | 659,797 | 7.045 | — | 0.0% | 1.55 / 2.44 | yes | 3 x 13 |
+| tdoku_port | 1.586 | 1.632 | 630,615 | 7.045 | 8.334 | 0.0% | 1.61 / 2.54 | yes | 3 x 14 |
+| tdoku_pr14 | 2.038 | 2.109 | 490,664 | 6.454 | — | 0.0% | 2.07 / 3.21 | no | 3 x 12 |
+| sudoku_race | 2.052 | 2.082 | 487,236 | 0.000† | — | 100.0% | 2.07 / 3.12 | no | 3 x 12 |
+| tdoku_pr14_fs | 2.080 | 2.137 | 480,769 | 6.454 | — | 0.0% | 2.09 / 3.23 | yes | 3 x 11 |
 
 #### gen_puzzles — first solution (limit 1) — 20,000 of 500,000 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 0.164 | 0.169 | 6,085,609 | 0.227 | 0.267 | 97.5% | 0.11 / 3.33 | yes | 3 x 66 |
-| hydrosudoku | 0.182 | 0.185 | 5,492,744 | 0.000† | — | 100.0% | 0.12 / 3.16 | yes | 3 x 60 |
-| fastdoku | 0.185 | 0.189 | 5,414,846 | 0.000† | — | 100.0% | 0.17 / 4.18 | yes | 3 x 58 |
-| tdoku_port | 0.224 | 0.228 | 4,463,271 | 0.246 | 0.250 | 97.6% | 0.17 / 2.88 | yes | 3 x 51 |
-| tdoku_cc_fs | 0.234 | 0.297 | 4,274,595 | 0.246 | — | 97.6% | 0.18 / 2.79 | yes | 3 x 38 |
-| tdoku | 0.235 | 0.271 | 4,257,294 | 0.246 | — | 97.6% | 0.18 / 2.83 | yes | 3 x 40 |
-| tdoku_pr14_fs | 0.248 | 0.255 | 4,031,228 | 0.195 | — | 97.6% | 0.20 / 3.78 | yes | 3 x 43 |
-| tdoku_pr14 | 0.249 | 0.254 | 4,008,486 | 0.195 | — | 97.6% | 0.22 / 4.10 | yes | 3 x 44 |
+| apex | 0.104 | 0.110 | 9,635,573 | 0.227 | 0.267 | 97.5% | 0.06 / 3.12 | yes | 3 x 98 |
+| sudoku_race | 0.118 | 0.127 | 8,465,397 | 0.000† | — | 100.0% | 0.06 / 3.09 | yes | 3 x 83 |
+| hydrosudoku | 0.169 | 0.176 | 5,905,325 | 0.000† | — | 100.0% | 0.11 / 3.00 | yes | 3 x 65 |
+| fastdoku | 0.171 | 0.177 | 5,836,487 | 0.000† | — | 100.0% | 0.10 / 3.35 | yes | 3 x 65 |
+| tdoku_cc_fs | 0.217 | 0.234 | 4,602,063 | 0.246 | — | 97.6% | 0.18 / 2.78 | yes | 3 x 49 |
+| tdoku_port | 0.219 | 0.227 | 4,556,846 | 0.246 | 0.250 | 97.6% | 0.17 / 2.86 | yes | 3 x 51 |
+| tdoku | 0.223 | 0.234 | 4,485,301 | 0.246 | — | 97.6% | 0.17 / 2.71 | yes | 3 x 51 |
+| tdoku_pr14 | 0.229 | 0.236 | 4,364,695 | 0.195 | — | 97.6% | 0.17 / 3.37 | yes | 3 x 49 |
+| tdoku_pr14_fs | 0.230 | 0.237 | 4,354,453 | 0.195 | — | 97.6% | 0.17 / 3.26 | yes | 3 x 49 |
 
 #### gen_puzzles — uniqueness proof (limit 2) — 20,000 of 500,000 puzzles (stride sample)
 
 | solver | µs/puzzle floor | median | puzzles/s (floor) | branch nodes / puzzle | candidates tried / puzzle | solved without a guess | one puzzle alone: p50 / p99 µs | returns solution | rounds x passes |
 |---|---:|---:|---:|---:|---:|---:|---:|:-:|---:|
-| apex | 0.168 | 0.175 | 5,934,966 | 0.242 | 0.307 | 97.5% | 0.11 / 3.55 | yes | 3 x 65 |
-| hydrosudoku | 0.182 | 0.185 | 5,487,625 | 0.000† | — | 100.0% | 0.18 / 4.83 | no | 3 x 67 |
-| fastdoku | 0.187 | 0.191 | 5,359,661 | 0.000† | — | 100.0% | 0.12 / 3.58 | no | 3 x 61 |
-| tdoku_port | 0.229 | 0.233 | 4,375,799 | 0.258 | 0.286 | 97.6% | 0.17 / 3.05 | yes | 3 x 46 |
-| tdoku_cc_fs | 0.236 | 0.320 | 4,228,868 | 0.258 | — | 97.6% | 0.18 / 2.96 | yes | 3 x 39 |
-| tdoku | 0.237 | 0.241 | 4,214,803 | 0.258 | — | 97.6% | 0.19 / 2.95 | no | 3 x 49 |
-| tdoku_pr14_fs | 0.248 | 0.267 | 4,025,938 | 0.210 | — | 97.6% | 0.18 / 3.80 | yes | 3 x 38 |
-| tdoku_pr14 | 0.254 | 0.326 | 3,935,987 | 0.210 | — | 97.6% | 0.23 / 4.21 | no | 3 x 40 |
+| apex | 0.106 | 0.111 | 9,461,297 | 0.243 | 0.309 | 97.5% | 0.06 / 3.32 | yes | 3 x 101 |
+| sudoku_race | 0.122 | 0.127 | 8,226,099 | 0.000† | — | 100.0% | 0.06 / 3.71 | no | 3 x 97 |
+| hydrosudoku | 0.169 | 0.175 | 5,926,270 | 0.000† | — | 100.0% | 0.12 / 3.36 | no | 3 x 68 |
+| fastdoku | 0.172 | 0.178 | 5,823,269 | 0.000† | — | 100.0% | 0.11 / 3.40 | no | 3 x 69 |
+| tdoku_port | 0.214 | 0.231 | 4,669,065 | 0.258 | 0.286 | 97.6% | 0.16 / 2.90 | yes | 3 x 52 |
+| tdoku | 0.224 | 0.227 | 4,472,932 | 0.258 | — | 97.6% | 0.17 / 2.65 | no | 3 x 54 |
+| tdoku_cc_fs | 0.225 | 0.238 | 4,451,080 | 0.258 | — | 97.6% | 0.17 / 2.75 | yes | 3 x 51 |
+| tdoku_pr14_fs | 0.234 | 0.241 | 4,267,912 | 0.210 | — | 97.6% | 0.17 / 3.67 | yes | 3 x 46 |
+| tdoku_pr14 | 0.242 | 0.255 | 4,138,339 | 0.210 | — | 97.6% | 0.17 / 3.61 | no | 3 x 49 |
 
 ## 5. Browser
 
@@ -1114,20 +1137,32 @@ Noise: 578 of 901 timed cells have a spread above 20 %; median of spreads 29%; m
 
 ## 6. Winning configuration
 
-`apex` (`engine/src/apex/`), one configuration for every dataset and both modes:
+`apex` (`engine/src/apex/`), one configuration for every dataset and both modes. Each stage
+names the published code it is ported from; the licence texts ship with the crate and the
+npm package (`bench/LICENSES.md`).
 
-1. **Front end**: the candidate cube as per-digit band bitboards in 5 x 256-bit registers
-   (9 x 128-bit in WebAssembly); naked and hidden singles and locked candidates for all
-   digits at once, in rounds, until solved, contradicted or stuck. 256-bit also in AVX-512
-   builds (D12).
-2. **Short search on the front-end state**: only if at most 50 cells are undecided and the
-   front end decided at least 6 cells beyond the clues; at most 16 guesses (D14).
+1. **Front end**, chosen by clue count:
+   - fewer than 30 clues, and every puzzle in WebAssembly: whole-board rounds of naked and
+     hidden singles and locked candidates on per-digit band bitboards, packed into 4
+     registers of 256 bits (8 of 128 bits in WebAssembly), until solved, contradicted or
+     stuck (D11, D32, D44; our own code). 256-bit also in AVX-512 builds (D12).
+   - 30 clues or more, x86-64 with AVX2 and BMI2: cell-major naked-single sweeps (D36, D37;
+     ported from Sudoku Race, BSD-2-Clause + MIT). A stuck board goes straight to stage 2
+     as band words (D40).
+2. **Band-word search on the stuck state** (D21; ported from hydrosudoku, BSD-2-Clause):
+   only if at most 50 cells are undecided; at most 16 guesses.
 3. **Triad search** (Rust port of tdoku, BSD-2-Clause) started from the front end's
-   candidates without initialising from the clues again (D13). Branching: the branch-volume
-   rule of tdoku PR #14 when the root position has at least 120 band configurations left or
-   once a branch has failed, tdoku's own rule otherwise (D15); on two-configuration digits
-   the smaller-volume arm is asserted first (D16).
+   candidates without initialising from the clues again (D13, D42). Before the first branch,
+   when the root position has at least 150 band configurations left and the puzzle has at
+   least 21 clues: one per-digit template elimination (D25; re-implemented after Sudoku
+   Race). Branching: the branch-volume rule of tdoku PR #14 (BSD-2-Clause) when the root
+   position has at least 120 band configurations left or once a branch has failed, tdoku's
+   own rule otherwise (D15); on two-configuration digits the smaller-volume arm is asserted
+   first (D16).
 4. No heap allocation and no state carried between puzzles; the solution is always returned.
+
+The thresholds (30 clues, 50 cells, 16 guesses, 120 and 150 configurations, 21 clues) were
+chosen on the nine benchmark datasets; D38 and D39 state what they cost on held-out puzzles.
 
 Build: `cargo build --release` with `opt-level=3`, fat LTO, one codegen unit, `panic=abort`;
 tuned = `RUSTFLAGS="-C target-cpu=native"`, portable = `RUSTFLAGS="-C target-cpu=x86-64-v3"`.
@@ -1143,7 +1178,7 @@ Every table row above was validated on every pass. In addition, every puzzle of 
 datasets, `mixed` and `props` was solved in both modes and compared with the frozen golden
 answers (count, and the grid):
 
-Final engine (`bench/results/differential_apex.jsonl`, repository `HEAD` while it ran: 11263caeca, 481a128b1c, 5b40c88328, 8143eb1a93; engine sources identical in all of them): 154 runs (solver x build x dataset x mode), **0 not ok**.
+Final engine (`bench/results/differential_apex.jsonl`, repository `HEAD` while it ran: 335b240468, 53ba404281, ae3abc9d6d; engine sources identical in all of them): 154 runs (solver x build x dataset x mode), **0 not ok**.
 
 | solver | build | puzzle-solves validated (both modes) |
 |---|---|---:|
@@ -1159,18 +1194,20 @@ Shipped WebAssembly package in Node v22.23.5, through its public JS API (`bench/
 
 | engine | wasm build (sha256) | puzzle-solves validated (both modes) |
 |---|---|---:|
-| apex | simd (`36b8746000ae688a…`) | 7,734,954 |
-| tdoku_port | simd (`36b8746000ae688a…`) | 7,734,954 |
-| tdoku_port | nosimd (`b6b3bf7e34c052d6…`) | 7,734,954 |
+| apex | simd (`aebc3d62c166315f…`) | 7,734,954 |
+| tdoku_port | simd (`aebc3d62c166315f…`) | 7,734,954 |
+| tdoku_port | nosimd (`52e13140d34ae1e1…`) | 7,734,954 |
 
-Baselines and rivals (`bench/results/differential.jsonl`, `bench/scripts/differential.sh`): 154 runs, **0 not ok**.
+Baselines and rivals (`bench/results/differential.jsonl`, `bench/scripts/differential.sh`): 198 runs, **0 not ok**.
 
 | solver | puzzle-solves validated (both modes) |
 |---|---:|
 | faithful | 1,864,212 |
 | tdoku_port | 7,734,954 |
+| apex | 7,734,954 |
 | tdoku | 7,734,954 |
 | tdoku_cc_fs | 7,734,954 |
 | tdoku_pr14_fs | 7,734,954 |
 | hydrosudoku | 7,734,954 |
 | fastdoku | 7,734,954 |
+| sudoku_race | 7,734,954 |
