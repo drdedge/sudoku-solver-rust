@@ -85,8 +85,13 @@ def source_note(rows):
     except OSError:
         return ''
     differing = {c: v for c, v in diffs.items() if v[0]}
-    tail = (" Every row also carries `dirty: true` (result files being written were uncommitted), so that flag says nothing by itself; "
-            "the `git diff` check is the evidence.")
+    import glob
+    raw = [json.loads(l) for f in sorted(glob.glob(f'{R}/native_*.jsonl')) for l in open(f)]
+    nd = sum(1 for r in raw if r.get('env', {}).get('dirty'))
+    dc = sorted({r['env']['commit'][:10] for r in raw if r.get('env', {}).get('dirty')})
+    tail = (f" {nd} of the {len(raw):,} native rows carry `dirty: true`" + (f" (all measured at {', '.join(dc)})" if dc else '') +
+            ": tracked files were being edited while they ran, and those edits are part of the next commit in the list, which the comparison covers. "
+            "The benchmark binary of a round is built once, before its first row.")
     head = ("- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in "
             f"progress. The generator compared the sources of everything timed ({', '.join('`' + x + '`' for x in SRC)}) across all {len(commits)} commits named above with `git diff`: ")
     if not differing:
