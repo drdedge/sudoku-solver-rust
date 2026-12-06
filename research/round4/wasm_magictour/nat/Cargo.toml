@@ -1,0 +1,15 @@
+[package]
+name = "natbench"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+sudoku-engine = { path = "/home/user/sudoku-solver-rust/.claude/worktrees/agent-a7660ecf91125bc68/engine" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

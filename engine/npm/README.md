@@ -22,7 +22,9 @@ const r = solve(puzzle81, { limit: 2 });       // -> { solution, count, nodes, g
 - `init({ simd, engine, bytes })`: force the SIMD or scalar build, pick an engine, or pass
   the module bytes yourself. Returns `{ simd, engines }`.
 - The simd128 module contains `apex` (default), `tdoku_volume`, `tdoku_port` and `faithful`;
-  the scalar module contains `tdoku_port` (default) and `faithful`.
+  the scalar module contains `tdoku_port` (default) and `faithful`. In WebAssembly `apex`
+  branches by tdoku's rule (natively by a gated branch-volume rule), so its `nodes` differ
+  from the native engine's on the same puzzle; counts and unique solutions do not.
 - `solveBatch(bytes, n, limit, outSolutions)`: `n` puzzles as `n * 81` ASCII bytes in, `n * 81`
   solution bytes out, one call into WebAssembly; returns the sum of the counts.
 - No dependencies, no `wasm-bindgen`; works in browsers, workers and Node (ES module).
