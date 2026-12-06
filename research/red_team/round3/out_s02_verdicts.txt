@@ -1,0 +1,81 @@
+== tuned
+kaggle                   L1 sudoku_race     apexmin 0.1144 rivmin 0.1304  ratios 1.1695 1.1451 1.1359  -> 1.14 to 1.17  ahead
+kaggle                   L2 sudoku_race   * apexmin 0.1144 rivmin 0.1190  ratios 1.0422 1.0384 1.0481  -> 1.04 to 1.05  level
+unbiased                 L1 sudoku_race     apexmin 0.8888 rivmin 0.9634  ratios 1.0875 1.0977 1.0839  -> 1.08 to 1.10  ahead
+unbiased                 L2 sudoku_race   * apexmin 1.1208 rivmin 1.6221  ratios 1.4056 1.4473 1.4446  -> 1.41 to 1.45  ahead
+17_clue                  L1 sudoku_race     apexmin 0.8856 rivmin 0.9110  ratios 1.0243 1.0287 1.0053  -> 1.01 to 1.03  level
+17_clue                  L2 sudoku_race   * apexmin 0.9713 rivmin 1.1119  ratios 1.1378 1.1344 1.1854  -> 1.13 to 1.19  ahead
+magictour_top1465        L1 tdoku_pr14_fs   apexmin 3.5062 rivmin 3.7878  ratios 1.0844 1.0283 1.0754  -> 1.03 to 1.08  level
+magictour_top1465        L2 tdoku_pr14_fs   apexmin 5.0948 rivmin 5.1026  ratios 1.0094 1.0015 1.0097  -> 1.00 to 1.01  level
+forum_hardest_1905       L1 tdoku_pr14_fs   apexmin 8.6192 rivmin 11.3301  ratios 1.3542 1.3517 1.2746  -> 1.27 to 1.35  ahead
+forum_hardest_1905       L2 tdoku_pr14_fs   apexmin 14.5935 rivmin 19.8861  ratios 1.3701 1.3569 1.3456  -> 1.35 to 1.37  ahead
+forum_hardest_1905_11+   L1 tdoku_pr14      apexmin 11.1755 rivmin 14.3460  ratios 1.2695 1.2837 1.2838  -> 1.27 to 1.28  ahead
+forum_hardest_1905_11+   L2 tdoku_pr14    * apexmin 19.7349 rivmin 25.7129  ratios 1.3574 1.3444 1.2952  -> 1.30 to 1.36  ahead
+forum_hardest_1106       L1 sudoku_race     apexmin 14.3708 rivmin 20.6189  ratios 1.4647 1.5056 1.4348  -> 1.43 to 1.51  ahead
+forum_hardest_1106       L2 tdoku_pr14    * apexmin 28.4434 rivmin 38.6383  ratios 1.3725 1.3294 1.3799  -> 1.33 to 1.38  ahead
+serg_benchmark           L1 sudoku_race     apexmin 0.9874 rivmin 1.0727  ratios 1.0864 1.1158 1.0484  -> 1.05 to 1.12  ahead
+serg_benchmark           L2 fastdoku      * apexmin 1.1687 rivmin 1.4624  ratios 1.2132 1.2382 1.2858  -> 1.21 to 1.29  ahead
+gen_puzzles              L1 sudoku_race     apexmin 0.1038 rivmin 0.1181  ratios 1.1378 1.1562 1.1325  -> 1.13 to 1.16  ahead
+gen_puzzles              L2 sudoku_race   * apexmin 0.1057 rivmin 0.1216  ratios 1.1249 1.1853 1.1854  -> 1.12 to 1.19  ahead
+tuned {'ahead': 14, 'level': 4, 'behind': 0}
+== permuted
+kaggle                   L1 sudoku_race     apexmin 0.1142 rivmin 0.1307  ratios 1.1729 1.1589 1.1445  -> 1.14 to 1.17  ahead
+kaggle                   L2 sudoku_race   * apexmin 0.1146 rivmin 0.1207  ratios 1.0551 1.0166 1.0532  -> 1.02 to 1.06  level
+unbiased                 L1 sudoku_race     apexmin 0.9706 rivmin 1.0242  ratios 1.0484 1.0710 1.0552  -> 1.05 to 1.07  ahead
+unbiased                 L2 sudoku_race   * apexmin 1.1379 rivmin 1.6208  ratios 1.4158 1.3585 1.4349  -> 1.36 to 1.43  ahead
+17_clue                  L1 sudoku_race     apexmin 0.8930 rivmin 0.9256  ratios 1.0374 1.0129 1.0160  -> 1.01 to 1.04  level
+17_clue                  L2 sudoku_race   * apexmin 0.9954 rivmin 1.1377  ratios 1.1869 1.1472 1.1378  -> 1.14 to 1.19  ahead
+magictour_top1465        L1 tdoku_pr14      apexmin 3.4357 rivmin 3.7146  ratios 1.0961 1.1220 1.0812  -> 1.08 to 1.12  ahead
+magictour_top1465        L2 tdoku_pr14    * apexmin 5.0773 rivmin 5.1090  ratios 0.9525 1.0009 1.0117  -> 0.95 to 1.01  level
+forum_hardest_1905       L1 tdoku_pr14_fs   apexmin 8.6207 rivmin 11.2253  ratios 1.3332 1.3068 1.2786  -> 1.28 to 1.33  ahead
+forum_hardest_1905       L2 tdoku_pr14_fs   apexmin 14.6466 rivmin 19.4919  ratios 1.3053 1.3460 1.3308  -> 1.31 to 1.35  ahead
+forum_hardest_1905_11+   L1 tdoku_pr14_fs   apexmin 11.2599 rivmin 14.2880  ratios 1.2689 1.2936 1.2837  -> 1.27 to 1.29  ahead
+forum_hardest_1905_11+   L2 tdoku_pr14    * apexmin 19.9373 rivmin 25.9558  ratios 1.2864 1.2431 1.3727  -> 1.24 to 1.37  ahead
+forum_hardest_1106       L1 tdoku_pr14_fs   apexmin 14.6987 rivmin 20.6059  ratios 1.4019 1.4797 1.3760  -> 1.38 to 1.48  ahead
+forum_hardest_1106       L2 tdoku_pr14_fs   apexmin 28.8794 rivmin 39.2468  ratios 1.3590 1.3636 1.3758  -> 1.36 to 1.38  ahead
+serg_benchmark           L1 sudoku_race     apexmin 1.0510 rivmin 1.1770  ratios 1.0958 1.1249 1.1199  -> 1.10 to 1.12  ahead
+serg_benchmark           L2 fastdoku      * apexmin 1.2203 rivmin 1.5335  ratios 1.2581 1.2345 1.2567  -> 1.23 to 1.26  ahead
+gen_puzzles              L1 sudoku_race     apexmin 0.1059 rivmin 0.1210  ratios 1.1822 1.1426 1.1426  -> 1.14 to 1.18  ahead
+gen_puzzles              L2 sudoku_race   * apexmin 0.1083 rivmin 0.1246  ratios 1.1370 1.1256 1.1819  -> 1.13 to 1.18  ahead
+permuted {'ahead': 15, 'level': 3, 'behind': 0}
+== portable
+kaggle                   L1 sudoku_race     apexmin 0.1389 rivmin 0.1540  ratios 1.1524 1.1087 1.1234  -> 1.11 to 1.15  ahead
+kaggle                   L2 sudoku_race   * apexmin 0.1408 rivmin 0.1432  ratios 1.0379 1.0127 1.0220  -> 1.01 to 1.04  level
+unbiased                 L1 sudoku_race     apexmin 0.9941 rivmin 1.0921  ratios 1.0796 1.0979 1.1095  -> 1.08 to 1.11  ahead
+unbiased                 L2 hydrosudoku   * apexmin 1.2199 rivmin 1.6317  ratios 1.3946 1.3376 1.3410  -> 1.34 to 1.39  ahead
+17_clue                  L1 sudoku_race     apexmin 1.0263 rivmin 1.0905  ratios 1.0775 1.1274 1.0308  -> 1.03 to 1.13  level
+17_clue                  L2 sudoku_race   * apexmin 1.1163 rivmin 1.3282  ratios 1.2083 1.2251 1.1898  -> 1.19 to 1.23  ahead
+magictour_top1465        L1 tdoku_pr14      apexmin 3.9614 rivmin 4.4120  ratios 1.1087 1.1231 1.1747  -> 1.11 to 1.17  ahead
+magictour_top1465        L2 tdoku_pr14    * apexmin 5.9340 rivmin 5.8242  ratios 0.9815 1.0013 1.0105  -> 0.98 to 1.01  level
+forum_hardest_1905       L1 sudoku_race     apexmin 9.7893 rivmin 12.7556  ratios 1.2878 1.2882 1.3665  -> 1.29 to 1.37  ahead
+forum_hardest_1905       L2 tdoku_pr14    * apexmin 16.9816 rivmin 23.0100  ratios 1.3504 1.3681 1.3451  -> 1.35 to 1.37  ahead
+forum_hardest_1905_11+   L1 sudoku_race     apexmin 12.7767 rivmin 16.2496  ratios 1.2774 1.2718 1.2265  -> 1.23 to 1.28  ahead
+forum_hardest_1905_11+   L2 tdoku_pr14    * apexmin 22.4797 rivmin 29.8647  ratios 1.3574 1.3143 1.3210  -> 1.31 to 1.36  ahead
+forum_hardest_1106       L1 sudoku_race     apexmin 15.8696 rivmin 21.4430  ratios 1.3018 1.3225 1.3512  -> 1.30 to 1.35  ahead
+forum_hardest_1106       L2 tdoku_pr14    * apexmin 32.3237 rivmin 45.8903  ratios 1.4136 1.4138 1.4277  -> 1.41 to 1.43  ahead
+serg_benchmark           L1 sudoku_race     apexmin 1.0308 rivmin 1.1177  ratios 1.0789 1.0843 1.0298  -> 1.03 to 1.08  level
+serg_benchmark           L2 hydrosudoku   * apexmin 1.2044 rivmin 1.4193  ratios 1.1673 1.1784 1.2225  -> 1.17 to 1.22  ahead
+gen_puzzles              L1 sudoku_race     apexmin 0.1264 rivmin 0.1325  ratios 1.0930 1.0483 1.0773  -> 1.05 to 1.09  ahead
+gen_puzzles              L2 sudoku_race   * apexmin 0.1315 rivmin 0.1377  ratios 1.0190 1.0471 1.0200  -> 1.02 to 1.05  level
+portable {'ahead': 13, 'level': 5, 'behind': 0}
+== full
+kaggle                   L1 sudoku_race     apexmin 0.1161 rivmin 0.1295  ratios 1.1430 1.0503 1.1142  -> 1.05 to 1.14  ahead
+kaggle                   L2 sudoku_race   * apexmin 0.1144 rivmin 0.1214  ratios 1.0418 1.0492 1.0612  -> 1.04 to 1.06  ahead
+unbiased                 L1 sudoku_race     apexmin 0.8942 rivmin 0.9659  ratios 1.0876 1.0373 1.0875  -> 1.04 to 1.09  level
+unbiased                 L2 sudoku_race   * apexmin 1.1319 rivmin 1.6107  ratios 1.4160 1.4896 1.4433  -> 1.42 to 1.49  ahead
+17_clue                  L1 sudoku_race     apexmin 0.8595 rivmin 0.8880  ratios 1.0642 1.0055 1.0332  -> 1.01 to 1.06  level
+17_clue                  L2 sudoku_race   * apexmin 0.9665 rivmin 1.1035  ratios 1.1364 1.1417 1.1612  -> 1.14 to 1.16  ahead
+magictour_top1465        L1 tdoku_pr14_fs   apexmin 3.4912 rivmin 3.7859  ratios 1.0837 1.0844 1.0927  -> 1.08 to 1.09  ahead
+magictour_top1465        L2 tdoku_pr14    * apexmin 5.0701 rivmin 4.9801  ratios 1.0006 1.0029 0.9527  -> 0.95 to 1.00  level
+forum_hardest_1905       L1 tdoku_pr14      apexmin 8.5319 rivmin 11.2635  ratios 1.3185 1.3700 1.3375  -> 1.32 to 1.37  ahead
+forum_hardest_1905       L2 tdoku_pr14_fs   apexmin 14.5205 rivmin 19.8011  ratios 1.3788 1.3500 1.3448  -> 1.34 to 1.38  ahead
+forum_hardest_1905_11+   L1 tdoku_pr14      apexmin 11.1614 rivmin 14.3931  ratios 1.3605 1.3021 1.2633  -> 1.26 to 1.36  ahead
+forum_hardest_1905_11+   L2 tdoku_pr14_fs   apexmin 19.7713 rivmin 25.7287  ratios 1.3013 1.2949 1.2983  -> 1.29 to 1.30  ahead
+forum_hardest_1106       L1 sudoku_race     apexmin 14.1779 rivmin 20.5329  ratios 1.4448 1.4544 1.3874  -> 1.39 to 1.45  ahead
+forum_hardest_1106       L2 tdoku_pr14_fs   apexmin 28.3756 rivmin 38.4258  ratios 1.3541 1.3653 1.4254  -> 1.35 to 1.43  ahead
+serg_benchmark           L1 sudoku_race     apexmin 0.9511 rivmin 1.0559  ratios 1.0849 1.1231 1.0691  -> 1.07 to 1.12  ahead
+serg_benchmark           L2 fastdoku      * apexmin 1.1255 rivmin 1.4213  ratios 1.2628 1.2355 1.2326  -> 1.23 to 1.26  ahead
+gen_puzzles              L1 sudoku_race     apexmin 0.1048 rivmin 0.1283  ratios 1.2366 1.2173 1.1802  -> 1.18 to 1.24  ahead
+gen_puzzles              L2 sudoku_race   * apexmin 0.1099 rivmin 0.1326  ratios 1.2554 1.2066 1.1721  -> 1.17 to 1.26  ahead
+full {'ahead': 15, 'level': 3, 'behind': 0}
+TOTAL 3 conditions {'ahead': 42, 'level': 12, 'behind': 0}

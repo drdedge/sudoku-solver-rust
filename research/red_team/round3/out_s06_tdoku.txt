@@ -1,0 +1,124 @@
+tdoku              L1 54-cell conds perround min 1.1572 (tuned magictour_top1465 tdoku) max 7.1022 (tuned kaggle tdoku) all ahead: True retsol:{True}
+tdoku              L1 54-cell conds floor    min 1.1947 (portable magictour_top1465 tdoku) max 6.7946 (tuned kaggle tdoku) all ahead: True retsol:{True}
+tdoku              L1 incl full     perround min 1.1572 (tuned magictour_top1465 tdoku) max 7.1022 (tuned kaggle tdoku) all ahead: True retsol:{True}
+tdoku              L1 incl full     floor    min 1.1947 (portable magictour_top1465 tdoku) max 6.7946 (tuned kaggle tdoku) all ahead: True retsol:{True}
+tdoku              L1 tuned only    perround min 1.1572 (tuned magictour_top1465 tdoku) max 7.1022 (tuned kaggle tdoku) all ahead: True retsol:{True}
+tdoku              L1 tuned only    floor    min 1.2097 (tuned magictour_top1465 tdoku) max 6.7946 (tuned kaggle tdoku) all ahead: True retsol:{True}
+tdoku              L2 54-cell conds perround min 1.2100 (portable magictour_top1465 tdoku) max 6.5203 (permuted kaggle tdoku) all ahead: True retsol:{False}
+tdoku              L2 54-cell conds floor    min 1.2300 (portable magictour_top1465 tdoku) max 6.5166 (permuted kaggle tdoku) all ahead: True retsol:{False}
+tdoku              L2 incl full     perround min 1.1995 (full magictour_top1465 tdoku) max 6.5203 (permuted kaggle tdoku) all ahead: True retsol:{False}
+tdoku              L2 incl full     floor    min 1.2300 (portable magictour_top1465 tdoku) max 6.5166 (permuted kaggle tdoku) all ahead: True retsol:{False}
+tdoku              L2 tuned only    perround min 1.2294 (tuned magictour_top1465 tdoku) max 6.4108 (tuned kaggle tdoku) all ahead: True retsol:{False}
+tdoku              L2 tuned only    floor    min 1.2342 (tuned magictour_top1465 tdoku) max 6.4108 (tuned kaggle tdoku) all ahead: True retsol:{False}
+tdoku_cc_fs        L1 54-cell conds perround min 1.1493 (tuned magictour_top1465 tdoku_cc_fs) max 7.1153 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L1 54-cell conds floor    min 1.2010 (portable magictour_top1465 tdoku_cc_fs) max 6.7413 (tuned kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L1 incl full     perround min 1.1493 (tuned magictour_top1465 tdoku_cc_fs) max 7.1153 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L1 incl full     floor    min 1.2010 (portable magictour_top1465 tdoku_cc_fs) max 6.7413 (tuned kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L1 tuned only    perround min 1.1493 (tuned magictour_top1465 tdoku_cc_fs) max 6.7462 (tuned kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L1 tuned only    floor    min 1.2074 (tuned magictour_top1465 tdoku_cc_fs) max 6.7413 (tuned kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L2 54-cell conds perround min 1.1980 (portable magictour_top1465 tdoku_cc_fs) max 6.9180 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L2 54-cell conds floor    min 1.1980 (portable magictour_top1465 tdoku_cc_fs) max 6.9180 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L2 incl full     perround min 1.1814 (full magictour_top1465 tdoku_cc_fs) max 6.9180 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L2 incl full     floor    min 1.1980 (portable magictour_top1465 tdoku_cc_fs) max 6.9180 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L2 tuned only    perround min 1.2417 (tuned magictour_top1465 tdoku_cc_fs) max 6.7345 (tuned kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+tdoku_cc_fs        L2 tuned only    floor    min 1.2417 (tuned magictour_top1465 tdoku_cc_fs) max 6.7177 (tuned kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+both tdoku builds  L1 54-cell conds perround min 1.1493 (tuned magictour_top1465 tdoku_cc_fs) max 7.1153 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+both tdoku builds  L1 54-cell conds floor    min 1.1947 (portable magictour_top1465 tdoku) max 6.7946 (tuned kaggle tdoku) all ahead: True retsol:{True}
+both tdoku builds  L1 incl full     perround min 1.1493 (tuned magictour_top1465 tdoku_cc_fs) max 7.1153 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{True}
+both tdoku builds  L1 incl full     floor    min 1.1947 (portable magictour_top1465 tdoku) max 6.7946 (tuned kaggle tdoku) all ahead: True retsol:{True}
+both tdoku builds  L1 tuned only    perround min 1.1493 (tuned magictour_top1465 tdoku_cc_fs) max 7.1022 (tuned kaggle tdoku) all ahead: True retsol:{True}
+both tdoku builds  L1 tuned only    floor    min 1.2074 (tuned magictour_top1465 tdoku_cc_fs) max 6.7946 (tuned kaggle tdoku) all ahead: True retsol:{True}
+both tdoku builds  L2 54-cell conds perround min 1.1980 (portable magictour_top1465 tdoku_cc_fs) max 6.9180 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{False, True}
+both tdoku builds  L2 54-cell conds floor    min 1.1980 (portable magictour_top1465 tdoku_cc_fs) max 6.9180 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{False, True}
+both tdoku builds  L2 incl full     perround min 1.1814 (full magictour_top1465 tdoku_cc_fs) max 6.9180 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{False, True}
+both tdoku builds  L2 incl full     floor    min 1.1980 (portable magictour_top1465 tdoku_cc_fs) max 6.9180 (permuted kaggle tdoku_cc_fs) all ahead: True retsol:{False, True}
+both tdoku builds  L2 tuned only    perround min 1.2294 (tuned magictour_top1465 tdoku) max 6.7345 (tuned kaggle tdoku_cc_fs) all ahead: True retsol:{False, True}
+both tdoku builds  L2 tuned only    floor    min 1.2342 (tuned magictour_top1465 tdoku) max 6.7177 (tuned kaggle tdoku_cc_fs) all ahead: True retsol:{False, True}
+pr14 builds        L1 54-cell conds perround min 1.0283 (tuned magictour_top1465 tdoku_pr14_fs) max 6.9738 (permuted kaggle tdoku_pr14_fs) all ahead: False retsol:{True}
+pr14 builds        L1 54-cell conds floor    min 1.0803 (tuned magictour_top1465 tdoku_pr14_fs) max 6.7723 (permuted kaggle tdoku_pr14_fs) all ahead: True retsol:{True}
+pr14 builds        L1 incl full     perround min 1.0283 (tuned magictour_top1465 tdoku_pr14_fs) max 6.9738 (permuted kaggle tdoku_pr14_fs) all ahead: False retsol:{True}
+pr14 builds        L1 incl full     floor    min 1.0803 (tuned magictour_top1465 tdoku_pr14_fs) max 6.7723 (permuted kaggle tdoku_pr14_fs) all ahead: True retsol:{True}
+pr14 builds        L1 tuned only    perround min 1.0283 (tuned magictour_top1465 tdoku_pr14_fs) max 6.7579 (tuned kaggle tdoku_pr14) all ahead: False retsol:{True}
+pr14 builds        L1 tuned only    floor    min 1.0803 (tuned magictour_top1465 tdoku_pr14_fs) max 6.7474 (tuned kaggle tdoku_pr14) all ahead: True retsol:{True}
+pr14 builds        L2 54-cell conds perround min 0.9525 (permuted magictour_top1465 tdoku_pr14) max 6.8478 (tuned kaggle tdoku_pr14_fs) all ahead: False retsol:{False, True}
+pr14 builds        L2 54-cell conds floor    min 0.9815 (portable magictour_top1465 tdoku_pr14) max 6.7548 (permuted kaggle tdoku_pr14_fs) all ahead: False retsol:{False, True}
+pr14 builds        L2 incl full     perround min 0.9525 (permuted magictour_top1465 tdoku_pr14) max 7.3920 (full kaggle tdoku_pr14) all ahead: False retsol:{False, True}
+pr14 builds        L2 incl full     floor    min 0.9815 (portable magictour_top1465 tdoku_pr14) max 6.8199 (full kaggle tdoku_pr14_fs) all ahead: False retsol:{False, True}
+pr14 builds        L2 tuned only    perround min 1.0015 (tuned magictour_top1465 tdoku_pr14_fs) max 6.8478 (tuned kaggle tdoku_pr14_fs) all ahead: False retsol:{False, True}
+pr14 builds        L2 tuned only    floor    min 1.0015 (tuned magictour_top1465 tdoku_pr14_fs) max 6.7264 (tuned kaggle tdoku_pr14_fs) all ahead: False retsol:{False, True}
+
+  tuned     kaggle                 tdoku_cc_fs    6.7138..6.7345 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     unbiased               tdoku_pr14_fs  1.8513..1.9938 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     17_clue                tdoku_pr14_fs  2.2412..2.3505 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     magictour_top1465      tdoku_pr14_fs  1.0015..1.0097 level   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1905     tdoku_pr14_fs  1.3456..1.3701 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1905_11+ tdoku_pr14_fs  1.3017..1.3588 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1106     tdoku_pr14_fs  1.3322..1.4097 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     serg_benchmark         tdoku_cc_fs    1.2968..1.3465 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     gen_puzzles            tdoku_cc_fs    2.1079..2.1378 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  kaggle                 tdoku_pr14_fs  6.7355..6.7712 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  unbiased               tdoku_cc_fs    1.8389..1.9829 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  17_clue                tdoku_pr14_fs  2.3393..2.4122 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  magictour_top1465      tdoku_pr14_fs  0.9644..1.0125 level   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  forum_hardest_1905     tdoku_pr14_fs  1.3053..1.3460 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  forum_hardest_1905_11+ tdoku_pr14_fs  1.2461..1.3508 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  forum_hardest_1106     tdoku_pr14_fs  1.3590..1.3758 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  serg_benchmark         tdoku_cc_fs    1.4120..1.4970 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  gen_puzzles            tdoku_cc_fs    1.9488..2.0369 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  kaggle                 tdoku_cc_fs    6.0997..6.2395 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  unbiased               tdoku_cc_fs    2.0056..2.0417 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  17_clue                tdoku_pr14_fs  2.2771..2.3929 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  magictour_top1465      tdoku_pr14_fs  1.0053..1.0272 level   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  forum_hardest_1905     tdoku_pr14_fs  1.3591..1.3725 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  forum_hardest_1905_11+ tdoku_pr14_fs  1.3311..1.3469 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  forum_hardest_1106     tdoku_pr14_fs  1.4172..1.4764 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  serg_benchmark         tdoku_cc_fs    1.4197..1.4610 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  gen_puzzles            tdoku_cc_fs    1.8440..1.8981 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+54-cell conds non-magictour: 1.2461..6.7712 all ahead True ; magictour 0.9644..1.0272 verdicts ['level', 'level', 'level']
+  tuned     kaggle                 tdoku_cc_fs    6.7138..6.7345 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     unbiased               tdoku_pr14_fs  1.8513..1.9938 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     17_clue                tdoku_pr14_fs  2.2412..2.3505 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     magictour_top1465      tdoku_pr14_fs  1.0015..1.0097 level   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1905     tdoku_pr14_fs  1.3456..1.3701 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1905_11+ tdoku_pr14_fs  1.3017..1.3588 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1106     tdoku_pr14_fs  1.3322..1.4097 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     serg_benchmark         tdoku_cc_fs    1.2968..1.3465 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     gen_puzzles            tdoku_cc_fs    2.1079..2.1378 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  kaggle                 tdoku_pr14_fs  6.7355..6.7712 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  unbiased               tdoku_cc_fs    1.8389..1.9829 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  17_clue                tdoku_pr14_fs  2.3393..2.4122 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  magictour_top1465      tdoku_pr14_fs  0.9644..1.0125 level   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  forum_hardest_1905     tdoku_pr14_fs  1.3053..1.3460 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  forum_hardest_1905_11+ tdoku_pr14_fs  1.2461..1.3508 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  forum_hardest_1106     tdoku_pr14_fs  1.3590..1.3758 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  serg_benchmark         tdoku_cc_fs    1.4120..1.4970 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  permuted  gen_puzzles            tdoku_cc_fs    1.9488..2.0369 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  kaggle                 tdoku_cc_fs    6.0997..6.2395 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  unbiased               tdoku_cc_fs    2.0056..2.0417 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  17_clue                tdoku_pr14_fs  2.2771..2.3929 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  magictour_top1465      tdoku_pr14_fs  1.0053..1.0272 level   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  forum_hardest_1905     tdoku_pr14_fs  1.3591..1.3725 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  forum_hardest_1905_11+ tdoku_pr14_fs  1.3311..1.3469 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  forum_hardest_1106     tdoku_pr14_fs  1.4172..1.4764 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  serg_benchmark         tdoku_cc_fs    1.4197..1.4610 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  portable  gen_puzzles            tdoku_cc_fs    1.8440..1.8981 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      kaggle                 tdoku_cc_fs    6.2903..6.6783 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      unbiased               tdoku_pr14_fs  1.9323..1.9968 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      17_clue                tdoku_pr14_fs  2.2424..2.3055 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      magictour_top1465      tdoku_pr14_fs  0.9997..1.0091 level   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      forum_hardest_1905     tdoku_pr14_fs  1.3448..1.3788 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      forum_hardest_1905_11+ tdoku_pr14_fs  1.2949..1.3013 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      forum_hardest_1106     tdoku_pr14_fs  1.3541..1.4254 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      serg_benchmark         tdoku_cc_fs    1.2740..1.3126 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  full      gen_puzzles            tdoku_cc_fs    2.0479..2.2285 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+incl full non-magictour: 1.2461..6.7712 all ahead True ; magictour 0.9644..1.0272 verdicts ['level', 'level', 'level', 'level']
+  tuned     kaggle                 tdoku_cc_fs    6.7138..6.7345 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     unbiased               tdoku_pr14_fs  1.8513..1.9938 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     17_clue                tdoku_pr14_fs  2.2412..2.3505 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     magictour_top1465      tdoku_pr14_fs  1.0015..1.0097 level   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1905     tdoku_pr14_fs  1.3456..1.3701 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1905_11+ tdoku_pr14_fs  1.3017..1.3588 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     forum_hardest_1106     tdoku_pr14_fs  1.3322..1.4097 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     serg_benchmark         tdoku_cc_fs    1.2968..1.3465 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+  tuned     gen_puzzles            tdoku_cc_fs    2.1079..2.1378 ahead   (solution-returning candidates: ['tdoku_cc_fs', 'tdoku_pr14_fs'])
+tuned only non-magictour: 1.2968..6.7345 all ahead True ; magictour 1.0015..1.0097 verdicts ['level']

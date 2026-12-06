@@ -1,0 +1,84 @@
+== differential.jsonl 198 status {'ok': 198}
+   ('apex', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('faithful', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 1864212 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('fastdoku', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('hydrosudoku', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('sudoku_race', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('tdoku', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('tdoku_cc_fs', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('tdoku_port', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('tdoku_pr14_fs', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('335b240', False), ('53ba404', False)} permute {0} datasets 11
+      ('apex', 'tuned', False) runs 22 sum n 7734954
+      ('faithful', 'tuned', False) runs 22 sum n 1864212
+      ('fastdoku', 'tuned', False) runs 22 sum n 7734954
+      ('hydrosudoku', 'tuned', False) runs 22 sum n 7734954
+      ('sudoku_race', 'tuned', False) runs 22 sum n 7734954
+      ('tdoku', 'tuned', False) runs 22 sum n 7734954
+      ('tdoku_cc_fs', 'tuned', False) runs 22 sum n 7734954
+      ('tdoku_port', 'tuned', False) runs 22 sum n 7734954
+      ('tdoku_pr14_fs', 'tuned', False) runs 22 sum n 7734954
+   apex tuned unpermuted cells: 22 sum n 7734954
+         ('mixed', 11840, 1) 1
+         ('mixed', 11840, 2) 1
+         ('props', 10502, 1) 1
+         ('props', 10502, 2) 1
+         ('puzzles0_kaggle', 100000, 1) 1
+         ('puzzles0_kaggle', 100000, 2) 1
+         ('puzzles1_unbiased', 1000000, 1) 1
+         ('puzzles1_unbiased', 1000000, 2) 1
+         ('puzzles2_17_clue', 49158, 1) 1
+         ('puzzles2_17_clue', 49158, 2) 1
+         ('puzzles3_magictour_top1465', 1465, 1) 1
+         ('puzzles3_magictour_top1465', 1465, 2) 1
+         ('puzzles4_forum_hardest_1905', 2135371, 1) 1
+         ('puzzles4_forum_hardest_1905', 2135371, 2) 1
+         ('puzzles5_forum_hardest_1905_11+', 48766, 1) 1
+         ('puzzles5_forum_hardest_1905_11+', 48766, 2) 1
+         ('puzzles6_forum_hardest_1106', 375, 1) 1
+         ('puzzles6_forum_hardest_1106', 375, 2) 1
+         ('puzzles7_serg_benchmark', 10000, 1) 1
+         ('puzzles7_serg_benchmark', 10000, 2) 1
+         ('puzzles8_gen_puzzles', 500000, 1) 1
+         ('puzzles8_gen_puzzles', 500000, 2) 1
+== differential_apex.jsonl 154 status {'ok': 154}
+   ('apex', 'permuted', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('335b240', False)} permute {20261205} datasets 11
+   ('apex', 'portable', '-C target-cpu=x86-64-v3') runs 22 solves(n*passes) 7734954 commits {('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('apex', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('53ba404', False)} permute {0} datasets 11
+   ('tdoku_port', 'portable', '-C target-cpu=x86-64-v3') runs 22 solves(n*passes) 7734954 commits {('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('tdoku_port', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('53ba404', False)} permute {0} datasets 11
+   ('tdoku_volume', 'portable', '-C target-cpu=x86-64-v3') runs 22 solves(n*passes) 7734954 commits {('335b240', False), ('53ba404', False)} permute {0} datasets 11
+   ('tdoku_volume', 'tuned', '-C target-cpu=native') runs 22 solves(n*passes) 7734954 commits {('ae3abc9', False), ('53ba404', False)} permute {0} datasets 11
+      ('apex', 'permuted', True) runs 22 sum n 7734954
+      ('apex', 'portable', False) runs 22 sum n 7734954
+      ('apex', 'tuned', False) runs 22 sum n 7734954
+      ('tdoku_port', 'portable', False) runs 22 sum n 7734954
+      ('tdoku_port', 'tuned', False) runs 22 sum n 7734954
+      ('tdoku_volume', 'portable', False) runs 22 sum n 7734954
+      ('tdoku_volume', 'tuned', False) runs 22 sum n 7734954
+   apex tuned unpermuted cells: 22 sum n 7734954
+         ('mixed', 11840, 1) 1
+         ('mixed', 11840, 2) 1
+         ('props', 10502, 1) 1
+         ('props', 10502, 2) 1
+         ('puzzles0_kaggle', 100000, 1) 1
+         ('puzzles0_kaggle', 100000, 2) 1
+         ('puzzles1_unbiased', 1000000, 1) 1
+         ('puzzles1_unbiased', 1000000, 2) 1
+         ('puzzles2_17_clue', 49158, 1) 1
+         ('puzzles2_17_clue', 49158, 2) 1
+         ('puzzles3_magictour_top1465', 1465, 1) 1
+         ('puzzles3_magictour_top1465', 1465, 2) 1
+         ('puzzles4_forum_hardest_1905', 2135371, 1) 1
+         ('puzzles4_forum_hardest_1905', 2135371, 2) 1
+         ('puzzles5_forum_hardest_1905_11+', 48766, 1) 1
+         ('puzzles5_forum_hardest_1905_11+', 48766, 2) 1
+         ('puzzles6_forum_hardest_1106', 375, 1) 1
+         ('puzzles6_forum_hardest_1106', 375, 2) 1
+         ('puzzles7_serg_benchmark', 10000, 1) 1
+         ('puzzles7_serg_benchmark', 10000, 2) 1
+         ('puzzles8_gen_puzzles', 500000, 1) 1
+         ('puzzles8_gen_puzzles', 500000, 2) 1
+== wasm 66 {'ok': 66}
+   ('apex', 'simd', 'aebc3d62') runs 22 sum n 7734954 datasets ['mixed', 'props', 'puzzles0_kaggle', 'puzzles1_unbiased', 'puzzles2_17_clue', 'puzzles3_magictour_top1465', 'puzzles4_forum_hardest_1905', 'puzzles5_forum_hardest_1905_11+', 'puzzles6_forum_hardest_1106', 'puzzles7_serg_benchmark', 'puzzles8_gen_puzzles']
+   ('tdoku_port', 'simd', 'aebc3d62') runs 22 sum n 7734954 datasets ['mixed', 'props', 'puzzles0_kaggle', 'puzzles1_unbiased', 'puzzles2_17_clue', 'puzzles3_magictour_top1465', 'puzzles4_forum_hardest_1905', 'puzzles5_forum_hardest_1905_11+', 'puzzles6_forum_hardest_1106', 'puzzles7_serg_benchmark', 'puzzles8_gen_puzzles']
+   ('tdoku_port', 'nosimd', '52e13140') runs 22 sum n 7734954 datasets ['mixed', 'props', 'puzzles0_kaggle', 'puzzles1_unbiased', 'puzzles2_17_clue', 'puzzles3_magictour_top1465', 'puzzles4_forum_hardest_1905', 'puzzles5_forum_hardest_1905_11+', 'puzzles6_forum_hardest_1106', 'puzzles7_serg_benchmark', 'puzzles8_gen_puzzles']

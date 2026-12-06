@@ -1,0 +1,43 @@
+#### chromium competitor ids: 27
+   wrong: ['js-sudoku-solver', 'lulek1410-sudokudlx']  never ok: ['js-sudoku-solver', 'lulek1410-sudokudlx', 'jons-sudoku-solver']
+  kaggle       limit1 ours med 0.81..0.85 | engine.js(12-06) med 10.32 best 8.47 -> 12.12..12.78 ; (12-05 row: []) | npm fastest rustoku-wasm(api,12-05) med 13.96 best 11.24 -> 16.39..17.28 ; api-only fastest ('rustoku-wasm', 16.39) ; n ok comps 23; least fav 13.20 (rustoku-wasm)
+  kaggle       limit2 ours med 0.78..0.87 | engine.js(12-06) med 9.38 best 8.25 -> 10.83..11.97 ; (12-05 row: []) | npm fastest rustoku-wasm(api,12-05) med 12.12 best 10.56 -> 14.01..15.48 ; api-only fastest ('rustoku-wasm', 14.01) ; n ok comps 9; least fav 12.20 (rustoku-wasm)
+  17_clue      limit1 ours med 2.44..2.73 | engine.js(12-06) med 20.44 best 16.02 -> 7.48..8.39 ; (12-05 row: []) | npm fastest algorithm-ts-sudoku(native,12-05) med 102.82 best 83.84 -> 37.63..42.18 ; api-only fastest ('rustoku-wasm', 243.75) ; n ok comps 6; least fav 30.68 (algorithm-ts-sudoku)
+  17_clue      limit2 ours med 2.59..2.83 | engine.js(12-06) med 21.04 best 16.71 -> 7.45..8.14 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 104.80 best 94.81 -> 37.09..40.54 ; api-only fastest ('rustoku-wasm', 407.84) ; n ok comps 4; least fav 33.56 (sudoku-dlx)
+  magictour_to limit1 ours med 7.68..8.24 | engine.js(12-06) med 53.75 best 50.81 -> 6.53..7.00 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 206.93 best 171.89 -> 25.12..26.95 ; api-only fastest None ; n ok comps 3; least fav 20.87 (sudoku-dlx)
+  magictour_to limit2 ours med 10.65..11.41 | engine.js(12-06) med 82.75 best 77.87 -> 7.25..7.77 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 303.31 best 287.38 -> 26.58..28.49 ; api-only fastest None ; n ok comps 2; least fav 25.18 (sudoku-dlx)
+  forum_hardes limit1 ours med 19.94..22.96 | engine.js(12-06) med 224.64 best 212.92 -> 9.78..11.27 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 485.23 best 455.22 -> 21.14..24.34 ; api-only fastest None ; n ok comps 2; least fav 19.83 (sudoku-dlx)
+  forum_hardes limit2 ours med 34.74..37.15 | engine.js(12-06) med 424.17 best 420.90 -> 11.42..12.21 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 934.59 best 891.08 -> 25.16..26.90 ; api-only fastest None ; n ok comps 1; least fav 23.99 (sudoku-dlx)
+  forum_hardes limit1 ours med 29.15..31.34 | engine.js(12-06) med 387.77 best 383.91 -> 12.37..13.30 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 985.83 best 953.31 -> 31.45..33.82 ; api-only fastest ('rustoku-wasm', 176.75) ; n ok comps 3; least fav 30.42 (sudoku-dlx)
+  forum_hardes limit2 ours med 58.45..62.45 | engine.js(12-06) med 871.95 best 868.31 -> 13.96..14.92 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 2018.35 best 1982.24 -> 32.32..34.53 ; api-only fastest None ; n ok comps 1; least fav 31.74 (sudoku-dlx)
+#### firefox competitor ids: 27
+   wrong: ['js-sudoku-solver', 'lulek1410-sudokudlx']  never ok: ['js-sudoku-solver', 'lulek1410-sudokudlx', 'jons-sudoku-solver']
+  kaggle       limit1 ours med 0.73..1.00 | engine.js(12-06) med 9.51 best 9.37 -> 9.49..13.07 ; (12-05 row: []) | npm fastest sudokublitz(api,12-05) med 14.23 best 13.75 -> 14.19..19.55 ; api-only fastest ('sudokublitz', 14.19) ; n ok comps 22; least fav 13.72 (sudokublitz)
+  kaggle       limit2 ours med 0.73..0.94 | engine.js(12-06) med 9.26 best 9.03 -> 9.80..12.66 ; (12-05 row: []) | npm fastest rustoku-wasm(api,12-05) med 10.66 best 10.47 -> 11.29..14.58 ; api-only fastest ('rustoku-wasm', 11.29) ; n ok comps 8; least fav 11.08 (rustoku-wasm)
+  17_clue      limit1 ours med 2.42..3.59 | engine.js(12-06) med 17.99 best 17.44 -> 5.01..7.42 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 72.17 best 63.57 -> 20.11..29.76 ; api-only fastest ('rustoku-wasm', 176.71) ; n ok comps 5; least fav 17.72 (sudoku-dlx)
+  17_clue      limit2 ours med 2.66..3.01 | engine.js(12-06) med 19.62 best 19.19 -> 6.52..7.39 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 101.63 best 87.97 -> 33.75..38.25 ; api-only fastest ('rustoku-wasm', 442.35) ; n ok comps 4; least fav 29.21 (sudoku-dlx)
+  magictour_to limit1 ours med 7.52..9.29 | engine.js(12-06) med 78.05 best 60.29 -> 8.40..10.37 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 171.72 best 158.61 -> 18.48..22.82 ; api-only fastest None ; n ok comps 3; least fav 17.07 (sudoku-dlx)
+  magictour_to limit2 ours med 10.55..11.56 | engine.js(12-06) med 89.32 best 87.13 -> 7.73..8.46 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 289.26 best 268.57 -> 25.02..27.41 ; api-only fastest None ; n ok comps 1; least fav 23.23 (sudoku-dlx)
+  forum_hardes limit1 ours med 20.28..22.84 | engine.js(12-06) med 253.80 best 243.23 -> 11.11..12.52 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 658.77 best 505.81 -> 28.85..32.49 ; api-only fastest None ; n ok comps 2; least fav 22.15 (sudoku-dlx)
+  forum_hardes limit2 ours med 35.33..46.67 | engine.js(12-06) med 508.12 best 487.01 -> 10.89..14.38 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 1069.14 best 858.80 -> 22.91..30.26 ; api-only fastest None ; n ok comps 1; least fav 18.40 (sudoku-dlx)
+  forum_hardes limit1 ours med 28.70..32.10 | engine.js(12-06) med 439.89 best 429.44 -> 13.70..15.33 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 921.76 best 907.73 -> 28.72..32.11 ; api-only fastest ('rustoku-wasm', 175.83) ; n ok comps 3; least fav 28.28 (sudoku-dlx)
+  forum_hardes limit2 ours med 55.81..72.91 | engine.js(12-06) med 984.61 best 943.25 -> 13.51..17.64 ; (12-05 row: []) | npm fastest sudoku-dlx(native,12-05) med 2437.95 best 1911.20 -> 33.44..43.68 ; api-only fastest None ; n ok comps 1; least fav 26.21 (sudoku-dlx)
+all competitor ids across browsers: 27 ['algorithm-ts-sudoku', 'cedwards036-sudoku-solver', 'chamodanethra-sudoku-solver-wasm', 'edracoon-sudoku-solver-wasm', 'fast-sudoku-solver', 'forfuns-sudoku', 'jons-sudoku-solver', 'js-sudoku-solver', 'lisudoku-solver', 'lulek1410-sudokudlx', 'mattflow-sudoku-solver', 'openzeloku', 'pyroth-sodo', 'qqwing', 'rust-sudoku-solver', 'rustoku-wasm', 'sudogame', 'sudoku', 'sudoku-core', 'sudoku-core-solve', 'sudoku-dlx', 'sudoku-multi-solver', 'sudoku-rust', 'sudoku-umd', 'sudoku-vision-solver', 'sudokublitz', 'your-own-sudoku-engine']
+engine.js overall 5.01..17.64 (5.012772875058077, 'puzzles2_17_clue', 'limit1', 'firefox') (17.641184902054405, 'puzzles6_forum_hardest_1106', 'limit2', 'firefox')
+npm overall 11.29..43.68 (11.287705062621223, 'puzzles0_kaggle', 'limit2', 'firefox', 'rustoku-wasm', 'api') (43.68036311514562, 'puzzles6_forum_hardest_1106', 'limit2', 'firefox', 'sudoku-dlx', 'native')
+npm least favourable (11.08131945669432, 'puzzles0_kaggle', 'limit2', 'firefox', 'rustoku-wasm', 'api')
+  puzzles0_kaggle            engine.js 9.5 to 13.1 (24) | npm 11.3 to 19.6 (24) pkgs [('rustoku-wasm', 'api'), ('sudokublitz', 'api')]
+       limit1 engine.js 9.49 to 13.07 | npm 14.19 to 19.55 [('chromium', 'rustoku-wasm'), ('firefox', 'sudokublitz')]
+       limit2 engine.js 9.80 to 12.66 | npm 11.29 to 15.48 [('chromium', 'rustoku-wasm'), ('firefox', 'rustoku-wasm')]
+  puzzles2_17_clue           engine.js 5.0 to 8.4 (24) | npm 20.1 to 42.2 (24) pkgs [('algorithm-ts-sudoku', 'native'), ('sudoku-dlx', 'native')]
+       limit1 engine.js 5.01 to 8.39 | npm 20.11 to 42.18 [('chromium', 'algorithm-ts-sudoku'), ('firefox', 'sudoku-dlx')]
+       limit2 engine.js 6.52 to 8.14 | npm 33.75 to 40.54 [('chromium', 'sudoku-dlx'), ('firefox', 'sudoku-dlx')]
+  puzzles3_magictour_top1465 engine.js 6.5 to 10.4 (24) | npm 18.5 to 28.5 (24) pkgs [('sudoku-dlx', 'native')]
+       limit1 engine.js 6.53 to 10.37 | npm 18.48 to 26.95 [('chromium', 'sudoku-dlx'), ('firefox', 'sudoku-dlx')]
+       limit2 engine.js 7.25 to 8.46 | npm 25.02 to 28.49 [('chromium', 'sudoku-dlx'), ('firefox', 'sudoku-dlx')]
+  puzzles5_forum_hardest_1905_11+ engine.js 9.8 to 14.4 (24) | npm 21.1 to 32.5 (24) pkgs [('sudoku-dlx', 'native')]
+       limit1 engine.js 9.78 to 12.52 | npm 21.14 to 32.49 [('chromium', 'sudoku-dlx'), ('firefox', 'sudoku-dlx')]
+       limit2 engine.js 10.89 to 14.38 | npm 22.91 to 30.26 [('chromium', 'sudoku-dlx'), ('firefox', 'sudoku-dlx')]
+  puzzles6_forum_hardest_1106 engine.js 12.4 to 17.6 (24) | npm 28.7 to 43.7 (24) pkgs [('sudoku-dlx', 'native')]
+       limit1 engine.js 12.37 to 15.33 | npm 28.72 to 33.82 [('chromium', 'sudoku-dlx'), ('firefox', 'sudoku-dlx')]
+       limit2 engine.js 13.51 to 17.64 | npm 32.32 to 43.68 [('chromium', 'sudoku-dlx'), ('firefox', 'sudoku-dlx')]

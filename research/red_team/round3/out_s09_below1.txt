@@ -1,0 +1,13 @@
+tuned    r2 magictour_top1465    L2 tdoku_pr14_fs  best ratio 1.0015 median ratio 0.9788 
+tuned    r3 17_clue              L1 sudoku_race    best ratio 1.0053 median ratio 0.9814 
+permuted r1 magictour_top1465    L2 tdoku_pr14     best ratio 0.9525 median ratio 0.9556 *
+permuted r1 magictour_top1465    L2 tdoku_pr14_fs  best ratio 0.9644 median ratio 0.9858 
+permuted r2 magictour_top1465    L2 tdoku_pr14     best ratio 1.0009 median ratio 0.9983 *
+permuted r3 unbiased             L1 sudoku_race    best ratio 1.0552 median ratio 0.9354 
+portable r1 magictour_top1465    L2 tdoku_pr14     best ratio 0.9815 median ratio 0.9613 *
+portable r3 gen_puzzles          L2 sudoku_race    best ratio 1.0200 median ratio 0.9929 *
+full     r1 magictour_top1465    L2 tdoku_pr14     best ratio 1.0006 median ratio 0.9975 *
+full     r2 magictour_top1465    L2 tdoku_pr14_fs  best ratio 1.0046 median ratio 0.9987 
+full     r3 magictour_top1465    L2 tdoku_pr14     best ratio 0.9527 median ratio 0.9462 *
+full     r3 magictour_top1465    L2 tdoku_pr14_fs  best ratio 0.9997 median ratio 0.9968 
+apex rows in all jsonl under bench/results (incl. round1/round2): 728 non-ok: 0

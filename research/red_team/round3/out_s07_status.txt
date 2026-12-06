@@ -1,0 +1,36 @@
+STATUS s2: limit 1 floors (tuned), n rounds
+limit 1
+  kaggle                   faithful 5.384(1) tdoku_port 0.734(3) tdoku 0.777(3) tdoku_cc_fs 0.771(3) apex 0.114(3)  faithful/apex 47.07  port/tdoku 0.944 port/cc_fs 0.952
+  unbiased                 faithful 7.627(1) tdoku_port 1.967(3) tdoku 2.019(3) tdoku_cc_fs 2.007(3) apex 0.889(3)  faithful/apex 8.58  port/tdoku 0.974 port/cc_fs 0.980
+  17_clue                  faithful 6.777(1) tdoku_port 2.178(3) tdoku 2.212(3) tdoku_cc_fs 2.212(3) apex 0.886(3)  faithful/apex 7.65  port/tdoku 0.985 port/cc_fs 0.985
+  magictour_top1465        faithful 22.51(1) tdoku_port 4.370(3) tdoku 4.241(3) tdoku_cc_fs 4.233(3) apex 3.506(3)  faithful/apex 6.42  port/tdoku 1.030 port/cc_fs 1.032
+  forum_hardest_1905       faithful 93.64(1) tdoku_port 16.21(3) tdoku 16.05(3) tdoku_cc_fs 15.93(3) apex 8.619(3)  faithful/apex 10.86  port/tdoku 1.010 port/cc_fs 1.018
+  forum_hardest_1905_11+   faithful 110.8(1) tdoku_port 19.20(3) tdoku 18.92(3) tdoku_cc_fs 18.93(3) apex 11.18(3)  faithful/apex 9.92  port/tdoku 1.015 port/cc_fs 1.015
+  forum_hardest_1106       faithful 185.4(1) tdoku_port 30.93(3) tdoku 30.34(3) tdoku_cc_fs 30.26(3) apex 14.37(3)  faithful/apex 12.90  port/tdoku 1.019 port/cc_fs 1.022
+  serg_benchmark           faithful 6.730(1) tdoku_port 1.355(3) tdoku 1.333(3) tdoku_cc_fs 1.323(3) apex 0.987(3)  faithful/apex 6.82  port/tdoku 1.017 port/cc_fs 1.024
+  gen_puzzles              faithful 1.857(1) tdoku_port 0.220(3) tdoku 0.223(3) tdoku_cc_fs 0.217(3) apex 0.104(3)  faithful/apex 17.89  port/tdoku 0.984 port/cc_fs 1.010
+limit 2
+  kaggle                   faithful 5.376(1) tdoku_port 0.738(3) tdoku 0.733(3) tdoku_cc_fs 0.768(3) apex 0.114(3)  faithful/apex 46.99  port/tdoku 1.006 port/cc_fs 0.960
+  unbiased                 faithful 8.634(1) tdoku_port 2.161(3) tdoku 2.170(3) tdoku_cc_fs 2.203(3) apex 1.121(3)  faithful/apex 7.70  port/tdoku 0.996 port/cc_fs 0.981
+  17_clue                  faithful 7.450(1) tdoku_port 2.261(3) tdoku 2.251(3) tdoku_cc_fs 2.295(3) apex 0.971(3)  faithful/apex 7.67  port/tdoku 1.004 port/cc_fs 0.985
+  magictour_top1465        faithful 35.66(1) tdoku_port 6.388(3) tdoku 6.288(3) tdoku_cc_fs 6.326(3) apex 5.095(3)  faithful/apex 7.00  port/tdoku 1.016 port/cc_fs 1.010
+  forum_hardest_1905       faithful 179.8(1) tdoku_port 30.05(3) tdoku 29.62(3) tdoku_cc_fs 29.57(3) apex 14.59(3)  faithful/apex 12.32  port/tdoku 1.014 port/cc_fs 1.016
+  forum_hardest_1905_11+   faithful 216.1(1) tdoku_port 35.83(3) tdoku 35.21(3) tdoku_cc_fs 35.38(3) apex 19.73(3)  faithful/apex 10.95  port/tdoku 1.018 port/cc_fs 1.013
+  forum_hardest_1106       faithful 417.9(1) tdoku_port 57.17(3) tdoku 55.75(3) tdoku_cc_fs 55.82(3) apex 28.44(3)  faithful/apex 14.69  port/tdoku 1.025 port/cc_fs 1.024
+  serg_benchmark           faithful 7.780(1) tdoku_port 1.586(3) tdoku 1.511(3) tdoku_cc_fs 1.516(3) apex 1.169(3)  faithful/apex 6.66  port/tdoku 1.049 port/cc_fs 1.046
+  gen_puzzles              faithful 1.881(1) tdoku_port 0.214(3) tdoku 0.224(3) tdoku_cc_fs 0.225(3) apex 0.106(3)  faithful/apex 17.80  port/tdoku 0.958 port/cc_fs 0.953
+guesses per puzzle, limit 2 (tuned r1) and limit 1
+   forum_hardest_1106 1 {'faithful': [151.595], 'tdoku_port': [59.76, 59.76, 59.76], 'tdoku': [59.76, 59.76, 59.76], 'tdoku_cc_fs': [59.76, 59.76, 59.76], 'tdoku_pr14': [30.48, 30.48, 30.48], 'tdoku_pr14_fs': [30.48, 30.48, 30.48], 'apex': [19.088, 19.088, 19.088]} branch_nodes + candidates_tried
+   forum_hardest_1106 2 {'faithful': [347.048], 'tdoku_port': [110.443, 110.443, 110.443], 'tdoku': [110.443, 110.443, 110.443], 'tdoku_cc_fs': [110.443, 110.443, 110.443], 'tdoku_pr14': [54.555, 54.555, 54.555], 'tdoku_pr14_fs': [54.555, 54.555, 54.555], 'apex': [38.624, 38.624, 38.624]} branch_nodes + candidates_tried
+   forum_hardest_1905 1 {'faithful': [72.828], 'tdoku_port': [29.448, 29.448, 29.448], 'tdoku': [29.448, 29.448, 29.448], 'tdoku_cc_fs': [29.448, 29.448, 29.448], 'tdoku_pr14': [15.675, 15.675, 15.675], 'tdoku_pr14_fs': [15.675, 15.675, 15.675], 'apex': [10.066, 10.066, 10.066]} branch_nodes + candidates_tried
+   forum_hardest_1905 2 {'faithful': [141.671], 'tdoku_port': [53.0, 53.0, 53.0], 'tdoku': [53.0, 53.0, 53.0], 'tdoku_cc_fs': [53.0, 53.0, 53.0], 'tdoku_pr14': [26.388, 26.388, 26.388], 'tdoku_pr14_fs': [26.388, 26.388, 26.388], 'apex': [17.05, 17.05, 17.05]} branch_nodes + candidates_tried
+   magictour_top1465 1 {'faithful': [13.239], 'tdoku_port': [6.072, 6.072, 6.072], 'tdoku': [6.072, 6.072, 6.072], 'tdoku_cc_fs': [6.072, 6.072, 6.072], 'tdoku_pr14': [3.838, 3.838, 3.838], 'tdoku_pr14_fs': [3.838, 3.838, 3.838], 'apex': [4.214, 4.214, 4.214]} branch_nodes + candidates_tried
+   magictour_top1465 2 {'faithful': [21.53], 'tdoku_port': [8.945, 8.945, 8.945], 'tdoku': [8.945, 8.945, 8.945], 'tdoku_cc_fs': [8.945, 8.945, 8.945], 'tdoku_pr14': [5.047, 5.047, 5.047], 'tdoku_pr14_fs': [5.047, 5.047, 5.047], 'apex': [5.715, 5.715, 5.715]} branch_nodes + candidates_tried
+   kaggle 1 {'faithful': [0.0], 'tdoku_port': [0.0, 0.0, 0.0], 'tdoku': [0.0, 0.0, 0.0], 'tdoku_cc_fs': [0.0, 0.0, 0.0], 'tdoku_pr14': [0.0, 0.0, 0.0], 'tdoku_pr14_fs': [0.0, 0.0, 0.0], 'apex': [0.0, 0.0, 0.0]} branch_nodes + candidates_tried
+   kaggle 2 {'faithful': [0.0], 'tdoku_port': [0.0, 0.0, 0.0], 'tdoku': [0.0, 0.0, 0.0], 'tdoku_cc_fs': [0.0, 0.0, 0.0], 'tdoku_pr14': [0.0, 0.0, 0.0], 'tdoku_pr14_fs': [0.0, 0.0, 0.0], 'apex': [0.0, 0.0, 0.0]} branch_nodes + candidates_tried
+('tuned',) tdoku port/ref floor: 0.944 (('tuned', 'kaggle', 1)) .. 1.049 (('tuned', 'serg_benchmark', 2)) ; per-round 0.797 .. 1.057
+('tuned',) tdoku_cc_fs port/ref floor: 0.952 (('tuned', 'kaggle', 1)) .. 1.046 (('tuned', 'serg_benchmark', 2)) ; per-round 0.948 .. 1.055
+('tuned', 'permuted', 'portable') tdoku port/ref floor: 0.942 (('portable', '17_clue', 1)) .. 1.060 (('permuted', 'serg_benchmark', 2)) ; per-round 0.797 .. 1.070
+('tuned', 'permuted', 'portable') tdoku_cc_fs port/ref floor: 0.932 (('portable', '17_clue', 1)) .. 1.046 (('tuned', 'serg_benchmark', 2)) ; per-round 0.900 .. 1.075
+('tuned', 'permuted', 'portable', 'full') tdoku port/ref floor: 0.942 (('portable', '17_clue', 1)) .. 1.060 (('permuted', 'serg_benchmark', 2)) ; per-round 0.797 .. 1.070
+('tuned', 'permuted', 'portable', 'full') tdoku_cc_fs port/ref floor: 0.932 (('portable', '17_clue', 1)) .. 1.046 (('tuned', 'serg_benchmark', 2)) ; per-round 0.900 .. 1.075
