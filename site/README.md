@@ -146,8 +146,14 @@ Three things keep hints honest. Every hint's words are checked against what is s
 (`test/coach.test.ts`: a hint that says "ringed" must ring something). Hints alone must finish
 every example puzzle. And when the printed numbers alone do not settle a puzzle (a photo can
 take a printed number for a written one), the coach tries every number on the grid together
-before it gives up. Measured on 2026-12-06 with 1,900 generated puzzles: 313,731 hints, each
-puzzle finished by hints alone, no hint naming a highlight that was not drawn, no error.
+before it gives up.
+
+`node scripts/audit-hints.mjs 2000 1` makes 2,000 puzzles of its own (seed 1) and solves each
+by hints alone. Result on 2026-12-06, at the commit that added the script: 330,999 hints and
+106,887 numbers placed; every puzzle finished, no wrong number, no hint naming a highlight
+that was not drawn, no error. The puzzles needed every trick the coach has, from 65,591
+hidden singles down to 2 jellyfish. This checks that hints are consistent and correct, not
+that their wording is easy to follow: nobody from the intended audience has tried them yet.
 
 After the engine changes, run `npm run sync:engine`; it also rewrites `public/licenses.txt`,
 which must ship with the `.wasm` files (BSD-2-Clause and MIT notices of the code they contain).
