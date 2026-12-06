@@ -58,7 +58,7 @@ await init();                                  // once: loads and compiles the m
 const r = solve(puzzle81, { limit: 2 });       // -> { solution, count, nodes, guesses }
 ```
 
-Neither the crate (`sudoku-engine`) nor the package (`sudoku-engine-wasm`) is published yet. Build flags, tests and the full API: [`engine/README.md`](engine/README.md) and [`engine/npm/README.md`](engine/npm/README.md).
+Neither the crate (`sudoku-engine`) nor the package (`sudoku-engine-wasm`) is published yet; use the crate as a path dependency. Build flags, tests and the full API: [`engine/README.md`](engine/README.md) and [`engine/npm/README.md`](engine/npm/README.md).
 
 ## How it works
 
@@ -67,7 +67,7 @@ flowchart LR
   P["puzzle, 81 characters"] --> F["1. SIMD front end<br/>ours, and a port of Sudoku Race"]
   F -->|stuck| G{"gate"}
   G --> B["2. Band-word search<br/>port of hydrosudoku"]
-  G --> T["3. Triad search<br/>port of tdoku and its PR #14"]
+  G --> T["3. Triad search<br/>port of tdoku and its pull request 14"]
   B -->|budget spent| T
   F & B & T --> S["solution and count"]
 ```

@@ -86,8 +86,13 @@ One read is one Claude call with one image of about 1,260 pixels square. An esti
 measurement: about 2,000 input tokens and under 1,000 output tokens. At the list prices of
 2026-12 that is up to about 3 US cents with `claude-opus-5-5` ($4 / $20 per million tokens),
 about 1.5 cents with `claude-sonnet-5-5` ($2 / $10) and under 0.1 cent with `claude-haiku-5-5`
-($0.10 / $0.50). Measure cost and accuracy on real photos before choosing; the model is one
-environment variable.
+($0.10 / $0.50). The model is one environment variable.
+
+Measured so far, with OpenAI models only ([`bench/README.md`](bench/README.md), 45 real
+photos, 2026-12-06): `gpt-6.2-sol` read every square of all 45 photos for 0.4 cent a photo
+when it was given the photo as taken, and 42 of 45 when given the photo as `src/photo.ts`
+straightens it. No Claude model has been measured, and the site still calls Claude and still
+straightens.
 
 ## Advertising
 
@@ -121,6 +126,7 @@ on takes three steps, none of which has been tested here:
 | `src/ads.ts` | the single advertisement slot |
 | `src/style.css` | all styling; the design rules are at its top and in `AGENTS.md` |
 | `test/` | unit tests (`npm test`) and the browser check (`test/e2e.mjs`) |
+| `bench/` | measurements, not part of the site: which model reads photos best, and whether hints need one |
 
 ### Tricks
 

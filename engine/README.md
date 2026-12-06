@@ -4,7 +4,7 @@ One trait, four engines (`src/lib.rs`):
 
 | name | what | where it is built |
 |---|---|---|
-| `apex` | the fastest engine. Stage 1: a SIMD front end, either whole-board rounds of singles and locked candidates on band bitboards (`apex/front.rs`; packed into 4 registers of 256 bits on x86-64 and 8 of 128 bits in wasm) or, on x86-64 for puzzles with 30 or more clues, cell-major naked-single sweeps (`apex/cells.rs`). Stage 2: an incremental band-word search on the stuck state (`apex/jcz.rs`). Stage 3: tdoku-style triad search started from the front end's candidates, with a gated branch-volume rule (native builds; the wasm build branches by tdoku's rule, see `research/round4/WASM_MAGICTOUR.md`) and a root template-elimination step (`tdoku/template.rs`) | x86-64 with AVX2, wasm32 with simd128 |
+| `apex` | the fastest of the four engines of this crate. Stage 1: a SIMD front end, either whole-board rounds of singles and locked candidates on band bitboards (`apex/front.rs`; packed into 4 registers of 256 bits on x86-64 and 8 of 128 bits in wasm) or, on x86-64 for puzzles with 30 or more clues, cell-major naked-single sweeps (`apex/cells.rs`). Stage 2: an incremental band-word search on the stuck state (`apex/jcz.rs`). Stage 3: tdoku-style triad search started from the front end's candidates, with a gated branch-volume rule (native builds; the wasm build branches by tdoku's rule, see `research/round4/WASM_MAGICTOUR.md`) and a root template-elimination step (`tdoku/template.rs`) | x86-64 with AVX2, wasm32 with simd128 |
 | `tdoku_volume` | `tdoku_port` with the branching rule of tdoku PR #14 | same |
 | `tdoku_port` | Rust port of tdoku (`solver_dpll_triad_simd`), SSE2/SSSE3/AVX2/AVX-512, wasm simd128 and scalar paths | everywhere |
 | `faithful` | port of the app's `engine.js` solver, kept as the baseline | everywhere |
@@ -43,7 +43,7 @@ solve_batch(solver.as_mut(), puzzle, 1, &mut out, &mut counts);
 cargo build --release -p sudoku-engine                          # baseline x86-64: tdoku_port, faithful
 RUSTFLAGS="-C target-cpu=x86-64-v3" cargo build --release ...   # portable AVX2 build: adds apex, tdoku_volume
 RUSTFLAGS="-C target-cpu=native"    cargo build --release ...   # tuned build
-engine/build_wasm.sh                                            # engine/npm/*.wasm (simd128 and scalar)
+engine/build_wasm.sh                                            # engine/npm/*.wasm (simd128 and scalar); needs the wasm32-unknown-unknown target
 ```
 
 `build.rs` sets `cfg(wide_simd)` when the target has AVX2 or wasm simd128; the SIMD paths
