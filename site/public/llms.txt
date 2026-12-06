@@ -1,0 +1,31 @@
+# Sudoku Nudge
+
+A helper for paper Sudoku: it reads a photo of a part-solved puzzle, checks the solver's
+entries without giving answers away, and gives hints in three steps (a nudge, where to look,
+the answer with its reasoning). Hints and checks run in the browser; nothing is stored.
+
+## Open a puzzle by link
+
+The whole state is in the page address after the # sign, and is never sent to the server:
+
+    /#g=<81 digits>&e=<81 digits>&n=<162 characters>
+
+- g: printed numbers, row by row, 0 for an empty square. Required.
+- e: numbers the solver has written in, 0 elsewhere. Optional.
+- n: pencil notes, two base-36 characters per square holding a 9-bit mask (bit d-1 = note d). Optional.
+
+Example: /#g=050083017000100400304005608000030009090824500006000070009000050007290086103607204
+
+## Page structure
+
+- The grid is 81 buttons with role "gridcell" inside the element with id "board"; each has an
+  aria-label such as "Row 1, column 2, 5, printed" and a data-i attribute from 0 to 80.
+- Buttons: #hint ("Give me a hint"), #check ("Check my work"), #photo (file input).
+- The coach's reply is in the element with id "coach" (aria-live); its follow-up is a button
+  with a data-action attribute.
+
+## Pages
+
+- /: the puzzle
+- /privacy: what happens to a photo and a puzzle
+- /licenses.txt: open-source notices

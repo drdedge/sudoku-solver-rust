@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy · %VITE_SITE_NAME%</title>
+    <meta name="description" content="What happens to your photo and your puzzle when you use %VITE_SITE_NAME%." />
+    <meta name="theme-color" content="#0A1633" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/privacy.ts"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/">%VITE_SITE_NAME%</a>
+      <nav><a href="/privacy">Privacy</a></nav>
+    </header>
+
+    <main>
+      <article class="prose">
+        <h1>Privacy</h1>
+        <p>We keep nothing about you. There is no account, and we have no database.</p>
+
+        <h2>Your photo</h2>
+        <p>
+          Your phone or computer finds the grid in your photo, straightens it and cuts away everything around it. That
+          step also removes the place and time your camera saved in the picture.
+        </p>
+        <p>
+          The straightened picture of the grid is sent through our server to Anthropic, the company whose Claude model
+          reads the numbers. Our server passes it on and keeps no copy. Anthropic says it deletes pictures and replies
+          sent this way within 30 days, and its terms for business customers say it does not train its models on them.
+          <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">Anthropic's retention policy</a>
+        </p>
+
+        <h2>Your puzzle</h2>
+        <p>
+          Hints, checks and answers are worked out on your own device. Your puzzle is kept in the address of the page,
+          after the # sign, so that it survives a refresh and you can send it to someone. That part of an address is
+          never sent to us.
+        </p>
+
+        <h2>What our server sees</h2>
+        <p>
+          Like every website, ours is sent your internet address and the kind of browser you use each time you load a
+          page. Our hosting company, Vercel, keeps short-lived technical logs of that. When you send a photo, we hold
+          the time and your internet address in memory for up to a day, only to limit how many photos one person can
+          send. It is never written to disk.
+        </p>
+
+        <h2>Cookies and advertising</h2>
+        <p data-if="no-ads">We set no cookies and show no advertising.</p>
+        <p data-if="ads" hidden>
+          We set no cookies of our own. The single advertisement under the puzzle comes from Google, which may use
+          cookies to choose and measure it. Where the law asks for it, Google asks for your consent first, and you can
+          refuse.
+          <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>
+        </p>
+
+        <h2 data-if="contact" hidden>Contact</h2>
+        <p data-if="contact" hidden><a id="contact" href="/"></a></p>
+      </article>
+    </main>
+
+    <footer class="bar">
+      <span>%VITE_SITE_NAME%</span>
+      <nav>
+        <a href="/privacy">Privacy</a>
+        <a href="/licenses.txt">Open-source notices</a>
+      </nav>
+    </footer>
+  </body>
+</html>
