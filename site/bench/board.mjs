@@ -41,3 +41,16 @@ export function singles(position) {
 export const holds = (position, i, d, reason) => singles(position).some((s) => s.i === i && s.d === String(d) && s.reason === reason);
 
 export const rotate = (g) => [...Array(81)].map((_, i) => g[(8 - (i % 9)) * 9 + Math.floor(i / 9)]).join('');
+
+/** The 81 characters a reader's grid shows as full-size numbers, "0" for anything else. */
+export const digits = (grid) => grid.rows.flat().map((t) => (/^[GH]/.test(t) ? t[1] : '0')).join('');
+
+/** Fits what was read to the label turned each of four ways: squares that agree, and the label turned that way. */
+export function fit(read, truth) {
+  let best = { right: -1 };
+  for (let turn = 0, t = truth; turn < 4; turn++, t = rotate(t)) {
+    const right = [...t].filter((ch, i) => ch === read[i]).length;
+    if (right > best.right) best = { right, turn, truth: t };
+  }
+  return best;
+}

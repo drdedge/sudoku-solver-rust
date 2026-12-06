@@ -2,7 +2,8 @@
 
 A helper for paper Sudoku: it reads a photo of a part-solved puzzle, checks the solver's
 entries without giving answers away, and gives hints in three steps (a nudge, where to look,
-the answer with its reasoning). Hints and checks run in the browser; nothing is stored.
+the answer with its reasoning). Hints and checks run in the browser; nothing is stored on a
+server.
 
 ## Open a puzzle by link
 

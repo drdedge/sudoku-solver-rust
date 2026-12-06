@@ -75,7 +75,10 @@ deploy should be followed by one real photo.
   Vercel recycles it, so a determined visitor can exceed it. A hard per-visitor allowance
   needs either a rate-limit rule in Vercel's firewall or a small key-value store.
 - **On the visitor's device:** the puzzle, in the page address after `#`. It is never sent to
-  the server, survives a refresh, and makes a puzzle shareable as a link.
+  the server, survives a refresh, and makes a puzzle shareable as a link. The same text is
+  kept in the browser's `localStorage` under the key `puzzle`, so the puzzle is there again
+  when the visitor comes back to the bare address; clearing the grid removes it, and a link
+  that carries a puzzle replaces it.
 - **By others:** Vercel keeps short-lived request logs. Anthropic deletes API inputs and
   outputs within 30 days by its published policy. `privacy.html` says both; have the wording
   checked before launch.
@@ -88,11 +91,19 @@ measurement: about 2,000 input tokens and under 1,000 output tokens. At the list
 about 1.5 cents with `claude-sonnet-5-5` ($2 / $10) and under 0.1 cent with `claude-haiku-5-5`
 ($0.10 / $0.50). The model is one environment variable.
 
-Measured so far, with OpenAI models only ([`bench/README.md`](bench/README.md), 45 real
-photos, 2026-12-06): `gpt-6.2-sol` read every square of all 45 photos for 0.4 cent a photo
-when it was given the photo as taken, and 42 of 45 when given the photo as `src/photo.ts`
-straightens it. No Claude model has been measured, and the site still calls Claude and still
-straightens.
+Measured so far, with OpenAI models only ([`bench/README.md`](bench/README.md), 150 test
+pictures, 2026-12-06):
+
+- `gpt-6.2-sol` read every square of all 45 whole photos for 0.41 cent a photo in a median
+  of 2.5 seconds, when given the photo as taken. `gpt-6.1-terra` read 43 of 45 for 0.19 cent.
+  Given the photo as `src/photo.ts` straightens it, `gpt-6.2-sol` read 42 of 45.
+- Both sent back all 36 cropped photos, all 8 blurred ones and all 34 pictures without a
+  9x9 Sudoku, in about a second each, and neither followed any of 31 instructions planted
+  in a picture.
+- 523 of the 1,260 input tokens are the prompt and the answer format; the rest is the
+  photo, at 1.2 tokens for every 32 x 32 pixels.
+
+No Claude model has been measured, and the site still calls Claude and still straightens.
 
 ## Advertising
 
@@ -126,7 +137,7 @@ on takes three steps, none of which has been tested here:
 | `src/ads.ts` | the single advertisement slot |
 | `src/style.css` | all styling; the design rules are at its top and in `AGENTS.md` |
 | `test/` | unit tests (`npm test`) and the browser check (`test/e2e.mjs`) |
-| `bench/` | measurements, not part of the site: which model reads photos best, and whether hints need one |
+| `bench/` | measurements, not part of the site: which model reads photos, what the reader sends back, what a read costs, and whether hints need a model |
 
 ### Tricks
 

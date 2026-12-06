@@ -24,7 +24,27 @@ const READY = status.textContent ?? '';
 
 type Mode = 'h' | 'p' | 'g';
 
-let cells: Cells = decode(location.hash) ?? blank();
+// The puzzle lives in the page address and, so that it is still there when the person comes
+// back to the bare address, in one entry of this device's own storage. Neither is ever sent
+// anywhere. A link that carries a puzzle wins over the one kept here.
+const KEPT = 'puzzle';
+const kept = (): string => {
+  try {
+    return localStorage.getItem(KEPT) ?? '';
+  } catch {
+    return ''; // storage is switched off: the address alone holds the puzzle
+  }
+};
+const keep = (fragment: string): void => {
+  try {
+    if (fragment) localStorage.setItem(KEPT, fragment);
+    else localStorage.removeItem(KEPT);
+  } catch {
+    // as above
+  }
+};
+
+let cells: Cells = decode(location.hash) ?? decode(kept()) ?? blank();
 let selected = 40;
 let mode: Mode = isEmpty(cells) ? 'g' : 'h';
 let history: string[] = [];
@@ -46,6 +66,7 @@ function render(): void {
   answerBtn.textContent = showAnswer ? 'Hide the answer' : 'Show the answer';
   const fragment = encode(cells);
   window.history.replaceState(null, '', fragment ? `#${fragment}` : location.pathname + location.search);
+  keep(fragment);
 }
 
 const say = (message: Say | null) => showSay(coachBox, message);
@@ -151,9 +172,13 @@ async function readPhoto(file: File): Promise<void> {
         ? "That's all the photos we can read for you today. You can still type your puzzle in below."
         : reason === 'busy'
           ? "We're busy just now. Please try again in a minute."
-          : reason === 'unreadable'
-            ? "Sorry, we couldn't read that photo. Try again from straight above, in good light, with the whole grid showing."
-            : "Sorry, photo reading isn't working just now. You can still type your puzzle in below.";
+          : reason === 'not_sudoku'
+            ? "We couldn't find a Sudoku in that photo. Please try again with a 9 by 9 puzzle in view."
+            : reason === 'not_whole'
+              ? 'Part of the grid is outside the photo. Please try again with all four edges showing.'
+              : reason === 'unreadable'
+                ? "Sorry, we couldn't read that photo. Try again from straight above, in good light, with the whole grid showing."
+                : "Sorry, photo reading isn't working just now. You can still type your puzzle in below.";
   } finally {
     label.removeAttribute('aria-disabled');
   }

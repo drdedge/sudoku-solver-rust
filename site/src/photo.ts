@@ -27,7 +27,7 @@ export async function prepare(file: Blob, max = 2000): Promise<Prepared> {
 
 // Adaptive threshold, then the largest connected ink shape (the grid lines), then its four
 // extreme corners: top-left, top-right, bottom-right, bottom-left.
-function findGrid(src: HTMLCanvasElement): Point[] | null {
+export function findGrid(src: HTMLCanvasElement): Point[] | null {
   const s = Math.min(1, 800 / Math.max(src.width, src.height));
   const W = Math.round(src.width * s);
   const H = Math.round(src.height * s);
