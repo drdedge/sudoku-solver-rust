@@ -1,0 +1,5 @@
+ours_tuned: min 54.9 ms, median 56.4 ms, max 60.8 ms, runs 15
+ours_portable: min 63.1 ms, median 63.6 ms, max 73.3 ms, runs 15
+tdoku_native: min 124.7 ms, median 126.3 ms, max 132.6 ms, runs 15
+tdoku_v3: min 136.0 ms, median 140.6 ms, max 165.6 ms, runs 15
+schoku_t1: min 107.5 ms, median 111.7 ms, max 120.5 ms, runs 15

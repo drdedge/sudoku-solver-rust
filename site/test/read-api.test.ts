@@ -1,0 +1,101 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+
+const create = vi.fn();
+vi.mock('@anthropic-ai/sdk', () => {
+  class APIError extends Error {
+    status?: number;
+  }
+  class RateLimitError extends APIError {}
+  class BadRequestError extends APIError {}
+  class Anthropic {
+    static APIError = APIError;
+    static RateLimitError = RateLimitError;
+    static BadRequestError = BadRequestError;
+    beta = { messages: { create } };
+  }
+  return { default: Anthropic };
+});
+
+const { POST, tidy } = await import('../api/read');
+
+const row = ['G5', '.', 'H3', 'P139', '.', '.', '.', '.', '.'];
+const rows = Array.from({ length: 9 }, () => row);
+const image = 'A'.repeat(400);
+let caller = 0;
+
+function request(body: unknown, headers: Record<string, string> = {}): Request {
+  return new Request('https://example.test/api/read', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', host: 'example.test', 'x-forwarded-for': `10.0.0.${++caller}`, ...headers },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+}
+const answerWith = (value: unknown, stop_reason = 'end_turn') =>
+  create.mockResolvedValue({ stop_reason, content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(value) }] });
+
+beforeEach(() => {
+  create.mockReset();
+  process.env.ANTHROPIC_API_KEY = 'test';
+});
+
+test('a readable photo comes back as 9 rows of 9 tokens', async () => {
+  answerWith({ rows, unsure: [[1, 3]] });
+  const response = await POST(request({ image, mediaType: 'image/jpeg' }));
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.json()).toEqual({ rows, unsure: [[1, 3]] });
+  const sent = create.mock.calls[0][0];
+  expect(sent.messages[0].content[0].source).toEqual({ type: 'base64', media_type: 'image/jpeg', data: image });
+});
+
+test('malformed tokens become empty squares marked as unsure', () => {
+  const messy = rows.map((r, i) => (i === 0 ? ['G0', 'x', ...r.slice(2)] : r));
+  const grid = tidy({ rows: messy, unsure: [[9, 9], [0, 4], 'no'] })!;
+  expect(grid.rows[0].slice(0, 2)).toEqual(['.', '.']);
+  expect(grid.unsure).toEqual([[1, 1], [1, 2], [9, 9]]);
+  expect(tidy({ rows: rows.slice(1) })).toBeNull();
+});
+
+test('bad input is refused before the model is called', async () => {
+  expect((await POST(request('not json'))).status).toBe(400);
+  expect((await POST(request({ image, mediaType: 'image/gif' }))).status).toBe(400);
+  expect((await POST(request({ image: '<script>', mediaType: 'image/jpeg' }))).status).toBe(400);
+  expect((await POST(request({ image: 'A'.repeat(3_100_000), mediaType: 'image/jpeg' }))).status).toBe(413);
+  expect((await POST(request({ image, mediaType: 'image/jpeg' }, { origin: 'https://elsewhere.test' }))).status).toBe(403);
+  expect((await POST(request({ image, mediaType: 'image/jpeg' }, { 'sec-fetch-site': 'cross-site' }))).status).toBe(403);
+  expect(create).not.toHaveBeenCalled();
+});
+
+test('a refusal, a cut-off reply or a wrong shape is reported as unreadable', async () => {
+  answerWith({ rows, unsure: [] }, 'refusal');
+  expect((await POST(request({ image, mediaType: 'image/jpeg' }))).status).toBe(502);
+  answerWith({ rows: rows.slice(2), unsure: [] });
+  expect(await (await POST(request({ image, mediaType: 'image/jpeg' }))).json()).toEqual({ error: 'unreadable' });
+});
+
+test('without a key the function says it is unavailable', async () => {
+  delete process.env.ANTHROPIC_API_KEY;
+  expect((await POST(request({ image, mediaType: 'image/jpeg' }))).status).toBe(503);
+  expect(create).not.toHaveBeenCalled();
+});
+
+test('one address gets two reads a minute and five a day', async () => {
+  answerWith({ rows, unsure: [] });
+  const from = { 'x-forwarded-for': '203.0.113.9' };
+  const send = async () => (await POST(request({ image, mediaType: 'image/jpeg' }, from))).status;
+  vi.useFakeTimers({ now: Date.UTC(2026, 11, 6, 9, 0, 0) });
+  try {
+    expect([await send(), await send(), await send()]).toEqual([200, 200, 429]);
+    vi.advanceTimersByTime(61_000);
+    expect([await send(), await send()]).toEqual([200, 200]);
+    vi.advanceTimersByTime(61_000);
+    expect(await send()).toBe(200);
+    vi.advanceTimersByTime(61_000);
+    const sixth = await POST(request({ image, mediaType: 'image/jpeg' }, from));
+    expect(await sixth.json()).toEqual({ error: 'daily_limit' });
+    vi.advanceTimersByTime(24 * 60 * 60_000);
+    expect(await send()).toBe(200);
+  } finally {
+    vi.useRealTimers();
+  }
+});

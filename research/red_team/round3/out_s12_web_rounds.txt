@@ -1,0 +1,94 @@
+#### chromium
+  round-rows ('algorithm-ts-sudoku', 'native', 'ok') 2
+  round-rows ('engine-js', 'api', 'ok') 20
+  round-rows ('lisudoku-solver', '-', 'not_run') 1
+  round-rows ('lisudoku-solver', 'native', 'ok') 2
+  round-rows ('lisudoku-solver', 'native', 'skipped_too_slow') 4
+  round-rows ('qqwing', 'native', 'ok') 5
+  round-rows ('qqwing', 'native', 'skipped_too_slow') 5
+  round-rows ('rival-fastdoku-wasm', 'api', 'ok') 60
+  round-rows ('rival-fastdoku-wasm', 'batch', 'ok') 60
+  round-rows ('rival-hydrosudoku-wasm', 'api', 'ok') 60
+  round-rows ('rival-hydrosudoku-wasm', 'batch', 'ok') 60
+  round-rows ('rust-wasm-apex-simd', 'api', 'ok') 70
+  round-rows ('rust-wasm-apex-simd', 'batch', 'ok') 60
+  round-rows ('rust-wasm-tdoku-port-nosimd', 'api', 'ok') 60
+  round-rows ('rust-wasm-tdoku-port-nosimd', 'batch', 'ok') 60
+  round-rows ('rust-wasm-tdoku-port-simd', 'api', 'ok') 60
+  round-rows ('rust-wasm-tdoku-port-simd', 'batch', 'ok') 60
+  round-rows ('rustoku-wasm', 'api', 'ok') 4
+  round-rows ('rustoku-wasm', 'api', 'skipped_too_slow') 5
+  round-rows ('sudoku', '-', 'not_run') 1
+  round-rows ('sudoku', 'native', 'skipped_too_slow') 2
+  round-rows ('sudoku-dlx', 'native', 'ok') 4
+  round-rows ('tdoku-sse41', 'api', 'ok') 70
+  round-rows ('tdoku-sse41', 'batch', 'ok') 60
+  round-rows ('tdoku-sse41-firstsol', 'api', 'ok') 35
+  round-rows ('tdoku-sse41-firstsol', 'batch', 'ok') 30
+  round-rows ('tdoku-ssse3', 'api', 'ok') 60
+  round-rows ('tdoku-ssse3', 'batch', 'ok') 60
+  (dataset,mode,n,round) groups: 70 groups spanning >1 run: 20
+      ('puzzles3_magictour_top1465', 'limit2', 1465, 0) [(46, '2026-12-05T15:47'), (92, '2026-12-06T04:53'), (148, '2026-12-06T06:48')]
+      ('puzzles3_magictour_top1465', 'limit2', 200, 0) [(46, '2026-12-05T15:47'), (49, '2026-12-05T15:53'), (147, '2026-12-06T06:44')]
+      ('puzzles5_forum_hardest_1905_11+', 'limit1', 2000, 0) [(46, '2026-12-05T15:47'), (93, '2026-12-06T04:55'), (148, '2026-12-06T06:48')]
+      ('puzzles5_forum_hardest_1905_11+', 'limit1', 200, 0) [(46, '2026-12-05T15:47'), (49, '2026-12-05T15:53'), (147, '2026-12-06T06:44')]
+      ('puzzles5_forum_hardest_1905_11+', 'limit2', 2000, 0) [(47, '2026-12-05T15:50'), (94, '2026-12-06T04:56'), (148, '2026-12-06T06:48')]
+      ('puzzles5_forum_hardest_1905_11+', 'limit2', 200, 0) [(47, '2026-12-05T15:50'), (49, '2026-12-05T15:53'), (147, '2026-12-06T06:44')]
+      ('puzzles6_forum_hardest_1106', 'limit1', 375, 0) [(47, '2026-12-05T15:50'), (95, '2026-12-06T04:59'), (148, '2026-12-06T06:48')]
+      ('puzzles6_forum_hardest_1106', 'limit2', 375, 0) [(48, '2026-12-05T15:52'), (96, '2026-12-06T05:00'), (148, '2026-12-06T06:48')]
+  n per dataset in rounds {'puzzles3_magictour_top1465': {200, 1465}, 'puzzles5_forum_hardest_1905_11+': {2000, 200}, 'puzzles6_forum_hardest_1106': {200, 2000, 375}, 'puzzles0_kaggle': {200, 2000}, 'puzzles2_17_clue': {200, 2000}}
+   ex rust-wasm-apex-simd own 87 2026-12-06T04:19:27.305Z 0 0.8206250000013304 0.8117857143016798 aebc3d62 True
+   ex rust-wasm-tdoku-port-simd own 87 2026-12-06T04:19:27.305Z 0 1.6726666666567325 1.6596666666368642 aebc3d62 True
+   ex rival-hydrosudoku-wasm rival 87 2026-12-06T04:19:27.305Z 0 1.2818124999757856 1.2266250000335277 586c5957 True
+   ex rival-fastdoku-wasm rival 87 2026-12-06T04:19:27.305Z 0 1.2826562500170744 1.2528124999565382 586c5957 True
+   ex tdoku-sse41 tdoku 87 2026-12-06T04:19:27.305Z 0 1.7566071428757692 1.7469642858154006  True
+   ex tdoku-ssse3 tdoku 87 2026-12-06T04:19:27.305Z 0 1.7377083333105676 1.713888888868193  True
+   ex rust-wasm-tdoku-port-nosimd own 87 2026-12-06T04:19:27.305Z 0 3.5248611110986934 3.467777777877119 52e13140 True
+   ex engine-js own 148 2026-12-06T06:48:35.682Z 0 10.322187500074506 8.465625000186265  True
+#### firefox
+  round-rows ('algorithm-ts-sudoku', 'native', 'ok') 3
+  round-rows ('engine-js', 'api', 'ok') 20
+  round-rows ('lisudoku-solver', '-', 'not_run') 3
+  round-rows ('lisudoku-solver', 'native', 'ok') 1
+  round-rows ('lisudoku-solver', 'native', 'skipped_too_slow') 5
+  round-rows ('qqwing', 'native', 'ok') 6
+  round-rows ('qqwing', 'native', 'skipped_too_slow') 7
+  round-rows ('rival-fastdoku-wasm', 'api', 'ok') 60
+  round-rows ('rival-fastdoku-wasm', 'batch', 'ok') 60
+  round-rows ('rival-hydrosudoku-wasm', 'api', 'ok') 60
+  round-rows ('rival-hydrosudoku-wasm', 'batch', 'ok') 60
+  round-rows ('rust-wasm-apex-simd', 'api', 'ok') 70
+  round-rows ('rust-wasm-apex-simd', 'batch', 'ok') 60
+  round-rows ('rust-wasm-tdoku-port-nosimd', 'api', 'ok') 60
+  round-rows ('rust-wasm-tdoku-port-nosimd', 'batch', 'ok') 60
+  round-rows ('rust-wasm-tdoku-port-simd', 'api', 'ok') 60
+  round-rows ('rust-wasm-tdoku-port-simd', 'batch', 'ok') 60
+  round-rows ('rustoku-wasm', 'api', 'ok') 5
+  round-rows ('rustoku-wasm', 'api', 'skipped_too_slow') 6
+  round-rows ('sudoku', '-', 'not_run') 2
+  round-rows ('sudoku', 'native', 'skipped_too_slow') 2
+  round-rows ('sudoku-dlx', 'native', 'ok') 6
+  round-rows ('tdoku-sse41', 'api', 'ok') 70
+  round-rows ('tdoku-sse41', 'batch', 'ok') 60
+  round-rows ('tdoku-sse41-firstsol', 'api', 'ok') 35
+  round-rows ('tdoku-sse41-firstsol', 'batch', 'ok') 30
+  round-rows ('tdoku-ssse3', 'api', 'ok') 60
+  round-rows ('tdoku-ssse3', 'batch', 'ok') 60
+  (dataset,mode,n,round) groups: 70 groups spanning >1 run: 20
+      ('puzzles3_magictour_top1465', 'limit1', 1465, 0) [(45, '2026-12-05T15:48'), (85, '2026-12-06T04:48'), (142, '2026-12-06T06:49')]
+      ('puzzles3_magictour_top1465', 'limit1', 200, 0) [(45, '2026-12-05T15:48'), (48, '2026-12-05T15:54'), (141, '2026-12-06T06:44')]
+      ('puzzles3_magictour_top1465', 'limit2', 1465, 0) [(45, '2026-12-05T15:48'), (86, '2026-12-06T04:54'), (142, '2026-12-06T06:49')]
+      ('puzzles3_magictour_top1465', 'limit2', 200, 0) [(45, '2026-12-05T15:48'), (48, '2026-12-05T15:54'), (141, '2026-12-06T06:44')]
+      ('puzzles5_forum_hardest_1905_11+', 'limit1', 2000, 0) [(46, '2026-12-05T15:51'), (87, '2026-12-06T04:55'), (142, '2026-12-06T06:49')]
+      ('puzzles5_forum_hardest_1905_11+', 'limit1', 200, 0) [(46, '2026-12-05T15:51'), (48, '2026-12-05T15:54'), (141, '2026-12-06T06:44')]
+      ('puzzles5_forum_hardest_1905_11+', 'limit2', 2000, 0) [(46, '2026-12-05T15:51'), (88, '2026-12-06T04:57'), (142, '2026-12-06T06:49')]
+      ('puzzles5_forum_hardest_1905_11+', 'limit2', 200, 0) [(46, '2026-12-05T15:51'), (48, '2026-12-05T15:54'), (141, '2026-12-06T06:44')]
+  n per dataset in rounds {'puzzles2_17_clue': {2000, 200}, 'puzzles3_magictour_top1465': {200, 1465}, 'puzzles5_forum_hardest_1905_11+': {2000, 200}, 'puzzles6_forum_hardest_1106': {200, 2000, 375}, 'puzzles0_kaggle': {200, 2000}}
+   ex rust-wasm-apex-simd own 81 2026-12-06T04:19:59.704Z 0 1.0024999999999977 0.7783333333333265 aebc3d62 True
+   ex rust-wasm-tdoku-port-simd own 81 2026-12-06T04:19:59.704Z 0 1.7409375000000011 1.616250000000008 aebc3d62 True
+   ex rival-hydrosudoku-wasm rival 81 2026-12-06T04:19:59.704Z 0 1.4426315789473727 1.2373684210526312 586c5957 True
+   ex rival-fastdoku-wasm rival 81 2026-12-06T04:19:59.704Z 0 1.3752499999999999 1.2909999999999968 586c5957 True
+   ex tdoku-sse41 tdoku 81 2026-12-06T04:19:59.704Z 0 1.8196875000000003 1.7787500000000023  True
+   ex tdoku-ssse3 tdoku 81 2026-12-06T04:19:59.704Z 0 1.9014285714285797 1.8314285714285623  True
+   ex rust-wasm-tdoku-port-nosimd own 81 2026-12-06T04:19:59.704Z 0 3.8843750000000057 3.795000000000016 52e13140 True
+   ex engine-js own 142 2026-12-06T06:49:49.724Z 0 9.509999999999991 9.36999999999989  True

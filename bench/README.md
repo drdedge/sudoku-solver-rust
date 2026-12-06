@@ -15,7 +15,7 @@ It runs these steps, which can also be run one at a time:
 ```bash
 bench/scripts/fetch_data.sh            # tdoku @ af42618 into third_party/, datasets, sha256 check
 bench/scripts/build_tdoku.sh           # tdoku's own run_benchmark (gcc, clang, clang x86-64-v3) + comparison-solver archives
-bench/scripts/fetch_competitors.sh     # hydrosudoku, fastdoku, tdoku PR #14 at pinned commits
+bench/scripts/fetch_competitors.sh     # hydrosudoku, fastdoku, tdoku PR #14, sudoku-race at pinned commits
 bench/scripts/make_golden.sh           # golden answers for every dataset; verifies frozen hashes
 bench/scripts/build_field.sh all       # whole-field binary, tuned and portable flavours
 bench/scripts/differential.sh          # every puzzle, both modes: baselines and rivals vs golden
@@ -37,7 +37,7 @@ node bench/web/run_matrix.mjs --browser chromium && node bench/web/run_matrix.mj
 node bench/web/report.mjs              # browser tables
 ```
 
-with `LEAD=apex,tdoku_port,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku`.
+with `LEAD=apex,tdoku_port,tdoku,tdoku_cc_fs,tdoku_pr14,tdoku_pr14_fs,hydrosudoku,fastdoku,sudoku_race`.
 `cargo build --release -p sbench` builds the harness with our engines only, and
 `python3 bench/scripts/report.py <files>` prints tables from any result files.
 
@@ -55,7 +55,8 @@ into local benchmark binaries only.
   uniqueness proof (find a solution and prove there is no second one). Every table is one
   mode.
 - **"Returns solution"** is recorded per row. Upstream tdoku, hydrosudoku and fastdoku return
-  no grid at limit 2 for a puzzle with exactly one solution; our engines always return the
+  no grid at limit 2 for a puzzle with exactly one solution, and Sudoku Race's count entry
+  (`count_challenger`, its `--check` command) returns none at all; our engines always return the
   first solution. Rivals are called through their public solve entry points, with one difference from their
   own benchmark programs: hydrosudoku's and fastdoku's programs time pre-parsed digit arrays,
   while here, as for every solver, the conversion from and to the 81-character string is
@@ -82,6 +83,13 @@ permutation), and the tables print the floor (fastest pass of all rounds) next t
 median. Measured resolution of the floor of three rounds: about 3.5% on kaggle, 2.5% on
 17_clue, 1.5% on forum_hardest_1106; two different binaries can differ by up to 1.4% from
 code layout alone. A cell with any round that is not `ok` shows that status.
+
+Claims (`CLAIM.md`) use a stricter rule than the pooled floor: a cell counts as "ahead" only
+if `apex` is more than 4% faster than the closest rival in each of the three rounds, each
+round taken by its own fastest pass; "behind" likewise; everything else is "level".
+`bench/scripts/quick_summary.py` applies that rule and writes
+`bench/results/round3_quick_summary.md`. Ratios are rival time ÷ `apex` time in every
+generated file.
 
 ## How a row is produced
 

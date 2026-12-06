@@ -1,0 +1,9 @@
+puzzles0_kaggle 20000
+puzzles1_unbiased 10000
+puzzles2_17_clue 10000
+puzzles3_magictour_top1465 1465
+puzzles4_forum_hardest_1905 2000
+puzzles5_forum_hardest_1905_11+ 2000
+puzzles6_forum_hardest_1106 375
+puzzles7_serg_benchmark 5000
+puzzles8_gen_puzzles 20000

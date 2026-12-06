@@ -5,13 +5,14 @@
 # the solver returns a grid, that the independent referee accepts it and (for puzzles with a
 # unique solution) that it equals the golden grid. Not a timing run: it uses a non-timing core.
 #   differential.sh [solvers] [core]     -> bench/results/differential.jsonl + summary on stdout
+#   OUT=<file>  other output file
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$ROOT"
 BIN=target/field-tuned/release/competitors
 OURS="$("$BIN" solvers | grep -E '^(faithful|tdoku_port|apex.*)$' | paste -sd, -)"
-solvers="${1:-$OURS,tdoku,tdoku_cc_fs,tdoku_pr14_fs,hydrosudoku,fastdoku}"
+solvers="${1:-$OURS,tdoku,tdoku_cc_fs,tdoku_pr14_fs,hydrosudoku,fastdoku,sudoku_race}"
 core="${2:-1}"
-OUT=bench/results/differential.jsonl; : > "$OUT"
+OUT="${OUT:-bench/results/differential.jsonl}"; : > "$OUT"
 for f in third_party/tdoku/data/puzzles* bench/data/mixed bench/data/props; do
   name=$(basename "$f")
   for s in ${solvers//,/ }; do

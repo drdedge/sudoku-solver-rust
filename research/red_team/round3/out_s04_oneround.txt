@@ -1,0 +1,68 @@
+== tuned one-round solvers: ['bb_sudoku', 'fast_solv_9r2', 'fsss', 'fsss2', 'fsss2_locked', 'jczsolve', 'jsolve', 'kudoku', 'lhl_sudoku', 'minisat_augmented', 'minisat_complete', 'minisat_minimal', 'minisat_natural', 'norvig', 'rust_sudoku', 'sk_bforce2', 'tdev_dpll_triad', 'tdev_dpll_triad_scc_h', 'tdev_dpll_triad_scc_i', 'tdev_dpll_triad_scc_ih', 'zerodoku']
+ closest 12 (rival best / apex slowest-round median; rival best / apex slowest-round best; rival best / apex floor):
+   1.427 1.502 1.562 rust_sudoku    serg_benchmark         L2 rival best 1.8251 med 1.8426 apex 1.1687..1.2153  n rival 10000 apex 10000 retsol False
+   1.463 1.482 1.544 fsss2          serg_benchmark         L1 rival best 1.5241 med 1.5604 apex 0.9874..1.0282  n rival 10000 apex 10000 retsol False
+   1.482 1.501 1.563 rust_sudoku    serg_benchmark         L1 rival best 1.5432 med 1.5503 apex 0.9874..1.0282  n rival 10000 apex 10000 retsol False
+   1.486 1.564 1.626 fsss2          serg_benchmark         L2 rival best 1.9002 med 1.9406 apex 1.1687..1.2153  n rival 10000 apex 10000 retsol False
+   1.558 1.640 1.705 sk_bforce2     serg_benchmark         L2 rival best 1.9926 med 2.0468 apex 1.1687..1.2153  n rival 10000 apex 10000 retsol False
+   1.644 1.654 1.737 rust_sudoku    magictour_top1465      L1 rival best 6.0908 med 6.1111 apex 3.5062..3.6835  n rival 1465 apex 1465 retsol False
+   1.702 1.791 1.863 lhl_sudoku     serg_benchmark         L2 rival best 2.1772 med 2.2183 apex 1.1687..1.2153  n rival 5000 apex 10000 retsol False
+   1.742 1.749 1.854 rust_sudoku    unbiased               L2 rival best 2.0778 med 2.1284 apex 1.1208..1.1882  n rival 20000 apex 20000 retsol False
+   1.827 1.851 1.928 lhl_sudoku     serg_benchmark         L1 rival best 1.9033 med 1.9252 apex 0.9874..1.0282  n rival 5000 apex 10000 retsol False
+   1.873 1.932 1.982 rust_sudoku    magictour_top1465      L2 rival best 10.0998 med 10.3325 apex 5.0948..5.2263  n rival 1465 apex 1465 retsol False
+   1.903 1.964 2.041 rust_sudoku    unbiased               L1 rival best 1.8142 med 1.8446 apex 0.8888..0.9235  n rival 20000 apex 20000 retsol False
+   1.904 2.004 2.083 jczsolve       serg_benchmark         L2 rival best 2.4349 med 2.4714 apex 1.1687..1.2153  n rival 10000 apex 10000 retsol True
+ per cell, fastest one-round rival vs apex (rival best / apex slowest best):
+   17_clue                L1 rust_sudoku    2.120
+   17_clue                L2 rust_sudoku    2.188
+   forum_hardest_1106     L1 rust_sudoku    2.497
+   forum_hardest_1106     L2 rust_sudoku    3.860
+   forum_hardest_1905     L1 rust_sudoku    2.921
+   forum_hardest_1905     L2 rust_sudoku    3.245
+   forum_hardest_1905_11+ L1 rust_sudoku    2.718
+   forum_hardest_1905_11+ L2 rust_sudoku    2.960
+   gen_puzzles            L1 fsss2          2.882
+   gen_puzzles            L2 fsss2          2.860
+   kaggle                 L1 fsss2          4.869
+   kaggle                 L2 fsss2          4.826
+   magictour_top1465      L1 rust_sudoku    1.654
+   magictour_top1465      L2 rust_sudoku    1.932
+   serg_benchmark         L1 fsss2          1.482
+   serg_benchmark         L2 rust_sudoku    1.502
+   unbiased               L1 rust_sudoku    1.964
+   unbiased               L2 rust_sudoku    1.749
+ any <1.04 on least favourable best-vs-best: []
+== portable one-round solvers: ['fsss2', 'fsss2_locked', 'jczsolve', 'rust_sudoku', 'sk_bforce2']
+ closest 12 (rival best / apex slowest-round median; rival best / apex slowest-round best; rival best / apex floor):
+   1.388 1.395 1.471 rust_sudoku    serg_benchmark         L2 rival best 1.7721 med 1.8193 apex 1.2044..1.2703  n rival 10000 apex 10000 retsol False
+   1.420 1.426 1.502 fsss2          serg_benchmark         L1 rival best 1.5485 med 1.5914 apex 1.0308..1.0859  n rival 10000 apex 10000 retsol False
+   1.479 1.485 1.565 rust_sudoku    serg_benchmark         L1 rival best 1.6130 med 1.6538 apex 1.0308..1.0859  n rival 10000 apex 10000 retsol False
+   1.494 1.528 1.590 rust_sudoku    magictour_top1465      L1 rival best 6.2988 med 6.4471 apex 3.9614..4.1219  n rival 1465 apex 1465 retsol False
+   1.553 1.561 1.647 sk_bforce2     serg_benchmark         L2 rival best 1.9833 med 1.9907 apex 1.2044..1.2703  n rival 10000 apex 10000 retsol False
+   1.582 1.590 1.677 fsss2          serg_benchmark         L2 rival best 2.0201 med 2.0693 apex 1.2044..1.2703  n rival 10000 apex 10000 retsol False
+   1.585 1.737 1.784 rust_sudoku    unbiased               L2 rival best 2.1767 med 2.1907 apex 1.2199..1.2531  n rival 20000 apex 20000 retsol False
+   1.747 1.760 1.795 rust_sudoku    magictour_top1465      L2 rival best 10.6524 med 10.6994 apex 5.9340..6.0537  n rival 1465 apex 1465 retsol False
+   1.763 1.792 1.824 rust_sudoku    unbiased               L1 rival best 1.8131 med 1.8238 apex 0.9941..1.0116  n rival 20000 apex 20000 retsol False
+   1.765 1.813 1.869 rust_sudoku    17_clue                L1 rival best 1.9183 med 2.0176 apex 1.0263..1.0579  n rival 20000 apex 20000 retsol False
+   1.855 1.865 1.967 jczsolve       serg_benchmark         L2 rival best 2.3688 med 2.3750 apex 1.2044..1.2703  n rival 10000 apex 10000 retsol True
+   1.869 1.882 1.920 sk_bforce2     magictour_top1465      L2 rival best 11.3932 med 11.5172 apex 5.9340..6.0537  n rival 1465 apex 1465 retsol False
+ per cell, fastest one-round rival vs apex (rival best / apex slowest best):
+   17_clue                L1 rust_sudoku    1.813
+   17_clue                L2 rust_sudoku    1.998
+   forum_hardest_1106     L1 rust_sudoku    2.213
+   forum_hardest_1106     L2 rust_sudoku    3.324
+   forum_hardest_1905     L1 rust_sudoku    2.474
+   forum_hardest_1905     L2 rust_sudoku    2.774
+   forum_hardest_1905_11+ L1 rust_sudoku    2.232
+   forum_hardest_1905_11+ L2 rust_sudoku    2.627
+   gen_puzzles            L1 fsss2          2.510
+   gen_puzzles            L2 fsss2          2.510
+   kaggle                 L1 fsss2_locked   4.144
+   kaggle                 L2 fsss2          4.380
+   magictour_top1465      L1 rust_sudoku    1.528
+   magictour_top1465      L2 rust_sudoku    1.760
+   serg_benchmark         L1 fsss2          1.426
+   serg_benchmark         L2 rust_sudoku    1.395
+   unbiased               L1 rust_sudoku    1.792
+   unbiased               L2 rust_sudoku    1.737
+ any <1.04 on least favourable best-vs-best: []

@@ -1,0 +1,52 @@
+    puzzles0_kaggle {'f2934a7': 18}
+    puzzles1_unbiased {'6539d92': 18}
+    puzzles2_17_clue {'6539d92': 18}
+    puzzles3_magictour_top1465 {'6539d92': 18}
+    puzzles4_forum_hardest_1905 {'6539d92': 18}
+    puzzles5_forum_hardest_1905_11+ {'6539d92': 18}
+    puzzles6_forum_hardest_1106 {'6539d92': 18}
+    puzzles7_serg_benchmark {'6539d92': 18}
+    puzzles8_gen_puzzles {'6539d92': 18}
+  n: {'kaggle': [(100000, 100000, 'all')], 'unbiased': [(250000, 1000000, 'stride')], '17_clue': [(49158, 49158, 'all')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(250000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(48766, 48766, 'all')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(250000, 500000, 'stride')]}
+  n: {'kaggle': [(100000, 100000, 'all')], 'unbiased': [(250000, 1000000, 'stride')], '17_clue': [(49158, 49158, 'all')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(250000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(48766, 48766, 'all')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(250000, 500000, 'stride')]}
+  n: {'kaggle': [(100000, 100000, 'all')], 'unbiased': [(250000, 1000000, 'stride')], '17_clue': [(49158, 49158, 'all')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(250000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(48766, 48766, 'all')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(250000, 500000, 'stride')]}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+native_quick_tuned.jsonl 20 dirty rows
+    tdoku_cc_fs puzzles2_17_clue 2 497c117
+    tdoku_pr14 puzzles2_17_clue 2 497c117
+    tdoku_pr14_fs puzzles2_17_clue 2 497c117
+    hydrosudoku puzzles2_17_clue 2 497c117
+    fastdoku puzzles2_17_clue 2 497c117
+    sudoku_race puzzles2_17_clue 2 497c117
+    rust_sudoku puzzles2_17_clue 2 497c117
+    fsss2 puzzles2_17_clue 2 497c117
+    fsss2_locked puzzles2_17_clue 2 497c117
+    sk_bforce2 puzzles2_17_clue 2 497c117
+    jczsolve puzzles2_17_clue 2 497c117
+    faithful puzzles3_magictour_top1465 1 497c117
+    tdoku_port puzzles3_magictour_top1465 1 497c117
+    apex puzzles3_magictour_top1465 1 497c117
+    tdoku puzzles3_magictour_top1465 1 497c117
+    tdoku_cc_fs puzzles3_magictour_top1465 1 497c117
+    tdoku_pr14 puzzles3_magictour_top1465 1 497c117
+    tdoku_pr14_fs puzzles3_magictour_top1465 1 497c117
+    hydrosudoku puzzles3_magictour_top1465 1 497c117
+    fastdoku puzzles3_magictour_top1465 1 497c117
+    puzzles0_kaggle {'3be2cdc': 30}
+    puzzles1_unbiased {'3be2cdc': 12, '497c117': 18}
+    puzzles2_17_clue {'497c117': 30}
+    puzzles3_magictour_top1465 {'497c117': 9, 'f2934a7': 21}
+    puzzles4_forum_hardest_1905 {'f2934a7': 30}
+    puzzles5_forum_hardest_1905_11+ {'f2934a7': 30}
+    puzzles6_forum_hardest_1106 {'f2934a7': 30}
+    puzzles7_serg_benchmark {'f2934a7': 30}
+    puzzles8_gen_puzzles {'f2934a7': 30}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+  n: {'kaggle': [(20000, 100000, 'stride')], 'unbiased': [(20000, 1000000, 'stride')], '17_clue': [(20000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(20000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(20000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(10000, 10000, 'all')], 'gen_puzzles': [(20000, 500000, 'stride')]}
+  n: {'kaggle': [(5000, 100000, 'stride')], 'unbiased': [(5000, 1000000, 'stride')], '17_clue': [(5000, 49158, 'stride')], 'magictour_top1465': [(1465, 1465, 'all')], 'forum_hardest_1905': [(5000, 2135371, 'stride')], 'forum_hardest_1905_11+': [(5000, 48766, 'stride')], 'forum_hardest_1106': [(375, 375, 'all')], 'serg_benchmark': [(5000, 10000, 'stride')], 'gen_puzzles': [(5000, 500000, 'stride')]}

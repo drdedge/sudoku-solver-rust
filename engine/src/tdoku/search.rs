@@ -4,8 +4,8 @@
 //! nodes) and the branch-volume rule of tdoku PR #14 (`volume.rs`: about half the nodes on
 //! hard puzzles, but one decision costs about half a node's propagation).
 
-use super::inject::{inject, Boards};
-use super::{band_eliminate, choose_band_and_value_to_branch, clear_low_bit, extract_solution, init_vanilla_by_band, State, MOD3, NONE, V8};
+use super::inject::{inject, inject_ref, Boards};
+use super::{band_eliminate, choose_band_and_value_to_branch, clear_low_bit, extract_solution, init_vanilla_by_band, repropagate, State, MOD3, NONE, V8};
 use crate::{Solver, Stats};
 
 /// When to use the volume rule instead of tdoku's.
@@ -46,17 +46,39 @@ fn weight_of(state: &State) -> u32 {
 }
 
 /// Not inlined: the chooser's stack frame must not sit in every level of the recursion.
+/// The default kernel (`Config::DEFAULT.chooser` 0): round 2's `volume::choose_v0`.
 #[cfg(wide_simd)]
 #[inline(never)]
 fn choose_volume(state: &State) -> Option<(usize, usize, usize)> {
+    super::volume::choose_v0::<true>(state)
+}
+
+/// The round-3 kernel (`volume::choose`, same choices, fewer instructions; `_cv1`) as its
+/// own function, for A/B timing against `choose_volume`.
+#[cfg(wide_simd)]
+#[inline(never)]
+fn choose_volume_r3(state: &State) -> Option<(usize, usize, usize)> {
     super::volume::choose::<true>(state)
 }
 
-/// PR #14's own configuration order on two-configuration digits (for A/B tests).
+/// The other choosers: `chooser` 1 = the round-3 kernel, 2 = both kernels, panicking if they
+/// differ (`_cvk`); `sf` false = PR #14's own configuration order on two-configuration digits.
 #[cfg(wide_simd)]
 #[inline(never)]
-fn choose_volume_plain(state: &State) -> Option<(usize, usize, usize)> {
-    super::volume::choose::<false>(state)
+fn choose_volume_other(chooser: u8, sf: bool, state: &State) -> Option<(usize, usize, usize)> {
+    use super::volume::{choose, choose_v0};
+    let new = || if sf { choose::<true>(state) } else { choose::<false>(state) };
+    let old = || if sf { choose_v0::<true>(state) } else { choose_v0::<false>(state) };
+    match chooser {
+        1 if sf => choose_volume_r3(state),
+        1 => new(),
+        2 => {
+            let (a, b) = (new(), old());
+            assert_eq!(a, b, "volume chooser kernels disagree");
+            a
+        }
+        _ => old(),
+    }
 }
 
 pub struct Search {
@@ -70,13 +92,32 @@ pub struct Search {
     policy: Policy,
     /// assert the smaller-volume configuration first on two-configuration digits
     pub smaller_first: bool,
+    /// re-run the triad rules on the injected state before searching (`solve_boards`)
+    pub reprop: bool,
+    /// volume chooser kernel: 0 = round 2's (default), 1 = round 3's, 2 = both, compared
+    pub chooser: u8,
+    /// band-level template elimination at the root (`template.rs`) when the injected
+    /// position has at least this many band configurations left (0 = never)
+    pub template_w: u32,
+    /// ... and fewer than this many (`u32::MAX` = no upper bound)
+    pub template_hi: u32,
+    /// ... and the puzzle has at least this many clues (`clues`, set by the caller)
+    pub template_clues: u32,
+    /// per-digit kernel of the template step (`_ts`: scalar, `_tk`: both, compared)
+    pub template_kernel: super::TemplateKernel,
+    /// number of clues of the current puzzle (set by `apex` before `solve_boards`)
+    pub clues: u32,
+    /// inject with the portable code (`inject_ref`) instead of the build's (name token `_ir`)
+    inject_ref: bool,
+    /// copy states with `*state` (a libc memcpy call) instead of `State::dup` (token `_lc`)
+    lcopy: bool,
     name: &'static str,
     stats: Stats,
 }
 
 impl Search {
     pub fn new(name: &'static str, policy: Policy) -> Self {
-        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, name, stats: Stats::default() }
+        Search { solution: State::new(), limit: 1, num_solutions: 0, nodes: 0, fails: 0, root_weight: 0, policy, smaller_first: true, reprop: false, chooser: 0, template_w: 0, template_hi: u32::MAX, template_clues: 0, template_kernel: super::TemplateKernel::Auto, clues: 0, inject_ref: name.split('_').any(|t| t == "ir"), lcopy: name.split('_').any(|t| t == "lc"), name, stats: Stats::default() }
     }
 
     #[inline(always)]
@@ -84,7 +125,7 @@ impl Search {
         self.nodes += 1;
         self.stats.branch_nodes += 1;
         self.stats.candidates_tried += 1;
-        let mut state_copy = *state;
+        let mut state_copy = if self.lcopy { *state } else { state.dup() };
         let b = &mut state_copy.bands[VERTICAL][band_idx];
         b.eliminations = b.eliminations.or(assignment_elims);
         if band_eliminate::<VERTICAL>(&mut state_copy, band_idx, 0) {
@@ -123,14 +164,14 @@ impl Search {
     fn found(&mut self, state: &State) {
         self.num_solutions += 1;
         if self.num_solutions == 1 {
-            self.solution = *state;
+            self.solution = if self.lcopy { *state } else { state.dup() };
         }
     }
 
     fn count_solutions(&mut self, state: &mut State) {
         #[cfg(wide_simd)]
         if self.use_volume(state) {
-            let choice = if self.smaller_first { choose_volume(state) } else { choose_volume_plain(state) };
+            let choice = if self.smaller_first && self.chooser == 0 { choose_volume(state) } else { choose_volume_other(self.chooser, self.smaller_first, state) };
             match choice {
                 None => self.found(state),
                 Some((band, digit, config)) => {
@@ -174,9 +215,18 @@ impl Search {
     pub fn solve_boards(&mut self, boards: &Boards, limit: u32, solution: &mut [u8; 81]) -> u32 {
         self.begin(limit);
         let mut state = State::new();
-        inject(boards, &mut state);
-        if let Policy::VolumeIfRootWeight(_) | Policy::RootBand { .. } = self.policy {
-            self.root_weight = weight_of(&state);
+        if self.inject_ref {
+            inject_ref(boards, &mut state);
+        } else {
+            inject(boards, &mut state);
+        }
+        if self.reprop && !repropagate(&mut state) {
+            return 0;
+        }
+        let w = weight_of(&state);
+        self.root_weight = w;
+        if self.template_w > 0 && w >= self.template_w && w < self.template_hi && self.clues >= self.template_clues && !super::template::eliminate(&mut state, self.template_kernel) {
+            return 0;
         }
         self.count_solutions(&mut state);
         if self.num_solutions > 0 {

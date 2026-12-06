@@ -1,0 +1,38 @@
+#### chromium
+  ej 12-05 puzzles0_kaggle limit1 200 api ok 12.536458333488554 0 49
+  ej 12-05 puzzles0_kaggle limit2 200 api ok 10.38906249993791 0 49
+  ej 12-05 puzzles2_17_clue limit1 200 api ok 23.378947368381837 0 49
+  ej 12-05 puzzles2_17_clue limit2 200 api ok 22.614583333229852 0 49
+  ej 12-05 puzzles3_magictour_top1465 limit1 200 api ok 117.46562499902211 0 49
+  ej 12-05 puzzles3_magictour_top1465 limit2 200 api ok 191.6937500005588 0 49
+  ej 12-05 puzzles5_forum_hardest_1905_11+ limit1 200 api ok 337.7062499988824 0 49
+  ej 12-05 puzzles5_forum_hardest_1905_11+ limit2 200 api ok 464.4375000009313 0 49
+  ej 12-05 puzzles6_forum_hardest_1106 limit1 200 api ok 629.2999999970198 0 50
+  ej 12-05 puzzles6_forum_hardest_1106 limit2 200 api ok 1039.2874999996275 0 50
+   closest npm rows (best/our slowest median, median/our slowest median): (12.198501402407114, 14.007095316141166, 'rustoku-wasm', 'api', 'puzzles0_kaggle', 'limit2', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (13.198892916004052, 16.3882746919904, 'rustoku-wasm', 'api', 'puzzles0_kaggle', 'limit1', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (19.0335336482759, 27.63429515183376, 'edracoon-sudoku-solver-wasm', 'native', 'puzzles0_kaggle', 'limit1', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (19.10105968225994, 22.084682783927718, 'sudokublitz', 'api', 'puzzles0_kaggle', 'limit1', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (19.828383197772684, 21.13554569470667, 'sudoku-dlx', 'native', 'puzzles5_forum_hardest_1905_11+', 'limit1', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (20.869475137415506, 25.122720993696447, 'sudoku-dlx', 'native', 'puzzles3_magictour_top1465', 'limit1', 1465)
+   27 competitor ids; [('cedwards036-sudoku-solver', {'ok': 4, 'skipped_too_slow': 2}), ('chamodanethra-sudoku-solver-wasm', {'ok': 1, 'skipped_too_slow': 2}), ('edracoon-sudoku-solver-wasm', {'ok': 1, 'DNF': 1}), ('fast-sudoku-solver', {'ok': 1, 'skipped_too_slow': 2, 'not_run': 1}), ('forfuns-sudoku', {'ok': 2, 'DNF': 1, 'not_run': 3}), ('jons-sudoku-solver', {'skipped_too_slow': 2, 'not_run': 1}), ('js-sudoku-solver', {'wrong': 1, 'not_run': 2}), ('lisudoku-solver', {'ok': 7, 'skipped_too_slow': 7, 'not_run': 1}), ('lulek1410-sudokudlx', {'wrong': 1, 'not_run': 3}), ('mattflow-sudoku-solver', {'ok': 1, 'DNF': 1, 'not_run': 1}), ('openzeloku', {'ok': 2, 'skipped_too_slow': 2, 'not_run': 1}), ('pyroth-sodo', {'ok': 2, 'skipped_too_slow': 1}), ('qqwing', {'ok': 9, 'skipped_too_slow': 5}), ('rust-sudoku-solver', {'ok': 1, 'DNF': 1}), ('rustoku-wasm', {'ok': 9, 'skipped_too_slow': 6}), ('sudogame', {'DNF': 1, 'ok': 2, 'skipped_too_slow': 1}), ('sudoku', {'ok': 3, 'skipped_too_slow': 3, 'not_run': 1}), ('sudoku-core', {'ok': 2, 'skipped_too_slow': 2, 'not_run': 3}), ('sudoku-core-solve', {'ok': 1, 'skipped_too_slow': 2, 'not_run': 1}), ('sudoku-multi-solver', {'ok': 1, 'skipped_too_slow': 2, 'not_run': 1}), ('sudoku-rust', {'ok': 1, 'DNF': 1}), ('sudoku-umd', {'ok': 3, 'skipped_too_slow': 2}), ('sudoku-vision-solver', {'ok': 1, 'skipped_too_slow': 2, 'not_run': 1}), ('sudokublitz', {'ok': 2, 'skipped_too_slow': 2, 'not_run': 1}), ('your-own-sudoku-engine', {'ok': 1, 'DNF': 1})]
+#### firefox
+  ej 12-05 puzzles0_kaggle limit1 200 api ok 10.951785714285702 0 48
+  ej 12-05 puzzles0_kaggle limit2 200 api ok 10.156060606060603 0 48
+  ej 12-05 puzzles2_17_clue limit1 200 api ok 17.296153846153857 0 48
+  ej 12-05 puzzles2_17_clue limit2 200 api ok 17.917647058823484 0 48
+  ej 12-05 puzzles3_magictour_top1465 limit1 200 api ok 86.4624999999998 0 48
+  ej 12-05 puzzles3_magictour_top1465 limit2 200 api ok 137.99999999999983 0 48
+  ej 12-05 puzzles5_forum_hardest_1905_11+ limit1 200 api ok 250.69999999999993 0 48
+  ej 12-05 puzzles5_forum_hardest_1905_11+ limit2 200 api ok 529.5499999999993 0 48
+  ej 12-05 puzzles6_forum_hardest_1106 limit1 200 api ok 520.4999999999995 0 49
+  ej 12-05 puzzles6_forum_hardest_1106 limit2 200 api ok 844.2500000000007 0 49
+   closest npm rows (best/our slowest median, median/our slowest median): (11.08131945669432, 11.287705062621223, 'rustoku-wasm', 'api', 'puzzles0_kaggle', 'limit2', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (13.715710723192052, 14.189526184538707, 'sudokublitz', 'api', 'puzzles0_kaggle', 'limit1', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (16.81130507065671, 18.437240232751513, 'rustoku-wasm', 'api', 'puzzles0_kaggle', 'limit1', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (16.8329177057357, 18.403990024937688, 'edracoon-sudoku-solver-wasm', 'native', 'puzzles0_kaggle', 'limit1', 2000)
+   closest npm rows (best/our slowest median, median/our slowest median): (17.07274063188828, 18.48420279206465, 'sudoku-dlx', 'native', 'puzzles3_magictour_top1465', 'limit1', 1465)
+   closest npm rows (best/our slowest median, median/our slowest median): (17.715745471435273, 20.113794705062716, 'sudoku-dlx', 'native', 'puzzles2_17_clue', 'limit1', 2000)
+   27 competitor ids; [('chamodanethra-sudoku-solver-wasm', {'ok': 1, 'skipped_too_slow': 2}), ('edracoon-sudoku-solver-wasm', {'ok': 1, 'DNF': 1}), ('fast-sudoku-solver', {'ok': 1, 'skipped_too_slow': 2}), ('forfuns-sudoku', {'ok': 2, 'skipped_too_slow': 1, 'DNF': 1, 'not_run': 1}), ('jons-sudoku-solver', {'skipped_too_slow': 2}), ('js-sudoku-solver', {'wrong': 1, 'not_run': 1}), ('lisudoku-solver', {'ok': 5, 'skipped_too_slow': 6, 'not_run': 3}), ('lulek1410-sudokudlx', {'wrong': 1, 'not_run': 1}), ('mattflow-sudoku-solver', {'ok': 1, 'DNF': 1}), ('pyroth-sodo', {'ok': 2, 'skipped_too_slow': 1}), ('qqwing', {'ok': 8, 'skipped_too_slow': 7}), ('rust-sudoku-solver', {'ok': 1, 'DNF': 1}), ('rustoku-wasm', {'ok': 9, 'skipped_too_slow': 6}), ('sudogame', {'skipped_too_slow': 1, 'ok': 1}), ('sudoku', {'ok': 2, 'skipped_too_slow': 2, 'not_run': 2}), ('sudoku-core', {'ok': 2, 'skipped_too_slow': 2, 'not_run': 1}), ('sudoku-core-solve', {'ok': 1, 'skipped_too_slow': 2}), ('sudoku-multi-solver', {'ok': 1, 'skipped_too_slow': 2}), ('sudoku-rust', {'ok': 1, 'DNF': 1}), ('sudoku-umd', {'skipped_too_slow': 2, 'ok': 2}), ('sudoku-vision-solver', {'ok': 1, 'skipped_too_slow': 2})]
+chromium before_h2h engine-js rows [('kaggle', 'limit1', 2000, 9.64, '12-05T13:39'), ('kaggle', 'limit2', 2000, 9.2, '12-05T13:39'), ('17_clue', 'limit1', 2000, 15.62, '12-05T13:43'), ('17_clue', 'limit2', 2000, 16.44, '12-05T13:43'), ('magictou', 'limit1', 1465, 52.9, '12-05T13:47'), ('magictou', 'limit2', 1465, 87.58, '12-05T13:47'), ('forum_ha', 'limit1', 2000, 238.23, '12-05T13:52'), ('forum_ha', 'limit2', 2000, 447.5, '12-05T13:56'), ('forum_ha', 'limit1', 375, 399.7, '12-05T14:01'), ('forum_ha', 'limit2', 375, 887.99, '12-05T14:01')]
+firefox before_h2h engine-js rows [('kaggle', 'limit1', 2000, 9.3, '12-05T13:40'), ('kaggle', 'limit2', 2000, 10.88, '12-05T13:40'), ('17_clue', 'limit1', 2000, 18.09, '12-05T13:44'), ('17_clue', 'limit2', 2000, 19.47, '12-05T13:44'), ('magictou', 'limit1', 1465, 63.05, '12-05T13:53'), ('magictou', 'limit2', 1465, 109.49, '12-05T13:53'), ('forum_ha', 'limit1', 2000, 255.38, '12-05T13:58'), ('forum_ha', 'limit2', 2000, 489.79, '12-05T13:58'), ('forum_ha', 'limit1', 375, 497.52, '12-05T14:08'), ('forum_ha', 'limit2', 375, 1000.56, '12-05T14:08')]

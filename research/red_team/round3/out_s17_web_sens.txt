@@ -1,0 +1,19 @@
+api median thr 3% 25 comparisons: {'ahead': 22, 'level': 3, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.88..1.07', 'level'), ('magictour_', 'limit1', 'hydro+fastdoku', '0.92..1.13', 'level'), ('magictour_', 'limit2', 'tdoku count-only', '1.00..1.20', 'level')]
+api median thr 4% 25 comparisons: {'ahead': 22, 'level': 3, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.88..1.07', 'level'), ('magictour_', 'limit1', 'hydro+fastdoku', '0.92..1.13', 'level'), ('magictour_', 'limit2', 'tdoku count-only', '1.00..1.20', 'level')]
+api median thr 5% 25 comparisons: {'ahead': 22, 'level': 3, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.88..1.07', 'level'), ('magictour_', 'limit1', 'hydro+fastdoku', '0.92..1.13', 'level'), ('magictour_', 'limit2', 'tdoku count-only', '1.00..1.20', 'level')]
+api median per solver build (45): {'ahead': 39, 'level': 6, 'behind': 0}
+api bestUs thr 3% 25 comparisons: {'ahead': 22, 'level': 3, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.93..1.07', 'level'), ('magictour_', 'limit1', 'hydro+fastdoku', '1.01..1.14', 'level'), ('magictour_', 'limit2', 'tdoku count-only', '1.00..1.10', 'level')]
+api bestUs thr 4% 25 comparisons: {'ahead': 22, 'level': 3, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.93..1.07', 'level'), ('magictour_', 'limit1', 'hydro+fastdoku', '1.01..1.14', 'level'), ('magictour_', 'limit2', 'tdoku count-only', '1.00..1.10', 'level')]
+api bestUs thr 5% 25 comparisons: {'ahead': 22, 'level': 3, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.93..1.07', 'level'), ('magictour_', 'limit1', 'hydro+fastdoku', '1.01..1.14', 'level'), ('magictour_', 'limit2', 'tdoku count-only', '1.00..1.10', 'level')]
+api bestUs per solver build (45): {'ahead': 40, 'level': 5, 'behind': 0}
+batch median thr 3% 25 comparisons: {'ahead': 24, 'level': 1, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.98..1.08', 'level')]
+batch median thr 4% 25 comparisons: {'ahead': 24, 'level': 1, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.98..1.08', 'level')]
+batch median thr 5% 25 comparisons: {'ahead': 24, 'level': 1, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.98..1.08', 'level')]
+batch median per solver build (45): {'ahead': 43, 'level': 2, 'behind': 0}
+batch bestUs thr 3% 25 comparisons: {'ahead': 24, 'level': 1, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.99..1.11', 'level')]
+batch bestUs thr 4% 25 comparisons: {'ahead': 24, 'level': 1, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.99..1.11', 'level')]
+batch bestUs thr 5% 25 comparisons: {'ahead': 24, 'level': 1, 'behind': 0} [('magictour_', 'limit1', 'tdoku count-only', '0.99..1.11', 'level')]
+batch bestUs per solver build (45): {'ahead': 43, 'level': 2, 'behind': 0}
+chromium api median 4%: {'ahead': 23, 'level': 2, 'behind': 0}
+firefox api median 4%: {'ahead': 22, 'level': 3, 'behind': 0}
+engine.js least favourable (their best / our slowest round median): 4.86 ('firefox', 'puzzles2_17_clue', 'limit1')  | their median / our lowest round median max: 17.64  | best/best range 6.53..17.27

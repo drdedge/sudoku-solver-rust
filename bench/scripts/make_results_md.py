@@ -17,7 +17,7 @@ profile = sys.argv[sys.argv.index('--profile') + 1] if '--profile' in sys.argv e
 R = 'bench/results'
 OURS = os.environ.get('RESULTS_OURS', 'apex')
 OWN = {'apex', 'tdoku_port', 'tdoku_volume', 'faithful'}
-LEAD = ['apex', 'tdoku_port', 'tdoku', 'tdoku_cc_fs', 'tdoku_pr14', 'tdoku_pr14_fs', 'hydrosudoku', 'fastdoku']
+LEAD = ['apex', 'tdoku_port', 'tdoku', 'tdoku_cc_fs', 'tdoku_pr14', 'tdoku_pr14_fs', 'hydrosudoku', 'fastdoku', 'sudoku_race']
 sig = report.sig
 
 
@@ -74,17 +74,33 @@ def source_note(rows):
     commits = sorted({c for r in rows for c in (r.get('commits') or [(r.get('env') or {}).get('commit')]) if c and c != '?'})
     if not commits:
         return ''
+    def changed(d, c):
+        """(files, comment_only) for the timed sources between two commits."""
+        files = subprocess.run(['git', 'diff', '--name-only', d, c, '--'] + SRC, capture_output=True, text=True).stdout.split()
+        body = subprocess.run(['git', 'diff', '-U0', d, c, '--'] + SRC, capture_output=True, text=True).stdout.split('\n')
+        lines = [l[1:].strip() for l in body if l[:1] in '+-' and not l.startswith(('+++', '---'))]
+        return files, all(l == '' or l.startswith('//') for l in lines)
     try:
-        differing = [c[:10] for c in commits for d in commits[:1]
-                     if subprocess.run(['git', 'diff', '--quiet', d, c, '--'] + SRC).returncode != 0]
+        diffs = {c[:10]: changed(commits[0], c) for c in commits[1:]}
     except OSError:
         return ''
-    if differing:
-        return f"- **sources differ between the commits of these rows** (first vs {', '.join(differing)}): paths {', '.join(SRC)}"
-    return (f"- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in "
-            f"progress. The generator checked with `git diff` that the sources of everything timed ({', '.join('`' + x + '`' for x in SRC)}) are identical "
-            f"in all {len(commits)} commits named above. Every row also carries `dirty: true` (result files being written were uncommitted), "
-            f"so that flag says nothing by itself; the `git diff` check is the evidence.")
+    differing = {c: v for c, v in diffs.items() if v[0]}
+    import glob
+    raw = [json.loads(l) for f in sorted(glob.glob(f'{R}/native_*.jsonl')) for l in open(f)]
+    nd = sum(1 for r in raw if r.get('env', {}).get('dirty'))
+    dc = sorted({r['env']['commit'][:10] for r in raw if r.get('env', {}).get('dirty')})
+    tail = (f" {nd} of the {len(raw):,} native rows carry `dirty: true`" + (f" (all measured at {', '.join(dc)})" if dc else '') +
+            ": tracked files were being edited while they ran, and those edits are part of the next commit in the list, which the comparison covers. "
+            "The benchmark binary of a round is built once, before its first row.")
+    head = ("- the commit of a row is `HEAD` at the moment it was measured; result and documentation files were committed while the runs were in "
+            f"progress. The generator compared the sources of everything timed ({', '.join('`' + x + '`' for x in SRC)}) across all {len(commits)} commits named above with `git diff`: ")
+    if not differing:
+        return head + 'identical.' + tail
+    if all(v[1] for v in differing.values()):
+        files = sorted({f for v in differing.values() for f in v[0]})
+        return head + (f"identical except for comment lines in {', '.join('`' + f + '`' for f in files)} (every changed line is empty or starts with `//`; "
+                       f"commits {', '.join(differing)} against {commits[0][:10]}).") + tail
+    return f"- **sources differ between the commits of these rows** ({commits[0][:10]} vs {', '.join(differing)}): paths {', '.join(SRC)}"
 
 
 def headline(rows, title):
@@ -98,10 +114,10 @@ def headline(rows, title):
         if not any(r['solver'] == OURS for r in rs):
             continue
         out.append(f'\n**{title}: {mode}**\n')
-        h = f'| dataset (puzzles timed) | {OURS} µs: floor / median | fastest rival by floor | its µs: floor / median | {OURS} ÷ rival: floor ÷ best rival floor / median ÷ best rival median |'
+        h = f'| dataset (puzzles timed) | {OURS} µs: floor / median | fastest rival by floor | its µs: floor / median | rival time ÷ {OURS} time: by floor / by median (above 1 = {OURS} faster) |'
         a = '|---|---:|---|---:|---:|'
         if limit == 2:
-            h += ' fastest rival that returns the solution | its µs: floor | ' + OURS + ' ÷ it (floor) |'
+            h += ' fastest rival that returns the solution | its µs: floor | its time ÷ ' + OURS + ' time (floor) |'
             a += '---|---:|---:|'
         out += [h + ' rounds: ' + OURS + ' / rival |', a + '---:|']
         wins = ties = behind = 0
@@ -117,21 +133,21 @@ def headline(rows, title):
             if not riv:
                 continue
             lead = min(riv.values(), key=lambda r: r['best_us'])
-            ratio = a_['best_us'] / lead['best_us']
-            wins += ratio < 0.96
-            ties += 0.96 <= ratio <= 1.04
-            behind += ratio > 1.04
+            ratio = lead['best_us'] / a_['best_us']
+            wins += ratio > 1.04
+            ties += 1 / 1.04 <= ratio <= 1.04
+            behind += ratio < 1 / 1.04
             star = '' if lead.get('returns_solution') else '*'
             mlead = min(riv.values(), key=lambda r: r['median_us'])     # the rival with the best median may be another one
             mnote = '' if mlead is lead else f" ({mlead['solver']}{'' if mlead.get('returns_solution') else '*'} {sig(mlead['median_us'])})"
             few = '' if min(a_.get('rounds', 1), lead.get('rounds', 1)) >= 3 else ' †'
             line = (f"| {short(ds)} ({a_['n']:,}) | {sig(a_['best_us'])} / {sig(a_['median_us'])} | {lead['solver']}{star} | {sig(lead['best_us'])} / {sig(lead['median_us'])} | "
-                    f"**{ratio:.2f}**{few} / {a_['median_us'] / mlead['median_us']:.2f}{mnote} |")
+                    f"**{ratio:.2f}**{few} / {mlead['median_us'] / a_['median_us']:.2f}{mnote} |")
             if limit == 2:
                 full = {k: v for k, v in riv.items() if v.get('returns_solution')}
                 if full:
                     lf = min(full.values(), key=lambda r: r['best_us'])
-                    line += f" {lf['solver']} | {sig(lf['best_us'])} | {a_['best_us'] / lf['best_us']:.2f} |"
+                    line += f" {lf['solver']} | {sig(lf['best_us'])} | {lf['best_us'] / a_['best_us']:.2f} |"
                 else:
                     line += ' — | — | — |'
             out.append(line + f" {a_.get('rounds', 1)} / {lead.get('rounds', 1)} |")
@@ -252,7 +268,7 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
   proof* (limit 2: find a solution and prove there is no second) are different workloads.
   Every table and figure is one mode.
 - **`*` = the solver returned no solution grid in that mode** (count only). Upstream tdoku,
-  tdoku + PR #14, hydrosudoku and fastdoku do this at limit 2; `apex` always returns the
+  tdoku + PR #14, hydrosudoku, fastdoku and sudoku_race do this at limit 2; `apex` always returns the
   solution. `tdoku_cc_fs` and `tdoku_pr14_fs` are the C++ solvers patched to keep the first
   solution; the limit-2 headline also names the fastest rival that returns the solution.
 - **Floor and median.** "Floor" is the fastest whole pass over the puzzle list among all
@@ -280,6 +296,11 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
 ## 1. Native headline: apex against the fastest rival
 
 "Rival" = every solver in the field that is not ours (`bench/LICENSES.md` lists the field).
+Every ratio in this section is rival time ÷ apex time, so a number above 1 means apex is
+faster. The verdict lines below pool the rounds (floor over all passes of all rounds). The
+stricter per-round verdicts ("ahead" only when more than 4% faster in each of the three
+rounds) are in [`bench/results/round3_quick_summary.md`](bench/results/round3_quick_summary.md);
+claims in `CLAIM.md` use the per-round rule.
 ''')
 print(headline(tuned, 'Tuned build (`-C target-cpu=native`, AVX-512), original files'))
 if permuted:
@@ -309,7 +330,7 @@ are the table view of these figures. Light and dark colour schemes are both supp
             if f in charts:
                 print(f'![{text}, limit {L}]({R}/charts/{f})\n')
     print('In the guesses figure all three solvers count the same thing (binary decision nodes), so the horizontal axis is comparable '
-          'between them; hydrosudoku and fastdoku count differently and are left out of that figure.')
+          'between them; hydrosudoku, fastdoku and sudoku_race count differently or not at all and are left out of that figure.')
 
 print('\n## 3. Native tables\n')
 print(f'### 3.1 Leaders, tuned build, {rounds} round(s) pooled\n')
@@ -370,20 +391,32 @@ else:
 print('''
 ## 6. Winning configuration
 
-`apex` (`engine/src/apex/`), one configuration for every dataset and both modes:
+`apex` (`engine/src/apex/`), one configuration for every dataset and both modes. Each stage
+names the published code it is ported from; the licence texts ship with the crate and the
+npm package (`bench/LICENSES.md`).
 
-1. **Front end**: the candidate cube as per-digit band bitboards in 5 x 256-bit registers
-   (9 x 128-bit in WebAssembly); naked and hidden singles and locked candidates for all
-   digits at once, in rounds, until solved, contradicted or stuck. 256-bit also in AVX-512
-   builds (D12).
-2. **Short search on the front-end state**: only if at most 50 cells are undecided and the
-   front end decided at least 6 cells beyond the clues; at most 16 guesses (D14).
+1. **Front end**, chosen by clue count:
+   - fewer than 30 clues, and every puzzle in WebAssembly: whole-board rounds of naked and
+     hidden singles and locked candidates on per-digit band bitboards, packed into 4
+     registers of 256 bits (8 of 128 bits in WebAssembly), until solved, contradicted or
+     stuck (D11, D32, D44; our own code). 256-bit also in AVX-512 builds (D12).
+   - 30 clues or more, x86-64 with AVX2 and BMI2: cell-major naked-single sweeps (D36, D37;
+     ported from Sudoku Race, BSD-2-Clause + MIT). A stuck board goes straight to stage 2
+     as band words (D40).
+2. **Band-word search on the stuck state** (D21; ported from hydrosudoku, BSD-2-Clause):
+   only if at most 50 cells are undecided; at most 16 guesses.
 3. **Triad search** (Rust port of tdoku, BSD-2-Clause) started from the front end's
-   candidates without initialising from the clues again (D13). Branching: the branch-volume
-   rule of tdoku PR #14 when the root position has at least 120 band configurations left or
-   once a branch has failed, tdoku's own rule otherwise (D15); on two-configuration digits
-   the smaller-volume arm is asserted first (D16).
+   candidates without initialising from the clues again (D13, D42). Before the first branch,
+   when the root position has at least 150 band configurations left and the puzzle has at
+   least 21 clues: one per-digit template elimination (D25; re-implemented after Sudoku
+   Race). Branching: the branch-volume rule of tdoku PR #14 (BSD-2-Clause) when the root
+   position has at least 120 band configurations left or once a branch has failed, tdoku's
+   own rule otherwise (D15); on two-configuration digits the smaller-volume arm is asserted
+   first (D16).
 4. No heap allocation and no state carried between puzzles; the solution is always returned.
+
+The thresholds (30 clues, 50 cells, 16 guesses, 120 and 150 configurations, 21 clues) were
+chosen on the nine benchmark datasets; D38 and D39 state what they cost on held-out puzzles.
 
 Build: `cargo build --release` with `opt-level=3`, fat LTO, one codegen unit, `panic=abort`;
 tuned = `RUSTFLAGS="-C target-cpu=native"`, portable = `RUSTFLAGS="-C target-cpu=x86-64-v3"`.

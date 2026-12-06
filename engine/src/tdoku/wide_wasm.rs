@@ -100,6 +100,27 @@ impl W {
     pub fn pop8(self) -> W {
         W(i8x16_popcnt(self.0), i8x16_popcnt(self.1))
     }
+    /// a byte whose low nibble indexes a 16-byte table, ready for `shuffle` (swizzle gives 0
+    /// for any index >= 16, so the high nibble is cleared)
+    #[inline(always)]
+    pub fn idx_lo(self) -> W {
+        W(v128_and(self.0, u8x16_splat(0x0f)), v128_and(self.1, u8x16_splat(0x0f)))
+    }
+    /// each u16 >> 4
+    #[inline(always)]
+    pub fn shr16_4(self) -> W {
+        W(u16x8_shr(self.0, 4), u16x8_shr(self.1, 4))
+    }
+    #[inline(always)]
+    pub fn pop8_small(self) -> W {
+        self.pop8()
+    }
+    /// per lane: (sum of the lane's bytes >> 1) in the bytes where `sel` is 0, 0 where it is 0x80
+    #[inline(always)]
+    pub fn lane_sum_half(self, sel: W) -> W {
+        let (l, h) = self.lane_sums();
+        W::set_lanes8((l >> 1) as u8, (h >> 1) as u8).shuffle(sel)
+    }
     #[inline(always)]
     pub fn is_zero(self) -> bool {
         !v128_any_true(v128_or(self.0, self.1))

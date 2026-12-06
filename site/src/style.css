@@ -1,0 +1,616 @@
+/* Design rules (also in AGENTS.md). Keep them when you change anything here.
+   Colour: the five stops of "Kyoto dusk" and nothing else. Navy is ink, blue is the coach
+   and the person's own pen, orange marks slips and the squares a hint points at.
+   Type: one family (Inter). Five sizes. Weight 400 for text, 500 for headings and controls.
+   The larger the type, the tighter its tracking and line height.
+   Body text is 18px: the people this is for read newspapers, not phones. */
+
+:root {
+  color-scheme: light dark;
+
+  --navy: #0a1633;
+  --blue: #1e3d6e;
+  --slate: #8294a8;
+  --peach: #ebae7e;
+  --orange: #e66c27;
+  --dusk: linear-gradient(to bottom, #0a1633 0%, #1e3d6e 25%, #8294a8 50%, #ebae7e 75%, #e66c27 100%);
+
+  --bg: light-dark(#ffffff, #0a1633);
+  --paper: light-dark(#ffffff, #101f45);
+  --ink: light-dark(var(--navy), #f1f3f6);
+  --mute: light-dark(#44506a, #b3bdcb);
+  --line: light-dark(#c5cdd8, #3a4a68);
+  --pen: light-dark(var(--blue), var(--peach));
+  --accent: light-dark(var(--blue), #9db7dc);
+  --on-accent: light-dark(#ffffff, var(--navy));
+  --printed: color-mix(in srgb, var(--slate) 14%, var(--paper));
+  --tint-blue: color-mix(in srgb, var(--accent) 22%, var(--paper));
+  --tint-orange: color-mix(in srgb, var(--peach) 55%, var(--paper));
+  --soft: color-mix(in srgb, var(--accent) 7%, var(--bg));
+
+  --fs-small: 16px;
+  --fs-body: 18px;
+  --fs-card: 22px;
+  --fs-section: clamp(28px, 3.4vw, 40px);
+  --fs-hero: clamp(36px, 5.2vw, 60px);
+
+  --gap: clamp(20px, 3vw, 40px);
+  --section: clamp(96px, 13vw, 176px);
+  --page: 1120px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--fs-body) / 1.55 'Inter Variable', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 500;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--fs-hero);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: var(--fs-section);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+h3 {
+  font-size: var(--fs-card);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+p {
+  margin: 0;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.small {
+  font-size: var(--fs-small);
+  color: var(--mute);
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ---- header and footer ---- */
+
+.bar {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 20px var(--gap);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(14px, 3vw, 24px);
+}
+.bar a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.bar a:hover {
+  text-decoration: underline;
+}
+.brand {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+footer.bar {
+  margin-top: var(--section);
+  padding-block: 32px;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+footer.bar a {
+  color: var(--mute);
+}
+
+main > * {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gap);
+}
+main > * + * {
+  margin-top: var(--section);
+}
+
+/* ---- the puzzle ---- */
+
+.tool {
+  padding-top: clamp(16px, 4vw, 56px);
+  display: grid;
+  gap: 20px var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'title' 'photo' 'stage' 'actions' 'coach' 'tools';
+}
+.tool > h1 {
+  grid-area: title;
+}
+.photo {
+  grid-area: photo;
+  display: grid;
+  gap: 10px;
+}
+.stage {
+  grid-area: stage;
+}
+.actions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.coach {
+  grid-area: coach;
+}
+.tools {
+  grid-area: tools;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+@media (min-width: 900px) {
+  .tool {
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas:
+      'stage title'
+      'stage photo'
+      'stage actions'
+      'stage coach'
+      'tools coach';
+    row-gap: 24px;
+  }
+  .tool > h1 {
+    margin-bottom: 8px;
+  }
+}
+
+.stage {
+  position: relative;
+  padding: clamp(12px, 3.2vw, 36px);
+  border-radius: clamp(16px, 2.6vw, 28px);
+  background: var(--dusk);
+  overflow: hidden;
+  align-self: start;
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/texture-digits.svg') 0 0 / 144px 144px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.board {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  background: var(--paper);
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 24px 48px -28px rgb(10 22 51 / 0.7);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pen);
+  font-size: 6.4cqw;
+  line-height: 1;
+  cursor: pointer;
+}
+.cell:nth-child(3n) {
+  border-right: 2px solid var(--ink);
+}
+.cell:nth-child(9n) {
+  border-right: 0;
+}
+.cell:nth-child(n + 19):nth-child(-n + 27),
+.cell:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom: 2px solid var(--ink);
+}
+.cell:nth-child(n + 73) {
+  border-bottom: 0;
+}
+.cell:focus-visible {
+  outline-offset: -3px;
+}
+.board.still .cell {
+  cursor: default;
+}
+.cell.g {
+  color: var(--ink);
+  font-weight: 500;
+  background: var(--printed);
+}
+.cell.s {
+  color: var(--mute);
+}
+/* The highlights the coach's texts name: "shaded blue" (.unit), "shaded orange" (.spot),
+   "ringed" (.why), "outlined in orange" (.target) and "marked in orange" (.bad). */
+.cell.unit {
+  background: var(--tint-blue);
+}
+.cell.spot {
+  background: var(--tint-orange);
+}
+.cell.why::after {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+.cell.target {
+  box-shadow: inset 0 0 0 3px var(--orange);
+}
+.cell.bad {
+  color: var(--orange);
+  background: var(--tint-orange);
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+.cell.sel {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.notes {
+  position: absolute;
+  inset: 6%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  text-align: center;
+  color: var(--mute);
+  font-size: max(9px, 2.5cqw);
+}
+.notes.ghost {
+  opacity: 0.65;
+}
+
+/* ---- controls ---- */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 10px 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+.btn.accent {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.coach:empty {
+  display: none;
+}
+.coach {
+  align-self: start;
+  padding: clamp(18px, 2.4vw, 28px);
+  border-radius: 16px;
+  background: var(--soft);
+  display: grid;
+  gap: 12px;
+}
+.coach h2 {
+  font-size: var(--fs-card);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.coach ol {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 8px;
+}
+.coach .btn {
+  justify-self: start;
+  min-height: 52px;
+  margin-top: 4px;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.seg button {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.pad {
+  width: 100%;
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.pad button {
+  min-height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: var(--fs-card);
+  cursor: pointer;
+}
+.pad button[data-d='0'] {
+  font-size: var(--fs-small);
+}
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.link {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .btn {
+    padding-inline: 12px;
+  }
+  .seg button {
+    padding-inline: 10px;
+  }
+}
+
+/* ---- a trick page: the example with the coach beside it ---- */
+
+.lesson {
+  grid-template-areas: 'title' 'intro' 'stage' 'actions' 'coach';
+}
+.intro {
+  grid-area: intro;
+  display: grid;
+  gap: 12px;
+}
+.lesson .actions {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) {
+  .lesson {
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'stage title'
+      'stage intro'
+      'stage actions'
+      'stage coach';
+  }
+  .lesson .actions {
+    justify-content: start;
+    grid-template-columns: minmax(0, 320px);
+  }
+}
+.steps {
+  display: grid;
+  gap: 24px;
+}
+.steps ol {
+  margin: 0;
+  padding-left: 1.4em;
+  max-width: 34em;
+  display: grid;
+  gap: 10px;
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.pager [rel='prev']::before {
+  content: '←\00a0';
+}
+.pager [rel='next']::after {
+  content: '\00a0→';
+}
+
+/* ---- help ---- */
+
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 32px 64px -24px rgb(10 22 51 / 0.6);
+}
+dialog::backdrop {
+  background: rgb(10 22 51 / 0.55);
+}
+dialog form {
+  padding: clamp(24px, 4vw, 40px);
+  display: grid;
+  gap: 20px;
+}
+dialog ol {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 10px;
+}
+
+/* ---- sections under the puzzle ---- */
+
+.ad {
+  text-align: center;
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+.ad ins {
+  display: block;
+  margin-top: 8px;
+}
+
+.split {
+  display: grid;
+  gap: var(--gap);
+  align-items: center;
+}
+.split > div {
+  display: grid;
+  gap: 20px;
+}
+.split img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: clamp(16px, 2.6vw, 28px);
+}
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 7vw, 96px);
+  }
+  .split.flip img {
+    order: 2;
+  }
+}
+
+.cards {
+  display: grid;
+  gap: clamp(32px, 5vw, 56px);
+}
+.cards .grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.cards article,
+.card {
+  padding: clamp(20px, 2.6vw, 32px);
+  border-radius: 20px;
+  background: var(--soft);
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.card {
+  color: var(--ink);
+  text-decoration: none;
+}
+.card:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.card p {
+  color: var(--mute);
+}
+.cards h1 {
+  padding-top: clamp(24px, 6vw, 72px);
+}
+.cards .grid + h2 {
+  margin-top: clamp(32px, 6vw, 72px);
+}
+
+/* ---- text pages ---- */
+
+.prose {
+  max-width: 760px;
+  padding-top: clamp(24px, 6vw, 72px);
+  display: grid;
+  gap: 20px;
+}
+.prose h2 {
+  margin-top: clamp(28px, 5vw, 56px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

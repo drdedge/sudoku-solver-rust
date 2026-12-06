@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stuck on your Sudoku? · %VITE_SITE_NAME%</title>
+    <meta
+      name="description"
+      content="Photograph the paper Sudoku you are stuck on. %VITE_SITE_NAME% reads your numbers and pencil notes, finds slips kindly and nudges you to the next step."
+    />
+    <meta name="theme-color" content="#0A1633" />
+    <meta property="og:title" content="Stuck on your Sudoku?" />
+    <meta property="og:description" content="A patient helper for paper Sudoku. Photograph your puzzle and get a nudge to the next step." />
+    <meta property="og:image" content="/photos/paper.jpg" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!-- @header -->
+
+    <main>
+      <section class="tool" aria-labelledby="title">
+        <h1 id="title">Stuck on your Sudoku?</h1>
+
+        <div class="photo">
+          <label class="btn primary" for="photo">Take a photo of your puzzle</label>
+          <input id="photo" type="file" accept="image/*" capture="environment" hidden />
+          <p class="small" id="status" aria-live="polite">Your photo is read once and never stored.</p>
+        </div>
+
+        <div class="stage">
+          <div class="board" id="board" role="grid" aria-label="Your Sudoku"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="hint" type="button">Give me a hint</button>
+          <button class="btn" id="check" type="button">Check my work</button>
+        </div>
+
+        <div class="coach" id="coach" aria-live="polite"></div>
+
+        <div class="tools">
+          <div class="seg" id="mode" role="group" aria-label="What you are writing">
+            <button type="button" data-mode="h">Pen</button>
+            <button type="button" data-mode="p">Pencil note</button>
+            <button type="button" data-mode="g">Printed number</button>
+          </div>
+          <div class="pad" id="pad" role="group" aria-label="Numbers"></div>
+          <div class="quiet">
+            <button class="link" id="example" type="button">Try an example</button>
+            <button class="link" id="undo" type="button">Undo</button>
+            <button class="link" id="clear" type="button">Start again</button>
+            <button class="link" id="answer" type="button">Show the answer</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="ad" id="ad" aria-label="Advertisement" hidden></aside>
+
+      <section class="split">
+        <img src="/photos/paper.jpg" width="1600" height="1067" loading="lazy" alt="A newspaper Sudoku with printed numbers and numbers written in by hand" />
+        <div>
+          <h2>It reads your own writing</h2>
+          <p>
+            Printed numbers, the ones you have written in and your small pencil notes are all read from one photo. You
+            see the grid before any help is given, so you can put right anything it misread.
+          </p>
+        </div>
+      </section>
+
+      <section class="cards">
+        <h2>Help that starts small</h2>
+        <div class="grid">
+          <article>
+            <h3>A nudge</h3>
+            <p>First, only which number or which part of the grid deserves another look.</p>
+          </article>
+          <article>
+            <h3>Where to look</h3>
+            <p>Then the row, column or box is shaded on your own puzzle.</p>
+          </article>
+          <article>
+            <h3>The answer, and why</h3>
+            <p>Only then the number, with the reasoning in plain steps and how to spot it next time.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="split flip">
+        <img src="/photos/pencil.jpg" width="1600" height="1067" loading="lazy" alt="A person working through a book of Sudoku puzzles with a pencil" />
+        <div>
+          <h2>Your photo is never stored</h2>
+          <p>
+            It is straightened on your own phone, read once and thrown away. There is no account and nothing to sign up
+            for.
+          </p>
+          <p><a href="/privacy">How your privacy is kept</a></p>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="help" aria-labelledby="help-title">
+      <form method="dialog">
+        <h2 id="help-title">How it works</h2>
+        <ol>
+          <li>Take a photo of your puzzle from straight above, in good light. Or tap a square and type in the printed numbers.</li>
+          <li>Compare the grid with your paper. Tap any square that looks wrong and put it right.</li>
+          <li>Press “Give me a hint” for a nudge. Ask again for where to look, and again for the answer and why.</li>
+          <li>Press “Check my work” to find a slip. It never gives the answer away.</li>
+        </ol>
+        <p>
+          To write on the grid, tap a square and choose a number. Pen is for a number you have written, Pencil note is
+          for the small numbers you are still weighing up, and Printed number is for one that came with the puzzle.
+        </p>
+        <button class="btn primary" autofocus>Start</button>
+      </form>
+    </dialog>
+
+    <!-- @footer -->
+  </body>
+</html>

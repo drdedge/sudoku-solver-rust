@@ -1,194 +1,539 @@
-# CLAIM — what can be said, in which words, and on what evidence
+# What may be claimed
 
-Status: 2026-12-05. Engine sources frozen at commit `8143eb1` (later commits change only
-documents, scripts and result files; `RESULTS.md`, Environment, states how that was
-checked). Every number below is copied from `RESULTS.md` or `bench/web/RESULTS_PRELIM.md`,
-which are generated from the raw result files. The wording and the verdicts are those of an
-independent red-team audit that recomputed the tables from the raw files
-([`research/red_team/REPORT.md`](research/red_team/REPORT.md), reproduced in full there);
-section 6 lists what was changed in response to it.
+Status: 2026-12-06, round 3 engine. Engine sources at commit `ae3abc9` (later commits change
+comments, licence notices, documents, scripts and result files; `RESULTS.md`, Environment,
+states how that was checked). Where the numbers come from:
 
-Ratios are *our time ÷ rival time* natively (below 1 = `apex` faster) and, in the browser
-section, *their time ÷ ours* (above 1 = `apex` faster), as in the source tables. The two
-modes, first solution (limit 1) and uniqueness proof (limit 2), are never compared with each
-other. A difference under 4% is a tie on this machine.
+- per-round times and verdicts: [`RESULTS.md`](RESULTS.md),
+  [`bench/results/round3_quick_summary.md`](bench/results/round3_quick_summary.md) and
+  [`bench/web/RESULTS_PRELIM.md`](bench/web/RESULTS_PRELIM.md), all generated;
+- every range, count and per-set ratio below:
+  [`bench/results/round3_claim_facts.md`](bench/results/round3_claim_facts.md), generated
+  from the raw result files by `bench/scripts/claim_facts.py`;
+- figures quoted with a decision number (D17, D38, ...): [`DECISIONS.md`](DECISIONS.md),
+  written by hand at the time of each measurement.
+
+An independent reviewer recomputed these numbers from the raw files; section 8 has the
+result and what was changed because of it.
+
+How to read this file:
+
+- **Ratio.** Always *rival time ÷ our time*. Above 1 means `apex` is faster.
+- **Modes.** First solution (limit 1) and uniqueness proof (limit 2) are separate workloads
+  and are never compared with each other.
+- **Round.** One run of the benchmark matrix. A round is represented by its fastest pass.
+- **Verdict rule.** "Ahead" means more than 4% faster than the closest rival in each of
+  three rounds. "Behind" means more than 4% slower in each. Everything else is "level". A
+  difference under 4% is a tie on this machine.
+- **Rival.** Any solver in the harness that is not ours: 25 solvers in 28 builds, listed
+  with their licences in `bench/LICENSES.md`.
+  - Seven builds were timed in three rounds in every condition: tdoku and tdoku + PR #14
+    (each as released, and patched by us to keep the first solution at limit 2),
+    hydrosudoku, fastdoku and the single-threaded kernel of Sudoku Race.
+  - Five builds were timed in one round with both flag sets (JCZSolve, fsss2 in two builds,
+    SK_BFORCE2, the `sudoku` crate), and 16 in one round on 5,000-puzzle samples with
+    AVX-512 flags only (the other comparison solvers of tdoku's benchmark).
+- **Closest rival.** Of the seven three-round builds, the one with the lowest fastest pass
+  over the three rounds of that cell. No one-round build comes near: the nearest takes 1.39
+  times `apex`'s time even when its fastest pass is set against `apex`'s slowest round.
+- **`*`** marks a rival build that returns only a count at limit 2; `apex` always returns
+  the solution.
+- **Conditions.** A = AVX-512 flags (`-C target-cpu=native`). T = the same build on
+  randomly transformed puzzles. 2 = AVX2 flags (`-C target-cpu=x86-64-v3`). F = AVX-512
+  flags on full-size samples (up to 250,000 puzzles per dataset), counted separately.
+- **Samples.** 20,000 puzzles per dataset in A, T and 2 (the whole file where it is
+  smaller: magictour 1,465, forum_hardest_1106 375, serg 10,000).
+- **Machine.** One 4-vCPU KVM guest, Intel Xeon family 6 model 173 (AVX-512), one pinned
+  core, single thread. "AVX2 flags" means code built for AVX2 and run on this AVX-512 CPU,
+  not an AVX2-only CPU.
 
 ## 1. Verdicts
 
 | statement | verdict |
 |---|---|
-| "The fastest Sudoku solver in the world" | **Not supported.** Behind on one of nine datasets in both modes on the best build, behind on four on AVX2-only flags, one machine, no ARM build, known fast solvers not in the harness. |
-| "The fastest Sudoku solver on the web, by an open benchmark" | **Not supported.** In the browser `apex` is level with or slower than tdoku's wasm build on one of five measured datasets and 6-18% slower there than our own port of tdoku; four datasets, Safari, phones and ARM are unmeasured; every rival wasm build is ours. |
-| "Fastest or tied on N of the 9 datasets of tdoku's benchmark, against the solvers in our harness" | **Supported with stated limits.** AVX-512 build: 8 of 9 (first solution), 6 of 9 (uniqueness proof). AVX2 flags: 7 of 9 and 5 of 9. |
-| Per-dataset statements | **Supported with stated limits** (section 3). |
-| "N times faster than our previous engine (`engine.js`)" | **Supported with stated limits.** Browser: 4.4 to 12.4 times by median time per puzzle. |
-| "Faster than every Sudoku solver package on npm we tested" | **Supported with stated limits.** 26 packages; the fastest correct one is 10 to 31 times slower by median, at least 8 times under the least favourable pairing of passes. |
+| "The fastest Sudoku solver in the world", with no qualification | **Not supported.** One virtual machine, one CPU model, single thread, x86-64 only; 12 of 54 native cells are level, not ahead; some solvers are outside the harness; no independent reproduction. |
+| "Ahead of or level with every solver timed in our benchmark harness, on all nine datasets of tdoku's benchmark, in both modes" (sentence A in section 2) | **Supported with stated limits.** 54 native cells (9 datasets x 2 modes x conditions A, T, 2): 42 ahead, 12 level, 0 behind over the three rounds of the rule; 41, 13, 0 when a fourth round with the solver order reversed is added (caveat 12). Without the transformed puzzles (36 cells): 27 ahead, 9 level, 0 behind. Full-size samples, counted separately: 15 ahead, 3 level, 0 behind. |
+| "Faster than tdoku" (the released solver, commit af42618) | **Supported with stated limits.** Ahead in every native cell. Limit 1: 1.16x to 7.10x. Limit 2: 1.18x to 6.92x against the tdoku build we patched to return the solution, 1.20x to 6.52x against the unpatched build, which only counts. |
+| "The fastest Sudoku solver on the web" | **Not supported.** Headless Chromium and Firefox on one x86-64 Linux machine, 5 of 9 datasets; 10 of 25 comparisons with rival wasm builds are level (section 4); Safari, phones and ARM are unmeasured; every rival wasm build is ours. |
+| "Faster in the browser than every WebAssembly solver we could build, on 4 of 5 measured datasets" | **Not supported by the verdict rule** in the series measured with the shipped module: 15 of 25 comparisons ahead, 10 level, 0 behind (section 4). Supported: "ahead of or level with every WebAssembly solver we could build, on the five measured datasets". |
+| "N times faster than our previous engine (`engine.js`)" | **Supported with stated limits.** Browser: 4.4x to 18.8x by median time per puzzle; 4.2x under the least favourable pairing of passes. |
+| "Faster than every Sudoku solver package on npm we tested" | **Supported with stated limits.** 26 packages; the fastest correct one is 7.5x to 47x slower by median, 7.3x under the least favourable pairing of passes. |
+| "First on Code Golf's 'Fastest Sudoku Solver'" | **Not supported as a ranking.** Only the question's author produces official times and has timed nothing since 2020. Supported: under that protocol on our machine, single-threaded, our entry takes 0.45 to 0.46 of the time of tdoku's entry and 0.57 to 0.59 of Schoku's (`bench/CODEGOLF.md`). |
 
 ## 2. Wording
 
+### Sentence A, for the owner
+
+> Our solver is ahead of or level with every solver timed in our benchmark harness (25
+> solvers, 28 builds), on 20,000-puzzle samples of all nine datasets of tdoku's benchmark,
+> for both first solution and uniqueness proof: single-threaded, on one Intel Xeon (AVX-512)
+> virtual machine, built with AVX-512 and with AVX2 compiler flags. Against the closest
+> rival of each of 54 comparisons (9 datasets x 2 modes x 3 conditions: AVX-512 flags, the
+> same on randomly transformed puzzles, AVX2 flags) it is more than 4% faster in every one
+> of three rounds in 42, more than 4% slower in every round in none, and in between
+> ("level") in 12; a fourth round with the solver order reversed moves one comparison from
+> the 42 to the 12. The seven builds of tdoku, tdoku + PR #14, hydrosudoku, fastdoku and
+> Sudoku Race were timed in three rounds in every condition; the other 21 builds in one
+> round, where each took at least 1.39 times our time. gss (built, not timed) and Schoku
+> (timed only under the Code Golf protocol) are not included. Our solver builds on tdoku,
+> tdoku pull request #14, hydrosudoku and Sudoku Race.
+
+This is the wording the independent reviewer said it would sign (section 8); the shorter
+sentence of the previous version of this file ("every solver we could build and validate
+... ahead in 42 of 54 comparisons") is withdrawn, because gss and Schoku were built and not
+timed in the harness, and because it named two conditions for a count over three.
+
+A short form, for a headline that links to the long one:
+
+> Ahead of or level with every solver in our benchmark (25 solvers) on all nine datasets of
+> tdoku's benchmark, single-threaded on one AVX-512 Xeon virtual machine: more than 4%
+> faster in every round in 42 of 54 comparisons (41 with a fourth round), level in the
+> rest, slower in none. Built on tdoku, tdoku pull
+> request #14, hydrosudoku and Sudoku Race.
+
+The last sentence is part of the claim, not a courtesy: three of the engine's stages are
+ports of those projects (caveat 5), and their licences require the notices to travel with
+the code.
+
 ### Marketing page
 
-> **Our new Sudoku engine is 4 to 12 times faster than our previous one and faster than
-> every Sudoku solver package on npm we tested, in an open benchmark you can re-run.**
+> **Our new Sudoku engine is 4 to 18 times faster than our previous one and faster
+> than every Sudoku solver package on npm we tested, in an open benchmark you can re-run.**
 >
-> Measured in desktop Chrome 158 and Firefox 161 on one x86-64 Linux machine on five public
-> puzzle sets; Safari, phones and ARM devices have not been measured.
+> Measured in Chrome 158 and Firefox 161 (headless) on one x86-64 Linux machine on five
+> public puzzle sets; Safari, phones and ARM devices have not been measured.
+
+**"in an open benchmark you can re-run" may be used only once the repository is public.**
+It is private today; until then the sentence ends at "we tested".
 
 Footnote:
 
-> Benchmark of 2026-12-05, engine sources at commit 8143eb1; WebAssembly SIMD build sha256
-> 36b87460…; one JavaScript call per puzzle (81-character string in, solution and count out);
+> Benchmark of 2026-12-06, native engine sources at commit ae3abc9; WebAssembly SIMD build
+> sha256 26645bec… (commit 0ea7f66; it branches by tdoku's rule, decision D49); one JavaScript call per puzzle (81-character string in, solution and count out);
 > every answer checked. Puzzle sets from tdoku's benchmark: the first 2,000 puzzles of
 > puzzles0_kaggle, puzzles2_17_clue and puzzles5_forum_hardest_1905_11+, all 1,465 of
 > puzzles3_magictour_top1465 and all 375 of puzzles6_forum_hardest_1106; first-solution and
 > uniqueness modes are measured separately and never compared. Machine: 4-vCPU KVM guest,
-> Intel Xeon 2.3 GHz (family 6 model 173), browser pinned to one core. Previous engine
-> (JavaScript): 4.4 to 12.4 times slower by median time per puzzle. npm: 26 packages found by
-> registry search on 2026-12-05; the fastest correct one was at least 8 times slower; 2
-> returned wrong answers. Against WebAssembly builds we compiled ourselves of tdoku,
-> hydrosudoku and fastdoku (their authors publish none) our engine is 1.3 to 3.5 times faster
-> on kaggle and 1.2 to 1.9 times on the two hardest sets, level per call on 17-clue, and on
-> magictour_top1465 level with tdoku and 6-18% slower than our own port of tdoku. Hard-puzzle
-> search uses tdoku (T. Dillon) and tdoku pull request #14 (TonyCongqianWang), BSD-2-Clause.
+> Intel Xeon 2.3 GHz (family 6 model 173); Chrome for Testing 158 and Firefox 161, both
+> headless, pinned to one core. Previous engine (JavaScript): 4.4x to 18.8x slower by
+> median time per puzzle, 4.2x when its fastest pass is set against our slowest round. npm:
+> 26 packages found by registry search on 2026-12-05; the fastest correct one was at least
+> 7 times slower; 2 returned wrong answers. Against WebAssembly builds we compiled
+> ourselves of tdoku, hydrosudoku and fastdoku (their authors publish none; hydrosudoku and
+> fastdoku run their scalar engines there, having no WebAssembly SIMD back end) our engine
+> is more than 4% faster in every one of twelve rounds in 15 of 25 comparisons, level in
+> 10 and slower in none; the ratios run from 1.02 to 3.07 on kaggle, 0.88 to 2.22 on
+> 17-clue, 0.69 to 1.80 on magictour_top1465 and 1.12 to 3.70 on the two hardest sets. The engine contains code
+> ported from tdoku (T. Dillon), tdoku pull request #14 (TonyCongqianWang) and hydrosudoku,
+> all BSD-2-Clause, and from Sudoku Race (MIT and BSD-2-Clause).
 
 Not to be used on the page: "fastest in the world", "fastest on the web", "fastest Sudoku
-solver" without the comparison set, any single µs figure without dataset, mode and machine.
+solver" without the comparison set, "on AVX2 CPUs" (no AVX2-only CPU was measured), "beats
+Sudoku Race" without "its single-threaded kernel", any single µs figure without dataset,
+mode and machine, any native ratio applied to the browser.
+
+### Headline with an asterisk (owner's decision, 2026-12-06)
+
+The owner chose the headline "the fastest\* Sudoku solver" for `README.md`. It is not one of
+the sentences this document supports on its own: it may be used only with its small print
+directly under it, in the same view, and the small print is the claim. The small print
+must carry all of the following:
+
+- "ahead of or level with every solver timed in our benchmark harness", with the field (25
+  solvers, 28 builds), the nine datasets, both modes, single-threaded;
+- the machine (one Intel Xeon AVX-512 virtual machine) and both flag sets, with the note
+  that AVX2 code was run on that same CPU;
+- the count and the rule: 42 ahead, 12 level, 0 behind of 54 comparisons, 41 / 13 / 0 with
+  the fourth round; "ahead" = more than 4% faster in every round;
+- what is outside it: gss and Schoku not in the field, no third-party reproduction, no ARM,
+  Safari or phones, a single thread;
+- the attribution sentence (tdoku, tdoku pull request #14, hydrosudoku, Sudoku Race) next
+  to it, and a link to this file.
+
+Without the asterisk and that small print the "Not to be used" list above applies. The
+headline covers the native engine only; the browser results have their own paragraph in
+`README.md` (15 ahead, 10 level, 0 behind of 25 comparisons).
 
 ### Technical README (native)
 
-> `apex`, engine sources at 8143eb1; rustc 1.97.0, `RUSTFLAGS="-C target-cpu=native"`,
+> `apex`, engine sources at ae3abc9; rustc 1.97.0, `RUSTFLAGS="-C target-cpu=native"`,
 > release, fat LTO, one codegen unit, `panic=abort`; Intel Xeon family 6 model 173
 > (AVX-512), 4-vCPU KVM guest, one pinned core, single thread; 81-character string in,
-> solution out; fastest pass of 3 rounds; 20,000-puzzle stride samples of tdoku's nine
-> datasets (whole file for magictour, 1106 and serg). Compared in the same harness with tdoku
-> af42618, tdoku + PR #14 e1098a5, hydrosudoku 567ac27, fastdoku 93250e4, JCZSolve, fsss2,
-> SK_BFORCE2 and `sudoku` 0.7 (C/C++: clang 18.1.3 `-O3 -march=native`). Differences under 4%
-> are ties.
+> solution out; 20,000-puzzle stride samples of tdoku's nine datasets (whole file for
+> magictour, 1106 and serg); fastest pass of each of 3 rounds. Timed in the same harness in
+> three rounds: tdoku af42618, tdoku + PR #14 e1098a5, hydrosudoku 567ac27, fastdoku 93250e4
+> and the single-threaded kernel of Sudoku Race aeb16ba (C/C++: clang 18.1.3 `-O3
+> -march=native`). The closest rival of a cell is the one of these with the lowest fastest
+> pass over the three rounds. Ratios are rival time ÷ `apex` time, lowest and highest of
+> the three rounds. Differences under 4% are ties.
 >
-> - **First solution (limit 1).** Fastest on four datasets: kaggle 0.196 µs (fastdoku 0.521),
->   unbiased 1.133 (1.445), 17_clue 1.122 (1.492), gen_puzzles 0.164 (hydrosudoku 0.182).
->   Level with tdoku + PR #14 on magictour (3.826 vs 3.981), forum_hardest_1905 (11.61 vs
->   11.93), 1905_11+ (14.44 vs 15.15) and 1106 (20.63 vs 21.33). 8% slower than fastdoku on
->   serg (1.441 vs 1.332).
-> - **Uniqueness proof (limit 2)**; `apex` returns the solution, the fastest rivals only
->   count. Fastest on kaggle 0.195 (0.480), unbiased 1.444 (1.703), 17_clue 1.245 (1.661),
->   gen_puzzles 0.168 (0.182). Level with tdoku + PR #14 on forum_hardest_1905 (21.43 vs
->   20.54), 1905_11+ (27.22 vs 26.98) and 1106 (39.04 vs 40.57). 6% slower on magictour (5.539
->   vs 5.242). 10% slower than fastdoku on serg (1.654 vs 1.505).
-> - **AVX2 flags** (`-C target-cpu=x86-64-v3`, same CPU). Fastest on kaggle (0.251 vs 0.501;
->   0.250 vs 0.473) and on 1106 at limit 1 (23.67 vs 25.84). Slower than hydrosudoku on serg
->   (1.25x / 1.30x), gen_puzzles (1.06x / 1.10x) and unbiased at limit 2 (1.11x); 5% slower
->   than tdoku + PR #14 on magictour at limit 2; level elsewhere.
-> - **Against the released tdoku** (af42618, without the unmerged PR #14): faster on eight
->   datasets in both modes, by 1.2x to 4.1x at limit 1 and 1.2x to 4.0x at limit 2; on serg
->   level at limit 1 (1.441 vs 1.403) and 6% slower at limit 2 (1.654 vs 1.562).
+> - **First solution (limit 1), µs per puzzle, fastest pass of three rounds.** Ahead of the
+>   closest rival on kaggle 0.114 (Sudoku Race 0.130; 1.14 to 1.17), unbiased 0.889 (Sudoku
+>   Race 0.963; 1.08 to 1.10), forum_hardest_1905 8.619 (tdoku + PR #14 11.33; 1.27 to
+>   1.35), forum_hardest_1905_11+ 11.18 (tdoku + PR #14 14.35; 1.27 to 1.28),
+>   forum_hardest_1106 14.37 (Sudoku Race 20.62; 1.43 to 1.51), serg 0.987 (Sudoku Race
+>   1.073; 1.05 to 1.12) and gen_puzzles 0.104 (Sudoku Race 0.118; 1.13 to 1.16). Level with
+>   Sudoku Race on 17_clue (0.886 vs 0.911; 1.01 to 1.03) and with tdoku + PR #14 on
+>   magictour (3.506 vs 3.788; 1.03 to 1.08).
+> - **Uniqueness proof (limit 2)**; `apex` returns the solution, rivals marked `*` only
+>   count. Ahead on unbiased 1.121 (Sudoku Race* 1.622; 1.41 to 1.45), 17_clue 0.971 (Sudoku
+>   Race* 1.112; 1.13 to 1.19), forum_hardest_1905 14.59 (tdoku + PR #14 19.89; 1.35 to
+>   1.37), forum_hardest_1905_11+ 19.73 (tdoku + PR #14* 25.71; 1.30 to 1.36),
+>   forum_hardest_1106 28.44 (tdoku + PR #14* 38.64; 1.33 to 1.38), serg 1.169 (fastdoku*
+>   1.462; 1.21 to 1.29) and gen_puzzles 0.106 (Sudoku Race* 0.122; 1.12 to 1.19). Level with
+>   Sudoku Race* on kaggle (0.114 vs 0.119; 1.04 to 1.05) and with tdoku + PR #14 on
+>   magictour (5.095 vs 5.103; 1.00 to 1.01).
+> - **AVX2 flags** (`-C target-cpu=x86-64-v3`, same CPU; rivals built with
+>   `-march=x86-64-v3`). Ahead in 13 of 18 cells. Level: kaggle limit 2 (1.01 to 1.04),
+>   17_clue limit 1 (1.03 to 1.13), magictour limit 2 (0.98 to 1.01), serg limit 1 (1.03 to
+>   1.08), gen_puzzles limit 2 (1.02 to 1.05).
+> - **Solvers timed in one round.** JCZSolve, fsss2 (two builds), SK_BFORCE2 and `sudoku`
+>   0.7 on the same samples with both flag sets: each takes at least 1.48 times `apex`'s
+>   time with AVX-512 flags and 1.39 times with AVX2 flags (their fastest pass ÷ the slowest
+>   of `apex`'s three rounds). The 16 other comparison solvers of tdoku's benchmark, on
+>   5,000-puzzle samples with AVX-512 flags only: at least 1.79 times.
+> - **Against the released tdoku** (af42618, without the unmerged PR #14): ahead in every
+>   native cell, by 1.16x (magictour) to 7.10x (kaggle) at limit 1. At limit 2 by 1.18x to
+>   6.92x against a tdoku build patched by us to return the solution (full-size samples
+>   included; 1.20x to 6.92x without them), and by 1.20x to 6.52x against the unpatched
+>   build, which only counts.
+> - **Built on:** tdoku and tdoku PR #14 (search), hydrosudoku (band-word search), Sudoku
+>   Race (cell-major front end, template kernel). Licences: `engine/README.md`.
 
-### Caveats that go with either wording
+### Caveats that go with any wording
 
-1. One shared virtual machine, one CPU model, no independent reproduction; ±4% is a tie.
-2. Single thread only.
-3. Rivals were built by us, without profile-guided optimisation; hydrosudoku and fastdoku
-   pay a string conversion in our harness that their own benchmark programs do not. With
-   that removed the gen_puzzles lead may shrink to a tie and the serg deficit grows to about
-   13%; no other verdict moves (audit finding F9).
-4. All nine datasets were used while tuning `apex` (branching threshold, stage-2 gate, value
-   order): there is no held-out timing set.
-5. The search stage is a port of tdoku plus the branching rule of tdoku PR #14 (BSD-2-Clause,
-   attribution required). On the hardest sets `apex` explores the same number of nodes as
-   PR #14; parity there is by construction, not a lead of our own.
-6. Limit 1 and limit 2 are never compared; at limit 2 the fastest rivals return no grid.
-   Against rivals that also return the grid, `apex` at limit 2 is ahead on kaggle (0.24),
-   unbiased (0.63), 17_clue (0.52) and gen_puzzles (0.71) and within 2-6% elsewhere.
-7. Schoku, RKCR7, ZSolver and others are not in the validated harness (Schoku was timed only
-   outside it: 492 ns on kaggle and 2,291 ns on 17_clue on this machine, both slower than
-   `apex`'s 196 and 1,122 ns, but not under the same protocol).
-8. `apex` needs AVX2 or WebAssembly SIMD; there is no ARM back end and no Safari or mobile
-   measurement. Without WebAssembly SIMD the package falls back to the tdoku port.
-9. Browser: five of nine datasets, first-n samples, rivals' wasm builds are ours, the whole
-   browser on one core; single cells vary by up to 1.5x between sessions. Correctness of the
-   wasm package itself is covered by a full differential in Node, not in the browsers.
-10. "AVX2" means AVX2-only compiler flags on the AVX-512 machine, not an AVX2-only CPU.
+1. **One machine.** One shared virtual machine, one CPU model, no independent reproduction.
+   A run on the owner's AMD Ryzen AI 9 HX 470 (Zen 5) is prepared and has not reported yet.
+2. **Single thread only.** Sudoku Race's two-core race mode and Schoku's multi-threaded mode
+   are a different category and were not measured against `apex` in the harness.
+3. **Rivals were built by us**, without profile-guided optimisation. Sudoku Race is linked
+   through a thin adapter with no source patch. hydrosudoku and fastdoku pay a string
+   conversion in our harness that their own benchmark programs do not (audit finding F9 of
+   the first deliverable); they are the closest rival only at limit 2, on serg (their time
+   is 1.17 to 1.29 times ours) and on unbiased with AVX2 flags (1.34 to 1.39 times).
+4. **Thresholds were chosen on the benchmark datasets.** 30 clues (front-end switch), 50
+   cells and 16 guesses (stage 2), 120 and 150 band configurations and 21 clues (stage 3).
+   Checks on puzzles the thresholds were not fitted on:
+   - Template step, held-out hard puzzles with one solution (D38): 18% to 26% faster on one
+     set (forum_hardest_1106 plus one clue); on the other (forum_hardest_1905_11+ plus two
+     clues) 3% to 6% faster at limit 2 and level at limit 1.
+   - Template step, held-out puzzles with several solutions: 4% to 13% slower (D38).
+   - Front-end switch: crossover at 30 clues on fresh one-solution puzzles; 5% to 17%
+     slower on inputs with several solutions and 30 to 40 clues (D39).
+   - Those held-out sets were timed against our own variants only, not against rivals. The
+     randomly transformed benchmark puzzles are the one out-of-sample comparison with
+     rivals (18 cells: 15 ahead, 3 level).
+5. **Ported code.** Stage 1 for puzzles with 30 or more clues is a port of Sudoku Race's
+   cell-major kernel (MIT + BSD-2-Clause). Stage 2 is a port of hydrosudoku's band-word
+   search (BSD-2-Clause; parts credited there to fastdoku). Stage 3 is a port of tdoku with
+   the branching rule of tdoku PR #14 (BSD-2-Clause); its template kernel is re-implemented
+   after Sudoku Race. Ours: the packed round front end, the hand-overs between stages, the
+   gates, and the use of template elimination at the search root. The lead over each of
+   those projects comes from combining them, and any distribution must carry their notices
+   (`engine/README.md`).
+6. **Limit 2 and solutions.** In most limit 2 cells the closest rival only counts. Against
+   the rivals that also return the solution, `apex` is ahead at limit 2 on eight datasets
+   (1.25x to 6.77x) and level on magictour (0.96 to 1.03).
+7. **Solvers that are not in the comparison, or only partly.**
+   - Schoku was timed only under the Code Golf protocol (`bench/CODEGOLF.md`).
+   - gss (9 configurations) was built inside tdoku's benchmark program and passes its
+     tests, but was not timed.
+   - RKCR7 and ZSolver were not built. A variant "H2+PR" described in Sudoku Race's
+     documents has no published source. Two development variants of tdoku (`_tdev_basic`,
+     `_tdev_basic_heuristic`) are not in our harness.
+   - npm: `sudoku-wasm-engine` (C++ compiled to wasm with threads) was found and not
+     evaluated (`bench/web/COMPETITORS.md`).
+   - 21 of the 28 builds have one round, none of them on transformed puzzles, 16 of them
+     without an AVX2-flags row and on 5,000-puzzle samples.
+   - 14 cells of those one-round files have no time: SK_BFORCE2 does not support limit 1
+     (9 cells) and returns a wrong answer on gen_puzzles at limit 2; fast_solv_9r2 and
+     zerodoku return wrong answers on gen_puzzles at both limits.
+8. **Platforms.** `apex` needs x86-64 with AVX2 (the cell-major front end also BMI2) or
+   WebAssembly SIMD. There is no ARM back end and no Safari or phone measurement. Without
+   WebAssembly SIMD the package falls back to the tdoku port.
+9. **Browser.** Five of nine datasets, first-n samples, headless builds of both browsers,
+   the whole browser on one core. The rival wasm builds were compiled by us (their authors
+   publish none); hydrosudoku and fastdoku run their scalar engines in wasm because they
+   have no WebAssembly SIMD back end (D18). Correctness of the shipped wasm package is
+   covered by a full differential in Node (66 runs, 0 not ok, 7,734,954 validated solves
+   per engine and build), not inside the browsers. On two held-out sets of puzzles with
+   several solutions, tdoku's wasm build was faster than `apex` in Node (by 12% and 47%,
+   D44, measured with the previous module). The WebAssembly build searches a different
+   tree from the native build (D49): node counts differ, and for an input with several
+   solutions at limit 1 the two builds can return different valid solutions.
+10. **Level cells** (12 of 54). A: kaggle limit 2, 17_clue limit 1, magictour limit 1 and
+    limit 2. T: kaggle limit 2, 17_clue limit 1, magictour limit 2. 2: kaggle limit 2,
+    17_clue limit 1, magictour limit 2, serg limit 1, gen_puzzles limit 2.
+    - magictour limit 2: in one round of three the count-only build of tdoku + PR #14 was
+      5% faster than `apex`, on transformed puzzles (0.95) and again on full-size samples
+      (0.95). Against the build that returns the solution the lowest round is 0.96.
+    - In two of these cells the rival has the lower fastest pass over all three rounds:
+      magictour limit 2 with AVX2 flags (0.98) and on full-size samples (0.98), both
+      against the count-only build.
+11. **Thin margins.** Four "ahead" cells have a round within one point of the 4% line:
+    serg limit 1 A (1.048), unbiased limit 1 T (1.048), gen_puzzles limit 1 with AVX2 flags
+    (1.048) and kaggle limit 2 on full-size samples (1.042). With a 5% line the count would
+    be 39 ahead and 15 level; with 3%, 44 and 10 (section 8). No variant has a cell behind.
+    The third of these is the cell that a fourth round turned to level (caveat 12).
+12. **Weak points of the native protocol.**
+    - A row of the 20,000-puzzle matrix is a timed window of 0.25 s, so about 0.75 s per
+      solver and cell over three rounds.
+    - Rows carry no timestamp, so the interleaving of solvers cannot be checked afterwards.
+    - In the same time budget the faster solver completes more passes (unbiased limit 2:
+      `apex` 11, the rival 8), a small bias of "fastest pass" in its favour.
+    - 17% to 28% of process runs on this machine are 6% to 64% slow (`RESULTS.md`); three
+      rounds is a small number against that.
+    - In rounds 1 to 3 `apex` was the first solver timed in every hold of the benchmark
+      lock. After the audit a fourth round was run with the order reversed, `apex` last
+      (section 8 of `bench/results/round3_claim_facts.md`). The position shows no
+      systematic effect: per cell, `apex`'s slowdown against its own fastest round ÷ its
+      rival's is 0.952 to 1.069, median 0.998. In that round alone the ratio is above 1.04
+      in 47 of 54 cells. Requiring more than 4% in all four rounds gives 41 ahead, 13 level,
+      0 behind: gen_puzzles limit 1 with AVX2 flags becomes level (0.99 in round 4).
 
-## 3. Per-dataset standing (native, `apex` ÷ fastest rival, by fastest pass)
+## 3. Per-dataset standing (native)
 
-AVX-512 cells: original files / randomly transformed puzzles / larger samples. AVX2 cells:
-limit 1 / limit 2. Source: `RESULTS.md` section 1.
+Each cell: lowest to highest per-round ratio (rival time ÷ `apex` time, fastest pass of each
+round) against the closest rival of that cell. Columns A, T, 2, F as defined at the top.
+Where the closest rival differs between conditions, the conditions are named in brackets;
+`*` belongs to the build named before it. Source: section 1 of
+`bench/results/round3_claim_facts.md`.
 
-| dataset | limit 1, AVX-512 | limit 2, AVX-512 | AVX2 flags | fastest rival | statement allowed |
-|---|---|---|---|---|---|
-| kaggle | 0.38 / 0.38 / 0.37 | 0.41 / 0.39 / 0.40 | 0.50 / 0.53 | fastdoku, hydrosudoku | fastest, 1.9x to 2.7x |
-| unbiased | 0.78 / 0.80 / 0.79 | 0.85 / 0.85 / 0.85 | 1.04 / 1.11 | fastdoku, hydrosudoku | fastest on AVX-512 (15-22%); AVX2: tie / behind |
-| 17_clue | 0.75 / 0.65 / 0.73 | 0.75 / 0.69 / 0.76 | 0.99 / 0.99 | fastdoku, hydrosudoku | fastest on AVX-512 (24-35%); AVX2: tie |
-| magictour | 0.96 / 0.99 / 0.96 | 1.06 / 1.01 / 1.05 | 1.00 / 1.05 | tdoku + PR #14 | limit 1 tie; limit 2 up to 6% behind |
-| forum_hardest_1905 | 0.97 / 0.96 / 0.98 | 1.04 / 1.00 / 1.02 | 0.97 / 1.00 | tdoku + PR #14 | tie |
-| forum_hardest_1905_11+ | 0.95 / 0.95 / 0.95 | 1.01 / 1.01 / 1.00 | 0.95 / 0.99 | tdoku + PR #14 | limit 1: 5% ahead; limit 2: tie |
-| forum_hardest_1106 | 0.97 / 0.93 / 0.92 | 0.96 / 0.99 / 1.01 | 0.92 / 1.00 | tdoku + PR #14 | limit 1: 3-8% ahead; limit 2: tie |
-| serg | 1.08 / 1.08 / 1.08 | 1.10 / 1.15 / 1.11 | 1.25 / 1.30 | fastdoku, hydrosudoku | behind |
-| gen_puzzles | 0.90 / 0.91 / 0.93 | 0.92 / 0.95 / 0.96 | 1.06 / 1.10 | hydrosudoku | 4-10% ahead on AVX-512 (fragile, caveat 3); AVX2: behind |
+| dataset | limit | A | T | 2 | F | closest rival (conditions) | verdict |
+|---|--:|---|---|---|---|---|---|
+| kaggle | 1 | 1.14 to 1.17 | 1.14 to 1.17 | 1.11 to 1.15 | 1.05 to 1.14 | Sudoku Race | ahead in all four |
+| kaggle | 2 | 1.04 to 1.05 | 1.02 to 1.06 | 1.01 to 1.04 | 1.04 to 1.06 | Sudoku Race* | level: A, T, 2; ahead: F |
+| unbiased | 1 | 1.08 to 1.10 | 1.05 to 1.07 | 1.08 to 1.11 | 1.04 to 1.09 | Sudoku Race | ahead: A, T, 2; level: F |
+| unbiased | 2 | 1.41 to 1.45 | 1.36 to 1.43 | 1.34 to 1.39 | 1.42 to 1.49 | Sudoku Race* (A, T, F); hydrosudoku* (2) | ahead in all four |
+| 17_clue | 1 | 1.01 to 1.03 | 1.01 to 1.04 | 1.03 to 1.13 | 1.01 to 1.06 | Sudoku Race | level in all four |
+| 17_clue | 2 | 1.13 to 1.19 | 1.14 to 1.19 | 1.19 to 1.23 | 1.14 to 1.16 | Sudoku Race* | ahead in all four |
+| magictour_top1465 | 1 | 1.03 to 1.08 | 1.08 to 1.12 | 1.11 to 1.17 | 1.08 to 1.09 | tdoku + PR #14 | level: A; ahead: T, 2, F |
+| magictour_top1465 | 2 | 1.00 to 1.01 | 0.95 to 1.01 | 0.98 to 1.01 | 0.95 to 1.00 | tdoku + PR #14 (A); tdoku + PR #14* (T, 2, F) | level in all four |
+| forum_hardest_1905 | 1 | 1.27 to 1.35 | 1.28 to 1.33 | 1.29 to 1.37 | 1.32 to 1.37 | tdoku + PR #14 (A, T, F); Sudoku Race (2) | ahead in all four |
+| forum_hardest_1905 | 2 | 1.35 to 1.37 | 1.31 to 1.35 | 1.35 to 1.37 | 1.34 to 1.38 | tdoku + PR #14 (A, T, F); tdoku + PR #14* (2) | ahead in all four |
+| forum_hardest_1905_11+ | 1 | 1.27 to 1.28 | 1.27 to 1.29 | 1.23 to 1.28 | 1.26 to 1.36 | tdoku + PR #14 (A, T, F); Sudoku Race (2) | ahead in all four |
+| forum_hardest_1905_11+ | 2 | 1.30 to 1.36 | 1.24 to 1.37 | 1.31 to 1.36 | 1.29 to 1.30 | tdoku + PR #14* (A, T, 2); tdoku + PR #14 (F) | ahead in all four |
+| forum_hardest_1106 | 1 | 1.43 to 1.51 | 1.38 to 1.48 | 1.30 to 1.35 | 1.39 to 1.45 | Sudoku Race (A, 2, F); tdoku + PR #14 (T) | ahead in all four |
+| forum_hardest_1106 | 2 | 1.33 to 1.38 | 1.36 to 1.38 | 1.41 to 1.43 | 1.35 to 1.43 | tdoku + PR #14* (A, 2); tdoku + PR #14 (T, F) | ahead in all four |
+| serg_benchmark | 1 | 1.05 to 1.12 | 1.10 to 1.12 | 1.03 to 1.08 | 1.07 to 1.12 | Sudoku Race | ahead: A, T, F; level: 2 |
+| serg_benchmark | 2 | 1.21 to 1.29 | 1.23 to 1.26 | 1.17 to 1.22 | 1.23 to 1.26 | fastdoku* (A, T, F); hydrosudoku* (2) | ahead in all four |
+| gen_puzzles | 1 | 1.13 to 1.16 | 1.14 to 1.18 | 1.05 to 1.09 | 1.18 to 1.24 | Sudoku Race | ahead in all four |
+| gen_puzzles | 2 | 1.12 to 1.19 | 1.13 to 1.18 | 1.02 to 1.05 | 1.17 to 1.26 | Sudoku Race* | ahead: A, T, F; level: 2 |
 
-The larger-sample column was one round when the audit read it; it is now the pool of three
-rounds, like the other two (`RESULTS.md` marks any cell with fewer than three rounds; none
-of these has).
+Counts by the verdict rule: A 14 ahead and 4 level; T 15 and 3; 2 13 and 5; F 15 and 3. No
+cell is behind.
 
-## 4. Browser standing (their time ÷ ours, lowest round median and best pass)
+## 4. Browser standing
 
-Source: `bench/web/RESULTS_PRELIM.md`, "Facts". Chromium 158 and Firefox 161.
+Each cell: lowest to highest ratio (their median ÷ our median, inside one browser session)
+over six rounds in each of Chrome for Testing 158 and Firefox 161 (both headless), one
+JavaScript call per puzzle, with the number of ratios in brackets; the largest sample of
+each dataset (first 2,000 puzzles, or the whole file for magictour and 1106). hydrosudoku
+and fastdoku run their scalar engines in wasm (caveat 9). Source: section 6 of
+`bench/results/round3_claim_facts.md`; every round is listed in the "Facts" section of
+`bench/web/RESULTS_PRELIM.md`.
 
-| dataset | vs tdoku (Emscripten build) | vs hydrosudoku / fastdoku wasm | vs our tdoku port wasm | vs `engine.js` (median) | vs fastest npm package (median) |
-|---|---|---|---|---|---|
-| kaggle | 1.4-3.5 | 1.3-1.9 | 1.75-2.67 | 9.2-10.8 | 10-16 |
-| 17_clue, batch | 1.29-1.45 | 1.05-1.29 | 1.16-1.22 | | |
-| 17_clue, per call | 0.99-1.36 | 0.87-1.24 | 0.98-1.20 | 4.4-4.9 | 17-31 |
-| magictour | 0.77-1.12 | 0.80-1.28 | 0.68-0.94 | 5.9-9.1 | 16-26 |
-| forum_hardest_1905_11+ | 1.16-1.34 | 1.32-1.57 | 1.04-1.11 | 8.2-9.1 | 17-23 |
-| forum_hardest_1106 | 1.18-1.37 | 1.20-1.87 | 1.06-1.20 | 9.3-12.4 | 22-30 |
+| dataset | mode | tdoku wasm (counts only at limit 2) | tdoku wasm that returns the grid | hydrosudoku, fastdoku wasm | our own tdoku port (same module) | rounds: Chromium / Firefox |
+|---|---|---|---|---|---|---|
+| kaggle | limit1 | 1.41 to 2.82 (24) |  | 1.16 to 2.39 (24) | 1.70 to 2.43 (12) | 6 / 6 |
+| kaggle | limit2 | 1.02 to 2.92 (24) | 1.65 to 3.07 (12) | 1.02 to 1.86 (24) | 1.33 to 2.40 (12) | 6 / 6 |
+| 17_clue | limit1 | 1.35 to 2.22 (24) |  | 1.03 to 1.77 (24) | 1.25 to 1.60 (12) | 6 / 6 |
+| 17_clue | limit2 | 0.88 to 2.00 (24) | 1.02 to 2.09 (12) | 0.96 to 2.16 (24) | 0.97 to 1.55 (12) | 6 / 6 |
+| magictour_top1465 | limit1 | 0.69 to 1.68 (24) |  | 0.73 to 1.59 (24) | 0.70 to 1.07 (12) | 6 / 6 |
+| magictour_top1465 | limit2 | 0.96 to 1.27 (24) | 0.96 to 1.65 (12) | 1.11 to 1.80 (24) | 0.87 to 1.04 (12) | 6 / 6 |
+| forum_hardest_1905_11+ | limit1 | 1.12 to 2.45 (24) |  | 1.27 to 2.28 (24) | 1.03 to 1.72 (12) | 6 / 6 |
+| forum_hardest_1905_11+ | limit2 | 1.54 to 2.69 (24) | 1.57 to 2.40 (12) | 1.85 to 2.61 (24) | 1.42 to 2.04 (12) | 6 / 6 |
+| forum_hardest_1106 | limit1 | 1.57 to 2.52 (24) |  | 1.43 to 2.22 (24) | 1.35 to 1.97 (12) | 6 / 6 |
+| forum_hardest_1106 | limit2 | 1.53 to 2.84 (24) | 1.53 to 2.15 (12) | 2.24 to 3.70 (24) | 1.34 to 2.10 (12) | 6 / 6 |
 
-Established in every round: kaggle. Ahead by best pass but not in every round: 17_clue (per
-call), 1905_11+, 1106. Not ahead: magictour.
+By the verdict rule (more than 4% faster in every round of both browsers), over the 25
+comparisons with rival builds in this table: 15 ahead, 10 level, 0 behind.
 
-## 5. What would upgrade each statement
+This series was measured with the WebAssembly module of decision D49 (sha256 26645bec…) while the
+machine carried other work: the median pass-to-pass spread of a timed cell was 15% in
+Chromium and 21% in Firefox. The series with the previous module (aebc3d62…, commit
+`417dd01` of this file) had 8% and 14% and counted 22 ahead, 3 level, 0 behind. The two
+modules were compared back to back in D49: in Node the new one takes 0.856 to 1.006 of the
+old one's time over five datasets and both modes.
+
+- **Ahead of every rival wasm build** on forum_hardest_1905_11+ and forum_hardest_1106 in
+  both modes (1.12 to 3.70) and on kaggle at limit 1 (1.16 to 2.82).
+- **Level in at least one comparison** on kaggle at limit 2 (1.02 to 3.07), 17_clue at
+  limit 1 (1.03 to 2.22; level against hydrosudoku and fastdoku only) and limit 2 (0.88 to
+  2.16), and magictour in both modes (limit 1: 0.69 to 1.68; limit 2: 0.96 to 1.80, ahead
+  of hydrosudoku and fastdoku there, 1.11 to 1.80).
+- **Our own tdoku port**, compiled into the same module, is not a rival: on magictour
+  `apex` is level with it at limit 1 (0.70 to 1.07) and at limit 2 (0.87 to 1.04); with the
+  previous module `apex` took 5% to 25% longer than the port at limit 1 in every round. On
+  the other four datasets the range is 0.97 to 2.43.
+- **One call per batch** instead of one call per puzzle: 23 ahead, 2 level (magictour limit
+  2 against the two tdoku builds, 0.88 to 1.19 and 0.92 to 1.19), 0 behind.
+
+Against what the app ships and what npm offers (one call per puzzle). Range: their median
+(one session) ÷ each of our six round medians. Least favourable: their fastest pass ÷ our
+slowest round median.
+
+| dataset | engine.js ÷ ours | least favourable | fastest npm package ÷ ours | least favourable | package | engine.js measured |
+|---|---|--:|---|--:|---|---|
+| kaggle | 6.5 to 13.0 | 6.32 | 7.5 to 17.6 | 7.3 | `rustoku-wasm`, `sudokublitz` | 2026-12-06 |
+| 17_clue | 4.4 to 8.0 | 4.27 | 22.6 to 40.3 | 19.6 | `algorithm-ts-sudoku`, `sudoku-dlx` | 2026-12-06 |
+| magictour_top1465 | 4.5 to 10.8 | 4.23 | 16.6 to 28.5 | 14.3 | `sudoku-dlx` | 2026-12-06 |
+| forum_hardest_1905_11+ | 8.4 to 14.8 | 8.00 | 21.3 to 33.1 | 16.6 | `sudoku-dlx` | 2026-12-06 |
+| forum_hardest_1106 | 11.3 to 18.8 | 11.07 | 23.8 to 46.6 | 23.4 | `sudoku-dlx` | 2026-12-06 |
+
+`engine.js` was measured on 2026-12-06 in separate sessions of the same browsers; the npm
+packages on 2026-12-05 (26 packages, 2 with wrong answers). Over all datasets and both
+browsers: `engine.js` 4.4x to 18.8x (least favourable 4.2x); the fastest correct npm
+package 7.5x to 46.6x (least favourable 7.3x).
+
+## 5. Code Golf Stack Exchange
+
+A different protocol (whole process, file in and file out, 49,151 puzzles with 17 clues);
+its numbers must not be mixed with the tables above. Details and the list of entries:
+`bench/CODEGOLF.md`. Raw outputs: `bench/results/raw/codegolf/`.
+
+Measured on our machine, engine `ae3abc9`, two sets of 15 interleaved runs, whole process,
+output checked against the published SHA-256. The table shows the lower minimum of the two
+sets:
+
+| program | flags | threads | ms |
+|---|---|--:|--:|
+| ours | AVX2 (`x86-64-v3`) | 1 | 61.7 |
+| ours | AVX-512 (`native`) | 1 | 54.5 |
+| Schoku v1.0.2 | AVX2, as in its answer | 1 | 107.5 |
+| tdoku's entry | AVX2 (`x86-64-v3`) | 1 | 136.0 |
+| tdoku's entry | `native` | 1 | 124.7 |
+| ours | AVX2 | 4 | 22.5 |
+| Schoku v1.0.2 | AVX2 | 4 | 30.1 |
+
+- The official machine has AVX2 and no AVX-512, so the AVX2 rows are the ones that predict
+  an official run. Inside each set, by minimum, our time is 0.45 to 0.46 of tdoku's and
+  0.57 to 0.59 of Schoku's, single-threaded (by median: 0.44 to 0.45 and 0.57).
+- tdoku's official score is 0.201 s; scaled by 0.45 that is about 0.09 s, an estimate and
+  not a score.
+- Four threads: 0.73 to 0.75 of Schoku's time by minimum, 0.76 to 0.78 by median. These
+  rows are upper bounds on time (the machine may not have been idle).
+- tdoku's program reads a file prepared outside the timed run (dots for empty cells, no
+  count line), as its own answer does; ours and Schoku read the published file.
+- Our entry is `apex`, so it contains the code ported from tdoku, tdoku PR #14, hydrosudoku
+  and Sudoku Race; an answer posted there must say so.
+- Two unofficial entries (Mirage, Dokumacı) were not built here.
+
+## 6. What would upgrade each statement
 
 Measurements, in order of value:
 
-1. Idle bare-metal runs on named CPUs (Intel with AVX-512, AMD Zen 4/5, a real AVX2-only
-   CPU), at least 5 interleaved rounds, ideally by a third party. Resolves the ties and
-   upgrades the native statements.
-2. Safari on Apple Silicon (macOS, iOS) and Chrome on Android, all nine datasets, stride
-   samples, at least 5 same-session rounds. Required for any "on the web" sentence.
-3. A rival-fair protocol: pre-parsed input and PGO for hydrosudoku and fastdoku; Schoku and
-   RKCR7 in the harness; `apex` inside tdoku's own `run_benchmark`.
-4. Held-out datasets never used for tuning.
-5. Whole files (forum_hardest_1905 has 2.1 million puzzles), at least 3 rounds.
-6. For "world": an ARM NEON back end and a multi-threaded protocol.
+1. Idle bare-metal runs on named CPUs (the owner's Zen 5 machine is prepared; an Intel CPU
+   with AVX-512; a real AVX2-only CPU), at least 5 interleaved rounds with the solver order
+   rotated and a timestamp in every row, ideally by a third party. This resolves the 12
+   level cells and removes "one virtual machine" from sentence A.
+2. Safari on Apple Silicon and Chrome on Android, all nine datasets, stride samples, at
+   least 5 same-session rounds. Required for any "on the web" sentence.
+3. Rivals timed on the held-out sets of D38 and D39, natively and in wasm.
+4. Schoku, gss and RKCR7 in the harness; three rounds for the 21 one-round builds; `apex`
+   inside tdoku's own `run_benchmark`; PGO builds of the rivals.
+5. For "world": an ARM NEON back end and a multi-threaded protocol.
 
-Engineering to win where `apex` is behind or tied:
+Engineering, where `apex` is level or weak:
 
-- **serg** (needs 10% on AVX-512, 30% on AVX2): on puzzles with many solutions the front
-  end and the state hand-over are pure overhead (`apex` is no faster than our tdoku port
-  there). Needs a cheap guess step on the front-end state, or a bypass by clue count.
-- **Uniqueness proof on the hard sets**: node counts already equal PR #14's on three of
-  four, so only the cost per node is left: a cheaper volume chooser (about a third of the
-  instructions of a node), possibly 512-bit. On magictour, re-propagating the injected
-  state would remove a 13% node surplus, about the size of the 5-6% deficit.
-- **AVX2-only build**: `apex` loses 28-36% from the AVX-512 build to AVX2 flags on the easy
-  sets, hydrosudoku nothing. The front end leans on AVX-512VL, BITALG and GFNI and needs
-  hand-written AVX2 paths, measured on an AVX2 CPU.
-- **magictour in the browser** (needs about 15%): skip the front end and stage 2 for puzzles
-  that all need search, re-propagate on injection, and revisit the volume rule in wasm, where
-  one decision costs about what it saves.
+- **magictour** (limit 2 everywhere; limit 1 in the browser): the puzzles all need search
+  and most are too light for the template step (gate: root weight 150), so `apex` runs the
+  search rule of tdoku + PR #14 from its handed-over state, which costs 13% more nodes at
+  limit 2 (5.72 against 5.05 per puzzle; re-propagating that state was measured and
+  rejected, D27). In the browser the volume rule cost more than it saved (its chooser
+  takes 0.49 to 0.56 µs per call in V8, 30% of the time on this set), so the WebAssembly
+  build now branches by tdoku's rule (D49); `apex` is level with our own tdoku port there.
+- **17_clue limit 1** (level with Sudoku Race, 1% to 6% ahead per round with AVX-512
+  flags): needs cycle counters to find where the remaining time goes; this machine has
+  none.
+- **kaggle limit 2** (1% to 6% ahead of count-only Sudoku Race): `apex` writes the solution
+  and the rival does not; a count-only entry point would remove that difference.
+- **Inputs with several solutions**: the template step and the front-end switch cost 4% to
+  17% there (D38, D39); no gate tried separates such inputs from proper puzzles.
 
-## 6. Changes made after the audit
+## 7. History
 
-| finding | what was done |
-|---|---|
-| F5 median column divided by the wrong rival | `make_results_md.py` now divides by the rival with the best median and names it when it differs |
-| F6 one-round artefact in the larger-sample table | two more rounds measured and pooled (the 0.77 the audit flagged on forum_hardest_1106 is 0.92 over three rounds); cells with fewer than three rounds are marked † |
-| F9 README said rivals run as in their own benchmarks | `bench/README.md` now states the string conversion and the missing PGO |
-| F13 wasm correctness thinner than native | full differential of the shipped wasm package in Node added (`bench/scripts/differential_wasm.mjs`): 66 runs, 0 not ok, 7,734,954 validated solves each for `apex` (simd128 build), the tdoku port (simd128 build) and the tdoku port (scalar build); `RESULTS.md` section 7 |
-| F14 commit list incomplete | every commit of every pooled round is listed and checked |
-| F15 BENCHMARK.md printed "not linked" | fixed; `CLAIM.md` (this file) added |
-| F1-F4, F7, F8, F10-F12 | not fixable by editing: they are the caveats of section 2 |
+The first deliverable (engine `8143eb1`, 2026-12-05) was audited by an independent red team
+([`research/red_team/REPORT.md`](research/red_team/REPORT.md)). Its findings F5, F6, F9, F13,
+F14 and F15 were fixed in the generators and the harness at the time; F1 to F4, F7, F8 and
+F10 to F12 are the caveats above. That engine was behind on serg in both modes and behind
+on four datasets with AVX2 flags, and Sudoku Race, published the same day, was faster than
+it on five datasets. Rounds 2 and 3 (`DECISIONS.md`, D20 to D47) removed every "behind"
+cell. The round 3 claim documents were then audited again (section 8).
+
+## 8. Audit of the round 3 claims
+
+An independent reviewer, with no part in the engine work or in these documents, recomputed
+every number of `CLAIM.md`, `STATUS.md`, `SUMMARY.md` and `bench/CODEGOLF.md` at commit
+`3da7057` from the raw result files with its own scripts. Report:
+[`research/red_team/ROUND3.md`](research/red_team/ROUND3.md); scripts and outputs:
+`research/red_team/round3/`.
+
+Result:
+
+- 585 typed values compared with the raw data, 0 mismatches.
+- Native verdicts recompute: 42 / 12 / 0 and, on full-size samples, 15 / 3 / 0. Browser
+  verdicts recompute: 22 / 3 / 0 and 24 / 1 / 0.
+- No `apex` row is anything but `ok` (728 native rows, 260 browser rows); all 418
+  differential runs are `ok`.
+- No solver in any raw file is faster than `apex` in any cell, so restricting the closest
+  rival to the three-round builds excludes none.
+- Engine sources are the same for all native rows; the rival checkouts are at the stated
+  commits; the browser rows use the committed wasm file.
+- 27 findings: 4 wrong numbers, 7 unsupported statements, 5 undisclosed choices, 5 on
+  wording, 6 notes. None changes a verdict count.
+- The reviewer would not sign sentence A as it stood, and gave the wording it would sign.
+  That wording is now sentence A.
+
+Sensitivity of the native verdicts to the rule (ahead / level / behind), from the report:
+
+| statistic | 54 cells (A, T, 2) | full-size (18 cells) |
+|---|---|---|
+| documented rule (fastest pass per round, 4%) | 42 / 12 / 0 | 15 / 3 / 0 |
+| same, 3% | 44 / 10 / 0 | 16 / 2 / 0 |
+| same, 5% | 39 / 15 / 0 | 14 / 4 / 0 |
+| median per round, 4% | 43 / 11 / 0 | 13 / 5 / 0 |
+| median per round, 3% | 45 / 9 / 0 | 15 / 3 / 0 |
+| median per round, 5% | 41 / 13 / 0 | 13 / 5 / 0 |
+| fastest pass of all three rounds, 4% | 48 / 6 / 0 | 16 / 2 / 0 |
+| same, 3% | 49 / 5 / 0 | 17 / 1 / 0 |
+| same, 5% | 45 / 9 / 0 | 16 / 2 / 0 |
+| median of all passes of the three rounds, 4% | 47 / 7 / 0 | 16 / 2 / 0 |
+| fastest rival of each round, 4% | 42 / 12 / 0 | 15 / 3 / 0 |
+| all 9 pairings of rounds, 4% | 41 / 13 / 0 | 14 / 4 / 0 |
+| only rivals that return the solution, 4% | 46 / 8 / 0 | 15 / 3 / 0 |
+
+Browser, 25 comparisons: 22 / 3 / 0 by median and by fastest pass, at 3%, 4% and 5%.
+Chromium alone 23 / 2 / 0, Firefox alone 22 / 3 / 0.
+
+What was done about the findings (numbers as in the report):
+
+| finding | what it said | what changed |
+|---|---|---|
+| F1 | "25 solver builds" is 25 solvers in 28 builds | corrected here and in `SUMMARY.md` |
+| F2 | "0 wrong answers per build" was stated for all three engines; true for `apex` only | `STATUS.md` states it per engine |
+| F3 | instruction count of the tdoku port was the figure from before D17 | 7,056 in `STATUS.md` |
+| F4 | `SUMMARY.md` listed 11 of the 12 level cells | magictour limit 1 (A) added |
+| F5, F6, F13 | "every solver we could build and validate"; 42 of 54 beside two named conditions; closest rival undefined | sentence A replaced; definitions at the top of this file; one-round builds stated in the technical README |
+| F7 | derived ranges were in no generated file | `bench/scripts/claim_facts.py` generates them |
+| F8 | held-out gain of the template step quoted for one of two sets | caveat 4 gives both |
+| F9 | this section was announced before it existed | written |
+| F10 | "open benchmark you can re-run" while the repository is private | marked as usable only after publication |
+| F11 | Code Golf timings had no raw file in the repository | `bench/results/raw/codegolf/`, including the hash checks for 1, 3 and 4 threads |
+| F12 | which tdoku build at limit 2 | both builds and both ranges stated |
+| F14 | hydrosudoku and fastdoku are scalar in wasm | stated in section 4, caveat 9 and the footnote |
+| F15 | `engine.js` range used the more favourable pairing only | least favourable added (4.9x then; 4.2x with the module of D49) |
+| F16 | Code Golf ratios paired minima of different sets; tdoku's prepared input | per-set ratios; input note in section 5 |
+| F17 | `*` marks wrong in 7 of 72 cells of section 3 | table generated, one mark per build and condition; caveat 10 names the count-only build |
+| F18 | `bench/CODEGOLF.md` did not attribute the ported code | added there |
+| F19 | "desktop Chrome" | "Chrome for Testing 158 and Firefox 161, headless" |
+| F20, F21 | D46 and D32 quoted without "or up to 5% more" and without the mode | corrected in `STATUS.md` |
+| F22 | thin margins | caveats 10 and 11 |
+| F23 | weak points of the native protocol | caveat 12; a fourth round with the solver order reversed was run: 41 / 13 / 0 over four rounds |
+| F24 | `RESULTS.md` said every row carries `dirty: true` | generator corrected: 20 of 2,448 rows |
+| F25, F26 | `sudoku-wasm-engine`, gss, cells without a time | caveat 7 |
+| F27 | checks that hold (no runtime CPU dispatch, rival flags, wasm hash) | nothing to change |
 
 Open, for the owner to decide: no licence file for our own code is committed (the crate
-manifests name MIT as a placeholder; the tdoku-derived parts carry BSD-2-Clause in
-`engine/LICENSE-tdoku`).
+manifest names `MIT AND BSD-2-Clause` as a placeholder; the ported parts carry their own notices, see
+`engine/README.md`).

@@ -177,6 +177,56 @@ impl BenchSolver for TdokuCc {
     }
 }
 
+// ---------------------------------------------------------------- Sudoku Race (BSD-2 + MIT)
+// Its single-threaded "solo Challenger" kernel, called as `sudoku --mode challenger` (solve)
+// and `sudoku --check` (count) call it; built by build.rs. The default `sudoku` command races
+// this kernel against a second one on two cores: not built, not measured here.
+// `count_challenger` returns 0, 1 or 2 (= two or more) and no grid: count-only at limit 2,
+// like hydrosudoku and fastdoku. A negative return means "cancelled", which the poll-free
+// kernel cannot produce; it becomes a crash row rather than a silent wrong count.
+extern "C" {
+    fn sudoku_race_solve(input: *const u8, output: *mut u8) -> i32;
+    fn sudoku_race_count(input: *const u8) -> i32;
+}
+struct SudokuRace;
+impl BenchSolver for SudokuRace {
+    #[inline]
+    fn solve(&mut self, puzzle: &Puz, limit: u32, out: &mut Out) -> u32 {
+        let clues = to_values(puzzle);
+        if limit == 1 {
+            let r = unsafe { sudoku_race_solve(clues.as_ptr(), out.as_mut_ptr()) };
+            match r {
+                1 => {
+                    to_ascii(out);
+                    1
+                }
+                0 => 0,
+                _ => panic!("sudoku_race_solve returned {r}"),
+            }
+        } else {
+            let r = unsafe { sudoku_race_count(clues.as_ptr()) };
+            assert!((0..=2).contains(&r), "sudoku_race_count returned {r}");
+            r as u32
+        }
+    }
+    fn guesses(&self) -> (u64, u64) {
+        (0, 0)
+    }
+    fn returns_solution(&self, limit: u32) -> bool {
+        limit == 1
+    }
+    fn supports_limit(&self, limit: u32) -> bool {
+        // the count entry stops at two
+        limit <= 2
+    }
+    fn guess_def(&self) -> &'static str {
+        "not counted (no counter covers all of its search kernels)"
+    }
+    fn licence(&self) -> &'static str {
+        "BSD-2-Clause (fastdoku/tdoku parts) + MIT (own parts)"
+    }
+}
+
 fn main() {
     sbench::cli_main_with(
         &[],
@@ -191,6 +241,8 @@ fn main() {
             ("tdoku_cc_fs", || Box::new(TdokuCc { f: TdokuSolverDpllTriadSimdUp, cfg: 1, guesses: 0 })),
             ("tdoku_pr14", || Box::new(TdokuCc { f: TdokuSolverDpllTriadSimdPr14, cfg: 0, guesses: 0 })),
             ("tdoku_pr14_fs", || Box::new(TdokuCc { f: TdokuSolverDpllTriadSimdPr14, cfg: 1, guesses: 0 })),
+            // Sudoku Race aeb16ba, its released single-threaded kernel (solo Challenger)
+            ("sudoku_race", || Box::new(SudokuRace)),
         ],
     );
 }

@@ -1,0 +1,11 @@
+CLAIM s3 star marking inconsistencies (column rival vs * in the row):
+    ('magictour_top1465', 'permuted', 'tdoku_pr14', 'count only', 'typed without *')
+    ('magictour_top1465', 'portable', 'tdoku_pr14', 'count only', 'typed without *')
+    ('magictour_top1465', 'full', 'tdoku_pr14', 'count only', 'typed without *')
+    ('forum_hardest_1905', 'portable', 'tdoku_pr14', 'count only', 'typed without *')
+    ('forum_hardest_1905_11+', 'full', 'tdoku_pr14_fs', 'returns solution', 'typed with *')
+    ('forum_hardest_1106', 'permuted', 'tdoku_pr14_fs', 'returns solution', 'typed with *')
+    ('forum_hardest_1106', 'full', 'tdoku_pr14_fs', 'returns solution', 'typed with *')
+   HALF-WAY ROUNDING accepted: STATUS s2 gen_puzzles port 0.219 0.2195
+within-set ratios ours_portable/tdoku_v3: [0.464, 0.446] medians [0.452, 0.439] ; ours_portable/schoku: [0.587, 0.568] medians [0.569, 0.566] ; t4 ours_portable/schoku [0.731, 0.748] medians [0.776, 0.755]
+VALUES COMPARED: 585  MISMATCHES: 0

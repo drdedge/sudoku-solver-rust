@@ -1,0 +1,13 @@
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 9.15s
+codegolf_tuned: output matches the published SHA-256
+codegolf_portable: output matches the published SHA-256
+tdoku_solve_native: solutions match the published SHA-256 after normalising the line format
+tdoku_solve_v3: solutions match the published SHA-256 after normalising the line format
+schoku: solutions match the published SHA-256 after normalising the line format
+
+Timing (one thread on logical CPU 3, 15 interleaved runs; see bench/CODEGOLF.md):
+  python3 bench/scripts/codegolf_time.py 15 3 third_party/codegolf/all_17_clue_sudokus.txt \
+    ours_tuned="third_party/codegolf/codegolf_tuned" ours_portable="third_party/codegolf/codegolf_portable" \
+    tdoku_native="third_party/codegolf/tdoku_solve_native 1 < third_party/codegolf/all_17_clue_sudokus.dots.txt" tdoku_v3="third_party/codegolf/tdoku_solve_v3 1 < third_party/codegolf/all_17_clue_sudokus.dots.txt" \
+    schoku_t1="third_party/codegolf/schoku -t1 {in} {out}"

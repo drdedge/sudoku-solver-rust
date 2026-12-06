@@ -41,6 +41,7 @@ commit and the sha256 is of the file as checked out.
 | rust_sudoku's crates.io dependencies linked into `libsudoku.so` (no lockfile upstream; resolved versions saved in `bench/scripts/patches/rust_sudoku.Cargo.lock`, sha256 `b2f9a3b5cbc76e269fa2adc65a78456fd1279e941a5f39c2b0bc19b8d957e82a`) | rand / crunchy / libc authors | – | https://crates.io | rand 0.5.6, rand_core 0.3.2 + 0.4.3, crunchy 0.2.4, libc 0.2.191 | MIT OR Apache-2.0 (rand, rand_core, libc); MIT (crunchy) | `license` field of each crate's `Cargo.toml` in `~/.cargo/registry` | yes-with-attribution (not needed by us) |
 | **gss** (`gss`, `gss1`…`gss8`) – `other/module_gss/` (+ wrapper `other/other_gss.c`) | Bart Pieters (bartp5); wrapper: B. Pieters / Tom Dillon | 2019–2020 | https://github.com/bartp5/gss | submodule git `bf82150333ae6a9a30be494d39ec093c5924fe0d`; wrapper vendored @ tdoku sha256 `bac02b33bec660b4aa31a69aafc344689e1f880940decaac49672aba4bbae966` | GPL-3.0-or-later (wrapper file: BSD-2-Clause) | `other/module_gss/LICENSE:1-2`; `other/module_gss/sudoku.c:3-8` ("either version 3 of the License, or (at your option) any later version"); `other/module_gss/README.md:14-16`; wrapper `other/other_gss.c:3-6` | no (copyleft) |
 | **MiniSat** (`minisat_minimal`, `minisat_natural`, `minisat_complete`, `minisat_augmented`) – system library; the Sudoku-to-SAT encoding is tdoku's `other/other_minisat.cc` (BSD-2-Clause) | Niklas Eén, Niklas Sörensson | 2003–2010 | http://minisat.se/ ; Ubuntu 24.04 package `minisat` (source `minisat2`) | deb `minisat_2.2.1-8build1_amd64.deb` sha256 `5a5b0ca60d614caf9ab4c788e80358c95ce5f14277742f9f0a4e1305cae964ef`; `/usr/lib/libminisat.a` sha256 `bb6b2867dbd598d73e81a181e72794aab3c6c6f04d6eb2fb064b33213d8e3893`; `/usr/lib/libminisat.so.2.1.0` sha256 `229eaa628c3c28990740358af010e0162d93f21a4c6638ba11966bd3750c0cb9` | MIT | `/usr/share/doc/minisat/copyright` ("Copyright: 2003-2006, Niklas Een, Niklas Sorensson" + MIT permission text) | yes-with-attribution |
+| **Sudoku Race** (`sudoku_race`) – `/third_party/competitors/sudoku-race/` (fetched by `bench/scripts/fetch_competitors.sh`; only `src/cancellation.hpp`, `src/challenger/*_bridge.cpp` + headers, `src/challenger/src/*.rs`, `src/challenger/entry.rs`, `tools/emit_cover.cpp` are compiled, by `research/competitors/build.rs`) | Jaykob Detar (own contributions, "including agent-authored additions"); contains modified fastdoku (rocketbombs) and tdoku (Tom Dillon) code | 2026 (licence of upstream parts 2019, 2026) | https://github.com/jaykobdetar/sudoku-race | git `aeb16ba301ba3368a510c498b45b9023405c9e29` (2026-12-05, 6 commits) | BSD-2-Clause (fastdoku/tdoku-derived parts) AND MIT (project's own contributions) | `LICENSE:1-4` ("BSD 2-Clause License / Copyright (c) 2019, Tom Dillon / Copyright (c) 2026, rocketbombs"; sha256 `cc9b6beeebd0f97e52f2f8de87b88438e1a9ced519270810aafda3f2675e9464`, identical to `src/challenger/LICENSE`); `LICENSE-MIT:1-3` ("MIT License / Copyright (c) 2026 Jaykob Detar", sha256 `d051a0961860bf1aa993fed3a796f0c9807a8eaf4543a59799f1eeb16e95bc54`); `NOTICE:1-16` (includes modified code from fastdoku and Tdoku, BSD-2; kernels "credit Tdoku and the JCZSolve algorithm family"; own contributions under LICENSE-MIT "to the extent the project holds rights in them"); `LICENSE-Tdoku`; `src/challenger/NOTICE` (fastdoku's notice: its JCZSolve-style module is "an original implementation ... written from the algorithm's published description", no JCZSolve code used) | yes-with-attribution (keep both the BSD-2 and the MIT notice); benchmarked through a thin adapter, and since round 2 **ported in part**: see "Code ported into `engine/`" below |
 
 Not built (not requested / dependency unavailable): `other/other_z3.cc` (Z3, MIT) and
 `other/other_gurobi.cc` (Gurobi, proprietary). They are optional tdoku back-ends and are not
@@ -50,7 +51,7 @@ part of `-DALL=on`.
 
 | class | solvers |
 |---|---|
-| permissive (port/reuse allowed with attribution) | tdoku (BSD-2-Clause), klib ketopt (MIT), fast_solv_9r2 (BSD-3-Clause), JSolve (BSD-3-Clause), kudoku (MIT), MiniSat (MIT) |
+| permissive (port/reuse allowed with attribution) | tdoku (BSD-2-Clause), klib ketopt (MIT), fast_solv_9r2 (BSD-3-Clause), JSolve (BSD-3-Clause), kudoku (MIT), MiniSat (MIT), Sudoku Race (BSD-2-Clause + MIT) |
 | copyleft (benchmark only) | zerodoku (GPL-3.0-or-later), gss (GPL-3.0-or-later), SK_BFORCE2 (GPL-3.0 per LICENSE file, internally inconsistent), rust_sudoku (AGPL-3.0) |
 | non-commercial-only custom terms (benchmark only) | bb_sudoku, fsss |
 | no licence stated (black box only, clean-room) | norvig C++ port, fsss2, lhl_sudoku, JCZSolve |
@@ -60,12 +61,42 @@ Consequences for this project:
 - The three fastest comparison solvers besides tdoku (JCZSolve, SK_BFORCE2, rust_sudoku) and
   fsss2 are all **not** portable: none stated / GPL / AGPL / none stated. rust_sudoku and
   SK_BFORCE2 are also derived from JCZSolve's code of unspecified copyright.
-- The only top-tier solver whose implementation may be read and ported is **tdoku** (BSD-2-Clause).
+- Of tdoku's own comparison set, the only top-tier solver whose implementation may be read and
+  ported is **tdoku** (BSD-2-Clause). The four 2026 rivals fetched by
+  `bench/scripts/fetch_competitors.sh` are all BSD-2-Clause (Sudoku Race: BSD-2-Clause + MIT) and
+  may be ported with attribution; what was ported is listed next.
 - Any binary that links `libcompsolvers_*.a` (see `third_party/build/SYMBOLS.md`) contains
   GPL-3.0 code (zerodoku, gss, SK_BFORCE2) and, with `libsudoku.so`, AGPL-3.0 code, together
   with code under non-commercial-only and unstated terms. Such a binary is for local
   benchmarking only and must not be distributed; none of these sources or binaries may be
   committed to our repository (the `.gitignore` entry `/third_party/` currently covers them).
+
+## Code ported into `engine/`
+
+Everything in `engine/` that is a translation or re-implementation of someone else's code,
+with the commit it was taken from. Each file carries its notice in the header; the licence
+texts are in `engine/`.
+
+| our file | from | upstream commit | licence | licence text |
+|---|---|---|---|---|
+| `engine/src/tdoku/` (all but `volume.rs`, `template.rs`) | tdoku, `src/solver_dpll_triad_simd.cc` (Tom Dillon) | `af426180dc53aef89b82868e7b3fdfcf42165654` | BSD-2-Clause | `engine/LICENSE-tdoku` |
+| `engine/src/tdoku/volume.rs` | tdoku pull request #14, branch `branch-volume` (TonyCongqianWang) | `e1098a55460bde68a1989ff27ea6c85d5572c5df` | BSD-2-Clause | `engine/LICENSE-tdoku` |
+| `engine/src/apex/jcz.rs` | hydrosudoku `subband.rs` (Tássio Virgínio; its licence names portions derived from tdoku and informed by fastdoku) | `567ac279ddca06c37ebe1ae450daad43a55e8a4a` | BSD-2-Clause | `engine/LICENSE-hydrosudoku` |
+| `engine/src/apex/cells.rs` | Sudoku Race `src/challenger/packed_cells.hpp`, `gridwave_bridge.cpp` (Jaykob Detar). These files have no licence header of their own and sit in a directory that carries fastdoku's BSD-2-Clause licence, so both notices are kept | `aeb16ba301ba3368a510c498b45b9023405c9e29` | MIT + BSD-2-Clause | `engine/LICENSE-sudoku-race` |
+| `engine/src/tdoku/template.rs`, modules `avx2` (with `kernel512`) and `simd128` | Sudoku Race `src/challenger/compact.hpp`, `ternary.hpp` (re-implemented after its factorisation) | `aeb16ba301ba3368a510c498b45b9023405c9e29` | MIT + BSD-2-Clause | `engine/LICENSE-sudoku-race` |
+
+Not ported, benchmarked only: fastdoku (`93250e411ae862cded2a21f8ebd397882485458b`,
+BSD-2-Clause; rocketbombs). Its code reaches `engine/` only through the two projects above
+that build on it, and its copyright line is in both licence files.
+
+Sudoku Race grants MIT on its own contributions "to the extent the project holds rights in
+them" (its `NOTICE`); that is one more reason to keep its BSD-2-Clause notice next to the MIT one.
+
+The SIMD WebAssembly module contains `jcz.rs` and, since round 3 (2026-12-06),
+`template.rs`'s `simd128` module, which is the `avx2` module's algorithm on 128-bit vectors
+and so carries the Sudoku Race notices. It contains no code from `cells.rs` (compiled only
+for `target_arch = "x86_64"`). The npm package therefore ships `LICENSE-tdoku`,
+`LICENSE-hydrosudoku` and `LICENSE-sudoku-race`.
 
 ## Downloads performed by the setup scripts
 

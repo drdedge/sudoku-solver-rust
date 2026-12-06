@@ -55,7 +55,7 @@ def env_lines(rows):
                           for c in (x.get('commits') or [(x.get('env') or {}).get('commit', '?')])})
         out.append(f"- build `{e.get('build_tag')}`: {e.get('rustc')}, RUSTFLAGS=`{e.get('rustflags')}`, profile `{e.get('profile')}`; "
                    f"C/C++ solvers: {ffi_text(e)}; repository `HEAD` while its rows were measured: {', '.join(commits)} "
-                   f"(sources of everything timed are identical in all of them: see `RESULTS.md`, Environment)")
+                   f"(the sources of everything timed were compared across them: see `RESULTS.md`, Environment)")
     e = (rows[0].get('env') or {}) if rows else {}
     head = (f"- CPU: {e.get('cpu')} ({e.get('cpu_model_id')}), {e.get('nproc')} vCPU, KVM guest; ISA extensions used: {e.get('isa')}\n"
             f"- kernel {e.get('kernel')}; every timed process pinned to core {rows[0].get('cpu') if rows else '?'}; one timing job at a time (`flock /tmp/sudoku-bench.lock`)")
@@ -158,7 +158,7 @@ Reading rules:
 - **Two modes, never compared with each other.** *First solution* (`limit 1`) and *uniqueness
   proof* (`limit 2`: find a solution and prove there is no second) are different workloads.
 - A `*` after a number means the solver **returned no solution grid** in that mode (count
-  only). Upstream tdoku, hydrosudoku and fastdoku do this at limit 2; our engines always
+  only). Upstream tdoku, hydrosudoku, fastdoku and Sudoku Race do this at limit 2; our engines always
   return the solution. `tdoku_cc_fs` and `tdoku_pr14_fs` are the C++ solvers patched to keep
   the first solution, so that the comparison can also be made like for like.
 - Every answer of every pass is validated against the golden files; a row with a wrong
@@ -212,6 +212,7 @@ Solver licences were recorded before any implementation was read
 | `tdoku_pr14` | tdoku pull request #14, e1098a5 (branch-volume heuristic, 2026) | BSD-2-Clause | C++, linked |
 | `hydrosudoku` | hydrosudoku 567ac27 (2026) | BSD-2-Clause | Rust crate |
 | `fastdoku` | fastdoku 93250e4 (2026) | BSD-2-Clause | Rust crate |
+| `sudoku_race` | Sudoku Race aeb16ba (2026), its single-threaded solo Challenger kernel (the two-core race is not measured) | BSD-2-Clause + MIT | C++/Rust kernel, linked |
 | `jczsolve` | JCZSolve 1.0 (zhouyundong_2012, champagne, JasonLion) | none stated | C, linked |
 | `sk_bforce2` | SK_BFORCE2 (G. Penet) | GPL-3.0 | C++, linked |
 | `fsss2`, `fsss2_locked` | fsss2 (M. Dobrichev) | none stated | C++, linked |

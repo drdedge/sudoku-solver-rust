@@ -22,7 +22,9 @@ const r = solve(puzzle81, { limit: 2 });       // -> { solution, count, nodes, g
 - `init({ simd, engine, bytes })`: force the SIMD or scalar build, pick an engine, or pass
   the module bytes yourself. Returns `{ simd, engines }`.
 - The simd128 module contains `apex` (default), `tdoku_volume`, `tdoku_port` and `faithful`;
-  the scalar module contains `tdoku_port` (default) and `faithful`.
+  the scalar module contains `tdoku_port` (default) and `faithful`. In WebAssembly `apex`
+  branches by tdoku's rule (natively by a gated branch-volume rule), so its `nodes` differ
+  from the native engine's on the same puzzle; counts and unique solutions do not.
 - `solveBatch(bytes, n, limit, outSolutions)`: `n` puzzles as `n * 81` ASCII bytes in, `n * 81`
   solution bytes out, one call into WebAssembly; returns the sum of the counts.
 - No dependencies, no `wasm-bindgen`; works in browsers, workers and Node (ES module).
@@ -34,4 +36,8 @@ engine of both builds in both modes and checks every answer.
 Measured browser results: `RESULTS.md` section 5 at the repository root.
 
 Licence: the tdoku-derived parts are BSD-2-Clause (`LICENSE-tdoku` must ship with the
-`.wasm` files); see `engine/README.md`.
+`.wasm` files). The SIMD module also contains the band-word search of `engine/src/apex/jcz.rs`,
+a port from hydrosudoku (BSD-2-Clause): `LICENSE-hydrosudoku` must ship with it too. Its
+template kernel (`engine/src/tdoku/template.rs`, module `simd128`) re-implements the per-digit
+filter of Sudoku Race (MIT + BSD-2-Clause): `LICENSE-sudoku-race` must ship with it as well.
+See `engine/README.md`.

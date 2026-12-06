@@ -311,3 +311,567 @@ adopted. Every published number is from a plain `cargo build --release` with `RU
 only, which anyone can reproduce without a training step, and the WebAssembly build has no
 PGO path. If the two edge cells are real, a PGO build is worth at most about 3% on those
 two workloads.
+
+# Round 2 (2026-12-05, after the first deliverable set)
+
+Entries from here on were measured against a field that includes Sudoku Race (D20). Each
+entry names the engineer's report it comes from; the reports are under `research/round2/`
+and contain every invocation.
+
+## D20. Sudoku Race added as a rival: kept (benchmark)
+
+Sudoku Race (github.com/jaykobdetar/sudoku-race, commit `aeb16ba`, first published
+2026-12-05, BSD-2-Clause + MIT) was found by the round-2 literature scout
+(`research/equivalents/REPORT.md`). Its single-threaded "solo Challenger" kernel is linked
+into the harness as `sudoku_race` (thin adapter, no source patch; the two-core race mode is a
+different category and is not measured; limit 2 returns a count only, like fastdoku and
+hydrosudoku). Validation: 44 rows `ok`, 0 not ok, on the nine full files plus mixed and
+props, both limits, both builds. Timing (floor µs, 3 invocations, its time ÷ `apex` of commit
+`8143eb1`): limit 1 tuned kaggle 0.71, unbiased 0.89, 17_clue 0.86, serg 0.74, gen 0.78,
+magictour 1.19, 1905 1.13, 1905_11+ 1.14, 1106 1.04; portable kaggle 0.67, unbiased 0.76,
+17_clue 0.77, serg 0.72, gen 0.68, magictour 1.09, 1905 0.98, 1905_11+ 1.03, 1106 0.98.
+Permuted puzzles change its ratios by at most 0.07. Raw rows:
+`bench/results/round1/native_sudoku_race_*.jsonl`. Consequence: the field statements of `CLAIM.md`
+of the first deliverable set are out of date (notice added there). Where its speed comes
+from: `research/round2/SUDOKU_RACE_DISSECTION.md`. An "H2+PR" variant described in its
+documents has no source in the repository and could not be measured.
+
+## D21. Stage 2 = incremental band-word search, gate "open ≤ 50" without `min_new`: kept (default)
+
+`engine/src/apex/jcz.rs`, a port of hydrosudoku's `subband.rs` (BSD-2-Clause; parts credited
+there to fastdoku, BSD-2-Clause; texts in `engine/LICENSE-hydrosudoku`). It starts from the
+front end's stuck boards with no re-propagation (the 27-bit band words are the same) and
+searches with budget 16; when the budget runs out, stage 3 gets the same front-end state.
+Gate: every stuck puzzle with at most 50 undecided cells (`min_new` 6 → 0). 50 and 16 are
+hydrosudoku's constants and were not tuned here. The stage 2 of D14 (front-end rounds) is
+kept as the variant `apex_rw120_fr_m6`; the numbers in D14 to D16 describe that engine.
+
+Same-run floors, 3 invocations per build, new ÷ old: serg 0.74 / 0.74 tuned and 0.69 / 0.67
+portable (limit 1 / limit 2); unbiased 0.88 / 0.85 and 0.80 / 0.77; 17_clue 0.94 / 0.92 and
+0.89 / 0.90; gen 0.96 / 0.96 and 0.97 / 0.93; magictour 0.98 / 0.98 and 0.96 / 0.94; kaggle
+and the three forum_hardest sets within ±2% (no kaggle puzzle reaches stage 2: identical
+instruction counts). Instructions per serg puzzle, limit 1, portable: 14,299 → 10,365
+(hydrosudoku 12,071, sudoku_race 11,175); about 1,311 instructions per propagated guess
+(sudoku_race about 1,190, a tdoku node about 1,400, the old round-based guess about 2,700).
+Out of sample (mixed, props, permuted serg): equal or better in both builds. Against rivals
+on serg, floors of 3 invocations: tuned 1.071 vs sudoku_race 1.140 (limit 1) and 1.245 vs
+fastdoku 1.464 (limit 2); portable 1.153 vs sudoku_race 1.190 (limit 1, a tie) and 1.342 vs
+hydrosudoku 1.489 (limit 2). Correctness: 154 differential runs, 0 not ok; tests in both
+builds; wasm test 268,104 checks. Report: `research/round2/SERG.md`.
+
+## D22. Wider band-word gate (open ≤ 60): rejected
+
+Hard sets regress by 10% to 27% in both builds (tuned 1905 limit 1 14.52 vs 11.65 µs,
+magictour limit 2 7.03 vs 5.46); unbiased and gen gain 2% to 4%.
+
+## D23. Old round-based stage 2 kept for puzzles with `min_new` ≥ 6, band-word search for the rest (`_q50`): rejected
+
+Loses to the band-word search for all stuck puzzles: serg limit 2 tuned 1.300 vs 1.215 µs,
+unbiased limit 2 tuned 1.563 vs 1.263.
+
+## D24. Second solution by digit-pair swap at limit 2: rejected
+
+After a first solution, look for a clue-free component of a digit pair that can be swapped
+(count = 2 without search). Offline hit rate on serg first solutions: 68.0% for a 4-cell
+rectangle, 77.1% for any pair component. The test costs about 4,400 instructions per call;
+the search it saves costs about 1,500 per serg puzzle: serg +13.8% instructions, 17_clue
++2.6% (callgrind, portable, limit 2). Not kept. A test under about 300 instructions might
+pay; none is known. Clue-only pre-checks were not attempted (0 hits on 2,000 serg puzzles in
+the advisor's measurement, `research/advisor/PHASE1.md`).
+
+## D25. Root template elimination in stage 3: default since 280a05e (gate: root weight ≥ 150, clues ≥ 21)
+
+What: one fixpoint pass at the root of the triad search. Per digit it enumerates the 216
+row-permutation triples, removes every band configuration that lies on no live single-digit
+template, then propagates with tdoku's rules. Run only if the injected root weight is ≥ 150
+and the puzzle has ≥ 21 clues. Source: `research/combinatorics` idea 1 in band-level form,
+root-only use proposed in `research/equivalents/REPORT.md`. Code: `engine/src/tdoku/template.rs`
+(own scalar kernel; AVX2 kernel re-implemented after Sudoku Race's column-triple
+factorisation, MIT + BSD-2 notices kept, `engine/LICENSE-sudoku-race`). Variant tokens
+`_te<w>`, `_tu<u>`, `_tc<c>`, `_ts` (scalar kernel), `_tk` (both kernels, compared).
+
+Measured (tuned, floor of 3 invocations, candidate ÷ engine without the step, limit 1 / 2):
+forum_hardest_1106 0.724 / 0.714 (14.73 / 28.95 µs vs 20.34 / 40.56), forum_hardest_1905
+0.801 / 0.730, magictour 1.029 / 0.981, 17_clue 1.007 / 0.992, gen_puzzles 1.001 / 1.027,
+props (many-solution property-test corpus) 1.024 / 1.015. Nodes per puzzle at limit 2: 1106
+54.61 → 38.62, 1905 26.38 → 17.05, 1905_11+ 33.97 → 23.72. Kernel cost per call, portable:
+15.6K instructions (scalar) → 7.3K (AVX2). Wasm in Node, indicative: hard sets 15% to 31%
+faster. Correctness: 88 + 44 differential runs, 0 not ok; `template_kernels_agree` test.
+
+Known weaknesses, recorded so nobody has to find them: (a) the two thresholds were chosen on
+the benchmark datasets (in-sample): 17_clue has exactly 17 clues, the hard sets 21 to 27;
+(b) gen_puzzles limit 2 at +2.7% misses the under-2% cost target (per-invocation ratios
+1.033, 1.025, 1.006); (c) on props the step runs on 259 many-solution puzzles that no weight
+or clue gate separates from the hard sets. Report: `research/round2/PRUNE.md`.
+
+## D26. Template-step gate alternatives: rejected
+
+No clue gate (`te150`): magictour +5% to 8%, gen +11% to 12%, 17_clue +3%. Lower weight
+(`te140`): magictour +17% to 18%. Upper weight cap (`_tu170`): gen +5% / 0%, magictour +4%.
+Clue gate 22: 1106 limit-2 nodes 38.62 → 40.44. Weight 155: 1905 limit-2 nodes 17.05 → 19.75.
+Gate on the number of cyclic digits (≥ 7): loses 15% of 1905's calls. Restart gate (run the
+step only after K nodes, then restart): 1905 limit 1 12.80 µs (K = 4) and 13.84 (K = 8)
+against 11.80 without the step and 11.24 with it at the root.
+
+## D27. Re-propagation of the injected state before stage 3 (`_rp`): rejected as default
+
+Reproduces PR #14's node count exactly (magictour limit 2 5.0471 nodes). Costs 1.9K
+instructions per stage-3 entry; magictour −1% (noise), 17_clue and unbiased ±1%, serg +7%.
+
+## D28. Reusing the parent's runner-up choice in the negation arm, top-K choosers: rejected
+
+56% of nodes have an assertion arm that fails at once, but the negation arm picks the
+parent's (band, digit) only 6% of the time. Reuse: 1106 limit-2 nodes +1.1% to +3.6%,
+instructions −1.9% to −4.0%, time 21.36 vs 20.76 µs (limit 1). Top-K (3, 4, 8): up to +11%
+nodes. The chooser is 14% of time on 1106 and 10% on magictour, which caps this line.
+
+## D29. Propagation without the box or band early exit: rejected
+
+Removing the `subset_of` exit of `box_restrict`: 1106 limit 2 44.51 vs 41.74 µs (+6.6%),
+magictour +1% to 2%. Removing the band exit is slower still. The real branch predictor
+handles these exits better than cachegrind's model suggested.
+
+## D30. Branch-free chooser tail and inline 32-byte state copy: not adopted, unresolved
+
+Identical nodes; both within ±2% of the engine on 1106 over 3 invocations (branch-free tail
+40.42 vs 40.58 µs at limit 2). Instructions +1.2% and −0.3%.
+
+## D31. Closed without engine work
+
+Configurations with no support visible to the chooser: 0 in 27,842 chooser calls
+(propagation already removes them). "Second solution must differ from the first" as a
+limit-2 constraint: vacuous, the open siblings already exclude the first solution.
+
+Numbering note: `research/round2/SERG.md` and `research/round2/PRUNE.md` carry their
+engineers' own draft numbers (D20 to D24, D-P1 to D-P7). The numbers in this file are the
+record.
+
+## D32. Packed 4-register round front end (`Y2P`): default on every x86-64 build
+
+Digit 8's three band words go into the unused pad word of digits 0 to 2, so the candidate
+cube fits in four 256-bit registers instead of five. Same deductions, same node counts
+(unbiased limit 2: 1.4065 guesses per puzzle with both layouts). Diagnosis first: with AVX2
+flags the engine spent 86% to 91% of its instructions in front-end rounds on unbiased and
+17_clue, 142 instructions per register and round against 106 with AVX-512; stack spills were
+5.4% of that, so the cost was operation count, not spills. Measured with AVX2 flags, floor
+of 3 invocations, limit 1 / 2, before → after (µs): kaggle 0.236 → 0.173 / 0.240 → 0.174,
+unbiased 1.223 → 1.015 / 1.466 → 1.250, 17_clue 1.353 → 1.042 / 1.436 → 1.137. With AVX-512
+flags against the 5-register layout in the same binary: −10% to −17% on the easy sets, which
+is why it is the default there too. Hard sets unchanged. Flagged: serg limit 2 with AVX-512
+flags 1.226 vs 1.181 (+3.8%, 3 of 3 invocations); not reproduced in the coordinator's check
+(1.209 vs 1.206). The old layout is `_y2`. Report: `research/round2/AVX2.md`.
+
+## D33. Root empty-cell test before round 1's band logic, 4-operation "exactly one of three": kept
+
+The clues are applied to every register first; a cell left without a candidate ends the
+puzzle. Fires on 78% of gen_puzzles: 1,815 → 1,381 instructions per puzzle (−24%), +70 on
+kaggle and +148 on unbiased limit 2. No threshold. `(a^b^c) & !(a&b)` replaces
+`(a^b^c) & !(a&b&c)`: kaggle 2,228 → 2,114 instructions (−5.1%), unbiased limit 2 −3.9%.
+
+## D34. Not adopted on the AVX2 track
+
+Skipping stable registers (`SKIP_STABLE`): unbiased −2% instructions, kaggle +8.6%, simulated
+mispredictions 24 → 87 per puzzle; rejected again. Closure formulations without ternary
+logic: 29 to 50 operations each, none below the current 29. Duplicate-clue early exit: after
+D33 only 9.2% of gen_puzzles would benefit (about 74 instructions saved against about 125
+spent per puzzle); not done. Dropping the `fin` array from the hot loop: identical
+instruction counts. A packed layout for wasm (9 → 8 registers): not done.
+
+## D35. Naked singles first inside the round front end (`apex_ns`): superseded, kept as a variant
+
+Rounds that only apply placements and count candidates; band logic only when such a round
+places nothing. With AVX2 flags, before D32: kaggle 0.249 → 0.191 µs (−23%), gen −23%,
+unbiased −3%, 17_clue −5% (with +7% and +10% instructions: more rounds). It closed about 70%
+of the kaggle gap to Sudoku Race and almost none elsewhere. Written for the unpacked
+layouts, so the variant runs on `Y2`.
+
+## D36. Cell-major front end ported from Sudoku Race (`apex_cm`): kept, used by D37
+
+One 9-bit mask per cell in 16-bit lanes, naked-single sweeps band by band, hidden singles
+and locked candidates only on a stall; stuck puzzles are converted to band bitboards (306
+instructions) and continue in stages 2 and 3 unchanged. Port of Sudoku Race's MIT code
+(`engine/src/apex/cells.rs`, notice in the header, `engine/LICENSE-sudoku-race`); x86-64
+AVX2 + BMI2 only. On unbiased and 17_clue it executes 13% to 17% more instructions than the
+old round front end and was still 10% to 15% faster (shorter dependency chains). Against the
+packed front end of D32, floors of 3 invocations, limit 1 / 2, `apex_cm` vs D32 (µs): AVX2
+flags kaggle 0.151 / 0.150 vs 0.183 / 0.187, unbiased 1.092 / 1.333 vs 1.055 / 1.259, serg
+1.092 / 1.304 vs 1.065 / 1.232, gen 0.130 / 0.136 vs 0.124 / 0.131; AVX-512 flags kaggle
+0.128 / 0.127 vs 0.167 / 0.165, unbiased 0.964 / 1.203 vs 0.939 / 1.189, serg 1.046 / 1.256
+vs 1.000 / 1.222, gen 0.109 / 0.113 vs 0.115 / 0.121. So it wins kaggle by 18% to 23% and
+loses 1% to 6% elsewhere. Variants: `apex_cmu` (duplicate-clue test before the first sweep:
+conflict puzzles 1,900 → 742 instructions, kaggle +6.9%; not default). Rejected on the way:
+a converter with 81 × (shift, movemask, pext), 534 instructions. A bug on the way: the first
+port wrote byte 255 into solutions (lookup entry 0 must be 0); caught by the harness's
+validation. Report: `research/round2/FRONT.md`.
+
+## D36a. Hybrid `apex_cmh` (cell-major sweeps to their first stall, then the packed rounds): rejected
+
+Coordinator's experiment. One invocation, limit 1 / 2, `apex_cmh` vs `apex_cm` vs D32 (µs),
+AVX2 flags: kaggle 0.151 / 0.151 vs 0.149 / 0.153 vs 0.187 / 0.185, unbiased 1.145 / 1.384 vs
+1.074 / 1.337 vs 1.053 / 1.304, 17_clue 1.151 / 1.256 vs 1.135 / 1.220 vs 1.082 / 1.181, gen
+0.139 / 0.148 vs 0.125 / 0.135 vs 0.121 / 0.130. Equal to `apex_cm` on kaggle and worse than
+both on the rest. Kept as a variant.
+
+## D37. Clue-count switch between the two front ends (`Config::cm_clues` = 30, token `_cc<n>`): default on x86-64 AVX2 + BMI2 builds
+
+Puzzles with 30 or more clues take the cell-major front end (D36), the rest the packed
+rounds (D32). Reason: D36 wins where naked singles finish the puzzle (kaggle) and D32 wins
+where band logic is needed; the number of clues is the only signal available before any work
+is done. Floors of 3 invocations, limit 1 / 2, µs; `cc0` is the engine without the switch.
+
+| build | dataset | switch (default) | `cc0` (D32 only) | `apex_cm` (D36 only) | sudoku_race |
+|---|---|---:|---:|---:|---:|
+| AVX2 flags | kaggle | 0.149 / 0.152 | 0.183 / 0.187 | 0.151 / 0.150 | 0.162 / 0.149 |
+| AVX2 flags | unbiased | 1.053 / 1.299 | 1.055 / 1.259 | 1.092 / 1.333 | 1.147 / 1.895 |
+| AVX2 flags | 17_clue | 1.095 / 1.190 | 1.096 / 1.193 | 1.132 / 1.228 | |
+| AVX2 flags | serg | 1.103 / 1.311 | 1.065 / 1.232 | 1.092 / 1.304 | 1.157 / 2.233 |
+| AVX2 flags | gen_puzzles | 0.139 / 0.146 | 0.124 / 0.131 | 0.130 / 0.136 | 0.140 / 0.146 |
+| AVX2 flags | mixed | 5.570 / 9.179 | 5.521 / 9.089 | 5.436 / 9.093 | |
+| AVX2 flags | props | 0.918 / 0.995 | 0.881 / 0.989 | 0.894 / 1.011 | |
+| AVX-512 flags | kaggle | 0.131 / 0.130 | 0.167 / 0.165 | 0.128 / 0.127 | 0.139 / 0.124 |
+| AVX-512 flags | unbiased | 0.946 / 1.185 | 0.939 / 1.189 | 0.964 / 1.203 | 1.016 / 1.711 |
+| AVX-512 flags | 17_clue | 0.936 / 1.030 | 0.930 / 1.026 | 0.936 / 1.022 | |
+| AVX-512 flags | serg | 1.048 / 1.259 | 1.000 / 1.222 | 1.046 / 1.256 | 1.124 / 2.074 |
+| AVX-512 flags | gen_puzzles | 0.117 / 0.121 | 0.115 / 0.121 | 0.109 / 0.113 | 0.131 / 0.127 |
+| AVX-512 flags | mixed | 4.908 / 8.235 | 4.893 / 8.228 | 4.902 / 8.241 | |
+| AVX-512 flags | props | 0.778 / 0.861 | 0.770 / 0.843 | 0.805 / 0.858 | |
+
+Gains: kaggle −19% to −22%. Costs: serg +3% to +6% (its puzzles have 34 or 35 clues, like
+kaggle's 29 to 37, so no clue threshold separates them); gen_puzzles with AVX2 flags +12%,
+where the switch is worse than either front end alone. Cause, measured by splitting
+gen_puzzles at 30 clues: its 437,134 puzzles with 30 or more clues are 99.7% invalid and the
+packed rounds refute them in 0.040 µs against 0.054 for the cell-major sweeps (AVX2 flags;
+0.044 against 0.041 with AVX-512 flags), while the cell-major front end is the faster one on
+the 62,866 puzzles below 30 clues (0.706 against 0.739). The switch sends each half the
+slower way. Thresholds 20 and 40 on gen_puzzles: 0.131 and 0.137 (limit 1, AVX2 flags).
+
+Weaknesses, stated: the threshold was chosen on the benchmark datasets (in-sample: kaggle has
+29 to 37 clues, unbiased 21 to 31). Out of sample it is neutral on the mixed corpus (within
+1%) and costs 1% to 4% on the property corpus. Timings taken while a differential test ran on
+another core. Raw rows: scratch only; the benchmark matrix of `bench/results/` supersedes
+them. Not applicable to wasm (the cell-major front end is x86-64 only).
+
+## D38. Template gate checked on held-out puzzles (advisor phase 2): 150 kept, 140 not adopted, cost on many-solution inputs stated
+
+The advisor built four sets the gate was not fitted on, from data on disk, with golden
+answers from the harness (`research/advisor/PHASE2.md`): forum_hardest_1106 plus one clue of
+the solution (`h1106p1`, 375 puzzles, unique), forum_hardest_1905_11+ plus two clues
+(`h1905p2`, 603, unique), forum_hardest_1106 minus one clue (`h1106m1`, 375, several
+solutions), magictour minus one clue (`magm1`, 733, several solutions). Timed by the
+coordinator: floor of 3 invocations, µs per puzzle, limit 1 / 2; `off` = `apex_rw120_te999`.
+
+| build | set | default (150) | 140 | 130 | off |
+|---|---|---:|---:|---:|---:|
+| AVX-512 flags | h1106p1 | 8.402 / 13.785 | 8.241 / 13.300 | 8.007 / 13.627 | 10.240 / 18.661 |
+| AVX-512 flags | h1905p2 | 4.054 / 5.810 | 3.930 / 5.468 | 4.022 / 5.266 | 4.030 / 6.005 |
+| AVX-512 flags | h1106m1 | 4.643 / 4.941 | 4.485 / 4.956 | 4.725 / 4.909 | 4.115 / 4.450 |
+| AVX-512 flags | magm1 | 3.228 / 3.379 | 3.341 / 3.557 | 3.373 / 3.768 | 2.981 / 3.256 |
+| AVX2 flags | h1106p1 | 9.135 / 15.637 | 8.986 / 15.200 | 9.077 / 15.147 | 11.766 / 20.591 |
+| AVX2 flags | h1905p2 | 4.468 / 6.577 | 4.393 / 6.122 | 4.404 / 5.940 | 4.595 / 6.985 |
+| AVX2 flags | h1106m1 | 5.447 / 5.932 | 5.460 / 5.914 | 5.536 / 5.921 | 4.957 / 5.320 |
+| AVX2 flags | magm1 | 3.784 / 4.169 | 3.984 / 4.385 | 4.056 / 4.505 | 3.632 / 4.016 |
+
+Reading: on held-out hard puzzles with one solution the step keeps its gain (h1106p1 −18% to
+−26%; h1905p2 −3% to −6% at limit 2, level at limit 1). On puzzles with several solutions it
+costs 4% to 13% (h1106m1 +10% to +13%, magm1 +4% to +8%): the search finds solutions quickly
+there and the elimination is wasted work. No gate tried separates the two kinds (D25 c).
+Threshold 140 against 150: 2% to 7% better on the unique sets, 3% to 5% worse on magm1, and
+level in sample with the AVX2 kernel (magictour 3.764 / 5.481 vs 3.762 / 5.453 with AVX-512
+flags, 4.281 / 6.259 vs 4.263 / 6.174 with AVX2 flags; forum_hardest_1106 14.60 / 29.58 vs
+14.66 / 29.93). Not a clear gain in either direction, so the default stays at 150.
+
+Consequence for claims: a caller that checks uniqueness on a puzzle that is still being
+built (several solutions, 19 to 26 clues) pays up to 13% for this step.
+
+## D39. Front-end switch checked per clue count on fresh puzzles (advisor phase 2): 30 kept, cost on many-solution inputs stated
+
+Two families generated for this check, 4,000 puzzles per clue count, seeds fixed. `uni<k>`:
+puzzles of the unbiased set with one solution, plus clues of the solution up to k clues (so
+still one solution). `bin<k>`: full solution grids with all but k random cells blanked
+(98% to 100% with several solutions up to 32 clues, 53% at 42). Floor of 2 invocations,
+µs per puzzle, cell-major front end (`apex_cm`) ÷ packed rounds (`apex_rw120_cc0`):
+
+| clues | uni, AVX-512 flags, limit 1 / 2 | uni, AVX2 flags | bin, AVX-512 flags | bin, AVX2 flags |
+|---:|---:|---:|---:|---:|
+| 24 | 1.04 / 1.02 | 1.02 / 1.03 | 1.04 / 1.06 | 1.01 / 1.01 |
+| 26 | 1.03 / 0.99 | 1.05 / 1.06 | 1.04 / 1.05 | 1.06 / 1.03 |
+| 28 | 1.05 / 1.01 | 1.04 / 1.04 | 1.03 / 1.05 | 1.10 / 1.06 |
+| 30 | 0.95 / 0.92 | 0.98 / 1.00 | 1.11 / 1.09 | 1.11 / 1.11 |
+| 32 | 0.89 / 0.89 | 0.89 / 0.91 | 1.11 / 1.12 | 1.17 / 1.14 |
+| 34 | 0.83 / 0.78 | 0.86 / 0.88 | 1.11 / 1.16 | 1.16 / 1.13 |
+| 36 | 0.80 / 0.76 | 0.80 / 0.80 | 1.13 / 1.11 | 1.15 / 1.13 |
+| 38 | 0.75 / 0.74 | 0.78 / 0.80 | 1.10 / 1.09 | 1.12 / 1.10 |
+| 40 | 0.72 / 0.72 | 0.74 / 0.74 | 1.05 / 1.05 | 1.06 / 1.10 |
+| 42 | 0.71 / 0.70 | 0.73 / 0.73 | 1.02 / 1.03 | 0.98 / 1.00 |
+
+Reading: for puzzles with one solution the crossover is at 30 clues in both builds, on data
+the threshold was not chosen on, and the gain grows to 29% at 42 clues. For inputs with
+several solutions the packed rounds are the better front end at every clue count, and the
+switch costs 5% to 17% from 30 to 40 clues (the same effect as on serg, D37). The clue count
+cannot tell the two kinds apart. The switch is kept because a Sudoku puzzle proper has one
+solution; the cost on inputs with several solutions or none goes into the claims. Timings
+taken on the shared machine with nothing else running; scratch data, generator in this entry.
+
+---
+
+# Round 3 (2026-12-06): the seams of the merged engine
+
+Method: a profile of the merged round 2 engine first
+([`research/round3/PROFILE.md`](research/round3/PROFILE.md): instructions per puzzle by phase,
+AVX2 build, callgrind; the AVX-512 build cannot be run under valgrind), then four engineers
+in separate worktrees, each on one group of the profile's candidates. None of the changes
+below alters which path a puzzle takes or which branch the search picks: node counts are
+identical on all nine datasets at both limits, so no threshold was added and no held-out
+check was needed. Reports: `research/round3/{HAND,INJECT,CHOOSER,KERNEL}.md`.
+
+## D40. Direct hand-over from the cell-major front end to the band-word search, cheaper cell-major parse and output: kept (default)
+
+- What: `cells::jcz_words` writes stage 2's band words straight from the cell masks (no
+  `Boards`, no `from_boards`, no zeroing); the parse takes 10 operations per row instead of
+  17; output is one 32-byte store per band; the clue count is computed once and passed to
+  stage 3's template gate; the rare paths (`_ns`, `_cmh`, `_cmu`, the round-based stage 2,
+  the round 2 hand-over) are out of line (`#[cold] #[inline(never)]`). The round 2 code stays
+  reachable as the variant `_oh`.
+- Instructions per puzzle (AVX2 build): kaggle 1,763 → 1,649 (−6.5%), gen_puzzles
+  1,385 → 1,316 (−5.0%), serg limit 1 11,151 → 10,720 (−3.9%); the other six datasets within
+  ±0.2%.
+- Time against `_oh` in the same invocations (3 each; limit 1 / limit 2): AVX-512 flags
+  kaggle −5.3% / −7.5%, gen_puzzles −5.2% / −2.3%, serg −2.0% / −2.0%; AVX2 flags kaggle
+  −4.7% / −4.3%, serg −2.4% / −3.3%, gen_puzzles −2.6% / −1.7%.
+- The profile's "gates 245 to 262 instructions per puzzle" on the rounds path turned out to
+  be mostly the AVX2 parse (`slices`), not gate code; making `Config` a const generic was
+  therefore not done.
+- Rejected inside this track: returning the stuck cell state inside the result enum (a libc
+  `memcpy` of 576 bytes per puzzle: serg +248, kaggle +65 instructions).
+
+## D41. Rounds-path hand-over takes the undecided cells from the front end: kept
+
+`jcz::State::from_boards_open` skips the recount of decided cells. unbiased −34 instructions
+per puzzle (8,951 → 8,917 at limit 1), 17_clue −8. Not timed on its own.
+
+## D42. AVX2 injection into the triad search, inline state copies: kept (default on x86-64 AVX2)
+
+- Injection (`tdoku/inject.rs`, `avx2::inject`): the same state bit for bit (unit test on
+  20,000 random boards), about 490 instructions per stage-3 entry instead of about 1,700.
+  The portable code stays as `inject_ref` (wasm, scalar; token `_ir`).
+- `State::dup`: 15 inline 256-bit moves instead of the libc `memcpy` call that `*state`
+  compiles to, in `branch` and `found`. The loads have to be volatile, otherwise LLVM turns
+  them back into the call. Token `_lc` gives the old copy. This settles D30: a small gain.
+- Instructions per puzzle (AVX2 build, both together): magictour 32,130 → 30,901 (limit 1),
+  45,140 → 43,811 (limit 2); forum_hardest_1106 limit 2 251,676 → 248,382 (−1.3%);
+  forum_hardest_1905 −2.3% / −1.7%.
+- Time: 0% to 3% on magictour and the hard sets, sign mostly but not always consistent over
+  3 invocations; the inline copy alone on magictour limit 2 was faster in 3 of 3 invocations
+  in both builds (−0.8% to −3.1% AVX-512 flags, about −0.6% AVX2 flags).
+
+## D43. Round 3 volume chooser kernel (`_cv1`): variant only, a tie in time
+
+Same arithmetic and the same choice at every node (`_cvk` runs both kernels and panics on a
+difference: no panic on nine datasets, both limits, both builds). 11.4% to 11.9% fewer
+chooser instructions with AVX2 flags (1,795 → 1,581 per call on forum_hardest_1106), i.e.
+2.8% to 3.8% fewer instructions per puzzle on the hard sets, magictour and gen_puzzles; with
+AVX-512 flags 1,147 → 1,050 static instructions. Time over 3 to 4 invocations per cell: new /
+old between 0.946 and 1.060, no consistent sign in either build. The chooser is about 14% of
+time (D28), so an 11% cut of it is 1% to 2% of the total, below what this machine resolves.
+Not the default (a default changes only on a measured gain); `chooser: 1` in
+`Config::DEFAULT` switches it on.
+
+Rejected by measurement without building: an incremental chooser that caches per-box work
+from the parent node. Boxes unchanged between parent and child: 51% (forum_hardest_1106), 46%
+(forum_hardest_1905), 35% (magictour); estimated saving about 2.6% of instructions with AVX2
+flags and none with AVX-512 flags, where the box transposes cost about 45 instructions per
+call (GFNI).
+
+## D44. WebAssembly: simd128 template kernel and packed 8-register front end (`W1P`): kept (wasm default)
+
+- Template kernel on two `v128` halves instead of the scalar kernel: identical results and
+  node counts. Node 22, same module, 3 invocations: forum_hardest_1905_11+ −13% (limit 1) /
+  −8% (limit 2), forum_hardest_1106 −9% / −5%, held-out h1106m1 −17% / −16%, magm1 −6% / −6%.
+- `W1P`: digit 8 moves into the pad words of three registers (the layout of `Y2P`), 8
+  registers instead of 9. Same module, 3 invocations: kaggle −11% to −14%, 17_clue −9% to
+  −10%, unbiased −6% to −7%, gen_puzzles −5% to −7%, serg −2% to −4%, hard sets ±1%.
+- First measurement of round 2's stages in wasm (engine `a598666` against `8143eb1`, separate
+  modules, weaker evidence): the template step gives −18% to −27% on forum_hardest_1905_11+
+  and −21% to −25% on forum_hardest_1106; the band-word search gives −31% to −33% on serg and
+  −10% to −15% on 17_clue; kaggle level.
+- Not won in wasm: on the held-out many-solution sets tdoku compiled to wasm is faster than
+  `apex` (h1106m1 by 12%, magm1 by 47%).
+- Size: `sudoku_engine.simd.wasm` 205,352 → 235,505 bytes for this track alone.
+
+## D45. AVX-512 kernels for the template step (`_t5`) and for the cell-major parse and hand-over (`_c5`): rejected as defaults
+
+- Template: identical results; against the AVX2 kernel on 6 datasets × 2 limits × 3
+  invocations every cell within ±5% with mixed sign. The template step is 1.8% to 5.6% of
+  instructions, so a faster kernel cannot show, and the cost on many-solution inputs (D38)
+  does not shrink this way.
+- Cell-major (`vpermb`, `vpermi2b`, `vptestmb`): fewer instructions, slower: kaggle limit 1
+  0.1282 vs 0.1157 µs (+10.8%) with AVX-512 flags. Third case on this CPU (after D32 and D36)
+  where instruction counts and time disagree for 512-bit code.
+
+## D46. Tried or examined in round 3 and not adopted
+
+- Band-eliminate's "nothing pending" test inlined at the call sites with `box_restrict`
+  forced inline: instructions −2.1% (magictour limit 2) and −1.6% (forum_hardest_1106 limit
+  2), time on forum_hardest_1106 limit 2 1.5% to 4% slower in both builds. Reverted.
+- PR #14's call shape (`box_restrict` not inlined): instructions +2.8% / +3.9%, time not
+  better.
+- Peer box candidates by `vpermd` in `band_eliminate`: +12% instructions on magictour (LLVM
+  hoisted 15 constant loads above the early exit). Not timed.
+- Handing the work of an aborted stage 2 to stage 3: the abort wastes about 800 instructions
+  per magictour puzzle, re-propagation after the hand-over costs about 1,900 (D27). Not built.
+- A shortcut for gen_puzzles' invalid puzzles with 30+ clues: 89.6% of them are already
+  refuted in the first sweep; only the duplicate-clue test would be earlier, and it costs
+  kaggle 6.9% (D36). Not built.
+- A simd128 cell-major front end for wasm: estimate only. 36 live `v128` values against 16
+  registers; the x86 gain came from instructions per cycle, which spilling would undo.
+- Open question, partly answered: on magictour limit 2 our triad search runs 4.9% to 5.9%
+  fewer instructions than tdoku + PR #14 on the identical tree (`search_vol` against
+  `tdoku_pr14_fs`, same node counts) and takes the same time or up to 5% more. The gap is in
+  the triad search itself (not the front end or stage 2), is not explained by simulated
+  branch mispredicts (233.7 vs 230.7 per puzzle) or by the call structure, and needs cycle
+  counters, which this virtual machine does not have.
+
+## D47. The merged round 3 engine against the round 2 engine: default kept as merged
+
+Coordinator's check after merging D40 to D45 (commit `ae3abc9`), the two benchmark binaries
+run alternately, 3 rounds, both builds, nine datasets
+([`research/round3/MERGED_AB.md`](research/round3/MERGED_AB.md)). Ratio of floors, after /
+before, limit 1 / limit 2:
+
+| dataset | AVX-512 flags | AVX2 flags |
+|---|---|---|
+| kaggle | 0.916 / 0.910 | 0.951 / 0.941 |
+| gen_puzzles | 0.943 / 0.909 | 0.967 / 0.978 |
+| serg | 0.938 / 0.948 | 0.957 / 0.948 |
+| magictour | 0.981 / 0.979 | 0.984 / 0.994 |
+| unbiased | 0.995 / 1.003 | 0.960 / 1.005 |
+| 17_clue | 1.015 / 0.990 | 1.031 / 1.029 |
+| forum_hardest_1905 | 1.009 / 0.979 | 1.040 / 0.997 |
+| forum_hardest_1905_11+ | 0.964 / 0.979 | 1.004 / 0.993 |
+| forum_hardest_1106 | 1.023 / 1.043 | 1.033 / 1.002 |
+
+kaggle, gen_puzzles and serg gain 2% to 9%; the rest is inside the 4% tie band. The one cell
+at the band's edge (forum_hardest_1106, limit 2, AVX-512 flags, 1.043) was re-timed with five
+more alternating pairs: floors 29.28 before, 29.30 after. The concern raised by the "hand"
+track about unbiased limit 1 with AVX-512 flags (possibly +2.5% from code layout) is not
+confirmed: 0.995. The round 3 chooser kernel (`_cv1`) against the default in the same
+invocations: mean ratio within 1% of 1.00 in both builds, no consistent sign; it stays a
+variant (D43).
+
+Still level with the closest rival after round 3: magictour limit 2 (tdoku + PR #14),
+17_clue limit 1 with AVX-512 flags (Sudoku Race), kaggle limit 2 (Sudoku Race, 2% to 7%
+ahead per round, not above 4% in every round).
+
+## D48. Fourth native round with the solver order reversed: verdict rule kept, result disclosed
+
+The audit of the round 3 claims ([`research/red_team/ROUND3.md`](research/red_team/ROUND3.md),
+finding F23) pointed out that in rounds 1 to 3 `apex` was the first solver timed in every
+hold of the benchmark lock, with its rivals after it. If the position mattered (frequency,
+cache or scheduler state at the start of a hold), every ratio would carry the same bias.
+
+Measured: one more round of the 20,000-puzzle matrix in the three conditions (AVX-512 flags,
+the same on transformed puzzles, AVX2 flags), same binaries, same samples, the nine builds
+in the opposite order with `apex` last (`bench/results/native_quick_*_r4rev.jsonl`, 486
+rows, all `ok`, commit `f3fdd81`, tree clean). Analysis: section 8 of
+`bench/results/round3_claim_facts.md`.
+
+| quantity, over the 54 cells | value |
+|---|---|
+| `apex`, round 4 ÷ its own fastest of rounds 1 to 3 | 0.961 to 1.097, median 1.029 |
+| closest rival, the same | 0.982 to 1.094, median 1.029 |
+| the first ÷ the second, per cell | 0.952 to 1.069, median 0.998 |
+| cells with ratio above 1.04 in round 4 alone | 47 |
+| verdicts over rounds 1 to 3 | 42 ahead, 12 level, 0 behind |
+| verdicts if all four rounds must agree | 41 ahead, 13 level, 0 behind |
+
+Reading: the position has no systematic effect (median 0.998; both solvers are 3% slower
+than their fastest earlier round, which is what a single round against a best-of-three
+gives). One cell changes: gen_puzzles limit 1 with AVX2 flags, 1.05 to 1.09 in rounds 1 to
+3, 0.99 in round 4 (`apex` 5.2% slower than its fastest round, Sudoku Race 0.3% faster). It
+was already listed as a thin margin (lowest round 1.048). magictour limit 2 with AVX-512
+flags had its lowest round so far (0.96); it was level before and stays level.
+
+Decision: the verdict rule stays as written (three rounds, as the generators implement it),
+and every statement of the count now carries the four-round figure beside it (41, 13, 0).
+A future protocol should rotate the solver order in every round and record a timestamp per
+row (`CLAIM.md`, section 6).
+
+## D49. WebAssembly only: `apex` branches by tdoku's rule instead of the gated volume rule
+
+Question (open since the first browser measurements): on magictour in the browser `apex`
+was level with tdoku's wasm build at limit 1 and 5% to 25% slower than our own tdoku port
+in the same module, while natively it is ahead of both. Investigation and all variants:
+[`research/round4/WASM_MAGICTOUR.md`](research/round4/WASM_MAGICTOUR.md).
+
+Cause, measured in Node 22 on the shipping module: on magictour 82% (limit 1) and 86%
+(limit 2) of `apex`'s time is the stage 3 search, and 30% of the total is the branch-volume
+chooser of D15. One chooser call costs 0.49 to 0.56 µs in V8; a whole search node under
+tdoku's rule costs 0.82 to 0.98 µs. The volume rule saves 33% to 41% of the stage 3 nodes,
+which is less than it costs there. Natively the same switch is 7% to 30% slower on
+magictour and the hard sets, so the native default is right and the wasm build had
+inherited a rule that does not pay in wasm. Stage 2, the hand-over, the template step and
+the front end each move magictour by less than 3% (ties).
+
+Change: `Config::DEFAULT.policy` is `Policy::Cheap` under `cfg(target_arch = "wasm32")` and
+`Policy::VolumeIfRootWeight(120)` everywhere else (`engine/src/apex/mod.rs`). No threshold
+is involved. Old default -> new default, shipping builds, Node 22, floor µs per puzzle of 3
+invocations (ratio of floors):
+
+| dataset | limit 1 | limit 2 |
+|---|---|---|
+| magictour_top1465 | 7.15 -> 6.32 (0.894) | 10.48 -> 10.16 (0.969) |
+| kaggle | 0.39 -> 0.40 (1.002) | 0.40 -> 0.40 (0.991) |
+| 17_clue | 2.00 -> 2.00 (0.998) | 2.17 -> 2.18 (1.006) |
+| forum_hardest_1106 | 30.26 -> 28.81 (0.959) | 59.66 -> 50.42 (0.856) |
+| forum_hardest_1905_11+ | 19.93 -> 18.51 (0.938) | 34.98 -> 32.54 (0.944) |
+
+Held-out sets in Node (same builds): transformed magictour 0.907 / 0.960, transformed
+17_clue 0.995 / 1.013, transformed 1106 0.905 / 0.867, transformed 1905_11+ 0.987 / 0.962,
+serg 1.004 / 1.002, unbiased 0.983 / 0.989, magictour with several solutions 0.566 / 0.560,
+generated puzzles 0.693 / 0.658. Browsers, new ÷ old in alternating passes (floor, limit 1 /
+limit 2): Chromium 158 magictour 0.919 / 0.984, 1106 0.980 / 0.865, 1905_11+ 0.948 / 0.960,
+kaggle and 17_clue within 1%; Firefox 161 magictour 0.924 / 1.005, 1106 1.003 / 0.895,
+1905_11+ 0.976 / 0.981, kaggle within 1%, 17_clue 0.996 / 1.024.
+
+Costs, accepted:
+
+- **17_clue limit 2** is 0.5% to 2.4% slower in Firefox (two series), 1.1% in Chromium, 0.6%
+  in Node. Inside the 4% tie band; the one cell that gets slower.
+- **The search tree in wasm is no longer the native tree.** Mean stage 3 nodes rise by 49%
+  to 70% on the search-heavy sets and the tail gets longer: the largest node count of a
+  magictour puzzle at limit 1 goes from 48 to 172, of a 1106 puzzle at limit 2 from 88 to
+  277. On the tenth of each set that is hardest for tdoku's rule the new default takes 1.37
+  to 1.56 times as long at limit 2; on the tenth hardest for the volume rule 0.60 to 0.79.
+- Node counts reported by the wasm package differ from the native engine's. For an input
+  with several solutions at limit 1 the solution returned can be a different valid one.
+
+Alternative measured and not chosen: the volume rule only at nodes with at least 140 band
+configurations left (`apex_w140`). No slower cell and a shorter tail, but a smaller gain on
+the target (magictour limit 1: 0.920 Node, 0.928 Chromium, 0.957 Firefox) and a threshold
+picked on the benchmark sets. Also not chosen: the round 3 chooser kernel as wasm default
+(0.953), root-weight gates 140 to 999, volume after k failures or k nodes, a rewrite of the
+chooser kernel for V8 (within 3%).
+
+Checks at the merge (commit `0ea7f66`):
+
+- The module rebuilt from the merged sources is byte-identical to the one the experiment
+  timed (`sudoku_engine.simd.wasm` sha256 `26645bec…`); the scalar module is unchanged
+  (`52e13140…`).
+- Native code is unchanged: the two Code Golf binaries rebuilt at the merge are
+  byte-identical to the round 3 builds (sha256 `35c8390f…` with AVX-512 flags, `7c4a56a4…`
+  with AVX2 flags). The native rows of round 3 therefore stand.
+- `cargo test` (12 tests), `engine/npm/test.mjs` (268,104 checks), and the full wasm
+  differential in Node: 66 runs, 0 not ok, 7,734,954 validated solves each for `apex` and
+  `tdoku_port` with SIMD and `tdoku_port` without (`bench/results/differential_wasm.jsonl`).
+
+Browser head-to-head series with the new module (six rounds per browser, one call per
+puzzle; section 6 of `bench/results/round3_claim_facts.md`): 15 comparisons ahead, 10
+level, 0 behind; one call per batch 23, 2, 0. On magictour against our own tdoku port:
+0.70 to 1.07 at limit 1 and 0.87 to 1.04 at limit 2, level in both modes (it was 0.80 to
+0.95 at limit 1 with the old module). The series with the old module counted 22, 3, 0, but
+the two series are not a comparison of the modules: this one ran beside documentation and
+site work, and the median pass-to-pass spread of a timed cell was 15% (Chromium) and 21%
+(Firefox) against 8% and 14% before. The back-to-back figures above are the comparison.
+
+Decision: kept as the default of the WebAssembly build. Not yet done: the same series on
+an idle machine.

@@ -102,3 +102,29 @@ pub extern "C" fn solve_batch(engine: u32, n: u32, limit: u32) -> u32 {
     }
     sum
 }
+
+/// Experiments only (feature `lab`): add the engine whose name (ASCII, `len` bytes) was
+/// written at `in_ptr()`; returns its index for `solve` / `solve_batch`, or `u32::MAX` if
+/// `by_name` does not know it. Never in the shipped module.
+#[cfg(feature = "lab")]
+#[no_mangle]
+pub extern "C" fn make_engine(len: u32) -> u32 {
+    let c = ctx();
+    let name = match core::str::from_utf8(&c.input[..(len as usize).min(81)]) {
+        Ok(n) => n,
+        Err(_) => return u32::MAX,
+    };
+    match by_name(name) {
+        Some(e) => {
+            c.engines.push(e);
+            c.engines.len() as u32 - 1
+        }
+        None => u32::MAX,
+    }
+}
+/// Experiments only: cumulative branch nodes of engine `engine` since it was made.
+#[cfg(feature = "lab")]
+#[no_mangle]
+pub extern "C" fn engine_nodes(engine: u32) -> f64 {
+    ctx().engines[engine as usize].stats().branch_nodes as f64
+}

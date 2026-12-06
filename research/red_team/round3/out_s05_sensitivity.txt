@@ -1,0 +1,81 @@
+documented rule 4%                            54 cells: 42/12/0 | tuned 14/4/0 permuted 15/3/0 portable 13/5/0 | full 15/3/0
+rule 3%                                       54 cells: 44/10/0 | tuned 15/3/0 permuted 15/3/0 portable 14/4/0 | full 16/2/0
+      changed tuned    kaggle                 L2: level -> ahead  (sudoku_race 1.038..1.048; rule sudoku_race 1.038..1.048)
+      changed portable 17_clue                L1: level -> ahead  (sudoku_race 1.031..1.127; rule sudoku_race 1.031..1.127)
+      changed full     unbiased               L1: level -> ahead  (sudoku_race 1.037..1.088; rule sudoku_race 1.037..1.088)
+rule 5%                                       54 cells: 39/15/0 | tuned 13/5/0 permuted 14/4/0 portable 12/6/0 | full 14/4/0
+      changed tuned    serg_benchmark         L1: ahead -> level  (sudoku_race 1.048..1.116; rule sudoku_race 1.048..1.116)
+      changed permuted unbiased               L1: ahead -> level  (sudoku_race 1.048..1.071; rule sudoku_race 1.048..1.071)
+      changed portable gen_puzzles            L1: ahead -> level  (sudoku_race 1.048..1.093; rule sudoku_race 1.048..1.093)
+      changed full     kaggle                 L2: ahead -> level  (sudoku_race 1.042..1.061; rule sudoku_race 1.042..1.061)
+per-round median, rival by median 4%          54 cells: 43/11/0 | tuned 15/3/0 permuted 14/4/0 portable 14/4/0 | full 13/5/0
+      changed tuned    kaggle                 L2: level -> ahead  (sudoku_race 1.047..1.063; rule sudoku_race 1.038..1.048)
+      changed permuted unbiased               L1: ahead -> level  (sudoku_race 0.935..1.081; rule sudoku_race 1.048..1.071)
+      changed portable serg_benchmark         L1: level -> ahead  (sudoku_race 1.043..1.082; rule sudoku_race 1.030..1.084)
+      changed full     kaggle                 L1: ahead -> level  (sudoku_race 1.025..1.138; rule sudoku_race 1.050..1.143)
+      changed full     kaggle                 L2: ahead -> level  (sudoku_race 1.034..1.056; rule sudoku_race 1.042..1.061)
+per-round median, rival by floor 4%           54 cells: 43/11/0 | tuned 15/3/0 permuted 14/4/0 portable 14/4/0 | full 13/5/0
+      changed tuned    kaggle                 L2: level -> ahead  (sudoku_race 1.047..1.063; rule sudoku_race 1.038..1.048)
+      changed permuted unbiased               L1: ahead -> level  (sudoku_race 0.935..1.081; rule sudoku_race 1.048..1.071)
+      changed portable serg_benchmark         L1: level -> ahead  (sudoku_race 1.043..1.082; rule sudoku_race 1.030..1.084)
+      changed full     kaggle                 L1: ahead -> level  (sudoku_race 1.025..1.138; rule sudoku_race 1.050..1.143)
+      changed full     kaggle                 L2: ahead -> level  (sudoku_race 1.034..1.056; rule sudoku_race 1.042..1.061)
+pooled floor 4%                               54 cells: 48/6/0 | tuned 16/2/0 permuted 16/2/0 portable 16/2/0 | full 16/2/0
+      changed tuned    kaggle                 L2: level -> ahead  (sudoku_race 1.040..1.040; rule sudoku_race 1.038..1.048)
+      changed tuned    magictour_top1465      L1: level -> ahead  (tdoku_pr14_fs 1.080..1.080; rule tdoku_pr14_fs 1.028..1.084)
+      changed permuted kaggle                 L2: level -> ahead  (sudoku_race 1.053..1.053; rule sudoku_race 1.017..1.055)
+      changed portable 17_clue                L1: level -> ahead  (sudoku_race 1.063..1.063; rule sudoku_race 1.031..1.127)
+      changed portable serg_benchmark         L1: level -> ahead  (sudoku_race 1.084..1.084; rule sudoku_race 1.030..1.084)
+      changed portable gen_puzzles            L2: level -> ahead  (sudoku_race 1.047..1.047; rule sudoku_race 1.019..1.047)
+      changed full     unbiased               L1: level -> ahead  (sudoku_race 1.080..1.080; rule sudoku_race 1.037..1.088)
+pooled floor 3%                               54 cells: 49/5/0 | tuned 16/2/0 permuted 17/1/0 portable 16/2/0 | full 17/1/0
+      changed tuned    kaggle                 L2: level -> ahead  (sudoku_race 1.040..1.040; rule sudoku_race 1.038..1.048)
+      changed tuned    magictour_top1465      L1: level -> ahead  (tdoku_pr14_fs 1.080..1.080; rule tdoku_pr14_fs 1.028..1.084)
+      changed permuted kaggle                 L2: level -> ahead  (sudoku_race 1.053..1.053; rule sudoku_race 1.017..1.055)
+      changed permuted 17_clue                L1: level -> ahead  (sudoku_race 1.037..1.037; rule sudoku_race 1.013..1.037)
+      changed portable 17_clue                L1: level -> ahead  (sudoku_race 1.063..1.063; rule sudoku_race 1.031..1.127)
+      changed portable serg_benchmark         L1: level -> ahead  (sudoku_race 1.084..1.084; rule sudoku_race 1.030..1.084)
+      changed portable gen_puzzles            L2: level -> ahead  (sudoku_race 1.047..1.047; rule sudoku_race 1.019..1.047)
+      changed full     unbiased               L1: level -> ahead  (sudoku_race 1.080..1.080; rule sudoku_race 1.037..1.088)
+      changed full     17_clue                L1: level -> ahead  (sudoku_race 1.033..1.033; rule sudoku_race 1.006..1.064)
+pooled floor 5%                               54 cells: 45/9/0 | tuned 15/3/0 permuted 16/2/0 portable 14/4/0 | full 16/2/0
+      changed tuned    magictour_top1465      L1: level -> ahead  (tdoku_pr14_fs 1.080..1.080; rule tdoku_pr14_fs 1.028..1.084)
+      changed permuted kaggle                 L2: level -> ahead  (sudoku_race 1.053..1.053; rule sudoku_race 1.017..1.055)
+      changed portable 17_clue                L1: level -> ahead  (sudoku_race 1.063..1.063; rule sudoku_race 1.031..1.127)
+      changed portable serg_benchmark         L1: level -> ahead  (sudoku_race 1.084..1.084; rule sudoku_race 1.030..1.084)
+      changed portable gen_puzzles            L1: ahead -> level  (sudoku_race 1.048..1.048; rule sudoku_race 1.048..1.093)
+      changed full     unbiased               L1: level -> ahead  (sudoku_race 1.080..1.080; rule sudoku_race 1.037..1.088)
+pooled median of all passes 4%                54 cells: 47/7/0 | tuned 16/2/0 permuted 16/2/0 portable 15/3/0 | full 16/2/0
+      changed tuned    kaggle                 L2: level -> ahead  (sudoku_race 1.056..1.056; rule sudoku_race 1.038..1.048)
+      changed tuned    magictour_top1465      L1: level -> ahead  (tdoku_pr14_fs 1.070..1.070; rule tdoku_pr14_fs 1.028..1.084)
+      changed permuted kaggle                 L2: level -> ahead  (sudoku_race 1.044..1.044; rule sudoku_race 1.017..1.055)
+      changed portable 17_clue                L1: level -> ahead  (sudoku_race 1.064..1.064; rule sudoku_race 1.031..1.127)
+      changed portable serg_benchmark         L1: level -> ahead  (sudoku_race 1.054..1.054; rule sudoku_race 1.030..1.084)
+      changed full     unbiased               L1: level -> ahead  (sudoku_race 1.089..1.089; rule sudoku_race 1.037..1.088)
+envelope (per-round fastest rival) 4%         54 cells: 42/12/0 | tuned 14/4/0 permuted 15/3/0 portable 13/5/0 | full 15/3/0
+envelope median 4%                            54 cells: 43/11/0 | tuned 15/3/0 permuted 14/4/0 portable 14/4/0 | full 13/5/0
+      changed tuned    kaggle                 L2: level -> ahead  ((per-round min) 1.047..1.063; rule sudoku_race 1.038..1.048)
+      changed permuted unbiased               L1: ahead -> level  ((per-round min) 0.935..1.081; rule sudoku_race 1.048..1.071)
+      changed portable serg_benchmark         L1: level -> ahead  ((per-round min) 1.043..1.082; rule sudoku_race 1.030..1.084)
+      changed full     kaggle                 L1: ahead -> level  ((per-round min) 1.025..1.138; rule sudoku_race 1.050..1.143)
+      changed full     kaggle                 L2: ahead -> level  ((per-round min) 1.034..1.056; rule sudoku_race 1.042..1.061)
+cross pairing 9 ratios 4%                     54 cells: 41/13/0 | tuned 14/4/0 permuted 14/4/0 portable 13/5/0 | full 14/4/0
+      changed permuted unbiased               L1: ahead -> level  (sudoku_race 1.039..1.085; rule sudoku_race 1.048..1.071)
+      changed full     kaggle                 L2: ahead -> level  (sudoku_race 0.979..1.137; rule sudoku_race 1.042..1.061)
+rule 4%, only rivals returning solution       54 cells: 46/8/0 | tuned 15/3/0 permuted 16/2/0 portable 15/3/0 | full 15/3/0
+      changed tuned    kaggle                 L2: level -> ahead  (tdoku_cc_fs 6.714..6.734; rule sudoku_race 1.038..1.048)
+      changed permuted kaggle                 L2: level -> ahead  (tdoku_pr14_fs 6.735..6.771; rule sudoku_race 1.017..1.055)
+      changed portable kaggle                 L2: level -> ahead  (tdoku_cc_fs 6.100..6.240; rule sudoku_race 1.013..1.038)
+      changed portable gen_puzzles            L2: level -> ahead  (tdoku_cc_fs 1.844..1.898; rule sudoku_race 1.019..1.047)
+median 3%                                     54 cells: 45/9/0 | tuned 16/2/0 permuted 15/3/0 portable 14/4/0 | full 15/3/0
+      changed tuned    kaggle                 L2: level -> ahead  (sudoku_race 1.047..1.063; rule sudoku_race 1.038..1.048)
+      changed tuned    magictour_top1465      L1: level -> ahead  (tdoku_pr14_fs 1.030..1.100; rule tdoku_pr14_fs 1.028..1.084)
+      changed permuted kaggle                 L2: level -> ahead  (sudoku_race 1.032..1.056; rule sudoku_race 1.017..1.055)
+      changed permuted unbiased               L1: ahead -> level  (sudoku_race 0.935..1.081; rule sudoku_race 1.048..1.071)
+      changed portable serg_benchmark         L1: level -> ahead  (sudoku_race 1.043..1.082; rule sudoku_race 1.030..1.084)
+      changed full     kaggle                 L1: ahead -> level  (sudoku_race 1.025..1.138; rule sudoku_race 1.050..1.143)
+      changed full     unbiased               L1: level -> ahead  (sudoku_race 1.033..1.099; rule sudoku_race 1.037..1.088)
+median 5%                                     54 cells: 41/13/0 | tuned 14/4/0 permuted 14/4/0 portable 13/5/0 | full 13/5/0
+      changed permuted unbiased               L1: ahead -> level  (sudoku_race 0.935..1.081; rule sudoku_race 1.048..1.071)
+      changed full     kaggle                 L1: ahead -> level  (sudoku_race 1.025..1.138; rule sudoku_race 1.050..1.143)
+      changed full     kaggle                 L2: ahead -> level  (sudoku_race 1.034..1.056; rule sudoku_race 1.042..1.061)

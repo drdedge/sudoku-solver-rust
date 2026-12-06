@@ -1,0 +1,563 @@
+== dbg_apex_puzzles0_kaggle_L1_n20000.cg.pkl
+total attributed 1766
+      154  1 parse 
+       21  2 clue count 
+     1433  3 S1 cm sweeps 
+      110  4 dispatch/gates (cells::solve) 
+       42  4 dispatch/gates (mod.rs) 
+        5  9 harness adapter 
+       29  ~lib (not in total):__memcmp_avx2_movbe 
+       49  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       54  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.0000
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 0.0000
+  0.4333  __memcpy_avx_unaligned_erms
+  0.0001  sudoku_engine::apex::cells::logic
+== dbg_apex_puzzles0_kaggle_L2_n20000.cg.pkl
+total attributed 1766
+      154  1 parse 
+       21  2 clue count 
+     1433  3 S1 cm sweeps 
+      110  4 dispatch/gates (cells::solve) 
+       42  4 dispatch/gates (mod.rs) 
+        5  9 harness adapter 
+       29  ~lib (not in total):__memcmp_avx2_movbe 
+       49  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       54  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.0000
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 0.0000
+  0.4331  __memcpy_avx_unaligned_erms
+  0.0001  sudoku_engine::apex::cells::logic
+== dbg_apex_puzzles1_unbiased_L1_n10000.cg.pkl
+total attributed 9078
+       21  2 clue count 
+      882  3 S1 rounds: apply 
+     2345  3 S1 rounds: band_logic 
+     1296  3 S1 rounds: bookkeeping 
+       38  3 S1 rounds: complete 
+      262  4 dispatch/gates (mod.rs) 
+      204  4 engine other 
+       10  5 handover: Node::store 
+       69  5 handover: inject 
+       47  5 handover: jcz from_boards 
+       15  6 S2 jcz glue/output 
+       84  6 S2 jcz guess 
+      167  6 S2 jcz other 
+     3027  6 S2 jcz propagation 
+       23  7 S3 band_eliminate 
+      313  7 S3 box_restrict 
+      140  7 S3 chooser volume 
+        8  7 S3 count_solutions glue 
+        4  7 S3 solve_boards glue 
+      100  8 output 
+        5  9 harness adapter 
+       29  ~lib (not in total):__memcmp_avx2_movbe 
+       62  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       55  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.5392
+   reach apex/cells.rs:437 0.0010
+   reach tdoku/search.rs:199 0.0408
+  0.9889  __memcpy_avx_unaligned_erms
+  0.1103  sudoku_engine::tdoku::search::choose_volume
+  0.0408  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.0046  sudoku_engine::apex::cells::logic
+  0.0010  sudoku_engine::apex::cells::to_boards
+== dbg_apex_puzzles1_unbiased_L2_n10000.cg.pkl
+total attributed 11020
+       21  2 clue count 
+      882  3 S1 rounds: apply 
+     2345  3 S1 rounds: band_logic 
+     1296  3 S1 rounds: bookkeeping 
+       38  3 S1 rounds: complete 
+      262  4 dispatch/gates (mod.rs) 
+      278  4 engine other 
+       10  5 handover: Node::store 
+       72  5 handover: inject 
+       47  5 handover: jcz from_boards 
+       15  6 S2 jcz glue/output 
+      143  6 S2 jcz guess 
+      234  6 S2 jcz other 
+     4619  6 S2 jcz propagation 
+       31  7 S3 band_eliminate 
+      425  7 S3 box_restrict 
+      164  7 S3 chooser volume 
+        9  7 S3 count_solutions glue 
+        4  7 S3 solve_boards glue 
+      100  8 output 
+        5  9 harness adapter 
+       29  ~lib (not in total):__memcmp_avx2_movbe 
+       64  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       55  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.5392
+   reach apex/cells.rs:437 0.0010
+   reach tdoku/search.rs:199 0.0422
+  1.0061  __memcpy_avx_unaligned_erms
+  0.1245  sudoku_engine::tdoku::search::choose_volume
+  0.0422  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.0046  sudoku_engine::apex::cells::logic
+  0.0010  sudoku_engine::apex::cells::to_boards
+== dbg_apex_puzzles2_17_clue_L1_n10000.cg.pkl
+total attributed 9464
+       21  2 clue count 
+     1358  3 S1 rounds: apply 
+     3633  3 S1 rounds: band_logic 
+     1954  3 S1 rounds: bookkeeping 
+       63  3 S1 rounds: complete 
+      216  4 dispatch/gates (mod.rs) 
+      215  4 engine other 
+        7  5 handover: Node::store 
+       78  5 handover: inject 
+       19  5 handover: jcz from_boards 
+        6  6 S2 jcz glue/output 
+       42  6 S2 jcz guess 
+       64  6 S2 jcz other 
+     1078  6 S2 jcz propagation 
+       24  7 S3 band_eliminate 
+      354  7 S3 box_restrict 
+      166  7 S3 chooser volume 
+        8  7 S3 count_solutions glue 
+        5  7 S3 solve_boards glue 
+      138  8 output 
+        5  9 harness adapter 
+       29  ~lib (not in total):__memcmp_avx2_movbe 
+       73  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       56  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.2406
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 0.0461
+  0.9897  __memcpy_avx_unaligned_erms
+  0.1306  sudoku_engine::tdoku::search::choose_volume
+  0.0461  <sudoku_engine::tdoku::search::Search>::count_solutions
+== dbg_apex_puzzles2_17_clue_L2_n10000.cg.pkl
+total attributed 10117
+       21  2 clue count 
+     1358  3 S1 rounds: apply 
+     3633  3 S1 rounds: band_logic 
+     1954  3 S1 rounds: bookkeeping 
+       63  3 S1 rounds: complete 
+      216  4 dispatch/gates (mod.rs) 
+      290  4 engine other 
+        7  5 handover: Node::store 
+       83  5 handover: inject 
+       19  5 handover: jcz from_boards 
+        6  6 S2 jcz glue/output 
+       60  6 S2 jcz guess 
+       82  6 S2 jcz other 
+     1457  6 S2 jcz propagation 
+       34  7 S3 band_eliminate 
+      452  7 S3 box_restrict 
+        3  7 S3 branch (state copy etc) 
+      213  7 S3 chooser volume 
+       10  7 S3 count_solutions glue 
+        5  7 S3 solve_boards glue 
+      138  8 output 
+        5  9 harness adapter 
+       29  ~lib (not in total):__memcmp_avx2_movbe 
+       76  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       56  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.2406
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 0.0486
+  1.0202  __memcpy_avx_unaligned_erms
+  0.1580  sudoku_engine::tdoku::search::choose_volume
+  0.0486  <sudoku_engine::tdoku::search::Search>::count_solutions
+== dbg_apex_puzzles3_magictour_top1465_L1_n1465.cg.pkl
+total attributed 31819
+       21  2 clue count 
+      520  3 S1 rounds: apply 
+     1367  3 S1 rounds: band_logic 
+      799  3 S1 rounds: bookkeeping 
+        3  3 S1 rounds: complete 
+      252  4 dispatch/gates (mod.rs) 
+     6851  4 engine other 
+       13  5 handover: Node::store 
+       20  5 handover: State::new 
+     1453  5 handover: inject 
+       11  5 handover: jcz from_boards 
+        3  6 S2 jcz glue/output 
+       76  6 S2 jcz guess 
+      109  6 S2 jcz other 
+     2083  6 S2 jcz propagation 
+      840  7 S3 band_eliminate 
+     9785  7 S3 box_restrict 
+       87  7 S3 branch (state copy etc) 
+        5  7 S3 chooser cheap 
+     6791  7 S3 chooser volume 
+      295  7 S3 count_solutions glue 
+        9  7 S3 found (solution copy) 
+       51  7 S3 root weight 
+      100  7 S3 solve_boards glue 
+      136  7 S3 template 
+      129  8 output 
+        5  9 harness adapter 
+       31  ~lib (not in total):__memcmp_avx2_movbe 
+      666  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       82  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.9590
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 0.8539
+ 10.1553  __memcpy_avx_unaligned_erms
+  4.4205  sudoku_engine::tdoku::search::choose_volume
+  0.8539  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.0253  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles3_magictour_top1465_L2_n1465.cg.pkl
+total attributed 44710
+       21  2 clue count 
+      520  3 S1 rounds: apply 
+     1367  3 S1 rounds: band_logic 
+      799  3 S1 rounds: bookkeeping 
+        3  3 S1 rounds: complete 
+      250  4 dispatch/gates (mod.rs) 
+    10489  4 engine other 
+       13  5 handover: Node::store 
+       21  5 handover: State::new 
+     1482  5 handover: inject 
+       11  5 handover: jcz from_boards 
+        3  6 S2 jcz glue/output 
+      115  6 S2 jcz guess 
+      155  6 S2 jcz other 
+     3036  6 S2 jcz propagation 
+     1295  7 S3 band_eliminate 
+    14645  7 S3 box_restrict 
+      132  7 S3 branch (state copy etc) 
+        7  7 S3 chooser cheap 
+     9496  7 S3 chooser volume 
+      404  7 S3 count_solutions glue 
+        9  7 S3 found (solution copy) 
+       52  7 S3 root weight 
+      110  7 S3 solve_boards glue 
+      136  7 S3 template 
+      131  8 output 
+        5  9 harness adapter 
+       31  ~lib (not in total):__memcmp_avx2_movbe 
+      781  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       82  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.9590
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 0.8710
+ 11.6430  __memcpy_avx_unaligned_erms
+  5.8840  sudoku_engine::tdoku::search::choose_volume
+  0.8710  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.0253  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles4_forum_hardest_1905_L1_n2000.cg.pkl
+total attributed 72990
+       21  2 clue count 
+      216  3 S1 rounds: apply 
+      545  3 S1 rounds: band_logic 
+      377  3 S1 rounds: bookkeeping 
+      245  4 dispatch/gates (mod.rs) 
+    17900  4 engine other 
+       13  5 handover: Node::store 
+       24  5 handover: State::new 
+     1696  5 handover: inject 
+       36  6 S2 jcz guess 
+       41  6 S2 jcz other 
+      702  6 S2 jcz propagation 
+     2220  7 S3 band_eliminate 
+    22911  7 S3 box_restrict 
+      242  7 S3 branch (state copy etc) 
+    18331  7 S3 chooser volume 
+      742  7 S3 count_solutions glue 
+       10  7 S3 found (solution copy) 
+       60  7 S3 root weight 
+      159  7 S3 solve_boards glue 
+     6349  7 S3 template 
+      139  8 output 
+        5  9 harness adapter 
+       30  ~lib (not in total):__memcmp_avx2_movbe 
+     1063  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       74  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 1.0000
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 0.9965
+ 14.9045  __memcpy_avx_unaligned_erms
+ 10.7375  sudoku_engine::tdoku::search::choose_volume
+  0.9965  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.9110  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles4_forum_hardest_1905_L2_n2000.cg.pkl
+total attributed 122927
+       21  2 clue count 
+      216  3 S1 rounds: apply 
+      545  3 S1 rounds: band_logic 
+      377  3 S1 rounds: bookkeeping 
+      244  4 dispatch/gates (mod.rs) 
+    32999  4 engine other 
+       13  5 handover: Node::store 
+       24  5 handover: State::new 
+     1702  5 handover: inject 
+       39  6 S2 jcz guess 
+       44  6 S2 jcz other 
+      757  6 S2 jcz propagation 
+     4039  7 S3 band_eliminate 
+    41903  7 S3 box_restrict 
+      436  7 S3 branch (state copy etc) 
+    31532  7 S3 chooser volume 
+     1258  7 S3 count_solutions glue 
+       10  7 S3 found (solution copy) 
+       60  7 S3 root weight 
+      202  7 S3 solve_boards glue 
+     6357  7 S3 template 
+      139  8 output 
+        5  9 harness adapter 
+       30  ~lib (not in total):__memcmp_avx2_movbe 
+     1607  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       74  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 1.0000
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 1.0000
+ 21.9770  __memcpy_avx_unaligned_erms
+ 17.8110  sudoku_engine::tdoku::search::choose_volume
+  1.0000  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.9125  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles5_forum_hardest_1905_11+_L1_n2000.cg.pkl
+total attributed 98310
+       21  2 clue count 
+      185  3 S1 rounds: apply 
+      462  3 S1 rounds: band_logic 
+      337  3 S1 rounds: bookkeeping 
+      245  4 dispatch/gates (mod.rs) 
+    25284  4 engine other 
+       13  5 handover: Node::store 
+       24  5 handover: State::new 
+     1702  5 handover: inject 
+     3108  7 S3 band_eliminate 
+    32420  7 S3 box_restrict 
+      344  7 S3 branch (state copy etc) 
+    25685  7 S3 chooser volume 
+     1027  7 S3 count_solutions glue 
+       10  7 S3 found (solution copy) 
+       60  7 S3 root weight 
+      184  7 S3 solve_boards glue 
+     7052  7 S3 template 
+      139  8 output 
+        5  9 harness adapter 
+       30  ~lib (not in total):__memcmp_avx2_movbe 
+     1419  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       74  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 1.0000
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 1.0000
+ 18.8478  __memcpy_avx_unaligned_erms
+ 14.6795  sudoku_engine::tdoku::search::choose_volume
+  1.0000  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.9855  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles5_forum_hardest_1905_11+_L2_n2000.cg.pkl
+total attributed 167658
+       21  2 clue count 
+      185  3 S1 rounds: apply 
+      462  3 S1 rounds: band_logic 
+      337  3 S1 rounds: bookkeeping 
+      245  4 dispatch/gates (mod.rs) 
+    46059  4 engine other 
+       13  5 handover: Node::store 
+       24  5 handover: State::new 
+     1702  5 handover: inject 
+     5610  7 S3 band_eliminate 
+    58849  7 S3 box_restrict 
+      615  7 S3 branch (state copy etc) 
+    44274  7 S3 chooser volume 
+     1749  7 S3 count_solutions glue 
+       10  7 S3 found (solution copy) 
+       60  7 S3 root weight 
+      244  7 S3 solve_boards glue 
+     7052  7 S3 template 
+      139  8 output 
+        5  9 harness adapter 
+       30  ~lib (not in total):__memcmp_avx2_movbe 
+     2186  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       74  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 1.0000
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 1.0000
+ 28.8012  __memcpy_avx_unaligned_erms
+ 24.6335  sudoku_engine::tdoku::search::choose_volume
+  1.0000  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.9855  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles6_forum_hardest_1106_L1_n375.cg.pkl
+total attributed 125577
+       21  2 clue count 
+      248  3 S1 rounds: apply 
+      632  3 S1 rounds: band_logic 
+      424  3 S1 rounds: bookkeeping 
+      245  4 dispatch/gates (mod.rs) 
+    32927  4 engine other 
+       13  5 handover: Node::store 
+       24  5 handover: State::new 
+     1702  5 handover: inject 
+     4168  7 S3 band_eliminate 
+    39940  7 S3 box_restrict 
+      480  7 S3 branch (state copy etc) 
+    35786  7 S3 chooser volume 
+     1417  7 S3 count_solutions glue 
+       10  7 S3 found (solution copy) 
+       60  7 S3 root weight 
+      216  7 S3 solve_boards glue 
+     7117  7 S3 template 
+      139  8 output 
+        5  9 harness adapter 
+        4  ~lib (not in total):__memchr_avx2 
+       36  ~lib (not in total):__memcmp_avx2_movbe 
+     2603  ~lib (not in total):__memcpy_avx_unaligned_erms 
+      166  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 1.0000
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 1.0000
+ 42.1920  __memcpy_avx_unaligned_erms
+ 20.0880  sudoku_engine::tdoku::search::choose_volume
+  1.0000  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.9893  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles6_forum_hardest_1106_L2_n375.cg.pkl
+total attributed 248564
+       21  2 clue count 
+      248  3 S1 rounds: apply 
+      632  3 S1 rounds: band_logic 
+      424  3 S1 rounds: bookkeeping 
+      245  4 dispatch/gates (mod.rs) 
+    69267  4 engine other 
+       13  5 handover: Node::store 
+       24  5 handover: State::new 
+     1702  5 handover: inject 
+     8759  7 S3 band_eliminate 
+    83465  7 S3 box_restrict 
+     1003  7 S3 branch (state copy etc) 
+    72262  7 S3 chooser volume 
+     2832  7 S3 count_solutions glue 
+       10  7 S3 found (solution copy) 
+       60  7 S3 root weight 
+      334  7 S3 solve_boards glue 
+     7117  7 S3 template 
+      139  8 output 
+        5  9 harness adapter 
+        4  ~lib (not in total):__memchr_avx2 
+       36  ~lib (not in total):__memcmp_avx2_movbe 
+     4107  ~lib (not in total):__memcpy_avx_unaligned_erms 
+      166  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 1.0000
+   reach apex/cells.rs:437 0.0000
+   reach tdoku/search.rs:199 1.0000
+ 61.7320  __memcpy_avx_unaligned_erms
+ 39.6240  sudoku_engine::tdoku::search::choose_volume
+  1.0000  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.9893  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles7_serg_benchmark_L1_n5000.cg.pkl
+total attributed 15402
+      154  1 parse 
+       40  2 clue count 
+      208  3 S1 cm consistency 
+     1045  3 S1 cm logic 
+      995  3 S1 cm sweeps 
+       81  4 dispatch/gates (cells::solve) 
+      145  4 dispatch/gates (mod.rs) 
+     3936  4 engine other 
+      361  5 handover: cells->Boards 
+      119  5 handover: jcz from_boards 
+       32  6 S2 jcz glue/output 
+      310  6 S2 jcz guess 
+      513  6 S2 jcz other 
+     7418  6 S2 jcz propagation 
+       38  8 output 
+        5  9 harness adapter 
+      157  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       61  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.0000
+   reach apex/cells.rs:437 1.0000
+   reach tdoku/search.rs:199 0.0000
+  1.8056  sudoku_engine::apex::cells::logic
+  1.6826  __memcpy_avx_unaligned_erms
+  1.0000  sudoku_engine::apex::cells::to_boards
+== dbg_apex_puzzles7_serg_benchmark_L2_n5000.cg.pkl
+total attributed 16845
+      154  1 parse 
+       40  2 clue count 
+      208  3 S1 cm consistency 
+     1045  3 S1 cm logic 
+      995  3 S1 cm sweeps 
+       81  4 dispatch/gates (cells::solve) 
+      145  4 dispatch/gates (mod.rs) 
+     3936  4 engine other 
+      361  5 handover: cells->Boards 
+      119  5 handover: jcz from_boards 
+       32  6 S2 jcz glue/output 
+      392  6 S2 jcz guess 
+      610  6 S2 jcz other 
+     8682  6 S2 jcz propagation 
+       38  8 output 
+        5  9 harness adapter 
+      157  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       61  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.0000
+   reach apex/cells.rs:437 1.0000
+   reach tdoku/search.rs:199 0.0000
+  1.8056  sudoku_engine::apex::cells::logic
+  1.6824  __memcpy_avx_unaligned_erms
+  1.0000  sudoku_engine::apex::cells::to_boards
+== dbg_apex_puzzles8_gen_puzzles_L1_n20000.cg.pkl
+total attributed 1523
+      135  1 parse 
+       21  2 clue count 
+        6  3 S1 cm logic 
+      389  3 S1 cm sweeps 
+       30  3 S1 rounds: apply 
+       67  3 S1 rounds: band_logic 
+       37  3 S1 rounds: bookkeeping 
+       21  4 dispatch/gates (cells::solve) 
+       63  4 dispatch/gates (mod.rs) 
+      208  4 engine other 
+       21  5 handover: inject 
+        3  6 S2 jcz guess 
+        5  6 S2 jcz other 
+       65  6 S2 jcz propagation 
+       21  7 S3 band_eliminate 
+       77  7 S3 box_restrict 
+        4  7 S3 branch (state copy etc) 
+      314  7 S3 chooser volume 
+       13  7 S3 count_solutions glue 
+        8  7 S3 template 
+        5  9 harness adapter 
+       43  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       53  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.0227
+   reach apex/cells.rs:437 0.0021
+   reach tdoku/search.rs:199 0.0126
+  0.6094  __memcpy_avx_unaligned_erms
+  0.1795  sudoku_engine::tdoku::search::choose_volume
+  0.0126  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.0097  sudoku_engine::apex::cells::logic
+  0.0021  sudoku_engine::apex::cells::to_boards
+  0.0018  sudoku_engine::tdoku::template::eliminate
+== dbg_apex_puzzles8_gen_puzzles_L2_n20000.cg.pkl
+total attributed 1570
+      135  1 parse 
+       21  2 clue count 
+        6  3 S1 cm logic 
+      389  3 S1 cm sweeps 
+       30  3 S1 rounds: apply 
+       67  3 S1 rounds: band_logic 
+       37  3 S1 rounds: bookkeeping 
+       21  4 dispatch/gates (cells::solve) 
+       63  4 dispatch/gates (mod.rs) 
+      215  4 engine other 
+       21  5 handover: inject 
+        4  6 S2 jcz guess 
+        6  6 S2 jcz other 
+       79  6 S2 jcz propagation 
+       23  7 S3 band_eliminate 
+       80  7 S3 box_restrict 
+        4  7 S3 branch (state copy etc) 
+      330  7 S3 chooser volume 
+       14  7 S3 count_solutions glue 
+        8  7 S3 template 
+        5  9 harness adapter 
+       44  ~lib (not in total):__memcpy_avx_unaligned_erms 
+       53  ~lib (not in total):__memset_avx2_unaligned_erms 
+   reach apex/mod.rs:302 0.0227
+   reach apex/cells.rs:437 0.0021
+   reach tdoku/search.rs:199 0.0126
+  0.6179  __memcpy_avx_unaligned_erms
+  0.1994  sudoku_engine::tdoku::search::choose_volume
+  0.0126  <sudoku_engine::tdoku::search::Search>::count_solutions
+  0.0097  sudoku_engine::apex::cells::logic
+  0.0021  sudoku_engine::apex::cells::to_boards
+  0.0018  sudoku_engine::tdoku::template::eliminate

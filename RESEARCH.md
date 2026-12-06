@@ -217,6 +217,10 @@ Two findings shape the benchmark protocol rather than the engine:
 
 ## 9. Red-team audit
 
+This section records the audit of the first deliverable (engine `8143eb1`). Its verdict table
+is history: the engine of rounds 2 and 3 is behind in no cell, and the current verdicts are
+in `CLAIM.md`.
+
 Ran last, independently, on the published tables and raw files (2026-12-05, HEAD c7ab8a5);
 full report: [`research/red_team/REPORT.md`](research/red_team/REPORT.md). It recomputed all
 72 native headline cells from the raw rows with its own scripts (0 arithmetic
@@ -243,3 +247,117 @@ checked whether the floor statistic favours `apex`: by floor the tuned win/tie/l
 
 The claim wording that survives, the caveats and the list of what would upgrade each
 statement are in [`CLAIM.md`](CLAIM.md).
+
+### Audit of the round 3 claims (2026-12-06, commit 3da7057)
+
+A second independent review, of the claim documents written for the round 3 engine; full
+report: [`research/red_team/ROUND3.md`](research/red_team/ROUND3.md), scripts and outputs in
+`research/red_team/round3/`.
+
+| checked | result |
+|---|---|
+| 585 values typed in `CLAIM.md`, `STATUS.md`, `SUMMARY.md`, `bench/CODEGOLF.md` | 0 mismatches with the raw files |
+| native verdicts (54 cells; full-size 18) | 42 / 12 / 0 and 15 / 3 / 0 recompute |
+| browser verdicts (25 comparisons; batch) | 22 / 3 / 0 and 24 / 1 / 0 recompute |
+| 12 other statistics and thresholds for the native verdict | "ahead" between 39 and 49 of 54; "behind" 0 in all |
+| any solver faster than `apex` in any cell of any raw file | none |
+| engine sources across the commits of the rows | identical apart from comment lines |
+| sentence A as written | not signable: "every solver we could build and validate" was not true of gss and Schoku; 42 of 54 was quoted beside two of the three conditions |
+
+27 findings: 4 wrong numbers (25 "builds" that are 25 solvers in 28 builds; a correctness
+statement that held for `apex` only; an instruction count from before D17; a level cell
+missing from `SUMMARY.md`), 7 unsupported statements, 5 undisclosed choices, 5 on wording, 6
+notes. None changed a verdict count. All were applied; `CLAIM.md`, section 8, lists what
+changed for each. Three had consequences beyond wording:
+
+- The derived numbers of the claim documents are now generated
+  (`bench/scripts/claim_facts.py` -> `bench/results/round3_claim_facts.md`).
+- The raw outputs of the Code Golf protocol runs are committed
+  (`bench/results/raw/codegolf/`).
+- A fourth native round with the solver order reversed was measured (D48): no effect of
+  the position; 41 ahead, 13 level, 0 behind if all four rounds must agree.
+
+## 10. Round 2 (2026-12-05): serg, AVX2-only builds, earlier pruning, a new rival
+
+Goal set by the repository owner: win serg and the AVX2 build, find a better way to cut
+search trees early, and place the engine on the Code Golf Stack Exchange challenge. Method:
+an advisor critiqued the option lists before work started ([`research/advisor/PHASE1.md`](research/advisor/PHASE1.md)),
+two literature scouts ran in parallel, an analyst dissected the new rival, then four
+engineers worked in separate worktrees. Decisions: `DECISIONS.md` D20 to D37. All timing
+figures below are floors in µs per puzzle from the reports named, on the shared 4-vCPU
+Xeon; the regenerated tables of `RESULTS.md` are the reference.
+
+| track | idea | measured | verdict |
+|---|---|---|---|
+| scout: sorting and selection ([`research/sorting/REPORT.md`](research/sorting/REPORT.md)) | sorting networks, AlphaDev, vqsort, learned sorts, heap results applied to the chooser | selection is about 70 of the chooser's 1,840 instructions per decision (4%) | KILL: nothing to sort |
+| | branch-free chooser tail | simulated mispredicts 2.16 → 0.43 per decision; 0% to 2.7% time, inside code-layout noise | not adopted (D30) |
+| | reorder puzzles inside a batch; secondary tie-break keys | ±1.5% of a random shuffle; nodes −0.6% to +1.0% | KILL |
+| scout: equivalent problems ([`research/equivalents/REPORT.md`](research/equivalents/REPORT.md)) | remove band configurations on no single-digit template, at the root only | nodes on forum_hardest_1106 0.708x (limit 2) under the PR #14 rule; deeper application costs 3x to 36x more calls for at most 4% more | BUILT (D25) |
+| | dancing links / cells, ZDD, DSATUR, restarts, backbones, vivification, lookahead, Régin, IP, GPU, FPGA | previously measured or ruled out for 9x9 | KILL |
+| | discovery: Sudoku Race, published the same day | faster than the round 1 engine on 5 of 9 datasets at limit 1 | added to the field (D20) |
+| analyst ([`research/round2/SUDOKU_RACE_DISSECTION.md`](research/round2/SUDOKU_RACE_DISSECTION.md)) | where the rival's speed comes from | a cell-major front end with naked-single sweeps (higher instructions per cycle, not fewer instructions) and a scalar band engine entered for 255 instructions against our 1,575; its routing trees are worth at most 3.3% | port the two kernels, not the routing |
+| serg ([`research/round2/SERG.md`](research/round2/SERG.md)) | band-word search (port of hydrosudoku's, BSD-2) as stage 2, started from the stuck front-end state | serg 0.74 / 0.74 of the old time (AVX-512 flags), 0.69 / 0.67 (AVX2 flags); unbiased 0.88 / 0.85 | BUILT, default (D21) |
+| | wider gate; old stage 2 for some puzzles; second solution by digit-pair swap | hard sets +10% to +27%; slower; +13.8% instructions | rejected (D22 to D24) |
+| prune ([`research/round2/PRUNE.md`](research/round2/PRUNE.md)) | root template elimination with gates (root weight ≥ 150, ≥ 21 clues) and an AVX2 kernel | forum_hardest_1106 0.724 / 0.714, forum_hardest_1905 0.801 / 0.730 of the time without it; easy sets within 3% | BUILT, default (D25) |
+| | other gates, restart gate, re-propagation, runner-up reuse, top-K, no early exits | see D26 to D31 | rejected |
+| avx2 ([`research/round2/AVX2.md`](research/round2/AVX2.md)) | packed 4-register front end, root empty-cell test, cheaper "exactly one of three" | AVX2 flags: kaggle 0.236 → 0.173, unbiased 1.223 → 1.015, 17_clue 1.353 → 1.042 (limit 1) | BUILT, default (D32, D33) |
+| | skip stable registers, non-ternary closures, duplicate-clue exit | see D34 | rejected |
+| front ([`research/round2/FRONT.md`](research/round2/FRONT.md)) | naked singles first inside the round front end | kaggle −23%, little elsewhere | superseded (D35) |
+| | cell-major front end ported from Sudoku Race (MIT) | kaggle −18% to −23% against the packed front end; unbiased, 17_clue, serg +1% to +6% | BUILT (D36), used for puzzles with ≥ 30 clues (D37) |
+| coordinator | hybrid: cell-major sweeps to the first stall, then packed rounds | equal on kaggle, worse than both elsewhere | rejected (D36a) |
+| | clue-count switch between the two front ends | kaggle −19% to −22%; serg +3% to +6%; gen_puzzles +12% with AVX2 flags; property corpus +1% to +4% | default, with those costs (D37) |
+
+What did not transfer, in one line each: recent sorting and selection results target sizes
+this engine does not have; exact-cover and decision-diagram methods lose to bitboard
+propagation at 9x9; inference deeper than the root costs more than it saves; a cheap
+"second solution" shortcut for many-solution puzzles was not found.
+
+Three thresholds in the engine were chosen on the benchmark datasets (root weight 150 and 21
+clues for the template step, 30 clues for the front-end switch). Out-of-sample checks: the
+mixed and property corpora (`bench/data`) and, after the advisor's second review, held-out
+and freshly generated puzzles (D38, D39: both thresholds kept; costs of 4% to 17% on inputs
+with several solutions stated there).
+
+Code Golf placement: [`bench/CODEGOLF.md`](bench/CODEGOLF.md).
+
+## 11. Round 3 (2026-12-06): where the merged engine spends its instructions, and the seams
+
+Goal set by the repository owner: keep the ported parts with attribution and optimise
+further. Method: profile first ([`research/round3/PROFILE.md`](research/round3/PROFILE.md):
+instructions per puzzle by phase for nine datasets and both limits, AVX2 build under
+callgrind, plus the closest rival phase against phase on the four level cells), then four
+engineers in separate worktrees on the profile's candidates, then the coordinator's check of
+the merge against the round 2 binaries. Decisions: `DECISIONS.md` D40 to D47. No change in
+this round alters the path a puzzle takes or the branch the search picks (node counts
+identical), so no threshold was added.
+
+| track | idea | measured | verdict |
+|---|---|---|---|
+| profile | where the instructions go (AVX2 build, first solution) | kaggle: front end 81%; 17_clue: front end 74%; serg: band-word search 72%; forum_hardest_1106: triad propagation 61%, chooser 28%, template step 6% | basis for the tracks |
+| | level cells against the rival | kaggle limit 2: 1,763 vs 1,774 instructions (Sudoku Race writes no solution); 17_clue limit 1: 9,471 vs 12,355 with only 3% less time; magictour limit 2: 45,166 vs 46,787 with equal time | instruction cuts cannot move 17_clue and magictour |
+| hand ([`research/round3/HAND.md`](research/round3/HAND.md)) | direct hand-over from the cell-major front end to the band-word search, cheaper parse and output, rare paths out of line | instructions: kaggle −6.5%, gen_puzzles −5.0%, serg −3.9%; time (AVX-512 flags, limit 1 / 2): kaggle −5.3% / −7.5%, gen_puzzles −5.2% / −2.3%, serg −2.0% / −2.0% | BUILT, default (D40, D41) |
+| | AVX-512 kernels for that parse and hand-over | fewer instructions, kaggle +10.8% time | rejected (D45) |
+| inject ([`research/round3/INJECT.md`](research/round3/INJECT.md)) | AVX2 injection into the triad search (1,700 → 490 instructions per entry), inline state copies | instructions: magictour −2.9% to −3.8%, hard sets −1.3% to −2.3%; time 0% to −3% | BUILT, default (D42) |
+| | propagation call shapes (inlined pending test, PR #14's shape, `vpermd` peers) | fewer instructions and slower, or more instructions | rejected (D46) |
+| | why magictour limit 2 is level with tdoku + PR #14 | identical tree, 5% fewer instructions, same or up to 5% more time; not mispredicts, not call structure | open: needs cycle counters |
+| chooser ([`research/round3/CHOOSER.md`](research/round3/CHOOSER.md)) | same choices with a cheaper kernel | chooser instructions −11.4% to −11.9% (AVX2 flags); time ratio 0.946 to 1.060, no consistent sign | variant `_cv1` (D43) |
+| | incremental chooser | 35% to 51% of boxes reusable; estimated −2.6% instructions (AVX2 flags), none with AVX-512 flags | not built (D43) |
+| kernel ([`research/round3/KERNEL.md`](research/round3/KERNEL.md)) | simd128 template kernel for wasm | Node: hard sets −5% to −14%, held-out many-solution sets −6% to −18% | BUILT, wasm default (D44) |
+| | packed 8-register front end for wasm | Node: kaggle −11% to −14%, 17_clue −9% to −10%, unbiased −6% to −7%, gen_puzzles −5% to −7% | BUILT, wasm default (D44) |
+| | AVX-512 template kernel | ±5%, mixed sign, 6 datasets × 2 limits × 3 invocations | variant `_t5` (D45) |
+| | simd128 cell-major front end | estimate only: 36 live vectors on 16 registers | not built (D46) |
+| coordinator ([`research/round3/MERGED_AB.md`](research/round3/MERGED_AB.md)) | merged engine against the round 2 binaries, 3 alternating rounds | kaggle 0.916 / 0.910, gen_puzzles 0.943 / 0.909, serg 0.938 / 0.948 of the old time (AVX-512 flags); other sets within 4% | default kept as merged (D47) |
+
+### Round 4: why `apex` was weak on magictour in WebAssembly (2026-12-06, D49)
+
+Full report: [`research/round4/WASM_MAGICTOUR.md`](research/round4/WASM_MAGICTOUR.md).
+
+| idea | measured | verdict |
+|---|---|---|
+| wasm build branches by tdoku's rule instead of the gated volume rule | Node, shipping builds: magictour 0.894 (limit 1) and 0.969 (limit 2) of the old time; 1106 0.959 and 0.856; kaggle and 17_clue within 1%; Firefox 17_clue limit 2 up to 2.4% slower | kept (D49) |
+| volume rule only at nodes with at least 140 band configurations (`apex_w140`) | magictour limit 1: 0.920 Node, 0.928 Chromium, 0.957 Firefox; no slower cell | not chosen: smaller gain, threshold fitted on the benchmark sets |
+| round 3 chooser kernel as wasm default | 0.953 | not chosen |
+| root-weight gates 140 to 999; volume after k failures or k nodes | no variant better than the plain switch | rejected |
+| chooser kernel rewritten for V8 | within 3% | tie, rejected |
+| stage 2, hand-over, template step, front end as the cause | each moves magictour by less than 3% | ruled out |
+

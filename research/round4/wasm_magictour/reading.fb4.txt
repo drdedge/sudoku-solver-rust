@@ -1,0 +1,10 @@
+- In both browsers every candidate is faster than `rw120` on magictour limit 1 (Chromium /
+  Firefox, floor): `apex_cheap` 0.900 / 0.922, `apex_w150` 0.911 / 0.932, `apex_w140` 0.928 /
+  0.957, `apex_rw120_cv1` 0.954 / 0.968.
+- Chromium agrees with Node cell by cell.
+- Firefox differs in two places. Magictour limit 2 does not move for any change of rule (1.004
+  to 1.008); only the cheaper kernel helps there (0.953). And `apex_cheap` gains nothing
+  measurable on 1106 limit 1 and little on 1905_11+ (1.010, 0.979, 0.993), where `apex_w140`
+  gains 4.6% to 7.1%.
+- `apex_w140` has no cell above 1.005 in either browser. `apex_cheap` has 17_clue limit 2 at
+  1.010 (Chromium) and 1.014 (Firefox) and 1106 limit 1 at 1.010 in Firefox.

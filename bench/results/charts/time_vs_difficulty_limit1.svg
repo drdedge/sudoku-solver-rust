@@ -33,58 +33,58 @@
 <text x="704.0" y="416" text-anchor="middle" class="tick">100</text>
 <text x="447.0" y="436" text-anchor="middle">µs per puzzle</text>
 <text x="178" y="113.0" text-anchor="end" class="name">kaggle <tspan fill="var(--ink2)">(0.00)</tspan></text>
-<line x1="239.9" y1="109.0" x2="345.1" y2="109.0" class="axis"/>
-<circle cx="345.1" cy="109.0" r="6" class="dot s3"><title>tdoku, kaggle: 0.804 µs/puzzle</title></circle>
-<circle cx="312.8" cy="109.0" r="6" class="dot s2"><title>fastdoku (fastest rival), kaggle: 0.521 µs/puzzle</title></circle>
-<circle cx="239.9" cy="109.0" r="6" class="dot s1"><title>apex, kaggle: 0.196 µs/puzzle</title></circle>
-<text x="784" y="113.0" text-anchor="end" class="val">0.38</text>
+<line x1="200.0" y1="109.0" x2="342.6" y2="109.0" class="axis"/>
+<circle cx="342.6" cy="109.0" r="6" class="dot s3"><title>tdoku, kaggle: 0.777 µs/puzzle</title></circle>
+<circle cx="209.7" cy="109.0" r="6" class="dot s2"><title>sudoku_race (fastest rival), kaggle: 0.130 µs/puzzle</title></circle>
+<circle cx="200.0" cy="109.0" r="6" class="dot s1"><title>apex, kaggle: 0.114 µs/puzzle</title></circle>
+<text x="784" y="113.0" text-anchor="end" class="val">0.88</text>
 <text x="178" y="147.0" text-anchor="end" class="name">gen_puzzles <tspan fill="var(--ink2)">(0.25)</tspan></text>
-<line x1="227.0" y1="143.0" x2="253.5" y2="143.0" class="axis"/>
-<circle cx="253.5" cy="143.0" r="6" class="dot s3"><title>tdoku, gen_puzzles: 0.235 µs/puzzle</title></circle>
-<circle cx="234.6" cy="143.0" r="6" class="dot s2"><title>hydrosudoku (fastest rival), gen_puzzles: 0.182 µs/puzzle</title></circle>
-<circle cx="227.0" cy="143.0" r="6" class="dot s1"><title>apex, gen_puzzles: 0.164 µs/puzzle</title></circle>
-<text x="784" y="147.0" text-anchor="end" class="val">0.90</text>
+<line x1="192.8" y1="143.0" x2="249.7" y2="143.0" class="axis"/>
+<circle cx="249.7" cy="143.0" r="6" class="dot s3"><title>tdoku, gen_puzzles: 0.223 µs/puzzle</title></circle>
+<circle cx="202.4" cy="143.0" r="6" class="dot s2"><title>sudoku_race (fastest rival), gen_puzzles: 0.118 µs/puzzle</title></circle>
+<circle cx="192.8" cy="143.0" r="6" class="dot s1"><title>apex, gen_puzzles: 0.104 µs/puzzle</title></circle>
+<text x="784" y="147.0" text-anchor="end" class="val">0.88</text>
 <text x="178" y="181.0" text-anchor="end" class="name">17_clue <tspan fill="var(--ink2)">(0.45)</tspan></text>
-<line x1="369.9" y1="177.0" x2="424.9" y2="177.0" class="axis"/>
-<circle cx="424.9" cy="177.0" r="6" class="dot s3"><title>tdoku, 17_clue: 2.350 µs/puzzle</title></circle>
-<circle cx="391.1" cy="177.0" r="6" class="dot s2"><title>fastdoku (fastest rival), 17_clue: 1.492 µs/puzzle</title></circle>
-<circle cx="369.9" cy="177.0" r="6" class="dot s1"><title>apex, 17_clue: 1.122 µs/puzzle</title></circle>
-<text x="784" y="181.0" text-anchor="end" class="val">0.75</text>
+<line x1="352.3" y1="177.0" x2="420.4" y2="177.0" class="axis"/>
+<circle cx="420.4" cy="177.0" r="6" class="dot s3"><title>tdoku, 17_clue: 2.212 µs/puzzle</title></circle>
+<circle cx="354.4" cy="177.0" r="6" class="dot s2"><title>sudoku_race (fastest rival), 17_clue: 0.911 µs/puzzle</title></circle>
+<circle cx="352.3" cy="177.0" r="6" class="dot s1"><title>apex, 17_clue: 0.886 µs/puzzle</title></circle>
+<text x="784" y="181.0" text-anchor="end" class="val">0.97</text>
 <text x="178" y="215.0" text-anchor="end" class="name">unbiased <tspan fill="var(--ink2)">(1.01)</tspan></text>
-<line x1="370.6" y1="211.0" x2="418.4" y2="211.0" class="axis"/>
-<circle cx="418.4" cy="211.0" r="6" class="dot s3"><title>tdoku, unbiased: 2.154 µs/puzzle</title></circle>
-<circle cx="388.7" cy="211.0" r="6" class="dot s2"><title>fastdoku (fastest rival), unbiased: 1.445 µs/puzzle</title></circle>
-<circle cx="370.6" cy="211.0" r="6" class="dot s1"><title>apex, unbiased: 1.133 µs/puzzle</title></circle>
-<text x="784" y="215.0" text-anchor="end" class="val">0.78</text>
+<line x1="352.6" y1="211.0" x2="413.6" y2="211.0" class="axis"/>
+<circle cx="413.6" cy="211.0" r="6" class="dot s3"><title>tdoku, unbiased: 2.019 µs/puzzle</title></circle>
+<circle cx="358.6" cy="211.0" r="6" class="dot s2"><title>sudoku_race (fastest rival), unbiased: 0.963 µs/puzzle</title></circle>
+<circle cx="352.6" cy="211.0" r="6" class="dot s1"><title>apex, unbiased: 0.889 µs/puzzle</title></circle>
+<text x="784" y="215.0" text-anchor="end" class="val">0.92</text>
 <text x="178" y="249.0" text-anchor="end" class="name">magictour <tspan fill="var(--ink2)">(6.07)</tspan></text>
-<line x1="461.2" y1="245.0" x2="473.0" y2="245.0" class="axis"/>
-<circle cx="473.0" cy="245.0" r="6" class="dot s3"><title>tdoku, magictour: 4.484 µs/puzzle</title></circle>
-<circle cx="464.1" cy="245.0" r="6" class="dot s2"><title>tdoku_pr14_fs (fastest rival), magictour: 3.981 µs/puzzle</title></circle>
-<circle cx="461.2" cy="245.0" r="6" class="dot s1"><title>apex, magictour: 3.826 µs/puzzle</title></circle>
-<text x="784" y="249.0" text-anchor="end" class="val">0.96</text>
+<line x1="454.7" y1="245.0" x2="468.8" y2="245.0" class="axis"/>
+<circle cx="468.8" cy="245.0" r="6" class="dot s3"><title>tdoku, magictour: 4.241 µs/puzzle</title></circle>
+<circle cx="460.4" cy="245.0" r="6" class="dot s2"><title>tdoku_pr14_fs (fastest rival), magictour: 3.788 µs/puzzle</title></circle>
+<circle cx="454.7" cy="245.0" r="6" class="dot s1"><title>apex, magictour: 3.506 µs/puzzle</title></circle>
+<text x="784" y="249.0" text-anchor="end" class="val">0.93</text>
 <text x="178" y="283.0" text-anchor="end" class="name">serg <tspan fill="var(--ink2)">(6.40)</tspan></text>
-<line x1="382.7" y1="279.0" x2="388.5" y2="279.0" class="axis"/>
-<circle cx="388.5" cy="279.0" r="6" class="dot s1"><title>apex, serg: 1.441 µs/puzzle</title></circle>
-<circle cx="386.5" cy="279.0" r="6" class="dot s3"><title>tdoku, serg: 1.403 µs/puzzle</title></circle>
-<circle cx="382.7" cy="279.0" r="6" class="dot s2"><title>fastdoku (fastest rival), serg: 1.332 µs/puzzle</title></circle>
-<text x="784" y="283.0" text-anchor="end" class="val">1.08</text>
+<line x1="360.4" y1="279.0" x2="382.7" y2="279.0" class="axis"/>
+<circle cx="382.7" cy="279.0" r="6" class="dot s3"><title>tdoku, serg: 1.333 µs/puzzle</title></circle>
+<circle cx="366.6" cy="279.0" r="6" class="dot s2"><title>sudoku_race (fastest rival), serg: 1.073 µs/puzzle</title></circle>
+<circle cx="360.4" cy="279.0" r="6" class="dot s1"><title>apex, serg: 0.987 µs/puzzle</title></circle>
+<text x="784" y="283.0" text-anchor="end" class="val">0.92</text>
 <text x="178" y="317.0" text-anchor="end" class="name">hardest_1905 <tspan fill="var(--ink2)">(29.45)</tspan></text>
-<line x1="543.8" y1="313.0" x2="572.2" y2="313.0" class="axis"/>
-<circle cx="572.2" cy="313.0" r="6" class="dot s3"><title>tdoku, hardest_1905: 17.00 µs/puzzle</title></circle>
-<circle cx="545.8" cy="313.0" r="6" class="dot s2"><title>tdoku_pr14_fs (fastest rival), hardest_1905: 11.93 µs/puzzle</title></circle>
-<circle cx="543.8" cy="313.0" r="6" class="dot s1"><title>apex, hardest_1905: 11.61 µs/puzzle</title></circle>
-<text x="784" y="317.0" text-anchor="end" class="val">0.97</text>
+<line x1="521.6" y1="313.0" x2="567.9" y2="313.0" class="axis"/>
+<circle cx="567.9" cy="313.0" r="6" class="dot s3"><title>tdoku, hardest_1905: 16.05 µs/puzzle</title></circle>
+<circle cx="542.0" cy="313.0" r="6" class="dot s2"><title>tdoku_pr14_fs (fastest rival), hardest_1905: 11.33 µs/puzzle</title></circle>
+<circle cx="521.6" cy="313.0" r="6" class="dot s1"><title>apex, hardest_1905: 8.619 µs/puzzle</title></circle>
+<text x="784" y="317.0" text-anchor="end" class="val">0.76</text>
 <text x="178" y="351.0" text-anchor="end" class="name">1905_11+ <tspan fill="var(--ink2)">(34.09)</tspan></text>
-<line x1="560.0" y1="347.0" x2="585.0" y2="347.0" class="axis"/>
-<circle cx="585.0" cy="347.0" r="6" class="dot s3"><title>tdoku, 1905_11+: 20.19 µs/puzzle</title></circle>
-<circle cx="563.6" cy="347.0" r="6" class="dot s2"><title>tdoku_pr14_fs (fastest rival), 1905_11+: 15.15 µs/puzzle</title></circle>
-<circle cx="560.0" cy="347.0" r="6" class="dot s1"><title>apex, 1905_11+: 14.44 µs/puzzle</title></circle>
-<text x="784" y="351.0" text-anchor="end" class="val">0.95</text>
+<line x1="540.9" y1="347.0" x2="580.1" y2="347.0" class="axis"/>
+<circle cx="580.1" cy="347.0" r="6" class="dot s3"><title>tdoku, 1905_11+: 18.92 µs/puzzle</title></circle>
+<circle cx="559.5" cy="347.0" r="6" class="dot s2"><title>tdoku_pr14 (fastest rival), 1905_11+: 14.35 µs/puzzle</title></circle>
+<circle cx="540.9" cy="347.0" r="6" class="dot s1"><title>apex, 1905_11+: 11.18 µs/puzzle</title></circle>
+<text x="784" y="351.0" text-anchor="end" class="val">0.78</text>
 <text x="178" y="385.0" text-anchor="end" class="name">hardest_1106 <tspan fill="var(--ink2)">(59.76)</tspan></text>
-<line x1="586.5" y1="381.0" x2="619.6" y2="381.0" class="axis"/>
-<circle cx="619.6" cy="381.0" r="6" class="dot s3"><title>tdoku, hardest_1106: 32.16 µs/puzzle</title></circle>
-<circle cx="589.0" cy="381.0" r="6" class="dot s2"><title>tdoku_pr14_fs (fastest rival), hardest_1106: 21.33 µs/puzzle</title></circle>
-<circle cx="586.5" cy="381.0" r="6" class="dot s1"><title>apex, hardest_1106: 20.63 µs/puzzle</title></circle>
-<text x="784" y="385.0" text-anchor="end" class="val">0.97</text>
-<text x="16" y="450">tuned build (-C target-cpu=native), Intel Xeon, AVX-512 (KVM guest, 4 vCPU), one pinned core; floor over all passes; commit 96c8210fc5</text>
+<line x1="559.6" y1="381.0" x2="615.3" y2="381.0" class="axis"/>
+<circle cx="615.3" cy="381.0" r="6" class="dot s3"><title>tdoku, hardest_1106: 30.34 µs/puzzle</title></circle>
+<circle cx="586.5" cy="381.0" r="6" class="dot s2"><title>sudoku_race (fastest rival), hardest_1106: 20.62 µs/puzzle</title></circle>
+<circle cx="559.6" cy="381.0" r="6" class="dot s1"><title>apex, hardest_1106: 14.37 µs/puzzle</title></circle>
+<text x="784" y="385.0" text-anchor="end" class="val">0.70</text>
+<text x="16" y="450">tuned build (-C target-cpu=native), Intel Xeon, AVX-512 (KVM guest, 4 vCPU), one pinned core; floor over all passes; commit f2934a744d</text>
 </svg>

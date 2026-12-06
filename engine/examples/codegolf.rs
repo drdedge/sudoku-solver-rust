@@ -7,9 +7,13 @@
 //!
 //!   RUSTFLAGS="-C target-cpu=native" cargo build --release -p sudoku-engine --example codegolf
 //!   target/release/examples/codegolf [threads] < all_17_clue_sudokus.txt > out.txt
+//!   target/release/examples/codegolf [threads] all_17_clue_sudokus.txt [out.txt]
 //!
-//! `threads` defaults to 1. The whole run is timed by the challenge (start-up, reading,
-//! solving, writing), so input is read in one piece and the output is built in one buffer.
+//! `threads` defaults to 1. With a file name the input is read from that file instead of
+//! stdin, and with a second one the output is written there instead of stdout (for shells
+//! without `<`, or whose `>` re-encodes the output). The whole run is timed by the
+//! challenge (start-up, reading, solving, writing), so input is read in one piece and the
+//! output is built in one buffer.
 use std::io::{Read, Write};
 use sudoku_engine::{by_name, BEST};
 
@@ -31,18 +35,31 @@ fn solve_chunk(input: &[u8], stride: usize, out: &mut [u8]) {
 }
 
 fn main() {
-    let threads: usize = std::env::args().nth(1).and_then(|s| s.parse().ok()).unwrap_or(1).max(1);
-    let stdin = std::io::stdin();
-    // size the buffer once when stdin is a file (the challenge redirects a file)
-    #[cfg(unix)]
-    let hint = {
-        use std::os::fd::AsFd;
-        std::fs::File::from(stdin.as_fd().try_clone_to_owned().unwrap()).metadata().map(|m| m.len() as usize).unwrap_or(0)
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let threads: usize = match args.first().and_then(|s| s.parse().ok()) {
+        Some(t) => {
+            args.remove(0);
+            usize::max(t, 1)
+        }
+        None => 1,
     };
-    #[cfg(not(unix))]
-    let hint = 0;
-    let mut input = Vec::with_capacity(hint + 1);
-    stdin.lock().read_to_end(&mut input).unwrap();
+    let input = match args.first() {
+        Some(path) => std::fs::read(path).unwrap(),
+        None => {
+            let stdin = std::io::stdin();
+            // size the buffer once when stdin is a file (the challenge redirects a file)
+            #[cfg(unix)]
+            let hint = {
+                use std::os::fd::AsFd;
+                std::fs::File::from(stdin.as_fd().try_clone_to_owned().unwrap()).metadata().map(|m| m.len() as usize).unwrap_or(0)
+            };
+            #[cfg(not(unix))]
+            let hint = 0;
+            let mut input = Vec::with_capacity(hint + 1);
+            stdin.lock().read_to_end(&mut input).unwrap();
+            input
+        }
+    };
 
     // skip the count line (a first line that is itself a puzzle is accepted too)
     let first = input.iter().position(|&c| c == b'\n').map_or(input.len(), |i| i + 1);
@@ -76,5 +93,8 @@ fn main() {
             }
         });
     }
-    std::io::stdout().lock().write_all(&out).unwrap();
+    match args.get(1) {
+        Some(path) => std::fs::write(path, &out).unwrap(),
+        None => std::io::stdout().lock().write_all(&out).unwrap(),
+    }
 }
