@@ -369,6 +369,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             "j" => cfg.jcz = true,
             "fr" => cfg.jcz = false,
             "rp" => cfg.reprop = true,
+            "ir" => {} // read by `tdoku::search::Search::new` (portable stage-3 injection)
             "ts" => cfg.template_kernel = crate::tdoku::TemplateKernel::Scalar,
             "tk" => cfg.template_kernel = crate::tdoku::TemplateKernel::Check,
             _ if p.len() > 2 && p.starts_with("cc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.cm_clues = p[2..].parse().ok()?,
