@@ -277,8 +277,8 @@ fn half<const SF: bool>(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6], upv: &mu
     lmax
 }
 
-/// The round-2 chooser (`apex_..._cv0`), kept for A/B tests and as the reference of the
-/// equivalence check (`_cvk`). Same decisions as [`choose`].
+/// The round-2 chooser: `apex`'s default (`Config::DEFAULT.chooser` 0) and the reference of
+/// the equivalence check (`_cvk`). Same decisions as [`choose`] (`_cv1`).
 ///
 /// `SF` ("smaller first", from research/heuristics, idea 4): the two splits of a digit with
 /// exactly two configurations are the same split, so return the configuration whose
@@ -795,6 +795,7 @@ impl Volume {
     }
 
     fn count_solutions(&mut self, state: &mut State) {
+        // the round-3 kernel (identical choices to `choose_v0`): the differential test runs it on every puzzle
         match choose::<false>(state) {
             None => {
                 self.num_solutions += 1;
