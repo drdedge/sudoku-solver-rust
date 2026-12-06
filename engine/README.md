@@ -84,6 +84,5 @@ Three more files carry ported or re-implemented code, each with its notice in th
 
 `jcz.rs` and the simd128 template kernel are compiled into the SIMD `.wasm` module, so
 `LICENSE-hydrosudoku` and `LICENSE-sudoku-race` ship with the npm package; `cells.rs` and the
-AVX2 template kernel are x86-64 only. The crate manifests name MIT
-for the remaining code; no MIT licence text is committed yet, and that choice is the
-repository owner's to confirm before anything is published.
+AVX2 template kernel are x86-64 only. Everything else in the crate is under the MIT licence
+([`LICENSE`](LICENSE)), so the crate as a whole is `MIT AND BSD-2-Clause`.

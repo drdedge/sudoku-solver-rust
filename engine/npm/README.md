@@ -35,7 +35,7 @@ engine of both builds in both modes and checks every answer.
 
 Measured browser results: `RESULTS.md` section 5 at the repository root.
 
-Licence: the tdoku-derived parts are BSD-2-Clause (`LICENSE-tdoku` must ship with the
+Licence: MIT (`LICENSE`) for our own code. The tdoku-derived parts are BSD-2-Clause (`LICENSE-tdoku` must ship with the
 `.wasm` files). The SIMD module also contains the band-word search of `engine/src/apex/jcz.rs`,
 a port from hydrosudoku (BSD-2-Clause): `LICENSE-hydrosudoku` must ship with it too. Its
 template kernel (`engine/src/tdoku/template.rs`, module `simd128`) re-implements the per-digit

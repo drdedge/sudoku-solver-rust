@@ -158,5 +158,8 @@ that their wording is easy to follow: nobody from the intended audience has trie
 After the engine changes, run `npm run sync:engine`; it also rewrites `public/licenses.txt`,
 which must ship with the `.wasm` files (BSD-2-Clause and MIT notices of the code they contain).
 
+The site itself is not open source: `LICENSE` in this folder reserves all rights. The solver
+it ships is, under the MIT licence at the repository root.
+
 Photographs: Bozhin Karaivanov (`public/photos/paper.jpg`) and Richard Bell
 (`public/photos/pencil.jpg`), from Unsplash under the Unsplash License.
