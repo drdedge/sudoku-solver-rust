@@ -3,18 +3,21 @@
 //   check: how many slips -> which rows -> which squares (never the right number)
 //   hint:  a nudge -> where to look -> the answer with its reasoning -> how to spot it
 
-import { currentOf, givensOf, type Cells } from '../game';
+import { currentOf, givensOf, isEmpty, type Cells } from '../game';
+import { lessonFor } from '../lessons';
 import { SudokuEngine, type Step } from './engine.js';
 
 const W = SudokuEngine.words;
 
-export type Action = 'hint' | 'check' | 'why';
+export type Action = 'hint' | 'check' | 'why' | 'help';
 
 export interface Say {
   title: string;
   body?: string[];
   steps?: string[];
   after?: string[];
+  /** Somewhere to read more, shown as a link under the message. */
+  link?: { label: string; href: string };
   /** The one follow-up the person can ask for, shown as a button under the message. */
   next?: { label: string; action: Action };
 }
@@ -71,36 +74,47 @@ export class Coach {
     this.seen = new Set();
   }
 
-  /** The answer to the printed numbers, or a kind explanation of why there isn't one. */
+  /**
+   * The answer to the puzzle, or a kind explanation of why there isn't one. The printed
+   * numbers decide it. When they alone do not (a photo can take a printed number for a
+   * written one, and people type a puzzle in with the pen), every number on the grid is
+   * tried together before giving up.
+   */
   solved(cells: Cells): Puzzle {
     if (this.puzzle) return this.puzzle;
-    const g = givensOf(cells);
-    const n = (g.match(/\d/g) || []).length;
-    if (n < 17) {
-      return (this.puzzle = {
-        error: `There are only ${n} printed numbers. A proper Sudoku needs at least 17, so some may be missing.`,
-      });
+    const printed = givensOf(cells);
+    const n = (printed.match(/\d/g) || []).length;
+    const r = n >= 17 ? this.solve(printed) : null;
+    if (r?.count === 1 && r.solution) return (this.puzzle = { solution: r.solution });
+
+    const all = currentOf(cells);
+    if (all !== printed && (all.match(/\d/g) || []).length >= 17) {
+      const together = this.solve(all);
+      if (together.count === 1 && together.solution) return (this.puzzle = { solution: together.solution });
     }
-    const r = this.solve(g);
-    if (r.count === 0 || !r.solution) {
-      return (this.puzzle = {
-        error: 'These printed numbers have no answer, so one was probably misread. Please compare them with your puzzle.',
-      });
-    }
-    if (r.count > 1) {
-      return (this.puzzle = {
-        error:
-          'These printed numbers allow more than one answer. A number is probably missing or misread. Please compare them with your puzzle.',
-      });
-    }
-    return (this.puzzle = { solution: r.solution });
+    return (this.puzzle = {
+      error: !r
+        ? `There are only ${n} printed numbers. A proper Sudoku needs at least 17, so some may be missing.`
+        : r.count === 0
+          ? 'These printed numbers have no answer, so one was probably misread. Please compare them with your puzzle.'
+          : 'These printed numbers allow more than one answer. A number is probably missing or misread. Please compare them with your puzzle.',
+    });
   }
 
   private static unsolvable(error: string): Turn {
     return turn({ title: "Let's check the printed numbers first", body: [error] });
   }
 
+  private static empty(): Turn {
+    return turn({
+      title: "Let's get your puzzle in first",
+      body: ['Take a photo of it, or tap a square and type in the printed numbers.'],
+      next: { label: 'How it works', action: 'help' },
+    });
+  }
+
   check(cells: Cells): Turn {
+    if (isEmpty(cells)) return Coach.empty();
     const r = this.solved(cells);
     if (r.error !== undefined) return Coach.unsolvable(r.error);
     const wrong: number[] = [];
@@ -181,6 +195,7 @@ export class Coach {
   }
 
   hint(cells: Cells): Turn {
+    if (isEmpty(cells)) return Coach.empty();
     const r = this.solved(cells);
     if (r.error !== undefined) return Coach.unsolvable(r.error);
     if (cells.some((c, i) => c.v && c.k !== 'g' && String(c.v) !== r.solution[i])) {
@@ -246,7 +261,13 @@ export class Coach {
   /** The general lesson behind the last answer. Null when there is none to explain. */
   why(): Say | null {
     if (!this.lesson) return null;
-    return { title: 'How to spot it next time', steps: this.lesson.text.lesson, after: [this.lesson.text.name] };
+    const page = lessonFor(this.lesson.ev.type);
+    return {
+      title: 'How to spot it next time',
+      steps: this.lesson.text.lesson,
+      after: [this.lesson.text.name],
+      link: page && { label: 'More about this trick', href: `/learn/${page.slug}` },
+    };
   }
 
   // The next thing worth teaching: the first lesson the coming placement relies on that

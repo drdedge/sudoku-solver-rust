@@ -6,10 +6,11 @@ import './style.css';
 import { mountAd } from './ads';
 import { Coach, type Action, type Marks, type Say, type Turn } from './coach/coach';
 import { EXAMPLES } from './examples';
-import { blank, cellFromToken, decode, encode, fromGivens, isEmpty, type Cells, type Kind } from './game';
+import { blank, cellFromToken, decode, encode, fromGivens, isEmpty, type Cells } from './game';
 import { prepare } from './photo';
 import { ReadError, readGrid } from './read';
 import { loadSolver, solve } from './solver';
+import { makeBoard, showSay } from './view';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const board = $('board');
@@ -18,6 +19,7 @@ const status = $('status');
 const hintBtn = $<HTMLButtonElement>('hint');
 const checkBtn = $<HTMLButtonElement>('check');
 const answerBtn = $<HTMLButtonElement>('answer');
+const help = $<HTMLDialogElement>('help');
 const READY = status.textContent ?? '';
 
 type Mode = 'h' | 'p' | 'g';
@@ -33,59 +35,11 @@ const coach = new Coach(solve);
 
 // ---- drawing
 
-const KIND_WORD: Record<Kind, string> = { g: 'printed', h: 'yours', '': '' };
-const place = (i: number) => `Row ${Math.floor(i / 9) + 1}, column ${(i % 9) + 1}`;
-const digitsOf = (mask: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => (mask >> (d - 1)) & 1);
-
-for (let i = 0; i < 81; i++) {
-  const cell = document.createElement('button');
-  cell.type = 'button';
-  cell.className = 'cell';
-  cell.dataset.i = String(i);
-  cell.setAttribute('role', 'gridcell');
-  board.append(cell);
-}
-const cellEls = [...board.children] as HTMLButtonElement[];
-
-function notes(mask: number, isGhost: boolean): HTMLElement {
-  const box = document.createElement('span');
-  box.className = isGhost ? 'notes ghost' : 'notes';
-  for (let d = 1; d <= 9; d++) {
-    const s = document.createElement('span');
-    s.textContent = (mask >> (d - 1)) & 1 ? String(d) : '';
-    box.append(s);
-  }
-  return box;
-}
+const draw = makeBoard(board, true);
+const cellEls = [...board.children] as HTMLElement[];
 
 function render(): void {
-  const answer = showAnswer ? coach.solved(cells).solution : undefined;
-  cellEls.forEach((el, i) => {
-    const c = cells[i];
-    let cls = 'cell';
-    let label = place(i);
-    el.replaceChildren();
-    if (c.v) {
-      cls += ` ${c.k || 'h'}`;
-      el.textContent = String(c.v);
-      label += `, ${c.v}, ${KIND_WORD[c.k || 'h']}`;
-    } else if (answer) {
-      cls += ' s';
-      el.textContent = answer[i];
-      label += `, answer ${answer[i]}`;
-    } else if (c.p || ghost[i]) {
-      el.append(notes(c.p || ghost[i], !c.p));
-      label += `, notes ${digitsOf(c.p || ghost[i]).join(' ')}`;
-    } else {
-      label += ', empty';
-    }
-    if (i === selected) cls += ' sel';
-    if (marks[i]) cls += ` ${marks[i]}`;
-    el.className = cls;
-    el.tabIndex = i === selected ? 0 : -1;
-    el.setAttribute('aria-label', label);
-    el.setAttribute('aria-selected', String(i === selected));
-  });
+  draw({ cells, marks, ghost, selected, answer: showAnswer ? coach.solved(cells).solution : undefined });
   document.querySelectorAll<HTMLButtonElement>('#mode button').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
   });
@@ -94,34 +48,7 @@ function render(): void {
   window.history.replaceState(null, '', fragment ? `#${fragment}` : location.pathname + location.search);
 }
 
-function say(message: Say | null): void {
-  coachBox.replaceChildren();
-  if (!message) return;
-  const add = (tag: string, text: string) => {
-    const el = document.createElement(tag);
-    el.textContent = text;
-    coachBox.append(el);
-    return el;
-  };
-  add('h2', message.title);
-  for (const p of message.body ?? []) if (p) add('p', p);
-  if (message.steps?.length) {
-    const list = document.createElement('ol');
-    for (const step of message.steps) {
-      const li = document.createElement('li');
-      li.textContent = step;
-      list.append(li);
-    }
-    coachBox.append(list);
-  }
-  for (const p of message.after ?? []) if (p) add('p', p);
-  if (message.next) {
-    const button = add('button', message.next.label) as HTMLButtonElement;
-    button.type = 'button';
-    button.className = 'btn accent';
-    button.dataset.action = message.next.action;
-  }
-}
+const say = (message: Say | null) => showSay(coachBox, message);
 
 // ---- changing the grid
 
@@ -182,6 +109,7 @@ function show(t: Turn): void {
 function act(action: Action): void {
   if (action === 'hint') show(coach.hint(cells));
   else if (action === 'check') show(coach.check(cells));
+  else if (action === 'help') help.showModal();
   else say(coach.why());
 }
 
@@ -316,7 +244,20 @@ $<HTMLInputElement>('photo').addEventListener('change', (e) => {
   if (file) void readPhoto(file);
 });
 
+// "Help" in the header is a link to /#help, so it works from every page. The puzzle's own
+// state goes straight back into the address.
+function helpAsked(): boolean {
+  if (location.hash !== '#help') return false;
+  if (!help.open) help.showModal();
+  render();
+  return true;
+}
+help.addEventListener('click', (e) => {
+  if (e.target === help) help.close(); // a tap outside the sheet
+});
+
 window.addEventListener('hashchange', () => {
+  if (helpAsked()) return;
   const next = decode(location.hash);
   if (next && encode(next) !== encode(cells)) {
     load(next);
@@ -324,7 +265,7 @@ window.addEventListener('hashchange', () => {
   }
 });
 
-render();
+if (!helpAsked()) render();
 mountAd($('ad'));
 // The coach's own solver answers until the fast one has loaded; if it never loads, it keeps answering.
 loadSolver().then(

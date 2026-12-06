@@ -27,5 +27,12 @@ Example: /#g=0500830170001004003040056080000300090908245000060000700090000500072
 ## Pages
 
 - /: the puzzle
+- /#help: the puzzle page with the "How it works" overlay open (a dialog with id "help")
+- /learn: the list of tricks the coach teaches
+- /learn/<trick>: one trick, with an example grid (id "board", not editable, its position in
+  the data-state attribute) and the same #hint button and #coach reply as the puzzle page.
+  Tricks: full-house, naked-single, hidden-single, pointing, box-line-reduction, naked-pair,
+  hidden-pair, x-wing, xy-wing, xyz-wing, simple-colouring, xy-chain, forcing-chain,
+  unique-rectangle
 - /privacy: what happens to a photo and a puzzle
 - /licenses.txt: open-source notices

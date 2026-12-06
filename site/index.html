@@ -16,10 +16,7 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <header class="bar">
-      <a class="brand" href="/">%VITE_SITE_NAME%</a>
-      <nav><a href="/privacy">Privacy</a></nav>
-    </header>
+    <!-- @header -->
 
     <main>
       <section class="tool" aria-labelledby="title">
@@ -102,12 +99,23 @@
       </section>
     </main>
 
-    <footer class="bar">
-      <span>%VITE_SITE_NAME%</span>
-      <nav>
-        <a href="/privacy">Privacy</a>
-        <a href="/licenses.txt">Open-source notices</a>
-      </nav>
-    </footer>
+    <dialog id="help" aria-labelledby="help-title">
+      <form method="dialog">
+        <h2 id="help-title">How it works</h2>
+        <ol>
+          <li>Take a photo of your puzzle from straight above, in good light. Or tap a square and type in the printed numbers.</li>
+          <li>Compare the grid with your paper. Tap any square that looks wrong and put it right.</li>
+          <li>Press “Give me a hint” for a nudge. Ask again for where to look, and again for the answer and why.</li>
+          <li>Press “Check my work” to find a slip. It never gives the answer away.</li>
+        </ol>
+        <p>
+          To write on the grid, tap a square and choose a number. Pen is for a number you have written, Pencil note is
+          for the small numbers you are still weighing up, and Printed number is for one that came with the puzzle.
+        </p>
+        <button class="btn primary" autofocus>Start</button>
+      </form>
+    </dialog>
+
+    <!-- @footer -->
   </body>
 </html>

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { Coach } from '../src/coach/coach';
+import { Coach, type Turn } from '../src/coach/coach';
 import { SudokuEngine } from '../src/coach/engine.js';
 import { EXAMPLES } from '../src/examples';
 import { blank, fromGivens } from '../src/game';
@@ -10,7 +10,9 @@ const answer = solve(puzzle).solution!;
 
 test('too few or contradictory printed numbers are explained, not solved', () => {
   const coach = new Coach(solve);
-  expect(coach.hint(blank()).say.title).toBe("Let's check the printed numbers first");
+  const few = blank();
+  few[0] = { v: 5, k: 'g', p: 0 };
+  expect(coach.hint(few).say.title).toBe("Let's check the printed numbers first");
   const clash = fromGivens(puzzle);
   const [a, b] = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => !clash[i].v);
   clash[a] = { v: 5, k: 'g', p: 0 };
@@ -77,6 +79,42 @@ test('no hint while a number on the grid is wrong', () => {
   expect(t.say.next?.action).toBe('check');
 });
 
+test('a puzzle typed with the pen, or printed numbers read as handwriting, still gets hints', () => {
+  const cells = fromGivens(puzzle).map((c) => (c.v ? { ...c, k: 'h' as const } : c));
+  const t = new Coach(solve).hint(cells);
+  expect(t.say.title).toBe('A gentle nudge');
+  expect(new Coach(solve).check(cells).say.title).toBe('All looking good');
+
+  const some = fromGivens(puzzle);
+  const i = some.findIndex((c) => c.v);
+  some[i] = { ...some[i], k: 'h' };
+  expect(new Coach(solve).hint(some).say.title).toBe('A gentle nudge');
+});
+
+test('an empty grid is asked for a puzzle, with the way to the help', () => {
+  for (const t of [new Coach(solve).hint(blank()), new Coach(solve).check(blank())]) {
+    expect(t.say.title).toBe("Let's get your puzzle in first");
+    expect(t.say.next).toEqual({ label: 'How it works', action: 'help' });
+  }
+});
+
+// Every highlight a hint's words name must be on the grid when those words are shown.
+const NAMED: [RegExp, (t: Turn) => boolean][] = [
+  [/shaded blue/, (t) => Object.values(t.marks).some((m) => m.includes('unit'))],
+  [/shaded orange|orange squares/, (t) => Object.values(t.marks).some((m) => m.includes('spot'))],
+  [/ringed/, (t) => Object.values(t.marks).some((m) => m.includes('why'))],
+  [/outlined in orange/, (t) => Object.values(t.marks).some((m) => m.includes('target'))],
+  [/in grey/, (t) => Object.keys(t.ghost).length > 0],
+];
+const COLOUR = /\b(blue|orange|grey|gray|green|yellow|red|purple|pink)\b/g;
+const KNOWN = /shaded blue|shaded orange|orange squares|outlined in orange|in grey/g;
+
+function expectWordsMatchGrid(t: Turn): void {
+  const words = [...(t.say.body ?? []), ...(t.say.steps ?? []), ...(t.say.after ?? [])].join(' ');
+  expect(words.replace(KNOWN, '').match(COLOUR), words).toBeNull();
+  for (const [named, shown] of NAMED) if (named.test(words)) expect(shown(t), `${named}: ${words}`).toBe(true);
+}
+
 test('hints alone finish every example puzzle', () => {
   for (const p of EXAMPLES) {
     const coach = new Coach(solve);
@@ -84,6 +122,7 @@ test('hints alone finish every example puzzle', () => {
     const want = solve(p).solution!;
     for (let guard = 0; guard < 2000 && cells.some((c) => !c.v); guard++) {
       const t = coach.hint(cells);
+      expectWordsMatchGrid(t);
       if (t.place) {
         expect(want[t.place.cell]).toBe(String(t.place.digit));
         cells[t.place.cell] = { v: t.place.digit, k: 'h', p: 0 };

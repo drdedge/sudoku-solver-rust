@@ -69,6 +69,7 @@ assert.equal(await page.locator('.cell.h').count(), before + 1);
 await shot(page, 'desktop-answer');
 await coach(page).getByRole('button', { name: 'How to spot it next time' }).click();
 await coach(page).getByText('How to spot it next time').waitFor();
+assert.match(await coach(page).getByRole('link', { name: 'More about this trick' }).getAttribute('href'), /^\/learn\/[a-z-]+$/);
 
 // 4. Check: a wrong number is found in three steps, and the state survives a reload.
 const empty = page.locator('.cell:not(.g):not(.h)').first();
@@ -91,6 +92,51 @@ await page.click('#undo'); // history is not kept across a reload: nothing happe
 await page.click('#answer');
 await coach(page).getByText("Let's check").or(coach(page).getByText('Here is the full answer')).waitFor();
 await shot(page, 'desktop-full', true);
+// 4b. Help: from the header link, from an empty grid, and straight from an address.
+const withPuzzle = page.url();
+await page.getByRole('banner').getByRole('link', { name: 'Help' }).click();
+await page.getByRole('dialog').getByRole('heading', { name: 'How it works' }).waitFor();
+assert.equal(page.url(), withPuzzle, 'opening help keeps the puzzle in the address');
+await shot(page, 'desktop-help');
+await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+assert.equal(await page.locator('dialog[open]').count(), 0);
+assert.equal(await page.locator('.cell.g').count(), puzzle.replace(/\./g, '').length);
+await page.click('#clear');
+await page.click('#hint');
+await coach(page).getByRole('button', { name: 'How it works' }).click();
+await page.getByRole('dialog').waitFor();
+await page.keyboard.press('Escape');
+assert.equal(await page.locator('dialog[open]').count(), 0);
+await page.goto(base + '/privacy');
+await page.getByRole('banner').getByRole('link', { name: 'Help' }).click();
+await page.getByRole('dialog').waitFor();
+assert.equal(new URL(page.url()).hash, '');
+
+// 4c. Tricks: the list, then every page's example stepped through with the real coach.
+await page.goto(base + '/learn');
+await page.getByRole('heading', { name: 'Sudoku tricks', level: 1 }).waitFor();
+await shot(page, 'desktop-tricks', true);
+const tricks = await page.locator('a.card').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+assert.ok(tricks.length >= 14);
+for (const href of tricks) {
+  await page.goto(base + href);
+  await page.waitForSelector('.cell.g');
+  assert.ok((await page.locator('.steps li').count()) > 1, href);
+  await page.click('#hint');
+  await coach(page).getByText('A gentle nudge').waitFor();
+  await coach(page).getByRole('button', { name: 'Where should I look?' }).click();
+  await coach(page).getByText('Where to look').waitFor();
+  assert.ok((await page.locator('.cell.unit, .cell.spot, .cell.target').count()) > 0, href);
+  if (href.endsWith('/naked-pair')) await shot(page, 'desktop-trick-where');
+  await coach(page).getByRole('button', { name: 'Show me the answer' }).click();
+  await coach(page).getByRole('button', { name: 'How to spot it next time' }).waitFor();
+  assert.ok((await page.locator('.cell.target').count()) > 0, href);
+  if (href.endsWith('/naked-pair')) await shot(page, 'desktop-trick', true);
+  if (href.endsWith('/x-wing')) await shot(page, 'desktop-trick-xwing');
+  await coach(page).getByRole('button', { name: 'How to spot it next time' }).click();
+  assert.equal(await coach(page).getByRole('link').count(), 0, 'no link from a trick page to itself');
+}
+
 await page.goto(base + '/privacy');
 await page.getByRole('heading', { name: 'Privacy', level: 1 }).waitFor();
 await shot(page, 'desktop-privacy', true);
@@ -107,6 +153,16 @@ for (const scheme of ['light', 'dark']) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.equal(overflow, 0, 'the page must not scroll sideways');
   await shot(page, `phone-${scheme}`, true);
+  await page.getByRole('banner').getByRole('link', { name: 'Help' }).click();
+  await page.getByRole('dialog').waitFor();
+  await shot(page, `phone-help-${scheme}`);
+  await page.goto(base + '/learn/x-wing');
+  await page.click('#hint');
+  await coach(page).getByRole('button', { name: 'Where should I look?' }).click();
+  await coach(page).getByRole('button', { name: 'Show me the answer' }).click();
+  await coach(page).getByRole('button', { name: 'How to spot it next time' }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+  await shot(page, `phone-trick-${scheme}`, true);
   await page.context().close();
 }
 

@@ -2,9 +2,12 @@
 
 A patient helper for paper Sudoku. Photograph the puzzle you are stuck on; the site reads your
 printed numbers, your own entries and your pencil notes, checks them kindly, and nudges you to
-the next step. Static pages, one stateless function, no database, no account.
+the next step. Every trick the coach uses has its own page with an example to step through.
+Static pages, one stateless function, no database, no account.
 
-![Desktop](docs/desktop.jpg)
+![The puzzle page](docs/desktop.jpg)
+
+![A trick page](docs/trick.jpg)
 
 ## Run it
 
@@ -20,7 +23,7 @@ npm run dev
 npm run check
 ```
 
-`npm run check` type-checks and runs the unit tests (19 tests). Photo reading needs
+`npm run check` type-checks and runs the unit tests (24 tests). Photo reading needs
 `ANTHROPIC_API_KEY` in `.env.local` (see `.env.example`); everything else works without it.
 
 A browser check of the built site, with the same security headers as production and a
@@ -42,7 +45,10 @@ node test/e2e.mjs
 3. In the Anthropic Console, set a **monthly spending limit** on the workspace of that key.
    That limit is the hard cap on cost; the limits in the function are best-effort.
 4. Deploy. `api/read.ts` becomes the function `/api/read`; `vercel.json` sets the security
-   headers, clean addresses (`/privacy`) and the function's 60-second limit.
+   headers, clean addresses (`/privacy`, `/learn/x-wing`) and the function's 60-second limit.
+5. For search engines: the build writes `sitemap.xml` and names it in `robots.txt` when it
+   knows the site's address. On Vercel it takes the production address by itself; set
+   `SITE_URL` (for example `https://example.org`) to use your own domain.
 
 Not verified here: this has been built and tested locally, not deployed to Vercel, and the
 function has not been run against the live Claude API (this environment has no key). The first
@@ -55,6 +61,7 @@ deploy should be followed by one real photo.
 | `ANTHROPIC_API_KEY` | server | required for photo reading |
 | `CLAUDE_MODEL` | server | model that reads photos; default `claude-opus-5-5` |
 | `READS_PER_DAY` | server | free photo reads per visitor per day; default 5 |
+| `SITE_URL` | build | the site's address, for `sitemap.xml`; on Vercel the production address is used when empty |
 | `VITE_SITE_NAME` | public, `.env` | the name shown on every page; default "Sudoku Nudge" |
 | `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT` | public | one advertisement under the puzzle; off when empty |
 | `VITE_CONTACT_EMAIL` | public | contact address on the privacy page; hidden when empty |
@@ -98,8 +105,13 @@ on takes three steps, none of which has been tested here:
 
 | path | what it does |
 |---|---|
-| `index.html`, `privacy.html` | the two pages, plain HTML |
-| `src/main.ts` | draws the grid, takes numbers and photos, shows what the coach says |
+| `index.html`, `privacy.html` | the puzzle page (with the help overlay) and the privacy page, plain HTML |
+| `partials/` | the header and footer every page shares, written as `<!-- @header -->` |
+| `src/lessons.ts` | the tricks: name, plain title, introduction and an example position each |
+| `scripts/lesson-pages.ts` | writes `learn.html` and `learn/<trick>.html` from that list when Vite starts |
+| `src/main.ts` | the puzzle page: takes numbers and photos, shows what the coach says |
+| `src/lesson.ts` | a trick page: the example grid with the real coach on it |
+| `src/view.ts` | drawing shared by both: the grid and the coach's message |
 | `src/game.ts` | the grid's state, and its form in the page address |
 | `src/coach/coach.ts` | what the coach says and shades: check and hint, each in small steps |
 | `src/coach/engine.js` | the coach's own solver and the hint texts (ported from the prototype) |
@@ -109,6 +121,33 @@ on takes three steps, none of which has been tested here:
 | `src/ads.ts` | the single advertisement slot |
 | `src/style.css` | all styling; the design rules are at its top and in `AGENTS.md` |
 | `test/` | unit tests (`npm test`) and the browser check (`test/e2e.mjs`) |
+
+### Tricks
+
+`/learn` lists the tricks and `/learn/<trick>` explains one: what it is, an example grid on
+which the real coach gives its three-step hint, and how to spot it. The pages are written from
+`src/lessons.ts`, and the "how to spot it" steps are the coach's own words for that example,
+so page and coach cannot drift apart. They are build products (`learn.html`, `learn/`) and are
+not committed. When the coach explains a move on the puzzle page, "How to spot it next time"
+links to that trick's page.
+
+To add a trick, add an entry to `src/lessons.ts` with a part-solved puzzle where that trick is
+the first thing a fresh coach would teach; `test/lessons.test.ts` fails if it is not.
+
+### Help
+
+"Help" in the header is a link to `/#help`, which opens the overlay on the puzzle page from
+any page. It is not shown automatically: the site keeps nothing, so it cannot know a first
+visit from a hundredth. Pressing a button on an empty grid leads to it.
+
+### Hints
+
+Three things keep hints honest. Every hint's words are checked against what is shaded
+(`test/coach.test.ts`: a hint that says "ringed" must ring something). Hints alone must finish
+every example puzzle. And when the printed numbers alone do not settle a puzzle (a photo can
+take a printed number for a written one), the coach tries every number on the grid together
+before it gives up. Measured on 2026-12-06 with 1,900 generated puzzles: 313,731 hints, each
+puzzle finished by hints alone, no hint naming a highlight that was not drawn, no error.
 
 After the engine changes, run `npm run sync:engine`; it also rewrites `public/licenses.txt`,
 which must ship with the `.wasm` files (BSD-2-Clause and MIT notices of the code they contain).

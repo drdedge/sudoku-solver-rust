@@ -24,7 +24,7 @@
   --accent: light-dark(var(--blue), #9db7dc);
   --on-accent: light-dark(#ffffff, var(--navy));
   --printed: color-mix(in srgb, var(--slate) 14%, var(--paper));
-  --tint-blue: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  --tint-blue: color-mix(in srgb, var(--accent) 22%, var(--paper));
   --tint-orange: color-mix(in srgb, var(--peach) 55%, var(--paper));
   --soft: color-mix(in srgb, var(--accent) 7%, var(--bg));
 
@@ -122,7 +122,8 @@ input {
 }
 .bar nav {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 4px clamp(14px, 3vw, 24px);
 }
 .bar a {
   color: var(--ink);
@@ -270,6 +271,9 @@ main > * + * {
 .cell:focus-visible {
   outline-offset: -3px;
 }
+.board.still .cell {
+  cursor: default;
+}
 .cell.g {
   color: var(--ink);
   font-weight: 500;
@@ -278,7 +282,8 @@ main > * + * {
 .cell.s {
   color: var(--mute);
 }
-/* The highlights the coach's texts name: "shaded blue", "ringed", "shaded orange". */
+/* The highlights the coach's texts name: "shaded blue" (.unit), "shaded orange" (.spot),
+   "ringed" (.why), "outlined in orange" (.target) and "marked in orange" (.bad). */
 .cell.unit {
   background: var(--tint-blue);
 }
@@ -436,6 +441,86 @@ main > * + * {
   }
 }
 
+/* ---- a trick page: the example with the coach beside it ---- */
+
+.lesson {
+  grid-template-areas: 'title' 'intro' 'stage' 'actions' 'coach';
+}
+.intro {
+  grid-area: intro;
+  display: grid;
+  gap: 12px;
+}
+.lesson .actions {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) {
+  .lesson {
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'stage title'
+      'stage intro'
+      'stage actions'
+      'stage coach';
+  }
+  .lesson .actions {
+    justify-content: start;
+    grid-template-columns: minmax(0, 320px);
+  }
+}
+.steps {
+  display: grid;
+  gap: 24px;
+}
+.steps ol {
+  margin: 0;
+  padding-left: 1.4em;
+  max-width: 34em;
+  display: grid;
+  gap: 10px;
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.pager [rel='prev']::before {
+  content: '←\00a0';
+}
+.pager [rel='next']::after {
+  content: '\00a0→';
+}
+
+/* ---- help ---- */
+
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 32px 64px -24px rgb(10 22 51 / 0.6);
+}
+dialog::backdrop {
+  background: rgb(10 22 51 / 0.55);
+}
+dialog form {
+  padding: clamp(24px, 4vw, 40px);
+  display: grid;
+  gap: 20px;
+}
+dialog ol {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 10px;
+}
+
 /* ---- sections under the puzzle ---- */
 
 .ad {
@@ -482,13 +567,31 @@ main > * + * {
   gap: 16px;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
-.cards article {
+.cards article,
+.card {
   padding: clamp(20px, 2.6vw, 32px);
   border-radius: 20px;
   background: var(--soft);
   display: grid;
   gap: 12px;
   align-content: start;
+}
+.card {
+  color: var(--ink);
+  text-decoration: none;
+}
+.card:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.card p {
+  color: var(--mute);
+}
+.cards h1 {
+  padding-top: clamp(24px, 6vw, 72px);
+}
+.cards .grid + h2 {
+  margin-top: clamp(32px, 6vw, 72px);
 }
 
 /* ---- text pages ---- */

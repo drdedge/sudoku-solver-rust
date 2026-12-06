@@ -2,8 +2,9 @@
 // produces the hint texts. Levels: naked singles, hidden singles, locked candidates, then
 // subsets, fish, wings, chains. Plain JavaScript, no DOM; types are in engine.d.ts.
 //
-// The texts name three highlights, which style.css must keep: "shaded blue" (.unit),
-// "ringed" (.why) and "shaded orange" (.spot).
+// The texts name the highlights, which style.css must keep: "shaded blue" (.unit),
+// "ringed" (.why), "shaded orange" (.spot), "outlined in orange" (.target) and pencil
+// notes "in grey" (.notes.ghost). test/coach.test.ts checks every hint against them.
 export const SudokuEngine = (() => {
   const ALL = 0x1ff;
   const POP = new Uint8Array(512), LOW = new Int8Array(512);
@@ -315,7 +316,7 @@ export const SudokuEngine = (() => {
         if (early.length) boxLine += (boxLine ? ' ' : '') + `Earlier we worked out it can't be ${andList(early.map(String))}.`;
         if (boxLine) ans.push(boxLine);
         ans.push(`That's eight numbers it can't be. Only the ${d} is left, so the ${d} goes there.`);
-        const look = [`Look at the square outlined in blue: ${sq}.`,
+        const look = [`Look at the square outlined in orange: ${sq}.`,
           'The numbers ringed are in the same row, column or box.',
           'Which number from 1 to 9 is not among them?'];
         if (early.length) look.push(`Remember, we found earlier that it can't be ${andList(early.map(String))}.`);
@@ -358,8 +359,9 @@ export const SudokuEngine = (() => {
         title: `The ${d} goes in ${squareName(c)}`,
         nudge: [`Have a look at the number ${d}.`, `There's one ${kind} where it fits in only one place.`],
         look: [`Look at ${U}, shaded blue. Where in it could ${aN(d)} go?`,
-          `The ${d}s ringed are the ones that matter.`,
-          'See which squares each one rules out.'],
+          ...(groups.length > 1 ? [`The ${d}s ringed are the ones that matter.`, 'See which squares each one rules out.']
+            : groups.length ? [`The ${d} ringed is the one that matters.`, 'See which squares it rules out.']
+            : [early.length ? `Remember the squares we ruled out for the ${d} earlier.` : 'Count its empty squares.'])],
         answer: ans,
         name: `Puzzle fans call this a 'hidden single'.`,
         lesson: [
@@ -404,20 +406,22 @@ export const SudokuEngine = (() => {
         `Look at ${B}. Where could ${aN(d)} go in it?`,
         why.join(' ') || `Most of the box is already filled in.`,
         leaves + ` So ${L}'s ${d} must be one of those ${nSp} squares.`,
-        `That means no other square in ${L} can be ${aN(d)}. So rule out ${aN(d)} in ${ruledSq}, outlined in blue.`,
+        `That means no other square in ${L} can be ${aN(d)}. So rule out ${aN(d)} in ${ruledSq}, outlined in orange.`,
         pencil,
       ] : [
         `Look at ${L}. Where could ${aN(d)} go in it?`,
         why.join(' ') || `Most of the ${lineKind} is already filled in.`,
         leaves + ` So this ${lineKind}'s ${d} will also be the ${d} for ${B}.`,
-        `That means the ${d} can't go anywhere else in that box. So rule out ${aN(d)} in ${ruledSq}, outlined in blue.`,
+        `That means the ${d} can't go anywhere else in that box. So rule out ${aN(d)} in ${ruledSq}, outlined in orange.`,
         pencil,
       ];
       const text = {
         title: pointing ? `In ${B}, the ${d} must sit in ${L}` : `In ${L}, the ${d} must sit in ${B}`,
         nudge: [`Have a look at the number ${d} in ${S}.`, `You can't place it yet, but it tells you something useful.`],
         look: [`Look at ${S}, shaded blue. Where could ${aN(d)} go in it?`,
-          `The ${d}s ringed rule out some squares.`,
+          ...(groups.length > 1 ? [`The ${d}s ringed rule out some squares.`]
+            : groups.length ? [`The ${d} ringed rules out some squares.`]
+            : early.length ? [`Remember the squares we ruled out for the ${d} earlier.`] : []),
           pointing ? 'Do the squares that are left all sit in one straight line?' : 'Are the squares that are left all in the same box?'],
         answer: answer.map(s => s.replace(/  +/g, ' ').trim()),
         name: pointing ? `Puzzle fans call this 'pointing'.` : `Puzzle fans call this a 'box-line reduction'.`,
@@ -467,7 +471,7 @@ export const SudokuEngine = (() => {
     const ruledText = (elims) => {
       const cells = [...new Set(elims.map(e => e[0]))];
       const byCell = cells.map(c => `${orList(digs(elims.filter(e => e[0] === c).reduce((m, e) => m | e[1], 0)))} from ${squareName(c)}`);
-      return cells.length <= 3 ? `So rule out ${andList(byCell)}.` : `So rule those numbers out of the ${NUMW[cells.length] || cells.length} squares outlined in blue.`;
+      return cells.length <= 3 ? `So rule out ${andList(byCell)}.` : `So rule those numbers out of the ${NUMW[cells.length] || cells.length} squares outlined in orange.`;
     };
     const PENCIL = 'For this one, it helps to pencil the possible numbers into the empty squares. I have shown them in grey.';
     function pushElim(o) {
@@ -655,7 +659,7 @@ export const SudokuEngine = (() => {
         const [x, y] = digs(m);
         if (pushElim({
           type: 'Unique rectangle', keyBits: q.join(','), tech: 'Unique rectangle', spots: q, elims: [[odd, m]],
-          title: `${squareName(odd)} can't be ${x} or ${y}`,
+          title: `${cap(squareName(odd))} can't be ${x} or ${y}`,
           nudge: ['Look for four squares at the corners of a rectangle, spread over two boxes.', `Three of them can only be ${x} or ${y}.`],
           look: [`Look at the four squares shaded orange.`, `Three of them can only be ${x} or ${y}. What about the fourth?`],
           answer: [`Three corners of this rectangle can only be ${x} or ${y}.`,

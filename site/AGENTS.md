@@ -19,7 +19,11 @@ list of things to keep true.
 - **Help starts small.** Check never shows the right number. A hint is a nudge, then where
   to look, then the answer. Tests in `test/coach.test.ts` hold this.
 - **The coach's words name its highlights**: "shaded blue" (`.unit`), "ringed" (`.why`),
-  "shaded orange" (`.spot`), "marked in orange" (`.bad`). Change text and CSS together.
+  "shaded orange" (`.spot`), "outlined in orange" (`.target`), "marked in orange" (`.bad`),
+  pencil notes "in grey" (`.notes.ghost`). Change text and CSS together; a test checks every
+  hint's words against what is shaded.
+- **Trick pages are generated.** Edit `src/lessons.ts` (content) or `scripts/lesson-pages.ts`
+  (layout), never `learn.html` or `learn/`. Header and footer live in `partials/`.
 - **No inline styles or scripts** in HTML or in strings: the Content-Security-Policy in
   `vercel.json` forbids them. Build elements and set `textContent`.
 - **Tone:** a kind neighbour. Short sentences, British English, never "Wrong!".
@@ -35,6 +39,7 @@ list of things to keep true.
 - Card titles are smaller than section headings. Sections are far apart.
 - No decorative labels, badges or taglines. No helper text: if a screen needs explaining,
   change the layout (the coach's follow-up is a button inside its message, for example).
+  Explanations live in one place, the help overlay (`#help` in `index.html`).
 - Three big buttons do the work: take a photo, give me a hint, check my work. Do not add a
   fourth without removing one.
 - Photographs are real ones, credited in `README.md` and `public/licenses.txt`.
