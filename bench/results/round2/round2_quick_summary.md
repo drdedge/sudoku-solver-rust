@@ -1,6 +1,6 @@
 # Round 2 engine: three benchmark rounds against the leading solvers
 
-Generated 2026-12-06 from `bench/results/native_quick_{tuned,tuned_permuted,portable}{,_r2,_r3}.jsonl`.
+Generated 2026-12-06 from `bench/results/round2/native_quick_{tuned,tuned_permuted,portable}{,_r2,_r3}.jsonl` (moved there on 2026-12-06 when the round 3 engine was measured).
 
 - **Engine:** `apex` at commit `7944d92` (engine sources; later commits up to the run change comments and licence notices only).
 - **Hardware:** 4-vCPU KVM guest, Intel Xeon family 6 model 173 (AVX-512), one pinned core. AVX2 flags are measured on this AVX-512 CPU, not on an AVX2-only CPU.
