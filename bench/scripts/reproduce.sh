@@ -13,6 +13,7 @@ if [ -z "${SKIP_SETUP:-}" ]; then
   $S/fetch_data.sh
   $S/build_tdoku.sh
   $S/fetch_competitors.sh
+  $S/build_schoku.sh
   $S/make_golden.sh
 fi
 (cd engine && ./build_wasm.sh && cd npm && node test.mjs)
@@ -34,6 +35,15 @@ done
 $S/run_native.sh full tuned "$LEAD"
 for r in 2 3; do OUT=$R/native_full_tuned_r$r.jsonl $S/run_native.sh full tuned "$LEAD"; done
 OUT=$R/native_quick_tuned_rest.jsonl $S/run_native.sh quick tuned rest
+OUT=$R/native_quick_tuned_gss.jsonl $S/run_native.sh quick tuned gss
+for r in "" _r2 _r3; do                                                     # Schoku, three rounds
+  OUT=$R/native_quick_tuned_schoku$r.jsonl $S/run_native.sh quick tuned schoku
+  PERMUTE=20261205 OUT=$R/native_quick_tuned_permuted_schoku$r.jsonl $S/run_native.sh quick tuned schoku
+  OUT=$R/native_quick_portable_schoku$r.jsonl $S/run_native.sh quick portable schoku
+done
+python3 $S/gss_schoku_facts.py > $R/gss_schoku_facts.md
+$S/run_second_machine.sh                                                    # closest builds and Schoku again, with a reversed-order round
+python3 $S/cpu207_facts.py > $R/cpu207_facts.md
 $S/run_tdoku_bench.sh
 python3 $S/make_charts.py
 python3 $S/make_benchmark_md.py > BENCHMARK.md

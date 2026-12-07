@@ -101,7 +101,18 @@ await shot(page, 'desktop-help');
 await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
 assert.equal(await page.locator('dialog[open]').count(), 0);
 assert.equal(await page.locator('.cell.g').count(), puzzle.replace(/\./g, '').length);
+
+// Coming back to the bare address finds the same puzzle; clearing the grid forgets it.
+const back = await page.context().newPage();
+await back.goto(base + '/');
+await back.waitForSelector('.cell.g');
+assert.equal(await back.locator('.cell.g').count(), puzzle.replace(/\./g, '').length, 'the puzzle is still there on return');
 await page.click('#clear');
+await back.goto(base + '/learn');
+await back.goto(base + '/');
+await back.waitForSelector('.cell');
+assert.equal(await back.locator('.cell.g').count(), 0, 'a cleared puzzle is not brought back');
+await back.close();
 await page.click('#hint');
 await coach(page).getByRole('button', { name: 'How it works' }).click();
 await page.getByRole('dialog').waitFor();

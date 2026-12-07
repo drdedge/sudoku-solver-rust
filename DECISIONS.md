@@ -875,3 +875,144 @@ site work, and the median pass-to-pass spread of a timed cell was 15% (Chromium)
 
 Decision: kept as the default of the WebAssembly build. Not yet done: the same series on
 an idle machine.
+
+## D50. Schoku and gss in the harness: both timed, `apex` ahead of both
+
+Asked for by the owner on 2026-12-06, after "gss and Schoku are not in the field" was named
+as a gap of the claim.
+
+gss (GPL-3.0-or-later) was already compiled into tdoku's comparison archive and only had to
+be listed in `bench/ffi/solvers.txt` (nine configurations).
+
+Schoku (GPL-3.0) is a program that reads a file of puzzles. To time it through the same
+per-puzzle boundary as every other solver, its unmodified source file is included by an
+adapter of ours (`bench/ffi/schoku_adapter.cc`, built by `bench/scripts/build_schoku.sh`
+into an archive under `third_party/build/`, which is not committed). D3 says Schoku is never
+read for porting. To keep that, a separate agent read the source and wrote the adapter, and
+reported interface facts only: names, options, formats, observed behaviour. The agent that
+maintains `engine/` has seen the adapter and that report, not Schoku's source.
+
+Four builds, each validated on all nine datasets through the harness:
+
+- `schoku`: command-line option `-ro` at limit 1 (first solution) and `-rm` at limit 2
+  (is there a second solution);
+- `schoku_md`: the same with `-md`;
+- `schoku_lib`: Schoku's own entry point for tdoku's benchmark, unchanged; it retunes
+  itself from its call history and the wall clock;
+- `schoku_regular`: `-rr`, the command line's default and the mode of the Code Golf timing.
+  It takes the puzzle to have one solution and never checks, so the harness does not run it
+  at limit 2 (new mode bit 8 in `solvers.txt`), and on serg and gen_puzzles it returns wrong
+  answers at limit 1 (status `wrong`, no time).
+
+The session ran on a different CPU model from the earlier tables (Intel Xeon family 6
+model 207; before: model 173), found from the environment record of the rows. `apex` and
+tdoku were therefore timed again in the same runs, and every ratio is taken inside one run.
+
+Measured (`bench/results/gss_schoku_facts.md`; 4-vCPU KVM guest, model 207, one pinned
+core; C++ built with `-O3 -march=native` or `-march=x86-64-v3`; binary built from the tree
+of commit `7ee7d99`):
+
+- Schoku, 20,000-puzzle samples, three rounds, conditions A, T and 2: `apex` ahead in
+  54 of 54 comparisons, level in 0, behind in 0; per-round ratios 1.12 to 6.02. The lowest is
+  magictour at limit 2 with AVX2 flags. Schoku is not the closest rival of any cell.
+- `schoku_regular` at limit 1, the seven datasets where it is right: 1.13 to 5.86.
+- gss, 5,000-puzzle samples, one round, AVX-512 flags: the fastest configuration takes 13.5
+  (gss1, serg_benchmark, limit 2) to 125.8 (gss2, kaggle, limit 2) times `apex`'s time.
+- Cross-check of the adapter: under the Code Golf protocol Schoku took 107.5 ms for 49,151
+  puzzles with 17 clues on model 173, 2.19 µs per puzzle for the whole process; through the
+  adapter on model 207 `schoku_regular` takes 2.72 µs per puzzle on that dataset, and this
+  machine runs `apex` and tdoku 1.2 to 1.9 times slower than model 173 did.
+- Model 207 against model 173, fastest pass over three rounds: `apex` 1.21 to 1.61 times
+  slower, tdoku 1.21 to 1.89 times. Against tdoku on model 207 by the verdict rule: 50 ahead,
+  4 level, 0 behind (released build); 52, 2, 0 (patched build). On model 173 all were ahead.
+
+Not clean in these runs:
+
+- The first gss run was thrown away: the field binary was rebuilt while it ran, and the
+  agent that wrote the adapter reported an unpinned busy loop of its own in that window.
+  The run reported here was started afterwards. Its job hit a two-hour limit during
+  forum_hardest_1905_11+; the missing rows (four gss configurations of that dataset at
+  limit 2 and all of the last three datasets) were timed straight after, with the same
+  binary and arguments.
+- The checkout changed while the Schoku rounds ran: the harness code for Schoku itself was
+  committed (`7ee7d99`) during round 1, later commits were scripts and result files. The
+  binary did not change. 79 of the 1,332 rows say `dirty`; the rows record four commit ids and no hash
+  of the binary.
+- The clang build of Schoku was compiled (on the other three cores) while gss rows were
+  being timed.
+- A clang build of Schoku was about 5% to 10% faster than the g++ build on one hard
+  dataset in the adapter agent's rough check. The tables above use g++, the compiler Schoku
+  is written for. `build_schoku.sh` now builds both; the clang rows are timed with the
+  seven leading builds on model 207 in the next step. The first attempt at that step timed
+  nothing for clang: the rebuild of the benchmark binary failed at link time (two compilers'
+  copies of the same COMDAT groups in one archive), the runner did not stop on the failure,
+  and the old binary answered "unknown solver" (status `crash`). The reviewer found it. The
+  files of that attempt were thrown away, `build_schoku.sh` now links with
+  `--force-group-allocation`, and the run was started again with a third build added: g++
+  without the distribution's default hardening (stack protector, `_FORTIFY_SOURCE`,
+  control-flow protection), because Schoku was the only rival compiled with it.
+- No round of the Schoku files has the solver order reversed.
+
+Review (2026-12-06, `research/red_team/SCHOKU_GSS.md`): 510 values recomputed, 0 mismatches;
+the wording was not signed as first written. The single-round range 1.12 to 6.02 is now
+given with the range by fastest pass over three rounds (1.33 to 4.59), the second machine is
+described as noisier (median spread of `apex` between rounds 15% against 3%), and the
+compiler is named. Findings and what was done about each: `CLAIM.md` section 8.
+
+Decision: both solvers are in the field (27 solvers, 41 builds at that point; 45 after D51). Sentence A of `CLAIM.md`
+loses "gss and Schoku are not included" and gains their results. The counts 42, 12, 0 are
+unchanged, because neither is the closest rival of any cell.
+
+## D51. The second machine: closest rivals and Schoku in three compilations
+
+Why: D50 left two things open, both named by the review of that step
+(`research/red_team/SCHOKU_GSS.md`): the count against the closest rival existed for one CPU
+model only, and Schoku had been timed only as a g++ build with Ubuntu's default hardening.
+
+Method: `bench/scripts/run_second_machine.sh` on the machine of D50 (4-vCPU KVM guest, Intel
+Xeon family 6 model 207, one pinned core). `apex`, the seven three-round builds and seven
+Schoku rows (g++ default, clang++, g++ without hardening; command-line rules and own entry
+point), samples of 20,000 puzzles, conditions A, T and 2, three rounds and a fourth with the
+solver order reversed. C++ built with `-O3 -march=native` or `-march=x86-64-v3`; engine
+sources as in D50. Hashes of the binaries were taken before the first round and checked
+after the last. Tables: `bench/results/cpu207_facts.md` (`bench/scripts/cpu207_facts.py`).
+
+Measured (3456 rows, every one validated and with a time):
+
+- Against the closest rival, verdict rule over three rounds: 31 ahead, 23 level, 0 behind
+  (29, 25, 0 with the fourth round). Model 173: 42, 12, 0. Per-round ratios 0.73 to 1.97.
+- The closest rival is faster than `apex` in each of three rounds in two comparisons, both
+  "level" by the rule: 17_clue limit 1 (A): Sudoku Race 0.86 to 0.99; magictour_top1465 limit 2 (2): tdoku + PR #14* 0.98 to 0.98.
+- By the fastest pass over three rounds: 0.967 to 1.57; above 1.04 in 42, within 4% in 12, below
+  1/1.04 in 0. Model 173 by that measure: 48, 6, 0. Same class on both in 48 of 54.
+- Spread of `apex` between rounds: median 11%, largest 61%, 28 of 54 above 10%. Model 173:
+  3%, 7%, 0.
+- Schoku: `apex` ahead in 54 of 54 against each compilation and against the fastest of all
+  seven rows; single-round ratios 1.10 to 5.04, 1.28 to 4.16 by fastest pass; 1.12 to 4.10 in the
+  reversed-order round. Clang build ÷ default g++ build, median by condition and entry
+  point: 0.94 to 0.99. g++ without hardening: 0.99 to 1.01. Schoku is the closest rival of no
+  comparison (Sudoku Race 28, tdoku + PR #14 20, hydrosudoku 4, tdoku 1, fastdoku 1).
+
+Not clean: this is a shared virtual machine and the spread above is its noise; nothing was
+done to separate noise from a real difference between the CPU models. 125 rows say `dirty`:
+the binaries were built before `build_schoku.sh` and `solvers_schoku.txt` were committed
+(`c911b56`, during the first file), and documents and scripts were edited and committed
+during the run. The hash file, not the commit id in the rows, identifies the binaries.
+
+Review (`research/red_team/SECOND_MACHINE.md`, same reviewer as D50): about 683 values
+recomputed, 0 mismatches; sentence A not signed as first written. What it added:
+
+- The check by fastest pass used three of the four rounds. Over all four: above 1.04 in 44,
+  within 4% in 9, below 1/1.04 in 1 (magictour_top1465 limit 2 (A): tdoku + PR #14* 0.914).
+  Model 173 over four rounds: 49, 5, 0.
+- 29 comparisons are ahead on both machines (27 with the fourth rounds). Single-round
+  ratios against the closest rival: 0.73 to 1.97 here, 0.95 to 1.51 on model 173. A rival row is
+  faster than `apex` in 44 of 3024 single timings over four rounds; in no comparison in each
+  of the four.
+- "Level" on this machine therefore means "not decided", and sentence A now says so, in
+  the reviewer's wording. "1% to 14%" was replaced by "0.86 to 0.99 of our time".
+
+Decision: sentence A states both counts and names the two comparisons where the rival was
+faster in every round. "Ahead of or level with every solver timed" stays, since no
+comparison is "behind" on either machine by the rule. The field is 27 solvers in 45 builds
+(Schoku: eight rows). The first attempt at this run is described in D50.

@@ -5,13 +5,15 @@ export interface Grid {
   unsure: [number, number][];
 }
 
-export type ReadFailure = 'daily_limit' | 'busy' | 'unreadable' | 'unavailable';
+export type ReadFailure = 'daily_limit' | 'busy' | 'not_sudoku' | 'not_whole' | 'unreadable' | 'unavailable';
 
 export class ReadError extends Error {
   constructor(readonly reason: ReadFailure) {
     super(reason);
   }
 }
+
+const SAID: ReadFailure[] = ['daily_limit', 'busy', 'not_sudoku', 'not_whole', 'unreadable'];
 
 const toBase64 = (blob: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -34,7 +36,7 @@ export async function readGrid(blob: Blob): Promise<Grid> {
     }).catch(() => null);
     if (response?.ok) return (await response.json()) as Grid;
     const error = response ? ((await response.json().catch(() => ({}))) as { error?: string }).error : undefined;
-    if (error === 'daily_limit' || error === 'busy' || error === 'unreadable') throw new ReadError(error);
+    if (error && SAID.includes(error as ReadFailure)) throw new ReadError(error as ReadFailure);
     const retry = !response || response.status >= 500;
     if (!retry || attempt >= 3) throw new ReadError(response && response.status < 500 ? 'unreadable' : 'unavailable');
     await pause(600 * 2 ** (attempt - 1) * (0.5 + Math.random()));

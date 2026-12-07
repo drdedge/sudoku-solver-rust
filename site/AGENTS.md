@@ -12,8 +12,10 @@ list of things to keep true.
 
 ## Rules that are easy to break
 
-- **Nothing is kept.** No database, cookies, analytics, `localStorage` or logging of photos,
-  replies or addresses. State lives in the page address after `#`.
+- **Nothing is kept by us.** No database, cookies, analytics or logging of photos, replies
+  or addresses. State lives in the page address after `#`, with one copy in the device's
+  `localStorage` (the key `puzzle`) so that a returning visitor finds their puzzle. Store
+  nothing else there, and never send either to the server.
 - **One function.** `api/read.ts` is the only server code and imports nothing from `src/`.
   Its request and response shapes are documented at its top; `src/read.ts` is the client.
 - **Help starts small.** Check never shows the right number. A hint is a nudge, then where

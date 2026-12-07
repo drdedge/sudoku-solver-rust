@@ -213,7 +213,7 @@ def main():
     w("  `-t15 -w5`, all 9 datasets;")
     w("- tuned clang, uniqueness, the 18 other solvers (jsolve, fsss, bb_sudoku, kudoku, zerodoku, fast_solv_9r2,")
     w("  norvig, lhl_sudoku, 6 `_tdev_*`, 4 `minisat_*`): `-t3 -w1`, **puzzles0, 1, 2 only**; not run on puzzles3-8;")
-    w("- gss (9 configurations): built and passes run_tests, **not benchmarked**;")
+    w("- gss (9 configurations): built and passes run_tests, **not benchmarked** in tdoku's own harness (timed in ours: `gss_schoku_facts.md`);")
     w("- tuned clang first-solution mode, portable clang, tuned gcc: top set only, `-t5 -w2`, all 9 datasets;")
     w("- gcc and portable builds were not run in first-solution mode.\n")
     w("Solvers slower than n/(2t) puzzles/s are measured by run_benchmark's slow path (2·t seconds over a random")
