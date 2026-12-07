@@ -12,7 +12,7 @@ Rules as in claim_facts.py: ratio = rival time / apex time, both from the same f
 run); a round is taken by its fastest pass; "ahead" = ratio above 1.04 in each of three rounds,
 "behind" = below 1/1.04 in each, otherwise "level".
 """
-import collections, datetime, json, os
+import collections, datetime, json, os, statistics
 
 R = 'bench/results/'
 CONDS = [('A', 'AVX-512 flags', 'native_quick_tuned'), ('T', 'AVX-512 flags, transformed puzzles', 'native_quick_tuned_permuted'),
@@ -189,7 +189,7 @@ for t, label, _ in CONDS:
 
 def spread(src):
     q = sorted(max(v['apex'].values()) / min(v['apex'].values()) - 1 for t in src for v in src[t].values() if len(v.get('apex', {})) == 3)
-    return q[len(q) // 2] * 100, q[-1] * 100, sum(x > 0.10 for x in q), len(q)
+    return statistics.median(q) * 100, q[-1] * 100, sum(x > 0.10 for x in q), len(q)
 
 
 sp_new, sp_old = spread({t: S[t][0] for t in S}), spread(OLD)

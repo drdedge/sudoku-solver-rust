@@ -956,7 +956,7 @@ Not clean in these runs:
 Review (2026-12-06, `research/red_team/SCHOKU_GSS.md`): 510 values recomputed, 0 mismatches;
 the wording was not signed as first written. The single-round range 1.12 to 6.02 is now
 given with the range by fastest pass over three rounds (1.33 to 4.59), the second machine is
-described as noisier (median spread of `apex` between rounds 16% against 3%), and the
+described as noisier (median spread of `apex` between rounds 15% against 3%), and the
 compiler is named. Findings and what was done about each: `CLAIM.md` section 8.
 
 Decision: both solvers are in the field (27 solvers, 41 builds at that point; 45 after D51). Sentence A of `CLAIM.md`
@@ -994,8 +994,23 @@ Measured (3456 rows, every one validated and with a time):
   comparison (Sudoku Race 28, tdoku + PR #14 20, hydrosudoku 4, tdoku 1, fastdoku 1).
 
 Not clean: this is a shared virtual machine and the spread above is its noise; nothing was
-done to separate noise from a real difference between the CPU models. 125 rows say `dirty`
-because documents and scripts were edited and committed during the run.
+done to separate noise from a real difference between the CPU models. 125 rows say `dirty`:
+the binaries were built before `build_schoku.sh` and `solvers_schoku.txt` were committed
+(`c911b56`, during the first file), and documents and scripts were edited and committed
+during the run. The hash file, not the commit id in the rows, identifies the binaries.
+
+Review (`research/red_team/SECOND_MACHINE.md`, same reviewer as D50): about 683 values
+recomputed, 0 mismatches; sentence A not signed as first written. What it added:
+
+- The check by fastest pass used three of the four rounds. Over all four: above 1.04 in 44,
+  within 4% in 9, below 1/1.04 in 1 (magictour_top1465 limit 2 (A): tdoku + PR #14* 0.914).
+  Model 173 over four rounds: 49, 5, 0.
+- 29 comparisons are ahead on both machines (27 with the fourth rounds). Single-round
+  ratios against the closest rival: 0.73 to 1.97 here, 0.95 to 1.51 on model 173. A rival row is
+  faster than `apex` in 44 of 3024 single timings over four rounds; in no comparison in each
+  of the four.
+- "Level" on this machine therefore means "not decided", and sentence A now says so, in
+  the reviewer's wording. "1% to 14%" was replaced by "0.86 to 0.99 of our time".
 
 Decision: sentence A states both counts and names the two comparisons where the rival was
 faster in every round. "Ahead of or level with every solver timed" stays, since no

@@ -74,8 +74,8 @@ How to read this file:
 
 | statement | verdict |
 |---|---|
-| "The fastest Sudoku solver in the world", with no qualification | **Not supported.** One virtual machine, one CPU model, single thread, x86-64 only; 12 of 54 native cells are level, not ahead; some solvers are outside the harness; no independent reproduction. |
-| "Ahead of or level with every solver timed in our benchmark harness, on all nine datasets of tdoku's benchmark, in both modes" (sentence A in section 2) | **Supported with stated limits.** 54 native cells (9 datasets x 2 modes x conditions A, T, 2): 42 ahead, 12 level, 0 behind over the three rounds of the rule; 41, 13, 0 when a fourth round with the solver order reversed is added (caveat 12). Without the transformed puzzles (36 cells): 27 ahead, 9 level, 0 behind. Full-size samples, counted separately: 15 ahead, 3 level, 0 behind. |
+| "The fastest Sudoku solver in the world", with no qualification | **Not supported.** Two virtual machines of one CPU family, single thread, x86-64 only; 12 of 54 native cells are level, not ahead, on the first machine and 23 on the second; some solvers are outside the harness; no independent reproduction. |
+| "Ahead of or level with every solver timed in our benchmark harness, on all nine datasets of tdoku's benchmark, in both modes" (sentence A in section 2) | **Supported with stated limits.** 54 native cells (9 datasets x 2 modes x conditions A, T, 2): 42 ahead, 12 level, 0 behind over the three rounds of the rule; 41, 13, 0 when a fourth round with the solver order reversed is added (caveat 12). Without the transformed puzzles (36 cells): 27 ahead, 9 level, 0 behind. Full-size samples, counted separately: 15 ahead, 3 level, 0 behind. All of that is the first machine. Second machine: 31 ahead, 23 level, 0 behind (29, 25, 0 with the fourth round); 29 comparisons are ahead on both; in two level comparisons there the closest rival was faster in each of three rounds (caveat 1). |
 | "Faster than tdoku" (the released solver, commit af42618) | **Supported with stated limits.** Ahead in every native cell. Limit 1: 1.16x to 7.10x. Limit 2: 1.18x to 6.92x against the tdoku build we patched to return the solution, 1.20x to 6.52x against the unpatched build, which only counts. |
 | "The fastest Sudoku solver on the web" | **Not supported.** Headless Chromium and Firefox on one x86-64 Linux machine, 5 of 9 datasets; 10 of 25 comparisons with rival wasm builds are level (section 4); Safari, phones and ARM are unmeasured; every rival wasm build is ours. |
 | "Faster in the browser than every WebAssembly solver we could build, on 4 of 5 measured datasets" | **Not supported by the verdict rule** in the series measured with the shipped module: 15 of 25 comparisons ahead, 10 level, 0 behind (section 4). Supported: "ahead of or level with every WebAssembly solver we could build, on the five measured datasets". |
@@ -91,17 +91,23 @@ How to read this file:
 > solvers, 45 builds; Schoku and gss counted once each), on samples of up to 20,000 puzzles
 > of all nine datasets of tdoku's benchmark, for both first solution and uniqueness proof:
 > single-threaded, on two Intel Xeon (AVX-512) virtual machines, built with AVX-512 and
-> with AVX2 compiler flags. On the first machine, against the closest
-> rival of each of 54 comparisons (9 datasets x 2 modes x 3 conditions: AVX-512 flags, the
-> same on randomly transformed puzzles, AVX2 flags) it is more than 4% faster in every one
-> of three rounds in 42, more than 4% slower in every round in none, and in between
-> ("level") in 12; a fourth round with the solver order reversed moves one comparison from
-> the 42 to the 12. On the second machine, another Xeon model whose timings vary more
-> from round to round, the same counts are 31, 0 and 23 (29, 0 and 25 with the fourth
-> round); in two of its level comparisons the closest rival was faster in each of the
-> three rounds: Sudoku Race by 1% to 14% (first solution, 17-clue puzzles, AVX-512 flags)
-> and tdoku + PR #14, which only counts there, by 2% (uniqueness proof, magictour, AVX2
-> flags). The seven builds of tdoku, tdoku + PR #14, hydrosudoku, fastdoku and Sudoku Race
+> with AVX2 compiler flags. "Ahead" means more than 4% faster in every round, "level"
+> means neither that nor more than 4% slower in every round. On the first machine, against
+> the closest rival of each of 54 comparisons (9 datasets x 2 modes x 3 conditions: AVX-512
+> flags, the same on randomly transformed puzzles, AVX2 flags), it is ahead in 42, behind
+> in none and level in 12; a fourth round with the solver order reversed moves one
+> comparison from the 42 to the 12. On the second machine, another Xeon model on which our
+> fastest pass differs between rounds by 11% in the median comparison (3% on the first),
+> the same counts are 31, 0 and 23 (29, 0 and 25 with the fourth round); 29 comparisons
+> are ahead on both machines (27 with the fourth rounds). There "level" is not a tie:
+> single-round ratios against the closest rival run from 0.73 to 1.97 (0.95 to 1.51 on the
+> first machine), and in two comparisons the closest rival was faster in each of the three
+> rounds: Sudoku Race on the 17-clue puzzles for first solution with AVX-512 flags (its
+> time was 0.86 to 0.99 of ours; in the fourth round ours was 0.88 of its time) and tdoku +
+> PR #14, which only counts there, on magictour for uniqueness proof with AVX2 flags (0.98
+> of ours; 1.03 in the fourth round). By the fastest pass of all four rounds no rival is
+> more than 4% faster than our solver in 53 comparisons; in one (magictour, uniqueness
+> proof, AVX-512 flags) count-only tdoku + PR #14 takes 0.91 of our time. The seven builds of tdoku, tdoku + PR #14, hydrosudoku, fastdoku and Sudoku Race
 > were timed in three rounds in every condition on both machines; 21 other builds in one
 > round on the first, where each took at least 1.39 times our time. Schoku (compiled by us
 > with g++, with and without the distribution's hardening, and with clang) was timed on
@@ -118,8 +124,9 @@ and gss, now that both are timed in the harness, and the size of the field is up
 A separate reviewer then recomputed the new numbers and gave the wording of that part
 it would sign (section 8, "Review of the Schoku and gss addition"). On 2026-12-07 the two
 things that wording called open, the count on the second machine and Schoku built with
-clang, were measured, and the sentences on the second machine and on Schoku now state those
-results; section 8 says how that last change was checked. The shorter sentence of an
+clang, were measured. The reviewer checked that run as well, did not sign the first
+wording of its results, and gave the sentences on the second machine that stand above
+(section 8, "Review of the second-machine run"). The shorter sentence of an
 earlier version of this file ("every solver we could build and validate ... ahead in 42 of
 54 comparisons") stays withdrawn: when it was written gss and Schoku were built and not
 timed in the harness, and it named two conditions for a count over three.
@@ -129,7 +136,9 @@ A short form, for a headline that links to the long one:
 > Ahead of or level with every solver in our benchmark (27 solvers) on all nine datasets of
 > tdoku's benchmark, single-threaded on two AVX-512 Xeon virtual machines: against the
 > closest rival, more than 4% faster in every round in 42 of 54 comparisons on one machine
-> and in 31 on the other, level in the rest, more than 4% slower in every round in none. Built on tdoku, tdoku pull
+> and in 31 on the other, more than 4% slower in every round in none, and not separated
+> by that rule in the rest (on the second machine the closest rival was faster in every
+> one of three rounds in two of them). Built on tdoku, tdoku pull
 > request #14, hydrosudoku and Sudoku Race.
 
 The last sentence is part of the claim, not a courtesy: three of the engine's stages are
@@ -272,12 +281,23 @@ those above.
    the first. On the second, `apex`'s fastest pass differs between the three rounds by 11% in the median comparison and by up to 61% (28 of 54 above 10%); on the first machine by 3% and at most 7%.
    The verdict rule asks for more than 4% in every round, and the threshold was set on the
    first machine. The counts differ: 42 ahead, 12 level on the first; 31 ahead, 23 level on
-   the second; 0 behind on both. By the fastest pass over three rounds, `apex` is more
-   than 4% faster in 48 comparisons on the first and 42 on the second, and more than 4%
-   slower in none on either. These runs cannot tell how much of the difference between the
-   counts is the spread and how much is the CPU model.
+   the second; 0 behind on both; 29 comparisons ahead on both (27 with the fourth
+   rounds). Single-round ratios against the closest rival run from 0.95 to 1.51 on the
+   first machine and from 0.73 to 1.97 on the second. With a spread of that size a rule that
+   needs more than 4% in the same direction in every round seldom returns "behind", so "0
+   behind" on the second machine is weak evidence, and "level" there means "not decided".
+   By the fastest pass over three rounds, `apex` is more than 4% faster in 48 comparisons
+   on the first machine and 42 on the second, and more than 4% slower in none on either.
+   Over all four rounds: 49, 5 within 4% and 0 slower on the first; 44, 9 and 1 on the
+   second, the one being magictour at limit 2 with AVX-512 flags, where count-only tdoku +
+   PR #14 takes 0.91 of our time. A rival row is faster than `apex` in 44 of 3024 single
+   timings over the four rounds on the second machine, most often Sudoku Race on 17_clue
+   at limit 1 and count-only tdoku + PR #14 on magictour at limit 2. These runs cannot
+   tell how much of the difference between the counts is the spread and how much is the
+   CPU model.
    On the second machine the closest rival was faster than `apex` in each of three rounds
-   in two level comparisons: Sudoku Race on the 17-clue puzzles at limit 1 with AVX-512 flags (its time is 0.86 to 0.99 of ours) and count-only tdoku + PR #14 on magictour at limit 2 with AVX2 flags (0.98 in each round).
+   in two level comparisons: Sudoku Race on the 17-clue puzzles at limit 1 with AVX-512 flags (its time is 0.86 to 0.99 of ours; in the fourth round ours is 0.88 of its time) and count-only tdoku + PR #14 on magictour at limit 2 with AVX2 flags (0.98 in each round; 1.03 in the fourth).
+   No rival row is faster in each of the four rounds in any comparison.
    A run on the owner's AMD Ryzen AI 9 HX 470 (Zen 5) is prepared and has not reported yet.
 2. **Single thread only.** Sudoku Race's two-core race mode and Schoku's multi-threaded mode
    are a different category and were not measured against `apex` in the harness.
@@ -327,7 +347,9 @@ those above.
      build takes 0.94 to 0.99 of the default g++ build's time in the median cell (by condition
      and entry point) and the g++ build without hardening 0.99 to 1.01. `apex` is ahead in 54
      of 54 comparisons against each compilation and against the fastest of all seven rows
-     (single-round ratios 1.10 to 5.04).
+     (single-round ratios 1.10 to 5.04). Not in the second run: `schoku_md` compiled
+     with clang or without hardening, the default-rules build, and gss. The g++ build
+     "without hardening" is still position-independent code.
    - In the first Schoku run, set against the slowest of `apex`'s three rounds, the pairing
      used for the one-round builds, Schoku's fastest pass is 1.037 times `apex`'s time at
      the lowest (magictour, limit 1, AVX-512 flags).
@@ -499,7 +521,7 @@ The fastest gss configuration takes 13.5 times `apex`'s time at the least (gss1 
 | AVX-512 flags, transformed puzzles | 1.21 to 1.44 | 1.28 to 1.89 | 1.26 to 1.50 | 1.23 to 7.83 | 1.21 to 6.74 |
 | AVX2 flags | 1.23 to 1.61 | 1.33 to 1.61 | 1.31 to 1.55 | 1.28 to 7.10 | 1.19 to 6.19 |
 
-On this machine the rounds spread far more widely: `apex`'s fastest pass differs between the three rounds by 16% in the median cell and by up to 82% (34 of 54 cells above 10%); on model 173 it is 3% in the median cell and at most 7%.
+On this machine the rounds spread far more widely: `apex`'s fastest pass differs between the three rounds by 15% in the median cell and by up to 82% (34 of 54 cells above 10%); on model 173 it is 3% in the median cell and at most 7%.
 The 4% tie threshold was set on model 173. Against tdoku, by the verdict rule over the
 same 54 comparisons, `apex` is ahead in 50, level in 4 and behind in 0 with the released
 build, and ahead in 52, level in 2 and behind in 0 with the build patched to return the
@@ -545,11 +567,18 @@ verdict on this machine and on the first:
 - By the verdict rule: 31 ahead, 23 level, 0 behind; 29, 25, 0 with the fourth round
   (forum_hardest_1106 limit 1 (2): ahead -> level (round 4: 0.90); serg_benchmark limit 2 (2): ahead -> level (round 4: 1.03)).
   On the first machine: 42, 12, 0.
+- Ahead on both machines: 29 of the 54 comparisons (27 with the fourth rounds).
+  Single-round ratios: 0.73 to 1.97 here, 0.95 to 1.51 on the first machine.
 - In two of the level comparisons the closest rival is faster than `apex` in each of the
-  three rounds: Sudoku Race on the 17-clue puzzles at limit 1 with AVX-512 flags (its time is 0.86 to 0.99 of ours) and count-only tdoku + PR #14 on magictour at limit 2 with AVX2 flags (0.98 in each round).
+  three rounds: Sudoku Race on the 17-clue puzzles at limit 1 with AVX-512 flags (its time is 0.86 to 0.99 of ours; in the fourth round ours is 0.88 of its time) and count-only tdoku + PR #14 on magictour at limit 2 with AVX2 flags (0.98 in each round; 1.03 in the fourth).
+  In no comparison is a rival row faster in each of the four rounds.
 - By the fastest pass over the three rounds (rival's fastest ÷ `apex`'s fastest), 0.967 to
   1.57: above 1.04 in 42 comparisons, within 4% in 12, below 1/1.04 in 0. The first machine
   by that measure: 48, 6, 0. The two machines agree in 48 of the 54.
+- By the fastest pass of all four rounds, 0.91 to 1.50: above 1.04 in 44, within 4% in 9,
+  below 1/1.04 in 1 (magictour limit 2 with AVX-512 flags, count-only tdoku + PR #14,
+  0.914). The first machine: 1.00 to 1.45; 49, 5, 0.
+- A rival row is faster than `apex` in 44 of 3024 single timings over the four rounds.
 - Closest rival, number of comparisons: Sudoku Race 28, tdoku + PR #14 20, hydrosudoku 4, tdoku 1, fastdoku 1. Schoku is the closest
   rival of none, here measured inside one run.
 - Spread between rounds: `apex`'s fastest pass differs between the three rounds by 11% in the median comparison and by up to 61% (28 of 54 above 10%); on the first machine by 3% and at most 7%.
@@ -710,8 +739,8 @@ Engineering, where `apex` is level or weak:
   rejected, D27). In the browser the volume rule cost more than it saved (its chooser
   takes 0.49 to 0.56 µs per call in V8, 30% of the time on this set), so the WebAssembly
   build now branches by tdoku's rule (D49); `apex` is level with our own tdoku port there.
-- **17_clue limit 1** (level with Sudoku Race: 1% to 6% ahead per round with AVX-512
-  flags on the first machine, 1% to 14% behind on the second): needs cycle counters to find where the remaining time goes; this machine has
+- **17_clue limit 1** (level with Sudoku Race: its time is 1.01 to 1.06 of ours per round
+  with AVX-512 flags on the first machine and 0.86 to 0.99 on the second): needs cycle counters to find where the remaining time goes; this machine has
   none.
 - **kaggle limit 2** (1% to 6% ahead of count-only Sudoku Race): `apex` writes the solution
   and the rival does not; a count-only entry point would remove that difference.
@@ -829,6 +858,35 @@ Schoku's source, checked commit `84e78e9` on 2026-12-06. Report:
 | 9 | stale documents (`BENCHMARK.md`, `SUMMARY.md`, `bench/README.md`, `tdoku_bench_summary.md`, `docs/results.md`, one range in D50) | corrected |
 | 10 | a bound printed as 1.04 that is 1.036 | ratios within 0.006 of a threshold are printed with three decimals |
 | 11 | default-rules build fastest in 8 of 21 limit 1 cells; no reversed-order round for Schoku; gss round made of two jobs | caveat 7 and D50; the restarted run has a reversed-order round |
+
+### Review of the second-machine run
+
+The same reviewer checked commit `1f9abb1` on 2026-12-07: the files of
+`bench/results/cpu207/`, `bench/results/cpu207_facts.md` and the wording that rests on
+them. Report: [`research/red_team/SECOND_MACHINE.md`](research/red_team/SECOND_MACHINE.md);
+scripts: `research/red_team/second_machine/`. What was reviewed when: the first review
+covers the Schoku and gss addition as of `84e78e9`; this one covers the second-machine
+sentences of sentence A, which were written after it and had been reviewed by nobody until
+then.
+
+- About 683 values of `cpu207_facts.md` recomputed with its own script, 0 mismatches.
+- Hygiene clean: 3,456 rows, all with a time, all from CPU model 207; the binaries still
+  match `BINARIES.sha256`; the three Schoku compilations differ as described.
+- It would not sign sentence A as it stood at `1f9abb1` and gave the wording it would sign.
+  Sentence A is that wording now.
+
+| finding | what | what was done |
+|---|---|---|
+| 1 | the check by fastest pass stopped at three of the four rounds; over all four, one comparison is more than 4% against `apex` (magictour limit 2, AVX-512 flags, count-only tdoku + PR #14, 0.91) | both readings are in the facts file, sentence A, caveat 1, section 3 and `docs/results.md` |
+| 2 | on the second machine "level" covers comparisons the run could not decide; the single-round range was given for Schoku and not for the closest rival; the number of comparisons ahead on both machines was missing | sentence A gives the range on both machines (0.73 to 1.97, 0.95 to 1.51), the 29 ahead on both (27 with the fourth rounds) and says that "level" there is not a tie |
+| 3 | first-machine figures unlabelled beside "two machines": three chart texts and one limit in `README.md`, the verdict row of section 1, the short form | labelled; the short form names the two comparisons |
+| 4 | section 8 was said to describe how the last change was checked and did not | this subsection |
+| 5 | "by 1% to 14%" used another convention than the rule | every copy now says "its time was 0.86 to 0.99 of ours" |
+| 6 | stale text: "one virtual machine, one CPU model" in three verdict rows, "any second CPU" in `STATUS.md`, an ambiguous sentence in `docs/results.md`, four Schoku rows in `bench/LICENSES.md`, no pointer to the second machine in `BENCHMARK.md` and `RESULTS.md` | corrected |
+| 7 | "median 16%" in the first Schoku facts file was the upper middle value | the generator uses the ordinary median: 15% |
+| 8 | the reason given for the `dirty` rows was incomplete: the binaries were built before the build script was committed | stated in the facts file and D51; the hash file identifies the binaries |
+| 9 | not in the second run: `schoku_md` with clang or without hardening, the default-rules build, gss; the unhardened g++ build is still position-independent code | stated in the facts file and caveat 7 |
+| 10 | rounding from stored microseconds changes 15 last digits and no verdict | none |
 
 Licence (owner's decision, 2026-12-06): our own code is under the MIT licence (`LICENSE`);
 the ported parts carry their own BSD-2-Clause and MIT notices (`engine/README.md`), so the

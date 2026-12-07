@@ -8,7 +8,9 @@ portable build, larger samples, per-dataset detail, figures, browser):
 [`RESULTS.md`](RESULTS.md). Decisions: [`DECISIONS.md`](DECISIONS.md). What may be claimed:
 [`CLAIM.md`](CLAIM.md). Schoku and gss were added to the field later and timed on a second CPU model; they
 are not in the tables of this file, their tables are in
-[`bench/results/gss_schoku_facts.md`](bench/results/gss_schoku_facts.md).
+[`bench/results/gss_schoku_facts.md`](bench/results/gss_schoku_facts.md). The closest rivals were
+timed again on that second machine, with other verdict counts:
+[`bench/results/cpu207_facts.md`](bench/results/cpu207_facts.md).
 
 Reading rules:
 

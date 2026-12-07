@@ -93,7 +93,7 @@ Fastest pass over three rounds in these files / the same in the earlier three-ro
 | AVX-512 flags, transformed puzzles | 1.21 to 1.44 | 1.28 to 1.89 | 1.26 to 1.50 | 1.23 to 7.83 | 1.21 to 6.74 |
 | AVX2 flags | 1.23 to 1.61 | 1.33 to 1.61 | 1.31 to 1.55 | 1.28 to 7.10 | 1.19 to 6.19 |
 
-Round-to-round spread of `apex` (slowest / fastest of the three rounds' fastest passes, over the 54 cells): here median 16%, largest 82%, 34 cells above 10%; in the earlier files median 3%, largest 7%, 0 cells above 10%. The 4% tie threshold was set on the earlier machine.
+Round-to-round spread of `apex` (slowest / fastest of the three rounds' fastest passes, over the 54 cells): here median 15%, largest 82%, 34 cells above 10%; in the earlier files median 3%, largest 7%, 0 cells above 10%. The 4% tie threshold was set on the earlier machine.
 
 `apex` against tdoku on this CPU, by the verdict rule, 54 comparisons per build (A, T, 2): released build 50 ahead, 4 level, 0 behind; build patched to return the solution 52 ahead, 2 level, 0 behind. Per-round ratios 0.95 to 9.95.
 
