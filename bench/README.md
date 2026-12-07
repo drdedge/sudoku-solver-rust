@@ -32,6 +32,8 @@ OUT=bench/results/native_quick_tuned_rest.jsonl bench/scripts/run_native.sh quic
 OUT=bench/results/native_quick_tuned_gss.jsonl bench/scripts/run_native.sh quick tuned gss      # the nine gss configurations
 OUT=bench/results/native_quick_tuned_schoku.jsonl bench/scripts/run_native.sh quick tuned schoku  # Schoku; rounds 2, 3 and ..._tuned_permuted_schoku, ..._portable_schoku likewise
 python3 bench/scripts/gss_schoku_facts.py > bench/results/gss_schoku_facts.md
+bench/scripts/run_second_machine.sh    # the closest builds and Schoku (three compilations), 3 rounds + 1 reversed, into bench/results/cpu207/
+python3 bench/scripts/cpu207_facts.py > bench/results/cpu207_facts.md
 bench/scripts/run_tdoku_bench.sh       # the same solvers in tdoku's own harness, for cross-checking
 python3 bench/scripts/make_charts.py                         # bench/results/charts/*.svg
 python3 bench/scripts/make_readme_charts.py                  # docs/charts/*.svg, the charts of README.md

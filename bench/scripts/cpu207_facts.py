@@ -119,8 +119,27 @@ for t, _, _ in CONDS:
     for k, v in NEW[t][0].items():
         b, _ = closest(v)
         floor.append((min(v[b].values()) / min(v['apex'].values()), k[0], k[1], t, b))
-print(f"- By the fastest pass over the three rounds: {r3(min(floor)[0])} to {max(floor)[0]:.2f}; below 1: "
-      + ('; '.join(f'{ds} limit {lim} ({t}): {name(b, lim)} {r3(q)}' for q, ds, lim, t, b in sorted(floor) if q < 1) or 'none') + '.')
+fq = [x[0] for x in floor]
+print(f"- By the fastest pass over the three rounds (rival's fastest / `apex`'s fastest): {r3(min(fq))} to {max(fq):.2f}; above 1.04 in {sum(q > 1.04 for q in fq)} "
+      f"comparisons, within 4% in {sum(1 / 1.04 <= q <= 1.04 for q in fq)}, below 1/1.04 in {sum(q < 1 / 1.04 for q in fq)}. Below 1: "
+      + ('; '.join(f'{ds} limit {lim} ({t}): {name(b, lim)} {q:.3f}' for q, ds, lim, t, b in sorted(floor) if q < 1) or 'none') + '.')
+cls = lambda q: 'above' if q > 1.04 else 'below' if q < 1 / 1.04 else 'within'
+fo, agree, moved = collections.Counter(), 0, []
+for t, _, _ in CONDS:
+    for (ds, lim), v in OLD[t][0].items():
+        ob, _ = closest(v)
+        oq = min(v[ob].values()) / min(v['apex'].values())
+        nb, _ = closest(NEW[t][0][(ds, lim)])
+        nq = min(NEW[t][0][(ds, lim)][nb].values()) / min(NEW[t][0][(ds, lim)]['apex'].values())
+        fo[cls(oq)] += 1
+        agree += cls(oq) == cls(nq)
+        if cls(oq) != cls(nq):
+            moved.append((ORDER.index(ds), lim, t, f'{ds} limit {lim} ({t}): {r3(oq)} there, {r3(nq)} here'))
+print(f"- The first machine by that same measure: above 1.04 in {fo['above']}, within 4% in {fo['within']}, below 1/1.04 in {fo['below']}. "
+      f"The two machines fall in the same class in {agree} of 54 comparisons; the others: " + ('; '.join(x[3] for x in sorted(moved)) or 'none') + '.')
+allthree = [f'{ds} limit {lim} ({t}): {name(closest(NEW[t][0][(ds, lim)])[0], lim)} {rng(closest(NEW[t][0][(ds, lim)])[1])}'
+            for ds in ORDER for lim in (1, 2) for t, _, _ in CONDS if max(closest(NEW[t][0][(ds, lim)])[1]) < 1]
+print('- Comparisons in which the closest rival is faster than `apex` in each of the three rounds: ' + ('; '.join(allthree) or 'none') + '.')
 below = collections.Counter()
 for t, _, _ in CONDS:
     for (ds, lim), v in NEW[t][0].items():
@@ -186,13 +205,15 @@ for label, among in BUILDS + [('all seven rows', SCHOKU)]:
             qs += [(x, ds, lim, t, b) for x in q]
             fl.append(min(v[b].values()) / min(v['apex'].values()))
     lo = min(qs)
-    print(f"| {label} | {tv['ahead']} | {tv['level']} | {tv['behind']} | {rng([x[0] for x in qs])} | {rng(fl)} | {lo[1]} limit {lo[2]}, {lo[3]}, `{lo[4]}` |")
+    print(f"| {label} | {tv['ahead']} | {tv['level']} | {tv['behind']} | {rng([x[0] for x in qs])} | {rng(fl)} | {lo[1]} limit {lo[2]} ({lo[3]}), `{lo[4]}` |")
 fastest = collections.Counter()
 for t, _, _ in CONDS:
     for v in NEW[t][0].values():
         b, _ = closest(v, SCHOKU)
         fastest[next(label for label, among in BUILDS if b in among)] += 1
 print('\nCompilation of the fastest Schoku row, number of the 54 comparisons: ' + ', '.join(f'{k} {v}' for k, v in fastest.most_common()) + '.')
+q4 = [min(x[0] for s, x in REV[t][0][k].items() if s in SCHOKU) / REV[t][0][k]['apex'][0] for t, _, _ in CONDS for k in REV[t][0]]
+print(f'Round 4 (order reversed: the Schoku rows are timed first, `apex` last), fastest Schoku row / `apex` over the 54 comparisons: {rng(q4)}.')
 same = []
 for t, _, base in CONDS:
     try:

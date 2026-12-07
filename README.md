@@ -12,7 +12,7 @@ It is built on [tdoku](https://github.com/t-dillon/tdoku), [tdoku pull request #
 
 ![Uniqueness proof, native, nine datasets. Rival time divided by apex time: closest rival 0.95 to 1.45, released tdoku 1.21 to 6.52.](docs/charts/native_limit2.svg)
 
-- `apex` is ahead of or level with every solver timed in our benchmark harness: 27 solvers in 41 builds, single-threaded, on Intel Xeon (AVX-512) virtual machines.
+- `apex` is ahead of or level with every solver timed in our benchmark harness: 27 solvers in 45 builds, single-threaded, on two Intel Xeon (AVX-512) virtual machines.
 - A first solution takes 0.114 µs per puzzle on kaggle, the easiest dataset, and 14.37 µs on forum_hardest_1106, the hardest, with AVX-512 flags.
 - 0 wrong answers in 7,734,954 validated solves per build.
 - Under the Code Golf Stack Exchange protocol, unofficially and on our machine: 61.7 ms for 49,151 puzzles, against 107.5 ms for Schoku and 136.0 ms for tdoku ([`bench/CODEGOLF.md`](bench/CODEGOLF.md)).
@@ -77,8 +77,9 @@ Each stage hands its state to the next instead of starting again from the clues.
 ## Limits
 
 - 12 of the 54 native comparisons are level: magictour for uniqueness proof in every condition, 17_clue for first solution, and kaggle for uniqueness proof among them.
+- On a second machine, where timings vary more between rounds, 23 of the 54 are level. In two of them the closest rival was faster in each of three rounds: Sudoku Race on 17_clue for first solution with AVX-512 flags (by 1% to 14%) and tdoku + PR #14 on magictour for uniqueness proof with AVX2 flags (by 2%).
 - The browser series was measured while the machine carried other work. Its ranges are wide and 10 of its 25 comparisons are level.
-- No third party has reproduced these results. They come from shared virtual machines (two Xeon models, the second for Schoku and gss only) and do not establish a ranking on other CPUs.
+- No third party has reproduced these results. They come from two shared virtual machines (two Xeon models) and do not establish a ranking on other CPUs.
 - Not measured: more than one thread, an AVX2-only CPU, ARM, Safari, phones.
 - We built every rival ourselves, without profile-guided optimisation.
 - The gate thresholds were fitted on the nine benchmark datasets. On held-out inputs with several solutions the template step costs 4% to 13% and the front-end switch 5% to 17%.
@@ -125,12 +126,13 @@ Ours are the packed round front end, the hand-overs between stages, the gates th
 
 \* "Fastest" covers the native engine and means the following.
 
-- Ahead of or level with every solver timed in our benchmark harness (27 solvers, 41 builds; Schoku and gss counted once each), on samples of up to 20,000 puzzles of all nine datasets of tdoku's benchmark, for both first solution (limit 1) and uniqueness proof (limit 2), single-threaded. The two modes are separate workloads and are never compared with each other.
-- On Intel Xeon (AVX-512) virtual machines, built with AVX-512 and with AVX2 compiler flags: the 25 solvers of the first field on one machine, Schoku and gss on a second. The AVX2 code was run on those same CPUs, not on an AVX2-only CPU.
+- Ahead of or level with every solver timed in our benchmark harness (27 solvers, 45 builds; Schoku and gss counted once each), on samples of up to 20,000 puzzles of all nine datasets of tdoku's benchmark, for both first solution (limit 1) and uniqueness proof (limit 2), single-threaded. The two modes are separate workloads and are never compared with each other.
+- On two Intel Xeon (AVX-512) virtual machines, built with AVX-512 and with AVX2 compiler flags: every solver but Schoku and gss on the first; the seven closest builds, Schoku and gss on the second. The AVX2 code was run on those same CPUs, not on an AVX2-only CPU.
 - Counted on the first machine against the closest rival in each of 54 comparisons (9 datasets x 2 modes x 3 conditions: AVX-512 flags, the same on randomly transformed puzzles, AVX2 flags): 42 ahead, 12 level, 0 behind over three rounds, and 41 / 13 / 0 when a fourth round with the solver order reversed is added.
+- On the second machine, another Xeon model whose timings vary more from round to round, the same count is 31 ahead, 23 level, 0 behind (29 / 25 / 0 with the fourth round). In two of its level comparisons the closest rival was faster in each of the three rounds: Sudoku Race by 1% to 14% (first solution, 17-clue puzzles, AVX-512 flags) and tdoku + PR #14, which only counts there, by 2% (uniqueness proof, magictour, AVX2 flags) ([`bench/results/cpu207_facts.md`](bench/results/cpu207_facts.md)).
 - "Ahead" means more than 4% faster in every round, "behind" means more than 4% slower in every round, and everything else is "level".
-- The seven builds of tdoku, tdoku + PR #14, hydrosudoku, fastdoku and the single-threaded kernel of Sudoku Race were timed in three rounds in every condition. Another 21 builds were timed in one round, where each took at least 1.39 times our time.
-- Schoku (four builds) and gss (nine configurations) were timed later on a second Xeon model and are compared with `apex` inside those runs. The second machine is noisier, and the count above has not been repeated on it. Schoku, compiled by us with g++, three rounds in every condition: `apex` is more than 4% faster than its fastest build in every round of all 54 comparisons (single-round ratios 1.12 to 6.02; 1.33 to 4.59 by the fastest pass of three rounds); clang builds of Schoku have not been timed yet. gss, one round on 5,000-puzzle samples with AVX-512 flags: at least 13.5 times our time ([`bench/results/gss_schoku_facts.md`](bench/results/gss_schoku_facts.md)).
+- The seven builds of tdoku, tdoku + PR #14, hydrosudoku, fastdoku and the single-threaded kernel of Sudoku Race were timed in three rounds in every condition on both machines. Another 21 builds were timed in one round on the first, where each took at least 1.39 times our time.
+- Schoku and gss (nine configurations) were timed on the second machine and are compared with `apex` inside those runs. Schoku, compiled by us with g++ (with and without the distribution's hardening) and with clang, three rounds in every condition: `apex` is more than 4% faster than its fastest build in every round of all 54 comparisons (single-round ratios 1.10 to 5.04; 1.28 to 4.16 by the fastest pass of three rounds). gss, one round on 5,000-puzzle samples with AVX-512 flags: at least 13.5 times our time ([`bench/results/gss_schoku_facts.md`](bench/results/gss_schoku_facts.md)).
 - This result has not been reproduced by a third party, was not measured on ARM, in Safari or on phones, and covers a single thread only.
 - `apex` is built on tdoku, tdoku pull request #14, hydrosudoku and Sudoku Race.
 - Native charts: rival time ÷ `apex` time, from the lowest to the highest single round over the three conditions, each round by its fastest pass. tdoku is commit `af42618`, without the unmerged PR #14. At limit 2 that build and several of the closest rivals only count solutions, while `apex` returns the solution; against a tdoku build patched by us to return it the range is 1.20 to 6.92.

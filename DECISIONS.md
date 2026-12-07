@@ -959,6 +959,45 @@ given with the range by fastest pass over three rounds (1.33 to 4.59), the secon
 described as noisier (median spread of `apex` between rounds 16% against 3%), and the
 compiler is named. Findings and what was done about each: `CLAIM.md` section 8.
 
-Decision: both solvers are in the field (27 solvers, 41 builds). Sentence A of `CLAIM.md`
+Decision: both solvers are in the field (27 solvers, 41 builds at that point; 45 after D51). Sentence A of `CLAIM.md`
 loses "gss and Schoku are not included" and gains their results. The counts 42, 12, 0 are
 unchanged, because neither is the closest rival of any cell.
+
+## D51. The second machine: closest rivals and Schoku in three compilations
+
+Why: D50 left two things open, both named by the review of that step
+(`research/red_team/SCHOKU_GSS.md`): the count against the closest rival existed for one CPU
+model only, and Schoku had been timed only as a g++ build with Ubuntu's default hardening.
+
+Method: `bench/scripts/run_second_machine.sh` on the machine of D50 (4-vCPU KVM guest, Intel
+Xeon family 6 model 207, one pinned core). `apex`, the seven three-round builds and seven
+Schoku rows (g++ default, clang++, g++ without hardening; command-line rules and own entry
+point), samples of 20,000 puzzles, conditions A, T and 2, three rounds and a fourth with the
+solver order reversed. C++ built with `-O3 -march=native` or `-march=x86-64-v3`; engine
+sources as in D50. Hashes of the binaries were taken before the first round and checked
+after the last. Tables: `bench/results/cpu207_facts.md` (`bench/scripts/cpu207_facts.py`).
+
+Measured (3456 rows, every one validated and with a time):
+
+- Against the closest rival, verdict rule over three rounds: 31 ahead, 23 level, 0 behind
+  (29, 25, 0 with the fourth round). Model 173: 42, 12, 0. Per-round ratios 0.73 to 1.97.
+- The closest rival is faster than `apex` in each of three rounds in two comparisons, both
+  "level" by the rule: 17_clue limit 1 (A): Sudoku Race 0.86 to 0.99; magictour_top1465 limit 2 (2): tdoku + PR #14* 0.98 to 0.98.
+- By the fastest pass over three rounds: 0.967 to 1.57; above 1.04 in 42, within 4% in 12, below
+  1/1.04 in 0. Model 173 by that measure: 48, 6, 0. Same class on both in 48 of 54.
+- Spread of `apex` between rounds: median 11%, largest 61%, 28 of 54 above 10%. Model 173:
+  3%, 7%, 0.
+- Schoku: `apex` ahead in 54 of 54 against each compilation and against the fastest of all
+  seven rows; single-round ratios 1.10 to 5.04, 1.28 to 4.16 by fastest pass; 1.12 to 4.10 in the
+  reversed-order round. Clang build ÷ default g++ build, median by condition and entry
+  point: 0.94 to 0.99. g++ without hardening: 0.99 to 1.01. Schoku is the closest rival of no
+  comparison (Sudoku Race 28, tdoku + PR #14 20, hydrosudoku 4, tdoku 1, fastdoku 1).
+
+Not clean: this is a shared virtual machine and the spread above is its noise; nothing was
+done to separate noise from a real difference between the CPU models. 125 rows say `dirty`
+because documents and scripts were edited and committed during the run.
+
+Decision: sentence A states both counts and names the two comparisons where the rival was
+faster in every round. "Ahead of or level with every solver timed" stays, since no
+comparison is "behind" on either machine by the rule. The field is 27 solvers in 45 builds
+(Schoku: eight rows). The first attempt at this run is described in D50.

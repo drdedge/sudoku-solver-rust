@@ -118,17 +118,23 @@ combinatorics and recent-mathematics tracks (`RESEARCH.md`).
 
 ## 5. Where we overperform and underperform
 
-The field is 27 solvers in 41 builds. Seven builds were timed in three rounds: tdoku and
+The field is 27 solvers in 45 builds. Seven builds were timed in three rounds: tdoku and
 tdoku + PR #14 (each as released and patched by us to keep the solution at limit 2),
 hydrosudoku, fastdoku and the single-threaded kernel of Sudoku Race. The closest rival of a
 cell is the one of these seven with the lowest fastest pass. The other 21 builds (JCZSolve,
 fsss2, SK_BFORCE2, the `sudoku` crate and the 16 other solvers of tdoku's benchmark) were
-timed in one round, and each took at least 1.39 times `apex`'s time. Schoku (four builds,
-three rounds in every condition) and gss (nine configurations, one round) were timed later
-on a second, noisier machine with another CPU model, beside `apex`: `apex` is ahead of
-Schoku (g++ builds) in all 54 comparisons, single-round ratios 1.12 to 6.02 and 1.33 to 4.59
-by the fastest pass of three rounds; the fastest gss configuration takes 13.5 to 125.8 times
-`apex`'s time
+timed in one round, and each took at least 1.39 times `apex`'s time. Schoku (one source
+compiled with g++, with and without the distribution's hardening, and with clang; three
+rounds in every condition) and gss (nine configurations, one round) were timed later on a
+second machine with another CPU model, beside `apex`: `apex` is ahead of Schoku's fastest
+build in all 54 comparisons, single-round ratios 1.10 to 5.04 and 1.28 to 4.16 by the fastest
+pass of three rounds; the fastest gss configuration takes 13.5 to 125.8 times `apex`'s
+time. The seven three-round builds were timed again on that machine, where timings vary
+more between rounds (11% in the median comparison for `apex`, against 3% on the first): the
+count there is 31 ahead, 23 level, 0 behind, and in two level comparisons the closest rival
+was faster in each of three rounds (Sudoku Race on 17_clue at limit 1 with AVX-512 flags,
+0.86 to 0.99 of our time; count-only tdoku + PR #14 on magictour at limit 2 with AVX2
+flags, 0.98) (`bench/results/cpu207_facts.md`)
 (`bench/results/gss_schoku_facts.md`).
 
 Lowest to highest ratio of three rounds, AVX-512 flags. `*` = that build only counts at
@@ -222,7 +228,7 @@ footnotes and caveats):
 | statement | verdict |
 |---|---|
 | "Fastest Sudoku solver in the world", unqualified | not supported: one virtual machine, single thread, x86-64 only, 12 of 54 cells level, no independent reproduction |
-| "Ahead of or level with every solver timed in our benchmark harness (27 solvers, 41 builds), on all nine datasets of tdoku's benchmark, both modes, single-threaded, on Intel Xeon (AVX-512) VMs, with AVX-512 and AVX2 flags; built on tdoku, tdoku PR #14, hydrosudoku and Sudoku Race" | supported with stated limits: over AVX-512 flags, the same on transformed puzzles, and AVX2 flags, 42 cells ahead, 12 level, 0 behind (41, 13, 0 with a fourth, reversed-order round). The count is from the first machine. Schoku (g++ builds) and gss were timed later on a second, noisier Xeon machine: ahead of Schoku in all 54 comparisons (single-round ratios 1.12 to 6.02, 1.33 to 4.59 by fastest pass of three rounds), gss at least 13.5 times slower; clang builds of Schoku not timed yet |
+| "Ahead of or level with every solver timed in our benchmark harness (27 solvers, 45 builds), on all nine datasets of tdoku's benchmark, both modes, single-threaded, on two Intel Xeon (AVX-512) VMs, with AVX-512 and AVX2 flags; built on tdoku, tdoku PR #14, hydrosudoku and Sudoku Race" | supported with stated limits: over AVX-512 flags, the same on transformed puzzles, and AVX2 flags, 42 cells ahead, 12 level, 0 behind (41, 13, 0 with a fourth, reversed-order round). The count is from the first machine; on the second, where timings vary more between rounds, it is 31, 23, 0 (29, 25, 0 with the fourth round), with the closest rival faster in every round in two level comparisons. Schoku (g++ with and without hardening, clang) and gss were timed on the second machine: ahead of Schoku's fastest build in all 54 comparisons (single-round ratios 1.10 to 5.04, 1.28 to 4.16 by fastest pass of three rounds), gss at least 13.5 times slower |
 | "Faster than the released tdoku on all nine datasets, both modes" | supported: 1.16x to 7.10x at limit 1; at limit 2, 1.18x to 6.92x against the build patched by us to return the solution and 1.20x to 6.52x against the unpatched, count-only build |
 | "Fastest Sudoku solver on the web" | not supported: 10 of 25 comparisons with rival wasm builds are level; Safari, phones and four datasets unmeasured |
 | "4 to 18 times faster than our previous engine" | supported (browser, by median: 4.4x to 18.8x; 4.2x under the least favourable pairing) |
