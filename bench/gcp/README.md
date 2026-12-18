@@ -38,8 +38,11 @@ point of the run, do not. Then try `PMU=none` (does the VM start at all?) or
 another provider's bare-metal Zen 5 (AWS `m8a`/`c8a` metal sizes).
 
 ```bash
-ZONE=us-central1-a REF=main bench/gcp/launch_c4d.sh run
+ZONE=us-central1-a bench/gcp/launch_c4d.sh run
 ```
+
+`REF` defaults to your current branch and must be pushed: the VM clones it from GitHub.
+The counter pass needs a ref that has `bench/scripts/perf_stat.sh`.
 
 ```bash
 ZONE=us-central1-a bench/gcp/launch_c4d.sh status

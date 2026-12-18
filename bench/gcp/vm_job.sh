@@ -86,6 +86,7 @@ OUT=bench/results/zen5/differential_apex.jsonl step $S/differential_apex.sh
 if [ "$JOB" = second ]; then
   R=bench/results/zen5 step $S/run_second_machine.sh   # tables later, on your machine (bench/gcp/README.md)
 fi
-if [ "$PMU_OK" = 0 ]; then OUT=bench/results/zen5/perf_stat.csv step $S/perf_stat.sh
+if [ ! -x $S/perf_stat.sh ]; then log "perf_stat.sh is not in $REF: counter pass skipped"
+elif [ "$PMU_OK" = 0 ]; then OUT=bench/results/zen5/perf_stat.csv step $S/perf_stat.sh
 else log "no hardware counters on this VM: perf_stat.sh skipped"; fi
 finish ok

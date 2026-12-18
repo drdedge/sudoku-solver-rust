@@ -20,7 +20,7 @@
 #   PMU=standard                 --performance-monitoring-unit (architectural|standard|enhanced|none)
 #   JOB=second                   second: run_second_machine.sh + perf_stat.sh (about 4-6 h in all)
 #                                perf:   setup + perf_stat.sh only (about 1-2 h)
-#   REF=main                     branch, tag or commit of drdedge/sudoku-solver-rust to run
+#   REF=<current branch>         branch, tag or commit of drdedge/sudoku-solver-rust to run (must be pushed)
 #   NAME=sudoku-zen5             VM name; also the results folder
 #   MAX_RUN=10h                  hard limit; the VM is then STOPPED (disk and results kept)
 #   AUTO_STOP=1                  shut the VM down when the job ends (stops vCPU billing)
@@ -30,7 +30,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 MACHINE=${MACHINE:-c4d-standard-8}; THREADS_PER_CORE=${THREADS_PER_CORE:-1}; PMU=${PMU:-standard}
-JOB=${JOB:-second}; REF=${REF:-main}; NAME=${NAME:-sudoku-zen5}; MAX_RUN=${MAX_RUN:-10h}
+JOB=${JOB:-second}; REF=${REF:-$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)}; NAME=${NAME:-sudoku-zen5}; MAX_RUN=${MAX_RUN:-10h}
 AUTO_STOP=${AUTO_STOP:-1}; DISK_TYPE=${DISK_TYPE:-hyperdisk-balanced}; DISK_GB=${DISK_GB:-50}
 IMAGE_FAMILY=${IMAGE_FAMILY:-ubuntu-2404-lts-amd64}; IMAGE_PROJECT=${IMAGE_PROJECT:-ubuntu-os-cloud}
 REPO=${REPO:-https://github.com/drdedge/sudoku-solver-rust}
@@ -75,7 +75,10 @@ case "${1:-}" in
     grep -q 'SUDOKU-PROBE-END' <<<"$out" || log "no result after 20 minutes; inspect with: gcloud compute instances get-serial-port-output $P --zone $ZONE"
     [ -n "${KEEP:-}" ] || { log "deleting $P"; g compute instances delete "$P" --zone "$ZONE" --quiet; } ;;
   run)
-    need_zone; create "$NAME" "$MACHINE" "$JOB"
+    need_zone
+    git -C "$ROOT" ls-remote --exit-code "$REPO" "$REF" >/dev/null 2>&1 || git -C "$ROOT" cat-file -e "$REF^{commit}" 2>/dev/null \
+      || { echo "REF $REF is not on $REPO: push it first" >&2; exit 1; }
+    create "$NAME" "$MACHINE" "$JOB"
     log "started; the job runs at boot. Check with: ZONE=$ZONE $0 status" ;;
   status)
     need_zone
