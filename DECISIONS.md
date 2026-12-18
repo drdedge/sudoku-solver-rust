@@ -1028,8 +1028,8 @@ the search path: the volume choosers (`volume.rs`), the branch step of
 (`front.rs`) and `jcz::descend`. `index_hint!` moved from `tdoku/mod.rs` to
 `lib.rs` so that `apex` can use it too.
 
-Instructions per puzzle, portable build (x86-64-v3), callgrind, `apex`, before -> after (same
-samples as `measure`: kaggle, unbiased, 17_clue, serg, gen_puzzles 2,000 each; 1905 and
+Instructions per puzzle, portable build (x86-64-v3), callgrind, `apex`, before -> after (stride
+samples: kaggle, unbiased, 17_clue, serg, gen_puzzles 2,000 each; 1905 and
 1905_11+ 500; magictour and 1106 whole):
 
 | dataset | limit 1 | limit 2 |
