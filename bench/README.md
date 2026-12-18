@@ -34,6 +34,7 @@ OUT=bench/results/native_quick_tuned_schoku.jsonl bench/scripts/run_native.sh qu
 python3 bench/scripts/gss_schoku_facts.py > bench/results/gss_schoku_facts.md
 bench/scripts/run_second_machine.sh    # the closest builds and Schoku (three compilations), 3 rounds + 1 reversed, into bench/results/cpu207/
 python3 bench/scripts/cpu207_facts.py > bench/results/cpu207_facts.md
+bench/scripts/perf_stat.sh             # hardware counters per solver, dataset and mode (needs a visible PMU); a GCP C4D (Zen 5) run of this and the line above: bench/gcp/README.md
 bench/scripts/run_tdoku_bench.sh       # the same solvers in tdoku's own harness, for cross-checking
 python3 bench/scripts/make_charts.py                         # bench/results/charts/*.svg
 python3 bench/scripts/make_readme_charts.py                  # docs/charts/*.svg, the charts of README.md
