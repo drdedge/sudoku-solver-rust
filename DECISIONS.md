@@ -1020,11 +1020,12 @@ comparison is "behind" on either machine by the rule. The field is 27 solvers in
 ## D52. Range hints at the remaining bounds checks of the search: kept, gain about 0.1%
 
 Question (from the owner, after a review of Anthropic's Rattle, whose proofs let it drop
-bounds checks): do the bounds checks left after D17 cost anything? The `apex` binary still
-had 38 bounds-check call sites in the engine: the volume choosers (`volume.rs`), the branch
-step of `Search::count_solutions` and of `Volume` (`search.rs`, `volume.rs`), tdoku's
-chooser (`mod.rs`), the template step (`template.rs`), the apex front end's `single` /
-`remove` (`front.rs`) and `jcz::descend`. `index_hint!` moved from `tdoku/mod.rs` to
+bounds checks): do the bounds checks left after D17 cost anything? The portable `sbench`
+binary still had 50 panic call sites (bounds and slice checks) in engine code. Those on
+the search path: the volume choosers (`volume.rs`), the branch step of
+`Search::count_solutions` and of `Volume` (`search.rs`, `volume.rs`), tdoku's chooser
+(`mod.rs`), the template step (`template.rs`), the apex front end's `single` / `remove`
+(`front.rs`) and `jcz::descend`. `index_hint!` moved from `tdoku/mod.rs` to
 `lib.rs` so that `apex` can use it too.
 
 Instructions per puzzle, portable build (x86-64-v3), callgrind, `apex`, before -> after (same
