@@ -304,20 +304,6 @@ impl Default for Tdoku {
     }
 }
 
-/// Range fact the optimiser cannot see through the index tables: checked in debug builds
-/// (the test suite runs once that way), assumed in release builds. Removes the bounds checks
-/// rustc otherwise keeps in the propagation loop (research/lang_os/REPORT.md: -3.9% to -7.3%
-/// instructions; clang and gcc emit none for the C++ original).
-macro_rules! index_hint {
-    ($cond:expr) => {{
-        debug_assert!($cond);
-        // SAFETY: every caller passes indices taken from DIV3 / MOD3 / BOX_PEERS / BOX_INDEXING
-        // (all entries in range by construction) or from a branching rule that returns
-        // band < 6 split as (band / 3, band % 3); the clue loop passes positions < 81 of
-        // bytes in b'1'..=b'9'.
-        unsafe { core::hint::assert_unchecked($cond) }
-    }};
-}
 
 /// Restrict the cell, mini-row and mini-column clauses of a box to the given candidates.
 #[inline(always)]
@@ -518,7 +504,11 @@ fn choose_band_and_value_to_branch(state: &State) -> (u32, V8) {
     let config_minpos = vecimpl::min_pos_sub(counts, 10);
     if config_minpos & 0xff00 == 0 {
         let best_band = config_minpos >> 16;
-        let configurations = state.bands[DIV3[best_band as usize]][MOD3[best_band as usize]].configurations;
+        // lanes 6 and 7 hold 0xffff, which never passes the test above
+        index_hint!(best_band < 6);
+        let (v, b) = (DIV3[best_band as usize], MOD3[best_band as usize]);
+        index_hint!(v < 2 && b < 3);
+        let configurations = state.bands[v][b].configurations;
         // count, per digit, how many of the 6 configurations remain (saturating at 4)
         let shuffle_rotate = V8::load(&CONFIG_ROTATE);
         let mut one = configurations;

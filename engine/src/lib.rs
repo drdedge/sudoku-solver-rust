@@ -5,6 +5,22 @@
 //! `limit = 1` is "first solution" mode; `limit = 2` is "uniqueness proof" mode. The two
 //! modes are different workloads and must never be compared against each other.
 
+/// Range fact the optimiser cannot see through the index tables: checked in debug builds
+/// (the test suite runs once that way), assumed in release builds. Removes the bounds checks
+/// rustc otherwise keeps (research/lang_os/REPORT.md: -3.9% to -7.3% instructions in the
+/// propagation loop; clang and gcc emit none for the C++ original). Defined here, before the
+/// modules, so that `tdoku` and `apex` share it.
+macro_rules! index_hint {
+    ($cond:expr) => {{
+        debug_assert!($cond);
+        // SAFETY: each call site states why its condition holds. Typical sources: indices
+        // taken from DIV3 / MOD3 / BOX_PEERS / BOX_INDEXING (all entries in range by
+        // construction); a branching rule that returns band < 6, digit < 9 and a
+        // configuration < 6; bit positions of masks no wider than the table they index.
+        unsafe { core::hint::assert_unchecked($cond) }
+    }};
+}
+
 #[cfg(wide_simd)]
 pub mod apex;
 pub mod faithful;

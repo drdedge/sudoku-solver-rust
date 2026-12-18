@@ -1016,3 +1016,48 @@ Decision: sentence A states both counts and names the two comparisons where the 
 faster in every round. "Ahead of or level with every solver timed" stays, since no
 comparison is "behind" on either machine by the rule. The field is 27 solvers in 45 builds
 (Schoku: eight rows). The first attempt at this run is described in D50.
+
+## D52. Range hints at the remaining bounds checks of the search: kept, gain about 0.1%
+
+Question (from the owner, after a review of Anthropic's Rattle, whose proofs let it drop
+bounds checks): do the bounds checks left after D17 cost anything? The `apex` binary still
+had 38 bounds-check call sites in the engine: the volume choosers (`volume.rs`), the branch
+step of `Search::count_solutions` and of `Volume` (`search.rs`, `volume.rs`), tdoku's
+chooser (`mod.rs`), the template step (`template.rs`), the apex front end's `single` /
+`remove` (`front.rs`) and `jcz::descend`. `index_hint!` moved from `tdoku/mod.rs` to
+`lib.rs` so that `apex` can use it too.
+
+Instructions per puzzle, portable build (x86-64-v3), callgrind, `apex`, before -> after (same
+samples as `measure`: kaggle, unbiased, 17_clue, serg, gen_puzzles 2,000 each; 1905 and
+1905_11+ 500; magictour and 1106 whole):
+
+| dataset | limit 1 | limit 2 |
+|---|---:|---:|
+| kaggle | 1,642 -> 1,642 (0.00%) | 1,642 -> 1,642 (0.00%) |
+| unbiased | 9,004 -> 9,001 (-0.04%) | 10,947 -> 10,942 (-0.04%) |
+| 17_clue | 9,579 -> 9,577 (-0.02%) | 10,256 -> 10,253 (-0.03%) |
+| magictour | 30,913 -> 30,883 (-0.10%) | 43,829 -> 43,787 (-0.09%) |
+| forum_hardest_1905 | 74,102 -> 74,025 (-0.10%) | 124,776 -> 124,646 (-0.10%) |
+| forum_hardest_1905_11+ | 94,862 -> 94,761 (-0.11%) | 164,796 -> 164,621 (-0.11%) |
+| forum_hardest_1106 | 124,936 -> 124,792 (-0.12%) | 248,509 -> 248,219 (-0.12%) |
+| serg | 10,720 -> 10,708 (-0.11%) | 12,295 -> 12,281 (-0.11%) |
+| gen_puzzles | 1,377 -> 1,375 (-0.10%) | 1,427 -> 1,426 (-0.10%) |
+
+Node counts are identical in every row. `tdoku_port`, limit 2: 1106 -0.10%, 17_clue -0.01%.
+Almost all of the gain is in `count_solutions` (-1.9% of its own instructions on 1106).
+
+Not every hint helps. Three were measured and dropped: `k < 32` in the choosers (+0.4% of
+the chooser's instructions), and every hint in `template.rs`, including those in the scalar
+kernel, which native builds never run: with them `template::eliminate` took 0.2% to 2.1%
+more instructions. Each hint is a fact for the optimiser, and it can change code
+generation around it in either direction.
+
+Checks: the test suite with debug assertions in an optimised build (`CARGO_PROFILE_RELEASE_
+DEBUG_ASSERTIONS=true`; an unoptimised `apex` test overflows the stack), AVX2 and native
+flags, 12 of 12 pass. All 3,845,153 puzzles of the nine datasets, both limits, with debug
+assertions: output (solution, count, nodes, candidates) identical to the binary before the
+change. Both wasm builds compile.
+
+Decision: kept. The gain is far below the timing resolution of this machine (D17's 1.5% to
+3.5%) and was not timed. The safety checks in the search are now exhausted as a lever: what
+is left of Rust's abstraction cost in the hot path is nil by instruction count.

@@ -1237,6 +1237,8 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
     unsafe fn single(r: usize, d: usize, band: usize, bit: u32) -> R {
         let mut b = [0u32; 16];
         let (rr, w) = R::pos(d, band);
+        // every register layout puts (digit < 9, band < 4) in one of its 16 words
+        index_hint!(w < 16);
         if rr == r {
             b[w] = bit;
         }
@@ -1257,6 +1259,8 @@ impl<R: Reg, const NR: usize> Node<R, NR> {
     #[inline(always)]
     pub unsafe fn remove(&mut self, d: usize, band: usize, bit: u32) {
         let r = R::pos(d, band).0;
+        // every register layout puts (digit < 9, band < 4) in one of its NR registers
+        index_hint!(r < NR);
         self.m[r] = self.m[r].andn(Self::single(r, d, band, bit));
     }
 
