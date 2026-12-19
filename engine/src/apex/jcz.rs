@@ -430,6 +430,8 @@ impl Jcz {
             }
             let bit = pairs & pairs.wrapping_neg();
             let pos = bit.trailing_zeros() as usize;
+            // a band has 27 cells, so its masks are 27 bits wide
+            index_hint!(pos < 27);
             let base = band * 9;
             let mut first = true;
             for d in 0..9 {
@@ -485,6 +487,8 @@ impl Jcz {
             return;
         }
         let pos = best_bit.trailing_zeros() as usize;
+        // a band has 27 cells, so its masks are 27 bits wide
+        index_hint!(pos < 27);
         let base = best * 9;
         for d in 0..9 {
             if state.poss[base + d] & best_bit == 0 {

@@ -9,6 +9,8 @@
 //!    ported from hydrosudoku's subband engine): only the (digit, band) words a guess
 //!    touches are re-evaluated. (Before round 2 these guesses were propagated by the front
 //!    end's whole-board rounds and gated by min_new = 6; `apex_rw120_fr_m6`.)
+//!    AVX2-only x86-64 builds (D53): the cell-major front end for every puzzle, up to 32
+//!    guesses, and a gate of 55 open cells at limit 1 (`Config::DEFAULT`).
 //! 3. **Triad search** (`crate::tdoku::search`): the front end's candidates are injected into
 //!    the tdoku-style box/band state (no second pass over the clues) and searched with the
 //!    tdoku port's propagation and the branch-volume rule.
@@ -52,6 +54,10 @@ pub struct Config {
     pub budget: u32,
     /// ... only if at most this many cells are undecided at the first fixpoint ...
     pub max_open: u32,
+    /// ... with this in place of `max_open` at limit 1 (first solution), if not 0 (variant
+    /// `_l<n>`; off by default). A wider gate helps limit 1 and costs limit 2 on Zen 5 with
+    /// AVX2 flags (`bench/results/sudoku-zen5-sweep2/`).
+    pub max_open_l1: u32,
     /// ... and the front end decided at least this many cells beyond the clues.
     pub min_new: u32,
     /// Stage 3 branching rule.
@@ -97,6 +103,13 @@ pub struct Config {
 }
 
 impl Config {
+    /// Stage 2's open-cell gate for a call with this `limit` (`max_open`, or `max_open_l1` at
+    /// limit 1 when set).
+    #[inline(always)]
+    pub fn max_open_for(&self, limit: u32) -> u32 {
+        if limit == 1 && self.max_open_l1 > 0 { self.max_open_l1 } else { self.max_open }
+    }
+
     /// Stage 3 branching rule of `DEFAULT`. Everywhere but WebAssembly: the volume rule gated
     /// by root weight (D15).
     #[cfg(not(target_arch = "wasm32"))]
@@ -109,8 +122,19 @@ impl Config {
     #[cfg(target_arch = "wasm32")]
     const DEFAULT_POLICY: Policy = Policy::Cheap;
 
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, min_new: 0, policy: Self::DEFAULT_POLICY, smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0 };
-    /// `policy_by_name` spelling of `DEFAULT.policy`.
+    /// The configuration every variant name (`apex_<rule>_...`) is parsed on, in every build,
+    /// so that a name means the same engine in every build. It is `DEFAULT` except in
+    /// AVX2-only x86-64 builds.
+    pub const BASE: Config = Config { budget: 16, max_open: 50, max_open_l1: 0, min_new: 0, policy: Self::DEFAULT_POLICY, smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0 };
+    /// `apex` itself. In x86-64 builds with AVX2 and BMI2 but without AVX-512 (the portable
+    /// build, `-C target-cpu=x86-64-v3`) it is `apex_cm_cv1_b32_l55` (D53): the cell-major
+    /// front end for every puzzle, the round-3 volume chooser kernel, a stage-2 budget of 32 and
+    /// a stage-2 gate of 55 open cells at limit 1 (50 at limit 2). Elsewhere it is `BASE`.
+    #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2", not(target_feature = "avx512f")))]
+    pub const DEFAULT: Config = Config { front: 2, chooser: 1, budget: 32, max_open_l1: 55, ..Self::BASE };
+    #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2", not(target_feature = "avx512f"))))]
+    pub const DEFAULT: Config = Self::BASE;
+    /// `policy_by_name` spelling of `DEFAULT.policy` (the same in `BASE`).
     #[cfg(not(target_arch = "wasm32"))]
     pub const DEFAULT_RULE: &'static str = "rw120";
     #[cfg(target_arch = "wasm32")]
@@ -302,7 +326,7 @@ impl<R: Reg, const NR: usize> ApexWith<R, NR> {
                     let w = front::x_to_words(ones);
                     let decided = w[0].count_ones() + w[1].count_ones() + w[2].count_ones();
                     let open = 81 - decided;
-                    let gate2 = open <= self.cfg.max_open && (self.cfg.min_new == 0 || decided - clues >= self.cfg.min_new);
+                    let gate2 = open <= self.cfg.max_open_for(limit) && (self.cfg.min_new == 0 || decided - clues >= self.cfg.min_new);
                     if (gate2 && self.cfg.jcz) || (!gate2 && open <= self.cfg.jcz_open) {
                         let mut state = Boards([[0; 4]; 12]);
                         node.store(&mut state);
@@ -450,14 +474,14 @@ impl<R: Reg, const NR: usize> Solver for ApexWith<R, NR> {
 
 /// Experimental variants by name, for the harness: `apex_<rule>[_nob][_y2|_x1]` with
 /// `<rule>` as in [`crate::tdoku::search::policy_by_name`] (`cheap`, `vol`, `vf<k>`, `vn<k>`);
-/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_nosf` keeps PR #14's value order; `_cv1` uses the round-3 volume chooser kernel (same choices, fewer instructions), `_cvk` runs both kernels and panics if they differ; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_oh`: the round-2 cell-major parse, output and hand-over (cells -> `Boards` -> band-word state); `_c5`: the cell-major parse, output and hand-over with AVX-512 BW/VL/VBMI kernels (rejected as default); `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front, `_cmh` the cell-major naked-single sweeps to their first stall and then the round front end (`apex_ns`, `apex_cm`, `apex_cmu`, `apex_cmh`: default rule); `_cc<n>` sends puzzles with at least n clues to the cell-major front end and the rest to the rounds; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
+/// `_nob` skips stage 2; `_b<n>` / `_o<n>` / `_m<n>` set stage 2's budget / max_open / min_new; `_l<n>` sets max_open for limit 1 only; `_nosf` keeps PR #14's value order; `_cv1` uses the round-3 volume chooser kernel (same choices, fewer instructions), `_cvk` runs both kernels and panics if they differ; `_j` / `_fr` run stage 2 with the incremental band-word search (`jcz.rs`, the default) / with front-end rounds (the engine before round 2 is `apex_rw120_fr_m6`); `_q<n>` sends stuck puzzles outside stage 2's gate with at most n undecided cells to that search; `_rp` re-propagates the injected state; `_oh`: the round-2 cell-major parse, output and hand-over (cells -> `Boards` -> band-word state); `_c5`: the cell-major parse, output and hand-over with AVX-512 BW/VL/VBMI kernels (rejected as default); `_ns` runs naked rounds first, `_cm` the cell-major front end, `_cmu` the same with the duplicate-clue test up front, `_cmh` the cell-major naked-single sweeps to their first stall and then the round front end (`apex_ns`, `apex_cm`, `apex_cmu`, `apex_cmh`: default rule); `_cc<n>` sends puzzles with at least n clues to the cell-major front end and the rest to the rounds; `_te<w>` eliminates template-free band configurations at the root of stage 3 if its weight is >= w (and < u with `_tu<u>`, and only for puzzles with at least c clues with `_tc<c>`; `_ts` forces its scalar kernel, `_tk` runs the scalar and the AVX2 kernel and panics if they differ); `_z4` / `_y2` / `_x1` force 512 / 256 / 128-bit front-end registers; `_p4`: 256-bit with digit 8 packed into the pad words (4 registers, the x86-64 default).
 pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let rest = name.strip_prefix("apex_")?;
     // `apex_ns...` / `apex_cm...`: the default rule with another front end
     let rest = if rest.starts_with("ns") || rest.starts_with("cm") { [Config::DEFAULT_RULE, rest].join("_") } else { rest.to_string() };
     let mut parts = rest.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
-    let mut cfg = Config { policy, ..Config::DEFAULT };
+    let mut cfg = Config { policy, ..Config::BASE };
     let mut reg = "";
     for p in parts {
         match p {
@@ -482,11 +506,12 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
             _ if p.len() > 2 && p.starts_with("tc") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_clues = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("tu") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_hi = p[2..].parse().ok()?,
             _ if p.len() > 2 && p.starts_with("te") && p[2..].bytes().all(|c| c.is_ascii_digit()) => cfg.template_w = p[2..].parse().ok()?,
-            _ if p.len() > 1 && p[1..].bytes().all(|c| c.is_ascii_digit()) && matches!(p.as_bytes()[0], b'b' | b'o' | b'm' | b'q') => {
+            _ if p.len() > 1 && p[1..].bytes().all(|c| c.is_ascii_digit()) && matches!(p.as_bytes()[0], b'b' | b'o' | b'l' | b'm' | b'q') => {
                 let v: u32 = p[1..].parse().ok()?;
                 match p.as_bytes()[0] {
                     b'b' => cfg.budget = v,
                     b'o' => cfg.max_open = v,
+                    b'l' => cfg.max_open_l1 = v,
                     b'q' => cfg.jcz_open = v,
                     _ => cfg.min_new = v,
                 }

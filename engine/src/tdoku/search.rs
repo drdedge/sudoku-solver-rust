@@ -46,7 +46,7 @@ fn weight_of(state: &State) -> u32 {
 }
 
 /// Not inlined: the chooser's stack frame must not sit in every level of the recursion.
-/// The default kernel (`Config::DEFAULT.chooser` 0): round 2's `volume::choose_v0`.
+/// The default kernel (`Config::BASE.chooser` 0; AVX2-only builds default to kernel 1, D53): round 2's `volume::choose_v0`.
 #[cfg(wide_simd)]
 #[inline(never)]
 fn choose_volume(state: &State) -> Option<(usize, usize, usize)> {
@@ -175,6 +175,9 @@ impl Search {
             match choice {
                 None => self.found(state),
                 Some((band, digit, config)) => {
+                    // the volume choosers return a band of 0..6, a digit of 0..9 and one
+                    // of the 6 configurations (`volume::choose_v0`, `volume::choose`)
+                    index_hint!(band < 6 && digit < 9 && config < 6);
                     let (vertical, band_idx) = (band / 3, band % 3);
                     let lane = V8::load(&super::volume::CONFIG_LANE[config]);
                     let vc = state.bands[vertical][band_idx].configurations.and(V8::splat(1 << digit));
@@ -192,7 +195,10 @@ impl Search {
             self.found(state);
             return;
         }
+        // tdoku's rule returns a band of 0..6 (or NONE, handled above)
+        index_hint!(band < 6);
         let (vertical, band_idx) = ((band / 3) as usize, MOD3[band as usize]);
+        index_hint!(band_idx < 3);
         let vc = state.bands[vertical][band_idx].configurations.and(value_mask);
         let assignment_elims = clear_low_bit(vc);
         if vertical == 0 {

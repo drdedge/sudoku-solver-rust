@@ -1,0 +1,995 @@
+SUDOKU-12:31:18 job sweep, ref claude/zen5-avx2-gate
+Hit:1 http://us-central1.gce.archive.ubuntu.com/ubuntu noble InRelease
+Get:2 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:3 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:4 http://us-central1.gce.archive.ubuntu.com/ubuntu noble/universe amd64 Packages [15.0 MB]
+Get:5 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:6 http://us-central1.gce.archive.ubuntu.com/ubuntu noble/universe Translation-en [5982 kB]
+Get:7 http://us-central1.gce.archive.ubuntu.com/ubuntu noble/universe amd64 Components [3871 kB]
+Get:8 http://us-central1.gce.archive.ubuntu.com/ubuntu noble/universe amd64 c-n-f Metadata [301 kB]
+Get:9 http://us-central1.gce.archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [269 kB]
+Get:10 http://us-central1.gce.archive.ubuntu.com/ubuntu noble/multiverse Translation-en [118 kB]
+Get:11 http://us-central1.gce.archive.ubuntu.com/ubuntu noble/multiverse amd64 Components [35.0 kB]
+Get:12 http://us-central1.gce.archive.ubuntu.com/ubuntu noble/multiverse amd64 c-n-f Metadata [8328 B]
+Get:13 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1554 kB]
+Get:14 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [331 kB]
+Get:15 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/main amd64 Components [189 kB]
+Get:16 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1761 kB]
+Get:17 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [365 kB]
+Get:18 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Components [389 kB]
+Get:19 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe amd64 c-n-f Metadata [34.9 kB]
+Get:20 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+Get:21 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+Get:22 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Components [940 B]
+Get:23 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 c-n-f Metadata [656 B]
+Get:24 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [40.6 kB]
+Get:25 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/main Translation-en [9172 B]
+Get:26 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1316 kB]
+Get:27 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/main amd64 Components [5760 B]
+Get:28 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/main amd64 c-n-f Metadata [368 B]
+Get:29 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+Get:30 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/universe Translation-en [18.6 kB]
+Get:31 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Components [12.6 kB]
+Get:32 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/universe amd64 c-n-f Metadata [1588 B]
+Get:33 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/restricted amd64 Components [212 B]
+Get:34 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/restricted amd64 c-n-f Metadata [116 B]
+Get:35 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [748 B]
+Get:36 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/multiverse Translation-en [340 B]
+Get:37 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Components [212 B]
+Get:38 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 c-n-f Metadata [116 B]
+Get:39 http://security.ubuntu.com/ubuntu noble-security/main Translation-en [261 kB]
+Get:40 http://security.ubuntu.com/ubuntu noble-security/main amd64 Components [55.0 kB]
+Get:41 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1292 kB]
+Get:42 http://security.ubuntu.com/ubuntu noble-security/universe Translation-en [275 kB]
+Get:43 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Components [76.9 kB]
+Get:44 http://security.ubuntu.com/ubuntu noble-security/universe amd64 c-n-f Metadata [24.2 kB]
+Get:45 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+Get:46 http://security.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+Get:47 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Components [208 B]
+Get:48 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 c-n-f Metadata [468 B]
+Get:49 https://ppa.launchpadcontent.net/cloud-images/google-cloud/ubuntu noble InRelease [17.8 kB]
+Get:50 https://ppa.launchpadcontent.net/cloud-images/google-cloud/ubuntu noble/main amd64 Packages [1348 B]
+Get:51 https://ppa.launchpadcontent.net/cloud-images/google-cloud/ubuntu noble/main Translation-en [524 B]
+Fetched 34.2 MB in 3s (12.0 MB/s)
+Reading package lists...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart packagekit.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+  1.97.0-x86_64-unknown-linux-gnu installed - rustc 1.97.0 (2d8144b78 2026-07-07)
+
+
+Rust is installed now. Great!
+
+To get started you may need to restart your current shell.
+This would reload your PATH environment variable to include
+Cargo's bin directory ($HOME/.cargo/bin).
+
+To configure your current shell, you need to source the
+corresponding env file under $HOME/.cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "$HOME/.cargo/env" # For sh/ash/dash/pdksh/bash
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CPATH
+cargo:rerun-if-env-changed=C_INCLUDE_PATH
+cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=COMPILER_PATH
+cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CPPFLAGS
+CPPFLAGS = None
+cargo:rerun-if-env-changed=HOST_CPPFLAGS
+HOST_CPPFLAGS = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+CPPFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+CPPFLAGS_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+SUDOKU-12:31:56 step: taskset -c 0-2 cargo build --release -q -p sbench
+warning: type `State` is more private than the item `repropagate`
+   --> engine/src/tdoku/mod.rs:433:1
+    |
+433 | pub(super) fn repropagate(state: &mut State) -> bool {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ function `repropagate` is reachable at visibility `pub(crate)`
+    |
+note: but type `State` is only usable at visibility `pub(self)`
+   --> engine/src/tdoku/mod.rs:248:1
+    |
+248 | struct State {
+    | ^^^^^^^^^^^^
+    = note: `#[warn(private_interfaces)]` on by default
+
+SUDOKU-12:32:01 step: bench/scripts/fetch_data.sh
+datasets OK (tdoku af426180dc53aef89b82868e7b3fdfcf42165654)
+SUDOKU-12:32:06 step: bench/scripts/build_tdoku.sh
+Submodule 'other/module_fsss2' (https://www.github.com/t-dillon/fsss2_bench) registered for path 'other/module_fsss2'
+Submodule 'other/module_gss' (https://www.github.com/bartp5/gss) registered for path 'other/module_gss'
+Submodule 'other/module_lhl_sudoku' (https://www.github.com/t-dillon/LHL-Sudoku-Solver-bench) registered for path 'other/module_lhl_sudoku'
+Submodule 'other/module_norvig_sudoku' (https://www.github.com/t-dillon/norvig-sudoku-bench) registered for path 'other/module_norvig_sudoku'
+Submodule 'other/module_rust_sudoku' (https://www.github.com/t-dillon/rust_sudoku_bench) registered for path 'other/module_rust_sudoku'
+Submodule 'other/module_sk_bforce2' (https://www.github.com/t-dillon/SK_BFORCE2_bench) registered for path 'other/module_sk_bforce2'
+Cloning into '/opt/sudoku/third_party/tdoku/other/module_fsss2'...
+warning: redirecting to https://github.com/t-dillon/fsss2_bench.git/
+Cloning into '/opt/sudoku/third_party/tdoku/other/module_gss'...
+warning: redirecting to https://github.com/bartp5/gss.git/
+Cloning into '/opt/sudoku/third_party/tdoku/other/module_lhl_sudoku'...
+warning: redirecting to https://github.com/t-dillon/LHL-Sudoku-Solver-bench.git/
+Cloning into '/opt/sudoku/third_party/tdoku/other/module_norvig_sudoku'...
+warning: redirecting to https://github.com/t-dillon/norvig-sudoku-bench.git/
+Cloning into '/opt/sudoku/third_party/tdoku/other/module_rust_sudoku'...
+warning: redirecting to https://github.com/t-dillon/rust_sudoku_bench.git/
+Cloning into '/opt/sudoku/third_party/tdoku/other/module_sk_bforce2'...
+warning: redirecting to https://github.com/t-dillon/SK_BFORCE2_bench.git/
+Submodule path 'other/module_fsss2': checked out '12f450a9b1e51f56a5867d7390f9fc1424fddc3a'
+Submodule path 'other/module_gss': checked out 'bf82150333ae6a9a30be494d39ec093c5924fe0d'
+Submodule path 'other/module_lhl_sudoku': checked out 'a1fd4ba2a1600dbd7a35d830ed3820940eabefb1'
+Submodule path 'other/module_norvig_sudoku': checked out 'b816c29b05bb18159b973029ef66b8ab954b94fa'
+Submodule path 'other/module_rust_sudoku': checked out '4c4599844f2b77234e42c1067f711576f3a815ce'
+Submodule path 'other/module_sk_bforce2': checked out '29baca0e893792af4569e0204a6c9542e9b867b0'
+[build_tdoku] running other/setup_jczsolve.sh
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0100 12768  100 12768    0     0   5456      0  0:00:02  0:00:02 --:--:--  5458
+Archive:  jczsolve.zip
+  inflating: JCZSolve.c              
+  inflating: JCZSolve.h              
+patching file JCZSolve.c
+[build_tdoku] applying 0001-tdoku-solver_dpll_triad_scc-include-cstdint.patch
+[build_tdoku] building rust_sudoku (native) with RUSTFLAGS='-C target-cpu=native'
+warning: `/tmp/tmp.XVWDFxfUrM/.cargo/config` is deprecated in favor of `config.toml`
+  |
+  = help: if you need to support cargo 1.38 or earlier, you can symlink `config` to `config.toml`
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded crunchy v0.2.4
+  Downloaded rand_core v0.3.2
+  Downloaded rand_core v0.4.3
+  Downloaded rand v0.5.6
+  Downloaded libc v0.2.191
+   Compiling libc v0.2.191
+   Compiling crunchy v0.2.4
+   Compiling rand_core v0.4.3
+   Compiling rand_core v0.3.2
+   Compiling rand v0.5.6
+   Compiling sudoku v0.7.0 (/tmp/tmp.XVWDFxfUrM)
+warning: `extern` declarations without an explicit ABI are deprecated
+  --> src/lib.rs:59:5
+   |
+59 | pub extern fn rust_solve_sudoku(input: *const c_char, limit: usize) -> (usize, usize) {
+   |     ^^^^^^ help: explicitly specify the "C" ABI: `extern "C"`
+   |
+   = note: `#[warn(missing_abi)]` on by default
+
+warning: field `clues` is never read
+  --> src/strategy/solver.rs:52:16
+   |
+38 | pub struct StrategySolver {
+   |            -------------- field in this struct
+...
+52 |     pub(crate) clues: Option<Sudoku>,
+   |                ^^^^^
+   |
+   = note: `StrategySolver` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `extern` fn uses type `(usize, usize)`, which is not FFI-safe
+  --> src/lib.rs:59:72
+   |
+59 | pub extern fn rust_solve_sudoku(input: *const c_char, limit: usize) -> (usize, usize) {
+   |                                                                        ^^^^^^^^^^^^^^ not FFI-safe
+   |
+   = help: consider using a struct instead
+   = note: tuples have unspecified layout
+   = note: `#[warn(improper_ctypes_definitions)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/board/sudoku.rs:690:17
+    |
+690 |     pub fn iter(&self) -> Iter {
+    |                 ^^^^^     ^^^^ the same lifetime is hidden here
+    |                 |
+    |                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+690 |     pub fn iter(&self) -> Iter<'_> {
+    |                               ++++
+
+warning: `sudoku` (lib) generated 4 warnings (run `cargo fix --lib -p sudoku` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 2.45s
+[build_tdoku] building rust_sudoku (v3) with RUSTFLAGS='-C target-cpu=x86-64-v3'
+warning: `/tmp/tmp.qctKVBRpTL/.cargo/config` is deprecated in favor of `config.toml`
+  |
+  = help: if you need to support cargo 1.38 or earlier, you can symlink `config` to `config.toml`
+   Compiling libc v0.2.191
+   Compiling crunchy v0.2.4
+   Compiling rand_core v0.4.3
+   Compiling rand_core v0.3.2
+   Compiling rand v0.5.6
+   Compiling sudoku v0.7.0 (/tmp/tmp.qctKVBRpTL)
+warning: `extern` declarations without an explicit ABI are deprecated
+  --> src/lib.rs:59:5
+   |
+59 | pub extern fn rust_solve_sudoku(input: *const c_char, limit: usize) -> (usize, usize) {
+   |     ^^^^^^ help: explicitly specify the "C" ABI: `extern "C"`
+   |
+   = note: `#[warn(missing_abi)]` on by default
+
+warning: field `clues` is never read
+  --> src/strategy/solver.rs:52:16
+   |
+38 | pub struct StrategySolver {
+   |            -------------- field in this struct
+...
+52 |     pub(crate) clues: Option<Sudoku>,
+   |                ^^^^^
+   |
+   = note: `StrategySolver` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `extern` fn uses type `(usize, usize)`, which is not FFI-safe
+  --> src/lib.rs:59:72
+   |
+59 | pub extern fn rust_solve_sudoku(input: *const c_char, limit: usize) -> (usize, usize) {
+   |                                                                        ^^^^^^^^^^^^^^ not FFI-safe
+   |
+   = help: consider using a struct instead
+   = note: tuples have unspecified layout
+   = note: `#[warn(improper_ctypes_definitions)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/board/sudoku.rs:690:17
+    |
+690 |     pub fn iter(&self) -> Iter {
+    |                 ^^^^^     ^^^^ the same lifetime is hidden here
+    |                 |
+    |                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+690 |     pub fn iter(&self) -> Iter<'_> {
+    |                               ++++
+
+warning: `sudoku` (lib) generated 4 warnings (run `cargo fix --lib -p sudoku` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 2.10s
+[build_tdoku] configuring build_gcc (CC=gcc CXX=g++ -DOPT=O3 -DARCH=native -DALL=on -DGSS=on)
+[build_tdoku] build_gcc: build info: GNU 13.3.0 -O3  -march=native; 33 solvers pass run_tests
+[build_tdoku] configuring build_clang_v3 (CC=/opt/sudoku/bench/scripts/toolbin/clang-v3 CXX=clang++ -DOPT=O3 -DARCH=x86-64-v3 -DALL=on -DGSS=on)
+[build_tdoku] build_clang_v3: build info: Clang 18.1.3 -O3  -march=x86-64-v3; 33 solvers pass run_tests
+[build_tdoku] configuring build_clang (CC=clang CXX=clang++ -DOPT=O3 -DARCH=native -DALL=on -DGSS=on)
+[build_tdoku] build_clang: build info: Clang 18.1.3 -O3  -march=native; 33 solvers pass run_tests
+[build_tdoku] wrote /opt/sudoku/third_party/build/libcompsolvers_native.a (22 objects), /opt/sudoku/third_party/build/libcompsolvers_native_sealed.a and /opt/sudoku/third_party/build/native/libsudoku.so
+[build_tdoku] wrote /opt/sudoku/third_party/build/libcompsolvers_v3.a (22 objects), /opt/sudoku/third_party/build/libcompsolvers_v3_sealed.a and /opt/sudoku/third_party/build/v3/libsudoku.so
+[build_tdoku] link test (native) ok
+[build_tdoku] link test (v3) ok
+[build_tdoku] link test (native_sealed) ok
+[build_tdoku] link test (v3_sealed) ok
+[build_tdoku] probe written to /opt/sudoku/third_party/build/probe_native.log
+[build_tdoku] done; manifest in /opt/sudoku/third_party/build/BUILD_MANIFEST.txt
+SUDOKU-12:33:16 step: bench/scripts/fetch_competitors.sh
+hydrosudoku 567ac279ddca06c37ebe1ae450daad43a55e8a4a
+fastdoku 93250e411ae862cded2a21f8ebd397882485458b
+tdoku-pr14 e1098a55460bde68a1989ff27ea6c85d5572c5df
+sudoku-race aeb16ba301ba3368a510c498b45b9023405c9e29
+SUDOKU-12:33:28 step: bench/scripts/build_schoku.sh
+[build_schoku] cloning https://github.com/Mart1nSchulz/Schoku (branch speed) @ 56a4baba30df830e097b8c369c4dc5d52dc08850
+[build_schoku] compiling (native, OtherSolverSchoku): g++ -std=gnu++17 -O3 -march=native -mavx2 -mbmi -mbmi2 -mlzcnt -DNDEBUG -DOPT_DGT -w 
+[build_schoku] compiling (native, OtherSolverSchokuClang): clang++ -std=gnu++17 -O3 -march=native -mavx2 -mbmi -mbmi2 -mlzcnt -DNDEBUG -DOPT_DGT -w 
+[build_schoku] compiling (native, OtherSolverSchokuPlain): g++ -std=gnu++17 -O3 -march=native -mavx2 -mbmi -mbmi2 -mlzcnt -DNDEBUG -DOPT_DGT -w -fno-stack-protector -fno-stack-clash-protection -fcf-protection=none -U_FORTIFY_SOURCE
+[build_schoku] wrote /opt/sudoku/third_party/build/libschoku_native_sealed.a
+[build_schoku] compiling (v3, OtherSolverSchoku): g++ -std=gnu++17 -O3 -march=x86-64-v3 -mavx2 -mbmi -mbmi2 -mlzcnt -DNDEBUG -DOPT_DGT -w 
+[build_schoku] compiling (v3, OtherSolverSchokuClang): clang++ -std=gnu++17 -O3 -march=x86-64-v3 -mavx2 -mbmi -mbmi2 -mlzcnt -DNDEBUG -DOPT_DGT -w 
+[build_schoku] compiling (v3, OtherSolverSchokuPlain): g++ -std=gnu++17 -O3 -march=x86-64-v3 -mavx2 -mbmi -mbmi2 -mlzcnt -DNDEBUG -DOPT_DGT -w -fno-stack-protector -fno-stack-clash-protection -fcf-protection=none -U_FORTIFY_SOURCE
+[build_schoku] wrote /opt/sudoku/third_party/build/libschoku_v3_sealed.a
+[build_schoku] done; manifest in /opt/sudoku/third_party/build/SCHOKU_BUILD.txt
+SUDOKU-12:33:34 step: bench/scripts/make_golden.sh
+third_party/tdoku/data/puzzles0_kaggle: 100000 puzzles; solution counts (limit 2): 0:0 1:100000 2+:0
+third_party/tdoku/data/puzzles1_unbiased: 1000000 puzzles; solution counts (limit 2): 0:0 1:1000000 2+:0
+third_party/tdoku/data/puzzles2_17_clue: 49158 puzzles; solution counts (limit 2): 0:0 1:49158 2+:0
+third_party/tdoku/data/puzzles3_magictour_top1465: 1465 puzzles; solution counts (limit 2): 0:0 1:1465 2+:0
+third_party/tdoku/data/puzzles4_forum_hardest_1905: 2135371 puzzles; solution counts (limit 2): 0:0 1:2135371 2+:0
+third_party/tdoku/data/puzzles5_forum_hardest_1905_11+: 48766 puzzles; solution counts (limit 2): 0:0 1:48766 2+:0
+third_party/tdoku/data/puzzles6_forum_hardest_1106: 375 puzzles; solution counts (limit 2): 0:0 1:375 2+:0
+third_party/tdoku/data/puzzles7_serg_benchmark: 10000 puzzles; solution counts (limit 2): 0:0 1:0 2+:10000
+third_party/tdoku/data/puzzles8_gen_puzzles: 500000 puzzles; solution counts (limit 2): 0:486451 1:763 2+:12786
+bench/data/mixed: 11840 puzzles; solution counts (limit 2): 0:0 1:11840 2+:0
+bench/data/props: 10502 puzzles; solution counts (limit 2): 0:3714 1:3469 2+:3319
+golden answers match frozen hashes
+SUDOKU-12:36:27 step: bench/scripts/build_field.sh all
+    Finished `release` profile [optimized] target(s) in 26.60s
+    Finished `release` profile [optimized] target(s) in 26.31s
+SUDOKU-12:37:20 step: bench/scripts/run_native.sh quick portable apex,apex_cm_cv1_b32,apex_cm_cv1_b32_l52,apex_cm_cv1_b32_l55,apex_cm_cv1_b32_l58,apex_cm_cv1_b32_l60,sudoku_race,tdoku_pr14,hydrosudoku
+apex                       puzzles0_kaggle                    limit=1 status="ok" median_us=0.1408 best_us=0.1371 guesses=0.0000
+apex_cm_cv1_b32            puzzles0_kaggle                    limit=1 status="ok" median_us=0.1374 best_us=0.1366 guesses=0.0000
+apex_cm_cv1_b32_l52        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1391 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l55        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1391 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l58        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1399 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1372 best_us=0.1365 guesses=0.0000
+sudoku_race                puzzles0_kaggle                    limit=1 status="ok" median_us=0.1577 best_us=0.1550 guesses=0.0000
+tdoku_pr14                 puzzles0_kaggle                    limit=1 status="ok" median_us=0.9393 best_us=0.9320 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=1 status="ok" median_us=0.4712 best_us=0.4706 guesses=0.0000
+apex                       puzzles0_kaggle                    limit=2 status="ok" median_us=0.1378 best_us=0.1370 guesses=0.0000
+apex_cm_cv1_b32            puzzles0_kaggle                    limit=2 status="ok" median_us=0.1398 best_us=0.1366 guesses=0.0000
+apex_cm_cv1_b32_l52        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1399 best_us=0.1370 guesses=0.0000
+apex_cm_cv1_b32_l55        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1403 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l58        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1390 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1401 best_us=0.1366 guesses=0.0000
+sudoku_race                puzzles0_kaggle                    limit=2 status="ok" median_us=0.1433 best_us=0.1424 guesses=0.0000
+tdoku_pr14                 puzzles0_kaggle                    limit=2 status="ok" median_us=0.8218 best_us=0.8163 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=2 status="ok" median_us=0.4560 best_us=0.4448 guesses=0.0000
+apex                       puzzles1_unbiased                  limit=1 status="ok" median_us=0.9748 best_us=0.9731 guesses=1.2592
+apex_cm_cv1_b32            puzzles1_unbiased                  limit=1 status="ok" median_us=1.0044 best_us=0.9990 guesses=1.2693
+apex_cm_cv1_b32_l52        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9704 best_us=0.9685 guesses=1.3047
+apex_cm_cv1_b32_l55        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9554 best_us=0.9538 guesses=1.3314
+apex_cm_cv1_b32_l58        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9552 best_us=0.9543 guesses=1.3327
+apex_cm_cv1_b32_l60        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9553 best_us=0.9537 guesses=1.3327
+sudoku_race                puzzles1_unbiased                  limit=1 status="ok" median_us=1.0787 best_us=1.0719 guesses=0.0000
+tdoku_pr14                 puzzles1_unbiased                  limit=1 status="ok" median_us=2.3356 best_us=2.2923 guesses=0.8151
+hydrosudoku                puzzles1_unbiased                  limit=1 status="ok" median_us=1.3584 best_us=1.3563 guesses=0.0000
+apex                       puzzles1_unbiased                  limit=2 status="ok" median_us=1.2254 best_us=1.2010 guesses=1.4929
+apex_cm_cv1_b32            puzzles1_unbiased                  limit=2 status="ok" median_us=1.2249 best_us=1.2235 guesses=1.5271
+apex_cm_cv1_b32_l52        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2248 best_us=1.2240 guesses=1.5271
+apex_cm_cv1_b32_l55        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2387 best_us=1.2265 guesses=1.5271
+apex_cm_cv1_b32_l58        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2290 best_us=1.2237 guesses=1.5271
+apex_cm_cv1_b32_l60        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2494 best_us=1.2252 guesses=1.5271
+sudoku_race                puzzles1_unbiased                  limit=2 status="ok" median_us=1.8112 best_us=1.8009 guesses=0.0000
+tdoku_pr14                 puzzles1_unbiased                  limit=2 status="ok" median_us=2.4082 best_us=2.4066 guesses=0.8700
+hydrosudoku                puzzles1_unbiased                  limit=2 status="ok" median_us=1.6024 best_us=1.6010 guesses=0.0000
+apex                       puzzles2_17_clue                   limit=1 status="ok" median_us=1.0087 best_us=1.0077 guesses=0.5309
+apex_cm_cv1_b32            puzzles2_17_clue                   limit=1 status="ok" median_us=1.0412 best_us=1.0402 guesses=0.5757
+apex_cm_cv1_b32_l52        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0463 best_us=1.0397 guesses=0.5907
+apex_cm_cv1_b32_l55        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0421 best_us=1.0414 guesses=0.6194
+apex_cm_cv1_b32_l58        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0442 best_us=1.0434 guesses=0.6429
+apex_cm_cv1_b32_l60        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0426 best_us=1.0414 guesses=0.6562
+sudoku_race                puzzles2_17_clue                   limit=1 status="ok" median_us=1.0782 best_us=1.0770 guesses=0.0000
+tdoku_pr14                 puzzles2_17_clue                   limit=1 status="ok" median_us=2.4405 best_us=2.4367 guesses=0.3051
+hydrosudoku                puzzles2_17_clue                   limit=1 status="ok" median_us=1.4894 best_us=1.4656 guesses=0.0000
+apex                       puzzles2_17_clue                   limit=2 status="ok" median_us=1.0951 best_us=1.0936 guesses=0.6218
+apex_cm_cv1_b32            puzzles2_17_clue                   limit=2 status="ok" median_us=1.1347 best_us=1.1272 guesses=0.7008
+apex_cm_cv1_b32_l52        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1276 best_us=1.1261 guesses=0.7008
+apex_cm_cv1_b32_l55        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1274 best_us=1.1261 guesses=0.7008
+apex_cm_cv1_b32_l58        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1270 best_us=1.1261 guesses=0.7008
+apex_cm_cv1_b32_l60        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1273 best_us=1.1260 guesses=0.7008
+sudoku_race                puzzles2_17_clue                   limit=2 status="ok" median_us=1.3004 best_us=1.2994 guesses=0.0000
+tdoku_pr14                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.4617 best_us=2.4588 guesses=0.3397
+hydrosudoku                puzzles2_17_clue                   limit=2 status="ok" median_us=1.5823 best_us=1.5618 guesses=0.0000
+apex                       puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9447 best_us=3.9241 guesses=4.2137
+apex_cm_cv1_b32            puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9088 best_us=3.9002 guesses=4.4505
+apex_cm_cv1_b32_l52        puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.8629 best_us=3.8550 guesses=4.9863
+apex_cm_cv1_b32_l55        puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9608 best_us=3.8907 guesses=6.8321
+apex_cm_cv1_b32_l58        puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.1203 best_us=4.0244 guesses=8.2000
+apex_cm_cv1_b32_l60        puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.1835 best_us=4.0760 guesses=8.4519
+sudoku_race                puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.6162 best_us=4.5320 guesses=0.0000
+tdoku_pr14                 puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.4430 best_us=4.3849 guesses=3.8382
+hydrosudoku                puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.7730 best_us=4.6544 guesses=0.0000
+apex                       puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7924 best_us=5.7059 guesses=5.7154
+apex_cm_cv1_b32            puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7339 best_us=5.6450 guesses=6.1345
+apex_cm_cv1_b32_l52        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7327 best_us=5.6659 guesses=6.1345
+apex_cm_cv1_b32_l55        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6825 best_us=5.6628 guesses=6.1345
+apex_cm_cv1_b32_l58        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6689 best_us=5.6479 guesses=6.1345
+apex_cm_cv1_b32_l60        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7586 best_us=5.6620 guesses=6.1345
+sudoku_race                puzzles3_magictour_top1465         limit=2 status="ok" median_us=7.1303 best_us=7.1203 guesses=0.0000
+tdoku_pr14                 puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7952 best_us=5.7818 guesses=5.0471
+hydrosudoku                puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.8938 best_us=6.8805 guesses=0.0000
+apex                       puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.5858 best_us=9.5824 guesses=10.0665
+apex_cm_cv1_b32            puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.6265 best_us=9.6228 guesses=10.1404
+apex_cm_cv1_b32_l52        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.9311 best_us=9.9274 guesses=10.2592
+apex_cm_cv1_b32_l55        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=11.3928 best_us=11.3790 guesses=10.9723
+apex_cm_cv1_b32_l58        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=14.0823 best_us=14.0819 guesses=12.5375
+apex_cm_cv1_b32_l60        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=14.1563 best_us=14.0726 guesses=12.5671
+sudoku_race                puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=12.5489 best_us=12.5445 guesses=0.0000
+tdoku_pr14                 puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=13.0765 best_us=13.0609 guesses=15.6748
+hydrosudoku                puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=16.7232 best_us=16.7074 guesses=0.0000
+apex                       puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3125 best_us=16.3053 guesses=17.0504
+apex_cm_cv1_b32            puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.4072 best_us=16.3852 guesses=17.0535
+apex_cm_cv1_b32_l52        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3768 best_us=16.3677 guesses=17.0535
+apex_cm_cv1_b32_l55        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3974 best_us=16.3911 guesses=17.0535
+apex_cm_cv1_b32_l58        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3659 best_us=16.3613 guesses=17.0535
+apex_cm_cv1_b32_l60        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.4253 best_us=16.3816 guesses=17.0535
+sudoku_race                puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=24.8588 best_us=24.8366 guesses=0.0000
+tdoku_pr14                 puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=22.7977 best_us=22.7889 guesses=26.3881
+hydrosudoku                puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=30.2031 best_us=30.1961 guesses=0.0000
+apex                       puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4966 best_us=12.4946 guesses=13.4724
+apex_cm_cv1_b32            puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4558 best_us=12.4485 guesses=13.4724
+apex_cm_cv1_b32_l52        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.6049 best_us=12.5385 guesses=13.4724
+apex_cm_cv1_b32_l55        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.8973 best_us=12.8909 guesses=13.6118
+apex_cm_cv1_b32_l58        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=16.9228 best_us=16.9191 guesses=14.7034
+apex_cm_cv1_b32_l60        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=17.4387 best_us=17.4306 guesses=14.4911
+sudoku_race                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=15.9927 best_us=15.9886 guesses=0.0000
+tdoku_pr14                 puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=16.5281 best_us=16.5191 guesses=19.7776
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=19.4490 best_us=19.4356 guesses=0.0000
+apex                       puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.1697 best_us=22.1210 guesses=23.7201
+apex_cm_cv1_b32            puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.1092 best_us=22.0918 guesses=23.7201
+apex_cm_cv1_b32_l52        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0425 best_us=22.0325 guesses=23.7201
+apex_cm_cv1_b32_l55        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.1279 best_us=22.1169 guesses=23.7201
+apex_cm_cv1_b32_l58        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0658 best_us=22.0474 guesses=23.7201
+apex_cm_cv1_b32_l60        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0577 best_us=22.0534 guesses=23.7201
+sudoku_race                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=31.1300 best_us=31.1282 guesses=0.0000
+tdoku_pr14                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=29.5782 best_us=29.5663 guesses=33.9756
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=35.8284 best_us=35.8079 guesses=0.0000
+apex                       puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.3690 best_us=15.9517 guesses=19.0880
+apex_cm_cv1_b32            puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=15.9810 best_us=15.9322 guesses=19.0880
+apex_cm_cv1_b32_l52        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=15.9434 best_us=15.9214 guesses=19.0880
+apex_cm_cv1_b32_l55        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.0482 best_us=16.0083 guesses=19.1013
+apex_cm_cv1_b32_l58        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=17.4321 best_us=17.3904 guesses=18.6827
+apex_cm_cv1_b32_l60        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=19.7050 best_us=19.2562 guesses=18.1573
+sudoku_race                puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=21.7192 best_us=21.4479 guesses=0.0000
+tdoku_pr14                 puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=24.3552 best_us=24.3087 guesses=30.4800
+hydrosudoku                puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=28.9977 best_us=28.9563 guesses=0.0000
+apex                       puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.4580 best_us=31.9133 guesses=38.6240
+apex_cm_cv1_b32            puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.4009 best_us=31.8821 guesses=38.6240
+apex_cm_cv1_b32_l52        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.8484 best_us=31.7972 guesses=38.6240
+apex_cm_cv1_b32_l55        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.6641 best_us=31.9557 guesses=38.6240
+apex_cm_cv1_b32_l58        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.9897 best_us=31.8273 guesses=38.6240
+apex_cm_cv1_b32_l60        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.4155 best_us=31.8283 guesses=38.6240
+sudoku_race                puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=46.5396 best_us=46.2789 guesses=0.0000
+tdoku_pr14                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=45.5060 best_us=44.5697 guesses=54.5547
+hydrosudoku                puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=56.5416 best_us=56.2628 guesses=0.0000
+apex                       puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0190 best_us=1.0167 guesses=5.7958
+apex_cm_cv1_b32            puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0311 best_us=1.0190 guesses=5.7958
+apex_cm_cv1_b32_l52        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0251 best_us=1.0226 guesses=5.7958
+apex_cm_cv1_b32_l55        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0315 best_us=1.0197 guesses=5.7958
+apex_cm_cv1_b32_l58        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0215 best_us=1.0185 guesses=5.7958
+apex_cm_cv1_b32_l60        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0324 best_us=1.0205 guesses=5.7958
+sudoku_race                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.1226 best_us=1.1086 guesses=0.0000
+tdoku_pr14                 puzzles7_serg_benchmark            limit=1 status="ok" median_us=2.2172 best_us=2.2148 guesses=5.8746
+hydrosudoku                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.2716 best_us=1.2486 guesses=0.0000
+apex                       puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2022 best_us=1.1966 guesses=6.4218
+apex_cm_cv1_b32            puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2026 best_us=1.1976 guesses=6.4218
+apex_cm_cv1_b32_l52        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2017 best_us=1.1972 guesses=6.4218
+apex_cm_cv1_b32_l55        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2041 best_us=1.1972 guesses=6.4218
+apex_cm_cv1_b32_l58        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2021 best_us=1.1978 guesses=6.4218
+apex_cm_cv1_b32_l60        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2062 best_us=1.2026 guesses=6.4218
+sudoku_race                puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.1127 best_us=2.0927 guesses=0.0000
+tdoku_pr14                 puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.4443 best_us=2.4407 guesses=6.4541
+hydrosudoku                puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.3916 best_us=1.3889 guesses=0.0000
+apex                       puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1303 best_us=0.1240 guesses=0.2266
+apex_cm_cv1_b32            puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1186 best_us=0.1150 guesses=0.1927
+apex_cm_cv1_b32_l52        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1166 best_us=0.1132 guesses=0.1973
+apex_cm_cv1_b32_l55        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1130 best_us=0.1102 guesses=0.2056
+apex_cm_cv1_b32_l58        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1058 best_us=0.1048 guesses=0.2150
+apex_cm_cv1_b32_l60        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1018 best_us=0.0988 guesses=0.2275
+sudoku_race                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1307 best_us=0.1297 guesses=0.0000
+tdoku_pr14                 puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.2629 best_us=0.2621 guesses=0.1953
+hydrosudoku                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1751 best_us=0.1713 guesses=0.0000
+apex                       puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1304 best_us=0.1293 guesses=0.2428
+apex_cm_cv1_b32            puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1206 best_us=0.1198 guesses=0.2089
+apex_cm_cv1_b32_l52        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1207 best_us=0.1199 guesses=0.2089
+apex_cm_cv1_b32_l55        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1206 best_us=0.1199 guesses=0.2089
+apex_cm_cv1_b32_l58        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1229 best_us=0.1200 guesses=0.2089
+apex_cm_cv1_b32_l60        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1209 best_us=0.1198 guesses=0.2089
+sudoku_race                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1401 best_us=0.1363 guesses=0.0000
+tdoku_pr14                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2715 best_us=0.2705 guesses=0.2097
+hydrosudoku                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1833 best_us=0.1808 guesses=0.0000
+SUDOKU-12:40:09 step: bench/scripts/run_native.sh quick portable apex,apex_cm_cv1_b32,apex_cm_cv1_b32_l52,apex_cm_cv1_b32_l55,apex_cm_cv1_b32_l58,apex_cm_cv1_b32_l60,sudoku_race,tdoku_pr14,hydrosudoku
+apex                       puzzles0_kaggle                    limit=1 status="ok" median_us=0.1408 best_us=0.1371 guesses=0.0000
+apex_cm_cv1_b32            puzzles0_kaggle                    limit=1 status="ok" median_us=0.1399 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l52        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1372 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l55        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1387 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l58        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1404 best_us=0.1370 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1390 best_us=0.1365 guesses=0.0000
+sudoku_race                puzzles0_kaggle                    limit=1 status="ok" median_us=0.1588 best_us=0.1547 guesses=0.0000
+tdoku_pr14                 puzzles0_kaggle                    limit=1 status="ok" median_us=0.8538 best_us=0.8527 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=1 status="ok" median_us=0.4709 best_us=0.4701 guesses=0.0000
+apex                       puzzles0_kaggle                    limit=2 status="ok" median_us=0.1411 best_us=0.1371 guesses=0.0000
+apex_cm_cv1_b32            puzzles0_kaggle                    limit=2 status="ok" median_us=0.1405 best_us=0.1368 guesses=0.0000
+apex_cm_cv1_b32_l52        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1376 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l55        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1404 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l58        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1404 best_us=0.1363 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1386 best_us=0.1366 guesses=0.0000
+sudoku_race                puzzles0_kaggle                    limit=2 status="ok" median_us=0.1459 best_us=0.1423 guesses=0.0000
+tdoku_pr14                 puzzles0_kaggle                    limit=2 status="ok" median_us=0.8197 best_us=0.8153 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=2 status="ok" median_us=0.4451 best_us=0.4446 guesses=0.0000
+apex                       puzzles1_unbiased                  limit=1 status="ok" median_us=0.9763 best_us=0.9742 guesses=1.2592
+apex_cm_cv1_b32            puzzles1_unbiased                  limit=1 status="ok" median_us=0.9993 best_us=0.9981 guesses=1.2693
+apex_cm_cv1_b32_l52        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9688 best_us=0.9671 guesses=1.3047
+apex_cm_cv1_b32_l55        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9553 best_us=0.9547 guesses=1.3314
+apex_cm_cv1_b32_l58        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9546 best_us=0.9529 guesses=1.3327
+apex_cm_cv1_b32_l60        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9561 best_us=0.9544 guesses=1.3327
+sudoku_race                puzzles1_unbiased                  limit=1 status="ok" median_us=1.0715 best_us=1.0699 guesses=0.0000
+tdoku_pr14                 puzzles1_unbiased                  limit=1 status="ok" median_us=2.2749 best_us=2.2739 guesses=0.8151
+hydrosudoku                puzzles1_unbiased                  limit=1 status="ok" median_us=1.3878 best_us=1.3559 guesses=0.0000
+apex                       puzzles1_unbiased                  limit=2 status="ok" median_us=1.2168 best_us=1.2027 guesses=1.4929
+apex_cm_cv1_b32            puzzles1_unbiased                  limit=2 status="ok" median_us=1.2272 best_us=1.2230 guesses=1.5271
+apex_cm_cv1_b32_l52        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2240 best_us=1.2236 guesses=1.5271
+apex_cm_cv1_b32_l55        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2353 best_us=1.2254 guesses=1.5271
+apex_cm_cv1_b32_l58        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2298 best_us=1.2247 guesses=1.5271
+apex_cm_cv1_b32_l60        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2245 best_us=1.2234 guesses=1.5271
+sudoku_race                puzzles1_unbiased                  limit=2 status="ok" median_us=1.8007 best_us=1.7912 guesses=0.0000
+tdoku_pr14                 puzzles1_unbiased                  limit=2 status="ok" median_us=2.4385 best_us=2.4205 guesses=0.8700
+hydrosudoku                puzzles1_unbiased                  limit=2 status="ok" median_us=1.6242 best_us=1.6077 guesses=0.0000
+apex                       puzzles2_17_clue                   limit=1 status="ok" median_us=1.0135 best_us=1.0080 guesses=0.5309
+apex_cm_cv1_b32            puzzles2_17_clue                   limit=1 status="ok" median_us=1.0531 best_us=1.0422 guesses=0.5757
+apex_cm_cv1_b32_l52        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0548 best_us=1.0410 guesses=0.5907
+apex_cm_cv1_b32_l55        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0419 best_us=1.0414 guesses=0.6194
+apex_cm_cv1_b32_l58        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0445 best_us=1.0438 guesses=0.6429
+apex_cm_cv1_b32_l60        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0509 best_us=1.0415 guesses=0.6562
+sudoku_race                puzzles2_17_clue                   limit=1 status="ok" median_us=1.0777 best_us=1.0767 guesses=0.0000
+tdoku_pr14                 puzzles2_17_clue                   limit=1 status="ok" median_us=2.4431 best_us=2.4407 guesses=0.3051
+hydrosudoku                puzzles2_17_clue                   limit=1 status="ok" median_us=1.4664 best_us=1.4518 guesses=0.0000
+apex                       puzzles2_17_clue                   limit=2 status="ok" median_us=1.1194 best_us=1.1077 guesses=0.6218
+apex_cm_cv1_b32            puzzles2_17_clue                   limit=2 status="ok" median_us=1.1436 best_us=1.1282 guesses=0.7008
+apex_cm_cv1_b32_l52        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1271 best_us=1.1261 guesses=0.7008
+apex_cm_cv1_b32_l55        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1268 best_us=1.1260 guesses=0.7008
+apex_cm_cv1_b32_l58        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1277 best_us=1.1269 guesses=0.7008
+apex_cm_cv1_b32_l60        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1281 best_us=1.1275 guesses=0.7008
+sudoku_race                puzzles2_17_clue                   limit=2 status="ok" median_us=1.3125 best_us=1.2990 guesses=0.0000
+tdoku_pr14                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.4600 best_us=2.4590 guesses=0.3397
+hydrosudoku                puzzles2_17_clue                   limit=2 status="ok" median_us=1.5832 best_us=1.5644 guesses=0.0000
+apex                       puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.0280 best_us=3.9228 guesses=4.2137
+apex_cm_cv1_b32            puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9957 best_us=3.8967 guesses=4.4505
+apex_cm_cv1_b32_l52        puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.8922 best_us=3.8570 guesses=4.9863
+apex_cm_cv1_b32_l55        puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9941 best_us=3.8860 guesses=6.8321
+apex_cm_cv1_b32_l58        puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.1211 best_us=4.0211 guesses=8.2000
+apex_cm_cv1_b32_l60        puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.2293 best_us=4.1439 guesses=8.4519
+sudoku_race                puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.5598 best_us=4.5338 guesses=0.0000
+tdoku_pr14                 puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.3379 best_us=4.3254 guesses=3.8382
+hydrosudoku                puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.7708 best_us=4.6619 guesses=0.0000
+apex                       puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7058 best_us=5.6896 guesses=5.7154
+apex_cm_cv1_b32            puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7487 best_us=5.6515 guesses=6.1345
+apex_cm_cv1_b32_l52        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7746 best_us=5.6546 guesses=6.1345
+apex_cm_cv1_b32_l55        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6834 best_us=5.6606 guesses=6.1345
+apex_cm_cv1_b32_l58        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7420 best_us=5.6508 guesses=6.1345
+apex_cm_cv1_b32_l60        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6659 best_us=5.6496 guesses=6.1345
+sudoku_race                puzzles3_magictour_top1465         limit=2 status="ok" median_us=7.2652 best_us=7.1312 guesses=0.0000
+tdoku_pr14                 puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.9385 best_us=5.8060 guesses=5.0471
+hydrosudoku                puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.9359 best_us=6.8831 guesses=0.0000
+apex                       puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.5896 best_us=9.5845 guesses=10.0665
+apex_cm_cv1_b32            puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.6280 best_us=9.6250 guesses=10.1404
+apex_cm_cv1_b32_l52        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.9520 best_us=9.9472 guesses=10.2592
+apex_cm_cv1_b32_l55        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=11.3788 best_us=11.3729 guesses=10.9723
+apex_cm_cv1_b32_l58        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=14.0889 best_us=14.0739 guesses=12.5375
+apex_cm_cv1_b32_l60        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=14.0876 best_us=14.0768 guesses=12.5671
+sudoku_race                puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=12.5383 best_us=12.5266 guesses=0.0000
+tdoku_pr14                 puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=13.1930 best_us=13.0530 guesses=15.6748
+hydrosudoku                puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=16.7189 best_us=16.7117 guesses=0.0000
+apex                       puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.2951 best_us=16.2798 guesses=17.0504
+apex_cm_cv1_b32            puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.4615 best_us=16.3955 guesses=17.0535
+apex_cm_cv1_b32_l52        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3709 best_us=16.3658 guesses=17.0535
+apex_cm_cv1_b32_l55        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3772 best_us=16.3696 guesses=17.0535
+apex_cm_cv1_b32_l58        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3867 best_us=16.3767 guesses=17.0535
+apex_cm_cv1_b32_l60        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.5316 best_us=16.3731 guesses=17.0535
+sudoku_race                puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=24.8672 best_us=24.8655 guesses=0.0000
+tdoku_pr14                 puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=22.8551 best_us=22.8425 guesses=26.3881
+hydrosudoku                puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=30.2258 best_us=30.2077 guesses=0.0000
+apex                       puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.5003 best_us=12.4974 guesses=13.4724
+apex_cm_cv1_b32            puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4559 best_us=12.4466 guesses=13.4724
+apex_cm_cv1_b32_l52        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.5509 best_us=12.5047 guesses=13.4724
+apex_cm_cv1_b32_l55        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.8837 best_us=12.8745 guesses=13.6118
+apex_cm_cv1_b32_l58        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=17.0301 best_us=17.0183 guesses=14.7034
+apex_cm_cv1_b32_l60        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=17.4473 best_us=17.4449 guesses=14.4911
+sudoku_race                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=15.9994 best_us=15.9846 guesses=0.0000
+tdoku_pr14                 puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=16.5611 best_us=16.5449 guesses=19.7776
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=19.4291 best_us=19.4086 guesses=0.0000
+apex                       puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.2106 best_us=22.0937 guesses=23.7201
+apex_cm_cv1_b32            puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0589 best_us=22.0519 guesses=23.7201
+apex_cm_cv1_b32_l52        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0568 best_us=22.0518 guesses=23.7201
+apex_cm_cv1_b32_l55        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.3247 best_us=22.0765 guesses=23.7201
+apex_cm_cv1_b32_l58        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0524 best_us=22.0499 guesses=23.7201
+apex_cm_cv1_b32_l60        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0468 best_us=22.0399 guesses=23.7201
+sudoku_race                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=31.1640 best_us=31.1416 guesses=0.0000
+tdoku_pr14                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=29.4939 best_us=29.4826 guesses=33.9756
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=35.8469 best_us=35.8429 guesses=0.0000
+apex                       puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.3266 best_us=15.9713 guesses=19.0880
+apex_cm_cv1_b32            puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=15.9494 best_us=15.9263 guesses=19.0880
+apex_cm_cv1_b32_l52        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.3164 best_us=15.9113 guesses=19.0880
+apex_cm_cv1_b32_l55        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.1207 best_us=15.9987 guesses=19.1013
+apex_cm_cv1_b32_l58        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=17.4450 best_us=17.3982 guesses=18.6827
+apex_cm_cv1_b32_l60        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=19.2687 best_us=19.2337 guesses=18.1573
+sudoku_race                puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=21.6766 best_us=21.1691 guesses=0.0000
+tdoku_pr14                 puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=24.8105 best_us=24.2566 guesses=30.4800
+hydrosudoku                puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=29.3526 best_us=28.9548 guesses=0.0000
+apex                       puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.6909 best_us=32.1855 guesses=38.6240
+apex_cm_cv1_b32            puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.6879 best_us=32.3117 guesses=38.6240
+apex_cm_cv1_b32_l52        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.4370 best_us=31.8664 guesses=38.6240
+apex_cm_cv1_b32_l55        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.9280 best_us=31.8368 guesses=38.6240
+apex_cm_cv1_b32_l58        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.5329 best_us=31.9964 guesses=38.6240
+apex_cm_cv1_b32_l60        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.2965 best_us=31.8497 guesses=38.6240
+sudoku_race                puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=46.3413 best_us=46.2516 guesses=0.0000
+tdoku_pr14                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=45.3717 best_us=44.5992 guesses=54.5547
+hydrosudoku                puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=57.4391 best_us=56.3789 guesses=0.0000
+apex                       puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0242 best_us=1.0185 guesses=5.7958
+apex_cm_cv1_b32            puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0403 best_us=1.0202 guesses=5.7958
+apex_cm_cv1_b32_l52        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0201 best_us=1.0172 guesses=5.7958
+apex_cm_cv1_b32_l55        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0205 best_us=1.0173 guesses=5.7958
+apex_cm_cv1_b32_l58        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0367 best_us=1.0176 guesses=5.7958
+apex_cm_cv1_b32_l60        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0437 best_us=1.0188 guesses=5.7958
+sudoku_race                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.1151 best_us=1.1116 guesses=0.0000
+tdoku_pr14                 puzzles7_serg_benchmark            limit=1 status="ok" median_us=2.2854 best_us=2.2261 guesses=5.8746
+hydrosudoku                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.2413 best_us=1.2371 guesses=0.0000
+apex                       puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2301 best_us=1.2270 guesses=6.4218
+apex_cm_cv1_b32            puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2291 best_us=1.1993 guesses=6.4218
+apex_cm_cv1_b32_l52        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2012 best_us=1.1988 guesses=6.4218
+apex_cm_cv1_b32_l55        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2228 best_us=1.1982 guesses=6.4218
+apex_cm_cv1_b32_l58        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2021 best_us=1.1953 guesses=6.4218
+apex_cm_cv1_b32_l60        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2008 best_us=1.1969 guesses=6.4218
+sudoku_race                puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.0927 best_us=2.0903 guesses=0.0000
+tdoku_pr14                 puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.4482 best_us=2.4453 guesses=6.4541
+hydrosudoku                puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.3920 best_us=1.3885 guesses=0.0000
+apex                       puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1280 best_us=0.1248 guesses=0.2266
+apex_cm_cv1_b32            puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1179 best_us=0.1150 guesses=0.1927
+apex_cm_cv1_b32_l52        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1137 best_us=0.1129 guesses=0.1973
+apex_cm_cv1_b32_l55        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1114 best_us=0.1104 guesses=0.2056
+apex_cm_cv1_b32_l58        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1063 best_us=0.1048 guesses=0.2150
+apex_cm_cv1_b32_l60        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1019 best_us=0.0993 guesses=0.2275
+sudoku_race                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1300 best_us=0.1289 guesses=0.0000
+tdoku_pr14                 puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.2685 best_us=0.2617 guesses=0.1953
+hydrosudoku                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1718 best_us=0.1710 guesses=0.0000
+apex                       puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1331 best_us=0.1293 guesses=0.2428
+apex_cm_cv1_b32            puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1230 best_us=0.1201 guesses=0.2089
+apex_cm_cv1_b32_l52        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1236 best_us=0.1204 guesses=0.2089
+apex_cm_cv1_b32_l55        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1232 best_us=0.1201 guesses=0.2089
+apex_cm_cv1_b32_l58        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1232 best_us=0.1200 guesses=0.2089
+apex_cm_cv1_b32_l60        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1234 best_us=0.1200 guesses=0.2089
+sudoku_race                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1400 best_us=0.1365 guesses=0.0000
+tdoku_pr14                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2767 best_us=0.2698 guesses=0.2097
+hydrosudoku                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1735 best_us=0.1730 guesses=0.0000
+SUDOKU-12:42:59 step: bench/scripts/run_native.sh quick portable apex,apex_cm_cv1_b32,apex_cm_cv1_b32_l52,apex_cm_cv1_b32_l55,apex_cm_cv1_b32_l58,apex_cm_cv1_b32_l60,sudoku_race,tdoku_pr14,hydrosudoku
+apex                       puzzles0_kaggle                    limit=1 status="ok" median_us=0.1376 best_us=0.1369 guesses=0.0000
+apex_cm_cv1_b32            puzzles0_kaggle                    limit=1 status="ok" median_us=0.1392 best_us=0.1366 guesses=0.0000
+apex_cm_cv1_b32_l52        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1375 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l55        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1372 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l58        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1372 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1399 best_us=0.1365 guesses=0.0000
+sudoku_race                puzzles0_kaggle                    limit=1 status="ok" median_us=0.1599 best_us=0.1561 guesses=0.0000
+tdoku_pr14                 puzzles0_kaggle                    limit=1 status="ok" median_us=0.8570 best_us=0.8523 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=1 status="ok" median_us=0.4705 best_us=0.4701 guesses=0.0000
+apex                       puzzles0_kaggle                    limit=2 status="ok" median_us=0.1411 best_us=0.1372 guesses=0.0000
+apex_cm_cv1_b32            puzzles0_kaggle                    limit=2 status="ok" median_us=0.1371 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l52        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1371 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l55        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1372 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l58        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1395 best_us=0.1366 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1406 best_us=0.1367 guesses=0.0000
+sudoku_race                puzzles0_kaggle                    limit=2 status="ok" median_us=0.1438 best_us=0.1430 guesses=0.0000
+tdoku_pr14                 puzzles0_kaggle                    limit=2 status="ok" median_us=0.8156 best_us=0.8136 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=2 status="ok" median_us=0.4446 best_us=0.4440 guesses=0.0000
+apex                       puzzles1_unbiased                  limit=1 status="ok" median_us=0.9738 best_us=0.9734 guesses=1.2592
+apex_cm_cv1_b32            puzzles1_unbiased                  limit=1 status="ok" median_us=1.0151 best_us=0.9994 guesses=1.2693
+apex_cm_cv1_b32_l52        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9920 best_us=0.9715 guesses=1.3047
+apex_cm_cv1_b32_l55        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9559 best_us=0.9549 guesses=1.3314
+apex_cm_cv1_b32_l58        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9571 best_us=0.9541 guesses=1.3327
+apex_cm_cv1_b32_l60        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9581 best_us=0.9544 guesses=1.3327
+sudoku_race                puzzles1_unbiased                  limit=1 status="ok" median_us=1.0807 best_us=1.0722 guesses=0.0000
+tdoku_pr14                 puzzles1_unbiased                  limit=1 status="ok" median_us=2.2733 best_us=2.2703 guesses=0.8151
+hydrosudoku                puzzles1_unbiased                  limit=1 status="ok" median_us=1.3786 best_us=1.3582 guesses=0.0000
+apex                       puzzles1_unbiased                  limit=2 status="ok" median_us=1.2187 best_us=1.2023 guesses=1.4929
+apex_cm_cv1_b32            puzzles1_unbiased                  limit=2 status="ok" median_us=1.2258 best_us=1.2249 guesses=1.5271
+apex_cm_cv1_b32_l52        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2267 best_us=1.2236 guesses=1.5271
+apex_cm_cv1_b32_l55        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2325 best_us=1.2248 guesses=1.5271
+apex_cm_cv1_b32_l58        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2452 best_us=1.2281 guesses=1.5271
+apex_cm_cv1_b32_l60        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2558 best_us=1.2295 guesses=1.5271
+sudoku_race                puzzles1_unbiased                  limit=2 status="ok" median_us=1.7786 best_us=1.7778 guesses=0.0000
+tdoku_pr14                 puzzles1_unbiased                  limit=2 status="ok" median_us=2.4076 best_us=2.4060 guesses=0.8700
+hydrosudoku                puzzles1_unbiased                  limit=2 status="ok" median_us=1.6142 best_us=1.6065 guesses=0.0000
+apex                       puzzles2_17_clue                   limit=1 status="ok" median_us=1.0087 best_us=1.0083 guesses=0.5309
+apex_cm_cv1_b32            puzzles2_17_clue                   limit=1 status="ok" median_us=1.0658 best_us=1.0419 guesses=0.5757
+apex_cm_cv1_b32_l52        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0412 best_us=1.0394 guesses=0.5907
+apex_cm_cv1_b32_l55        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0441 best_us=1.0412 guesses=0.6194
+apex_cm_cv1_b32_l58        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0457 best_us=1.0438 guesses=0.6429
+apex_cm_cv1_b32_l60        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0692 best_us=1.0438 guesses=0.6562
+sudoku_race                puzzles2_17_clue                   limit=1 status="ok" median_us=1.0895 best_us=1.0772 guesses=0.0000
+tdoku_pr14                 puzzles2_17_clue                   limit=1 status="ok" median_us=2.4384 best_us=2.4370 guesses=0.3051
+hydrosudoku                puzzles2_17_clue                   limit=1 status="ok" median_us=1.4627 best_us=1.4534 guesses=0.0000
+apex                       puzzles2_17_clue                   limit=2 status="ok" median_us=1.1147 best_us=1.0944 guesses=0.6218
+apex_cm_cv1_b32            puzzles2_17_clue                   limit=2 status="ok" median_us=1.1305 best_us=1.1262 guesses=0.7008
+apex_cm_cv1_b32_l52        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1288 best_us=1.1269 guesses=0.7008
+apex_cm_cv1_b32_l55        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1527 best_us=1.1280 guesses=0.7008
+apex_cm_cv1_b32_l58        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1454 best_us=1.1364 guesses=0.7008
+apex_cm_cv1_b32_l60        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1536 best_us=1.1324 guesses=0.7008
+sudoku_race                puzzles2_17_clue                   limit=2 status="ok" median_us=1.3181 best_us=1.3035 guesses=0.0000
+tdoku_pr14                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.4660 best_us=2.4648 guesses=0.3397
+hydrosudoku                puzzles2_17_clue                   limit=2 status="ok" median_us=1.5683 best_us=1.5671 guesses=0.0000
+apex                       puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9577 best_us=3.9368 guesses=4.2137
+apex_cm_cv1_b32            puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9193 best_us=3.8952 guesses=4.4505
+apex_cm_cv1_b32_l52        puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.8636 best_us=3.8533 guesses=4.9863
+apex_cm_cv1_b32_l55        puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9825 best_us=3.8934 guesses=6.8321
+apex_cm_cv1_b32_l58        puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.0274 best_us=4.0195 guesses=8.2000
+apex_cm_cv1_b32_l60        puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.0831 best_us=4.0752 guesses=8.4519
+sudoku_race                puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.5423 best_us=4.5347 guesses=0.0000
+tdoku_pr14                 puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.4493 best_us=4.3337 guesses=3.8382
+hydrosudoku                puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.7724 best_us=4.6605 guesses=0.0000
+apex                       puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.8287 best_us=5.7003 guesses=5.7154
+apex_cm_cv1_b32            puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6701 best_us=5.6533 guesses=6.1345
+apex_cm_cv1_b32_l52        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7955 best_us=5.6633 guesses=6.1345
+apex_cm_cv1_b32_l55        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6645 best_us=5.6490 guesses=6.1345
+apex_cm_cv1_b32_l58        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7487 best_us=5.6584 guesses=6.1345
+apex_cm_cv1_b32_l60        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.8303 best_us=5.7714 guesses=6.1345
+sudoku_race                puzzles3_magictour_top1465         limit=2 status="ok" median_us=7.2885 best_us=7.1197 guesses=0.0000
+tdoku_pr14                 puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.9246 best_us=5.8078 guesses=5.0471
+hydrosudoku                puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.8984 best_us=6.8835 guesses=0.0000
+apex                       puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.5939 best_us=9.5866 guesses=10.0665
+apex_cm_cv1_b32            puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.6305 best_us=9.6191 guesses=10.1404
+apex_cm_cv1_b32_l52        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=10.0735 best_us=10.0347 guesses=10.2592
+apex_cm_cv1_b32_l55        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=11.6467 best_us=11.6245 guesses=10.9723
+apex_cm_cv1_b32_l58        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=13.9596 best_us=13.9532 guesses=12.5375
+apex_cm_cv1_b32_l60        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=14.0747 best_us=14.0667 guesses=12.5671
+sudoku_race                puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=12.5575 best_us=12.5469 guesses=0.0000
+tdoku_pr14                 puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=13.1009 best_us=13.0791 guesses=15.6748
+hydrosudoku                puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=16.7534 best_us=16.7306 guesses=0.0000
+apex                       puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3043 best_us=16.2952 guesses=17.0504
+apex_cm_cv1_b32            puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3825 best_us=16.3787 guesses=17.0535
+apex_cm_cv1_b32_l52        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.4144 best_us=16.4028 guesses=17.0535
+apex_cm_cv1_b32_l55        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3699 best_us=16.3628 guesses=17.0535
+apex_cm_cv1_b32_l58        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3651 best_us=16.3608 guesses=17.0535
+apex_cm_cv1_b32_l60        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.4766 best_us=16.4602 guesses=17.0535
+sudoku_race                puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=24.8775 best_us=24.8731 guesses=0.0000
+tdoku_pr14                 puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=22.8493 best_us=22.8425 guesses=26.3881
+hydrosudoku                puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=30.2464 best_us=30.2056 guesses=0.0000
+apex                       puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4906 best_us=12.4838 guesses=13.4724
+apex_cm_cv1_b32            puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4577 best_us=12.4529 guesses=13.4724
+apex_cm_cv1_b32_l52        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4730 best_us=12.4632 guesses=13.4724
+apex_cm_cv1_b32_l55        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.9710 best_us=12.8801 guesses=13.6118
+apex_cm_cv1_b32_l58        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=16.9315 best_us=16.9241 guesses=14.7034
+apex_cm_cv1_b32_l60        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=17.4273 best_us=17.4211 guesses=14.4911
+sudoku_race                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=15.9860 best_us=15.9755 guesses=0.0000
+tdoku_pr14                 puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=16.5663 best_us=16.5662 guesses=19.7776
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=19.4764 best_us=19.4604 guesses=0.0000
+apex                       puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.1137 best_us=22.1006 guesses=23.7201
+apex_cm_cv1_b32            puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0616 best_us=22.0572 guesses=23.7201
+apex_cm_cv1_b32_l52        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0491 best_us=22.0411 guesses=23.7201
+apex_cm_cv1_b32_l55        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.3104 best_us=22.0606 guesses=23.7201
+apex_cm_cv1_b32_l58        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0678 best_us=22.0533 guesses=23.7201
+apex_cm_cv1_b32_l60        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0700 best_us=22.0689 guesses=23.7201
+sudoku_race                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=31.1300 best_us=31.1143 guesses=0.0000
+tdoku_pr14                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=29.5302 best_us=29.5199 guesses=33.9756
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=35.8161 best_us=35.8080 guesses=0.0000
+apex                       puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.3604 best_us=16.0190 guesses=19.0880
+apex_cm_cv1_b32            puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.2024 best_us=15.9153 guesses=19.0880
+apex_cm_cv1_b32_l52        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=15.9483 best_us=15.9153 guesses=19.0880
+apex_cm_cv1_b32_l55        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.0354 best_us=16.0053 guesses=19.1013
+apex_cm_cv1_b32_l58        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=17.7446 best_us=17.3870 guesses=18.6827
+apex_cm_cv1_b32_l60        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=19.2687 best_us=19.2291 guesses=18.1573
+sudoku_race                puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=21.6909 best_us=21.1465 guesses=0.0000
+tdoku_pr14                 puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=24.5232 best_us=24.3944 guesses=30.4800
+hydrosudoku                puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=29.7262 best_us=29.0172 guesses=0.0000
+apex                       puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.9275 best_us=31.8992 guesses=38.6240
+apex_cm_cv1_b32            puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.3323 best_us=31.8497 guesses=38.6240
+apex_cm_cv1_b32_l52        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.8859 best_us=31.8515 guesses=38.6240
+apex_cm_cv1_b32_l55        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.8716 best_us=31.8202 guesses=38.6240
+apex_cm_cv1_b32_l58        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.8947 best_us=31.8399 guesses=38.6240
+apex_cm_cv1_b32_l60        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.9105 best_us=31.8666 guesses=38.6240
+sudoku_race                puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=46.3550 best_us=46.2271 guesses=0.0000
+tdoku_pr14                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=45.3377 best_us=44.5500 guesses=54.5547
+hydrosudoku                puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=57.4003 best_us=56.4774 guesses=0.0000
+apex                       puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0386 best_us=1.0189 guesses=5.7958
+apex_cm_cv1_b32            puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0168 best_us=1.0154 guesses=5.7958
+apex_cm_cv1_b32_l52        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0203 best_us=1.0177 guesses=5.7958
+apex_cm_cv1_b32_l55        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0279 best_us=1.0188 guesses=5.7958
+apex_cm_cv1_b32_l58        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0342 best_us=1.0184 guesses=5.7958
+apex_cm_cv1_b32_l60        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0205 best_us=1.0189 guesses=5.7958
+sudoku_race                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.1207 best_us=1.1145 guesses=0.0000
+tdoku_pr14                 puzzles7_serg_benchmark            limit=1 status="ok" median_us=2.2267 best_us=2.2212 guesses=5.8746
+hydrosudoku                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.2400 best_us=1.2374 guesses=0.0000
+apex                       puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2000 best_us=1.1965 guesses=6.4218
+apex_cm_cv1_b32            puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2171 best_us=1.2134 guesses=6.4218
+apex_cm_cv1_b32_l52        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2066 best_us=1.2033 guesses=6.4218
+apex_cm_cv1_b32_l55        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2062 best_us=1.2023 guesses=6.4218
+apex_cm_cv1_b32_l58        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2138 best_us=1.1987 guesses=6.4218
+apex_cm_cv1_b32_l60        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2165 best_us=1.1961 guesses=6.4218
+sudoku_race                puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.1081 best_us=2.0895 guesses=0.0000
+tdoku_pr14                 puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.4697 best_us=2.4633 guesses=6.4541
+hydrosudoku                puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.3985 best_us=1.3917 guesses=0.0000
+apex                       puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1250 best_us=0.1239 guesses=0.2266
+apex_cm_cv1_b32            puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1155 best_us=0.1150 guesses=0.1927
+apex_cm_cv1_b32_l52        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1136 best_us=0.1129 guesses=0.1973
+apex_cm_cv1_b32_l55        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1106 best_us=0.1100 guesses=0.2056
+apex_cm_cv1_b32_l58        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1065 best_us=0.1048 guesses=0.2150
+apex_cm_cv1_b32_l60        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1018 best_us=0.0991 guesses=0.2275
+sudoku_race                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1309 best_us=0.1298 guesses=0.0000
+tdoku_pr14                 puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.2657 best_us=0.2622 guesses=0.1953
+hydrosudoku                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1726 best_us=0.1716 guesses=0.0000
+apex                       puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1302 best_us=0.1292 guesses=0.2428
+apex_cm_cv1_b32            puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1236 best_us=0.1202 guesses=0.2089
+apex_cm_cv1_b32_l52        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1232 best_us=0.1200 guesses=0.2089
+apex_cm_cv1_b32_l55        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1219 best_us=0.1197 guesses=0.2089
+apex_cm_cv1_b32_l58        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1220 best_us=0.1199 guesses=0.2089
+apex_cm_cv1_b32_l60        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1231 best_us=0.1200 guesses=0.2089
+sudoku_race                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1401 best_us=0.1364 guesses=0.0000
+tdoku_pr14                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2738 best_us=0.2700 guesses=0.2097
+hydrosudoku                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1737 best_us=0.1731 guesses=0.0000
+SUDOKU-12:45:49 step: bench/scripts/run_native.sh quick portable hydrosudoku,tdoku_pr14,sudoku_race,apex_cm_cv1_b32_l60,apex_cm_cv1_b32_l58,apex_cm_cv1_b32_l55,apex_cm_cv1_b32_l52,apex_cm_cv1_b32,apex
+hydrosudoku                puzzles0_kaggle                    limit=1 status="ok" median_us=0.4710 best_us=0.4705 guesses=0.0000
+tdoku_pr14                 puzzles0_kaggle                    limit=1 status="ok" median_us=0.8695 best_us=0.8527 guesses=0.0000
+sudoku_race                puzzles0_kaggle                    limit=1 status="ok" median_us=0.1557 best_us=0.1551 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1399 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l58        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1402 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l55        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1371 best_us=0.1363 guesses=0.0000
+apex_cm_cv1_b32_l52        puzzles0_kaggle                    limit=1 status="ok" median_us=0.1372 best_us=0.1366 guesses=0.0000
+apex_cm_cv1_b32            puzzles0_kaggle                    limit=1 status="ok" median_us=0.1374 best_us=0.1365 guesses=0.0000
+apex                       puzzles0_kaggle                    limit=1 status="ok" median_us=0.1411 best_us=0.1371 guesses=0.0000
+hydrosudoku                puzzles0_kaggle                    limit=2 status="ok" median_us=0.4472 best_us=0.4444 guesses=0.0000
+tdoku_pr14                 puzzles0_kaggle                    limit=2 status="ok" median_us=0.8164 best_us=0.8153 guesses=0.0000
+sudoku_race                puzzles0_kaggle                    limit=2 status="ok" median_us=0.1447 best_us=0.1423 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1375 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l58        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1377 best_us=0.1365 guesses=0.0000
+apex_cm_cv1_b32_l55        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1391 best_us=0.1363 guesses=0.0000
+apex_cm_cv1_b32_l52        puzzles0_kaggle                    limit=2 status="ok" median_us=0.1373 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32            puzzles0_kaggle                    limit=2 status="ok" median_us=0.1371 best_us=0.1364 guesses=0.0000
+apex                       puzzles0_kaggle                    limit=2 status="ok" median_us=0.1411 best_us=0.1368 guesses=0.0000
+hydrosudoku                puzzles1_unbiased                  limit=1 status="ok" median_us=1.3863 best_us=1.3586 guesses=0.0000
+tdoku_pr14                 puzzles1_unbiased                  limit=1 status="ok" median_us=2.2759 best_us=2.2720 guesses=0.8151
+sudoku_race                puzzles1_unbiased                  limit=1 status="ok" median_us=1.0732 best_us=1.0706 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9741 best_us=0.9661 guesses=1.3327
+apex_cm_cv1_b32_l58        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9782 best_us=0.9569 guesses=1.3327
+apex_cm_cv1_b32_l55        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9579 best_us=0.9547 guesses=1.3314
+apex_cm_cv1_b32_l52        puzzles1_unbiased                  limit=1 status="ok" median_us=0.9752 best_us=0.9685 guesses=1.3047
+apex_cm_cv1_b32            puzzles1_unbiased                  limit=1 status="ok" median_us=1.0247 best_us=1.0006 guesses=1.2693
+apex                       puzzles1_unbiased                  limit=1 status="ok" median_us=0.9811 best_us=0.9739 guesses=1.2592
+hydrosudoku                puzzles1_unbiased                  limit=2 status="ok" median_us=1.6120 best_us=1.6026 guesses=0.0000
+tdoku_pr14                 puzzles1_unbiased                  limit=2 status="ok" median_us=2.4452 best_us=2.4159 guesses=0.8700
+sudoku_race                puzzles1_unbiased                  limit=2 status="ok" median_us=1.8170 best_us=1.7848 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2303 best_us=1.2291 guesses=1.5271
+apex_cm_cv1_b32_l58        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2251 best_us=1.2231 guesses=1.5271
+apex_cm_cv1_b32_l55        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2372 best_us=1.2287 guesses=1.5271
+apex_cm_cv1_b32_l52        puzzles1_unbiased                  limit=2 status="ok" median_us=1.2271 best_us=1.2239 guesses=1.5271
+apex_cm_cv1_b32            puzzles1_unbiased                  limit=2 status="ok" median_us=1.2245 best_us=1.2241 guesses=1.5271
+apex                       puzzles1_unbiased                  limit=2 status="ok" median_us=1.2195 best_us=1.2031 guesses=1.4929
+hydrosudoku                puzzles2_17_clue                   limit=1 status="ok" median_us=1.4907 best_us=1.4869 guesses=0.0000
+tdoku_pr14                 puzzles2_17_clue                   limit=1 status="ok" median_us=2.4545 best_us=2.4377 guesses=0.3051
+sudoku_race                puzzles2_17_clue                   limit=1 status="ok" median_us=1.0988 best_us=1.0807 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0498 best_us=1.0439 guesses=0.6562
+apex_cm_cv1_b32_l58        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0442 best_us=1.0433 guesses=0.6429
+apex_cm_cv1_b32_l55        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0433 best_us=1.0417 guesses=0.6194
+apex_cm_cv1_b32_l52        puzzles2_17_clue                   limit=1 status="ok" median_us=1.0400 best_us=1.0393 guesses=0.5907
+apex_cm_cv1_b32            puzzles2_17_clue                   limit=1 status="ok" median_us=1.0413 best_us=1.0402 guesses=0.5757
+apex                       puzzles2_17_clue                   limit=1 status="ok" median_us=1.0435 best_us=1.0083 guesses=0.5309
+hydrosudoku                puzzles2_17_clue                   limit=2 status="ok" median_us=1.5641 best_us=1.5614 guesses=0.0000
+tdoku_pr14                 puzzles2_17_clue                   limit=2 status="ok" median_us=2.4808 best_us=2.4732 guesses=0.3397
+sudoku_race                puzzles2_17_clue                   limit=2 status="ok" median_us=1.3082 best_us=1.2999 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1292 best_us=1.1280 guesses=0.7008
+apex_cm_cv1_b32_l58        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1301 best_us=1.1262 guesses=0.7008
+apex_cm_cv1_b32_l55        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1274 best_us=1.1258 guesses=0.7008
+apex_cm_cv1_b32_l52        puzzles2_17_clue                   limit=2 status="ok" median_us=1.1548 best_us=1.1499 guesses=0.7008
+apex_cm_cv1_b32            puzzles2_17_clue                   limit=2 status="ok" median_us=1.1433 best_us=1.1321 guesses=0.7008
+apex                       puzzles2_17_clue                   limit=2 status="ok" median_us=1.1159 best_us=1.0972 guesses=0.6218
+hydrosudoku                puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.7715 best_us=4.6520 guesses=0.0000
+tdoku_pr14                 puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.4244 best_us=4.3539 guesses=3.8382
+sudoku_race                puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.6440 best_us=4.5291 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.2301 best_us=4.1336 guesses=8.4519
+apex_cm_cv1_b32_l58        puzzles3_magictour_top1465         limit=1 status="ok" median_us=4.1152 best_us=4.0174 guesses=8.2000
+apex_cm_cv1_b32_l55        puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.8993 best_us=3.8893 guesses=6.8321
+apex_cm_cv1_b32_l52        puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9370 best_us=3.8512 guesses=4.9863
+apex_cm_cv1_b32            puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9727 best_us=3.9087 guesses=4.4505
+apex                       puzzles3_magictour_top1465         limit=1 status="ok" median_us=3.9625 best_us=3.9283 guesses=4.2137
+hydrosudoku                puzzles3_magictour_top1465         limit=2 status="ok" median_us=6.9047 best_us=6.8788 guesses=0.0000
+tdoku_pr14                 puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.8097 best_us=5.7887 guesses=5.0471
+sudoku_race                puzzles3_magictour_top1465         limit=2 status="ok" median_us=7.2008 best_us=7.1221 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7090 best_us=5.6515 guesses=6.1345
+apex_cm_cv1_b32_l58        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6681 best_us=5.6586 guesses=6.1345
+apex_cm_cv1_b32_l55        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7261 best_us=5.6500 guesses=6.1345
+apex_cm_cv1_b32_l52        puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6582 best_us=5.6447 guesses=6.1345
+apex_cm_cv1_b32            puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.6717 best_us=5.6565 guesses=6.1345
+apex                       puzzles3_magictour_top1465         limit=2 status="ok" median_us=5.7129 best_us=5.6999 guesses=5.7154
+hydrosudoku                puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=16.7201 best_us=16.6993 guesses=0.0000
+tdoku_pr14                 puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=13.0483 best_us=13.0365 guesses=15.6748
+sudoku_race                puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=12.5421 best_us=12.5404 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=14.0838 best_us=14.0621 guesses=12.5671
+apex_cm_cv1_b32_l58        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=13.9557 best_us=13.9510 guesses=12.5375
+apex_cm_cv1_b32_l55        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=11.3707 best_us=11.3693 guesses=10.9723
+apex_cm_cv1_b32_l52        puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.9339 best_us=9.9238 guesses=10.2592
+apex_cm_cv1_b32            puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.7042 best_us=9.6322 guesses=10.1404
+apex                       puzzles4_forum_hardest_1905        limit=1 status="ok" median_us=9.5940 best_us=9.5917 guesses=10.0665
+hydrosudoku                puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=30.2403 best_us=30.1896 guesses=0.0000
+tdoku_pr14                 puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=22.9505 best_us=22.8033 guesses=26.3881
+sudoku_race                puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=24.8659 best_us=24.8582 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3803 best_us=16.3677 guesses=17.0535
+apex_cm_cv1_b32_l58        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3735 best_us=16.3656 guesses=17.0535
+apex_cm_cv1_b32_l55        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3807 best_us=16.3717 guesses=17.0535
+apex_cm_cv1_b32_l52        puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3978 best_us=16.3851 guesses=17.0535
+apex_cm_cv1_b32            puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.4037 best_us=16.3702 guesses=17.0535
+apex                       puzzles4_forum_hardest_1905        limit=2 status="ok" median_us=16.3038 best_us=16.2991 guesses=17.0504
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=19.4069 best_us=19.4064 guesses=0.0000
+tdoku_pr14                 puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=16.6035 best_us=16.5882 guesses=19.7776
+sudoku_race                puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=15.9793 best_us=15.9781 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=17.4514 best_us=17.4441 guesses=14.4911
+apex_cm_cv1_b32_l58        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=16.9178 best_us=16.9109 guesses=14.7034
+apex_cm_cv1_b32_l55        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.9298 best_us=12.9171 guesses=13.6118
+apex_cm_cv1_b32_l52        puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4605 best_us=12.4534 guesses=13.4724
+apex_cm_cv1_b32            puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4498 best_us=12.4472 guesses=13.4724
+apex                       puzzles5_forum_hardest_1905_11+    limit=1 status="ok" median_us=12.4794 best_us=12.4683 guesses=13.4724
+hydrosudoku                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=35.8349 best_us=35.8124 guesses=0.0000
+tdoku_pr14                 puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=29.5392 best_us=29.5246 guesses=33.9756
+sudoku_race                puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=31.1430 best_us=31.1276 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0888 best_us=22.0843 guesses=23.7201
+apex_cm_cv1_b32_l58        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0627 best_us=22.0484 guesses=23.7201
+apex_cm_cv1_b32_l55        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0807 best_us=22.0737 guesses=23.7201
+apex_cm_cv1_b32_l52        puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0364 best_us=22.0311 guesses=23.7201
+apex_cm_cv1_b32            puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.0865 best_us=22.0717 guesses=23.7201
+apex                       puzzles5_forum_hardest_1905_11+    limit=2 status="ok" median_us=22.1132 best_us=22.1040 guesses=23.7201
+hydrosudoku                puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=29.6654 best_us=28.9578 guesses=0.0000
+tdoku_pr14                 puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=24.6542 best_us=24.3172 guesses=30.4800
+sudoku_race                puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=21.1955 best_us=21.1229 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=19.4507 best_us=19.4200 guesses=18.1573
+apex_cm_cv1_b32_l58        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=17.3909 best_us=17.3583 guesses=18.6827
+apex_cm_cv1_b32_l55        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.0919 best_us=16.0354 guesses=19.1013
+apex_cm_cv1_b32_l52        puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=15.9333 best_us=15.9093 guesses=19.0880
+apex_cm_cv1_b32            puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.3464 best_us=15.9719 guesses=19.0880
+apex                       puzzles6_forum_hardest_1106        limit=1 status="ok" median_us=16.1273 best_us=15.9696 guesses=19.0880
+hydrosudoku                puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=57.8396 best_us=57.0831 guesses=0.0000
+tdoku_pr14                 puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=44.6236 best_us=44.5595 guesses=54.5547
+sudoku_race                puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=46.3179 best_us=46.2743 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.0687 best_us=31.8163 guesses=38.6240
+apex_cm_cv1_b32_l58        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.9480 best_us=31.8203 guesses=38.6240
+apex_cm_cv1_b32_l55        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.5259 best_us=31.8513 guesses=38.6240
+apex_cm_cv1_b32_l52        puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.6025 best_us=31.7944 guesses=38.6240
+apex_cm_cv1_b32            puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=31.8979 best_us=31.8573 guesses=38.6240
+apex                       puzzles6_forum_hardest_1106        limit=2 status="ok" median_us=32.4968 best_us=31.9351 guesses=38.6240
+hydrosudoku                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.2395 best_us=1.2375 guesses=0.0000
+tdoku_pr14                 puzzles7_serg_benchmark            limit=1 status="ok" median_us=2.2321 best_us=2.2281 guesses=5.8746
+sudoku_race                puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.1123 best_us=1.1096 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0295 best_us=1.0188 guesses=5.7958
+apex_cm_cv1_b32_l58        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0356 best_us=1.0195 guesses=5.7958
+apex_cm_cv1_b32_l55        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0302 best_us=1.0180 guesses=5.7958
+apex_cm_cv1_b32_l52        puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0200 best_us=1.0180 guesses=5.7958
+apex_cm_cv1_b32            puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0208 best_us=1.0170 guesses=5.7958
+apex                       puzzles7_serg_benchmark            limit=1 status="ok" median_us=1.0304 best_us=1.0185 guesses=5.7958
+hydrosudoku                puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.4091 best_us=1.4032 guesses=0.0000
+tdoku_pr14                 puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.4528 best_us=2.4469 guesses=6.4541
+sudoku_race                puzzles7_serg_benchmark            limit=2 status="ok" median_us=2.1025 best_us=2.0989 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2046 best_us=1.2016 guesses=6.4218
+apex_cm_cv1_b32_l58        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.1993 best_us=1.1978 guesses=6.4218
+apex_cm_cv1_b32_l55        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2013 best_us=1.1957 guesses=6.4218
+apex_cm_cv1_b32_l52        puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2008 best_us=1.1972 guesses=6.4218
+apex_cm_cv1_b32            puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.1986 best_us=1.1964 guesses=6.4218
+apex                       puzzles7_serg_benchmark            limit=2 status="ok" median_us=1.2002 best_us=1.1971 guesses=6.4218
+hydrosudoku                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1721 best_us=0.1708 guesses=0.0000
+tdoku_pr14                 puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.2687 best_us=0.2625 guesses=0.1953
+sudoku_race                puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1300 best_us=0.1290 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1012 best_us=0.0992 guesses=0.2275
+apex_cm_cv1_b32_l58        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1077 best_us=0.1050 guesses=0.2150
+apex_cm_cv1_b32_l55        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1130 best_us=0.1102 guesses=0.2056
+apex_cm_cv1_b32_l52        puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1142 best_us=0.1131 guesses=0.1973
+apex_cm_cv1_b32            puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1166 best_us=0.1150 guesses=0.1927
+apex                       puzzles8_gen_puzzles               limit=1 status="ok" median_us=0.1267 best_us=0.1237 guesses=0.2266
+hydrosudoku                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1734 best_us=0.1728 guesses=0.0000
+tdoku_pr14                 puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.2703 best_us=0.2697 guesses=0.2097
+sudoku_race                puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1371 best_us=0.1364 guesses=0.0000
+apex_cm_cv1_b32_l60        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1227 best_us=0.1200 guesses=0.2089
+apex_cm_cv1_b32_l58        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1209 best_us=0.1200 guesses=0.2089
+apex_cm_cv1_b32_l55        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1225 best_us=0.1199 guesses=0.2089
+apex_cm_cv1_b32_l52        puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1231 best_us=0.1199 guesses=0.2089
+apex_cm_cv1_b32            puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1235 best_us=0.1201 guesses=0.2089
+apex                       puzzles8_gen_puzzles               limit=2 status="ok" median_us=0.1327 best_us=0.1289 guesses=0.2428
+SUDOKU-12:48:38 packing results

@@ -277,7 +277,7 @@ fn half<const SF: bool>(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6], upv: &mu
     lmax
 }
 
-/// The round-2 chooser: `apex`'s default (`Config::DEFAULT.chooser` 0) and the reference of
+/// The round-2 chooser: `apex`'s default (`Config::BASE.chooser` 0; not in AVX2-only builds, D53) and the reference of
 /// the equivalence check (`_cvk`). Same decisions as [`choose`] (`_cv1`).
 ///
 /// `SF` ("smaller first", from research/heuristics, idea 4): the two splits of a digit with
@@ -403,6 +403,8 @@ pub(super) fn choose_v0<const SF: bool>(state: &State) -> Option<(usize, usize, 
         if SF && cs.count_ones() == 2 {
             let up = if hf == 1 { &upb } else { &upa };
             let (c1, c2) = (cs.trailing_zeros() as usize, 31 - cs.leading_zeros() as usize);
+            // cs is a set of the 6 configurations with two members
+            index_hint!(c1 < c2 && c2 < 6);
             out_c = if up[c2].to_bytes()[k] > up[c1].to_bytes()[k] { c2 } else { c1 };
         }
         return Some((b, d, out_c));
@@ -729,6 +731,8 @@ pub(super) fn choose<const SF: bool>(state: &State) -> Option<(usize, usize, usi
         if SF && cs.count_ones() == 2 {
             let up = if hf == 1 { &upb } else { &upa };
             let (c1, c2) = (cs.trailing_zeros() as usize, 31 - cs.leading_zeros() as usize);
+            // cs is a set of the 6 configurations with two members
+            index_hint!(c1 < c2 && c2 < 6);
             out_c = if up[c2].to_bytes()[k] > up[c1].to_bytes()[k] { c2 } else { c1 };
         }
         return Some((b, d, out_c));
@@ -773,6 +777,8 @@ impl Volume {
 
     /// Branch on asserting vs eliminating configuration `config` of `digit` in the band.
     fn branch_on_config<const VERTICAL: usize>(&mut self, band_idx: usize, digit: usize, config: usize, state: &mut State) {
+        // from the volume choosers: one of the 6 configurations of a band of 0..3
+        index_hint!(config < 6 && band_idx < 3 && digit < 9);
         let lane = V8::load(&CONFIG_LANE[config]);
         let value_configurations = state.bands[VERTICAL][band_idx].configurations.and(V8::splat(1 << digit));
         self.stats.branch_nodes += 1;

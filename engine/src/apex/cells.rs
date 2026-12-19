@@ -614,7 +614,7 @@ pub(crate) unsafe fn solve<R: Reg, const NR: usize, const UPFRONT: bool, const O
                 // default path: band words straight from the cell masks
                 let (poss, unsolved) = jcz_words::<W>(&cells, &fixed);
                 let open = unsolved[0].count_ones() + unsolved[1].count_ones() + unsolved[2].count_ones();
-                let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || 81 - open - clues >= a.cfg.min_new);
+                let gate2 = open <= a.cfg.max_open_for(limit) && (a.cfg.min_new == 0 || 81 - open - clues >= a.cfg.min_new);
                 if gate2 || open <= a.cfg.jcz_open {
                     if let Some(c) = a.run_jcz_words(&poss, unsolved, limit, solution) {
                         return c;
@@ -652,7 +652,7 @@ unsafe fn stuck_legacy<R: Reg, const NR: usize, const OLD: bool>(a: &mut ApexWit
     let (words, decided) = decided_words(fixed);
     if a.cfg.budget > 0 {
         let open = 81 - decided;
-        let gate2 = open <= a.cfg.max_open && (a.cfg.min_new == 0 || decided - clue_count(p) >= a.cfg.min_new);
+        let gate2 = open <= a.cfg.max_open_for(limit) && (a.cfg.min_new == 0 || decided - clue_count(p) >= a.cfg.min_new);
         if (gate2 && a.cfg.jcz) || (!gate2 && open <= a.cfg.jcz_open) {
             if let Some(c) = a.run_jcz(&state, limit, solution) {
                 return c;
