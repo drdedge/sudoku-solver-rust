@@ -45,7 +45,8 @@ for s in ${SOLVERS//,/ }; do
       n=$(( $(grep -v '^#' "$f" | grep -c -E '^.{81}' | awk -v n="$N" '{print ($1 < n || n == 0) ? $1 : n}') * REPS ))
       for e in ${EVENTS//,/ }; do
         a=$(count "$tmp/solve" "$e"); b=$(count "$tmp/load" "$e")
-        if [[ "$a" =~ ^[0-9]+$ && "$b" =~ ^[0-9]+$ ]]; then
+        # an event the VM does not expose can read 0 rather than "<not supported>"
+        if [[ "$a" =~ ^[0-9]+$ && "$b" =~ ^[0-9]+$ && "$a" != 0 ]]; then
           awk -v s="$s" -v d="$ds" -v l=$lim -v n=$n -v e="$e" -v a="$a" -v b="$b" \
             'BEGIN { c = a - b; printf "%s,%s,%s,%d,%s,%d,%.1f\n", s, d, l, n, e, c, c / n }' >> "$OUT"
         else
@@ -54,8 +55,8 @@ for s in ${SOLVERS//,/ }; do
       done
       if [ -n "$TD" ]; then
         taskset -c "$CORE" perf stat -x, -M "$TD" -o "$tmp/td" -- "$BIN" solve --solver "$s" --dataset "$f" --limit $lim --quiet --n "$N" --sample stride --reps "$REPS" 2>/dev/null || true
-        # metric lines: value,unit,event,run,pct,metric-value,metric-unit; keep the metric columns
-        awk -F, -v s="$s" -v d="$ds" -v l=$lim -v n=$n '$7 != "" && $6 != "" {gsub(/^[%[:space:]]+/, "", $7); gsub(/[[:space:]]+/, "_", $7); printf "%s,%s,%s,%d,metric:%s,%s,\n", s, d, l, n, $7, $6}' "$tmp/td" >> "$OUT"
+        # metric lines end with value,"unit name" (perf adds a column on some lines, so count from the end)
+        awk -F, -v s="$s" -v d="$ds" -v l=$lim -v n=$n 'NF >= 7 && $NF ~ /[a-z]/ && $(NF-1) ~ /^[0-9.]+$/ {m = $NF; gsub(/^[%[:space:]]+/, "", m); gsub(/[[:space:]]+/, "_", m); printf "%s,%s,%s,%d,metric:%s,%s,\n", s, d, l, n, m, $(NF-1)}' "$tmp/td" >> "$OUT"
       fi
       echo "$(date -u +%T) $s $ds limit $lim" >&2
     done
