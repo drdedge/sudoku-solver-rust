@@ -7,7 +7,11 @@ is typed by hand. Method and reproduction: [`bench/README.md`](bench/README.md) 
 are not in the tables of this file, their tables are in
 [`bench/results/gss_schoku_facts.md`](bench/results/gss_schoku_facts.md). The closest rivals were
 timed again on that second machine, with other verdict counts:
-[`bench/results/cpu207_facts.md`](bench/results/cpu207_facts.md).
+[`bench/results/cpu207_facts.md`](bench/results/cpu207_facts.md). The same builds on a third machine
+(AMD Zen 5), before and after decision D53:
+[`bench/results/zen5_facts.md`](bench/results/zen5_facts.md). The AVX2 rows of `apex` in this file
+(the "portable build") were timed before D53, when the AVX2 build ran the previous default; it now
+runs `apex_cm_cv1_b32_l55`.
 
 ## Reading rules
 
