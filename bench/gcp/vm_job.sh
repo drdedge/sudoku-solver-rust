@@ -65,7 +65,7 @@ fi
 
 log "job $JOB, ref $REF"
 install_perf
-apt-get install -y -q build-essential clang cmake unzip git python3 minisat curl ca-certificates >/dev/null || { log "apt failed"; finish apt-failed; }
+apt-get install -y -q build-essential clang cmake unzip git python3 minisat zlib1g-dev curl ca-certificates >/dev/null || { log "apt failed"; finish apt-failed; }
 machine_facts
 curl -fsSL https://sh.rustup.rs | sh -s -- -y -q --profile minimal --default-toolchain 1.97.0 || finish rustup-failed
 . "$HOME/.cargo/env"
