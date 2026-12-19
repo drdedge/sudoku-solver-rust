@@ -1130,3 +1130,24 @@ datasets (in sample, like D37's threshold) and not checked on held-out puzzles (
 no AVX-512 build was timed with these settings, so those builds keep the old default; quick
 profile only (20,000-puzzle samples, 5 passes), one VM of each kind; the published AVX2
 tables (`BENCHMARK.md`, `RESULTS.md`) predate this change and are not re-run here.
+
+Confirmation (2026-12-19): the full second-machine benchmark on a new `c4d-standard-8` VM at
+commit `b99fd94` (`bench/results/sudoku-zen5-d53/`). It ran the seven three-round builds and
+Schoku, three rounds plus one reversed, and had 0 wrong answers in 154 differential runs.
+Results, from `bench/results/zen5_facts.md`:
+
+- All 54 comparisons: 50 ahead, 4 level, 0 behind (before: 49, 4, 1).
+- AVX2 cells: 14, 4, 0 (before: 13, 4, 1). The magictour limit 1 cell that was behind is
+  now level (1.034 to 1.037). Unbiased and gen_puzzles at limit 1 moved from level to
+  ahead.
+- forum_hardest_1905 limit 1 moved from ahead to level (1.039 to 1.043). The AVX2 build is
+  15% slower there, against the 12% the sweep found.
+- The three other level AVX2 cells are 17_clue limit 1 (1.02), magictour limit 1 and
+  magictour limit 2 (1.03).
+- Against the full field this run is less favourable than sweep 3's 17, 1, 0 against the
+  three rivals. It puts those four cells 1% to 3% closer.
+- Between the two VMs the unchanged AVX-512 build of `apex` differs by 0.994 to 1.008 per
+  cell.
+
+The decision stands: no cell is behind, and the closest rival is faster than `apex` in none
+of the rounds.

@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""The third machine (AMD Zen 5): the field of the second machine, before and after D53, and the
+AVX2 sweeps of D53, from the raw result files. Nothing is timed here.
+
+    python3 bench/scripts/zen5_facts.py > bench/results/zen5_facts.md
+
+Inputs:
+  bench/results/sudoku-zen5/bench/results/zen5/native_quick_*.jsonl       before D53 (863a1af)
+  bench/results/sudoku-zen5-d53/bench/results/zen5/native_quick_*.jsonl   after D53 (b99fd94)
+      each {tuned,tuned_permuted,portable}{,_r2,_r3,_r4rev}
+  bench/results/native_quick_{tuned,tuned_permuted,portable}{,_r2,_r3}.jsonl   the first machine
+  bench/results/sudoku-{zen5-sweep3,c4-sweep3}/bench/results/zen5/sweep_portable{,_r2,_r3,_r4rev}.jsonl
+
+Rules as in claim_facts.py and cpu207_facts.py: ratio = rival time / apex time, both from the same
+file; a round is taken by its fastest pass; the closest rival of a cell is the solver, not ours,
+with the lowest fastest pass over the three rounds; "ahead" = ratio above 1.04 in each round,
+"behind" = below 1/1.04 in each, otherwise "level". The sweeps (section 4) take, per round, the
+lowest of the three rivals in that round, and their verdicts are over all four rounds.
+"""
+import collections, json, os, statistics
+
+R = 'bench/results/'
+BEFORE = R + 'sudoku-zen5/bench/results/zen5/'
+AFTER = R + 'sudoku-zen5-d53/bench/results/zen5/'
+SWEEPS = [('Zen 5', R + 'sudoku-zen5-sweep3/bench/results/zen5/'), ('Intel', R + 'sudoku-c4-sweep3/bench/results/zen5/')]
+CONDS = [('A', 'AVX-512 flags', 'native_quick_tuned'), ('T', 'AVX-512 flags, transformed puzzles', 'native_quick_tuned_permuted'),
+         ('2', 'AVX2 flags', 'native_quick_portable')]
+ORDER = ['kaggle', 'unbiased', '17_clue', 'magictour_top1465', 'forum_hardest_1905', 'forum_hardest_1905_11+', 'forum_hardest_1106',
+         'serg_benchmark', 'gen_puzzles']
+OWN = {'apex', 'tdoku_port', 'tdoku_volume', 'faithful'}
+NAMES = {'sudoku_race': 'Sudoku Race', 'tdoku_pr14': 'tdoku + PR #14', 'tdoku_pr14_fs': 'tdoku + PR #14', 'tdoku': 'tdoku', 'tdoku_cc_fs': 'tdoku',
+         'hydrosudoku': 'hydrosudoku', 'fastdoku': 'fastdoku'}
+short = lambda ds: ds.split('_', 1)[1]
+r3 = lambda x: '%.3f' % x if min(abs(x - 1.04), abs(x - 1 / 1.04)) < 0.006 else '%.2f' % x
+rng = lambda q: f'{r3(min(q))} to {r3(max(q))}'
+verdict = lambda q: 'ahead' if min(q) > 1.04 else 'behind' if max(q) < 1 / 1.04 else 'level'
+med = statistics.median
+
+
+def load(d, base, suffixes):
+    """(dataset, limit) -> solver -> {round: fastest pass in us}; rows; solvers that only count; order."""
+    out = collections.defaultdict(lambda: collections.defaultdict(dict))
+    rows, count_only, seq = [], set(), []
+    for i, sfx in enumerate(suffixes):
+        for l in open(f'{d}{base}{sfx}.jsonl'):
+            if not l.strip():
+                continue
+            r = json.loads(l)
+            rows.append(r)
+            if r['solver'] not in seq:
+                seq.append(r['solver'])
+            if r['status'] == 'ok':
+                out[(short(r['dataset']), r['limit'])][r['solver']][i] = r['best_us']
+                if not r.get('returns_solution', True):
+                    count_only.add((r['solver'], r['limit']))
+    return out, rows, count_only, seq
+
+
+def runs(d, rounds=('', '_r2', '_r3')):
+    return {t: load(d, base, rounds) for t, _, base in CONDS}
+
+
+NEW, NEWREV = runs(AFTER), runs(AFTER, ('_r4rev',))
+OLD, OLDREV = runs(BEFORE), runs(BEFORE, ('_r4rev',))
+FIRST = runs(R)
+COUNT_ONLY = set().union(*(NEW[t][2] for t in NEW))
+name = lambda s, lim: NAMES.get(s, 'Schoku' if s.startswith('schoku') else s) + ('*' if (s, lim) in COUNT_ONLY else '')
+
+
+def closest(v, rounds=3):
+    riv = {s: x for s, x in v.items() if len(x) == rounds and s not in OWN}
+    best = min(riv, key=lambda s: min(riv[s].values()))
+    return best, [riv[best][i] / v['apex'][i] for i in range(rounds)]
+
+
+def four(src3, src4, k):
+    """Verdict over four rounds against the closest rival of rounds 1 to 3."""
+    v3, v4 = src3[k], {s: x[0] for s, x in src4[k].items()}
+    b, q = closest(v3)
+    return verdict(q + [v4[b] / v4['apex']])
+
+
+def meta(src, rev):
+    rows = [r for s in (src, rev) for t in s for r in s[t][1]]
+    st = collections.Counter(r['status'] for r in rows)
+    commits = ', '.join(sorted({'`' + r['env']['commit'][:7] + '`' for r in rows}))
+    dirty = sum(str(r['env'].get('dirty')) == 'True' for r in rows)
+    return rows, st, commits, dirty
+
+
+rows_new, st_new, c_new, d_new = meta(NEW, NEWREV)
+rows_old, st_old, c_old, d_old = meta(OLD, OLDREV)
+e = rows_new[0]['env']
+cpus = sorted({r['env']['cpu_model_id'] for r in rows_new + rows_old})
+first_cpu = sorted({r['env']['cpu_model_id'] for t in FIRST for r in FIRST[t][1]})
+notok = collections.Counter((r['solver'], short(r['dataset']), r['limit'], r['status']) for r in rows_new + rows_old if r['status'] != 'ok')
+
+print(f'''# The third machine: AMD Zen 5, before and after D53
+
+Generated by `bench/scripts/zen5_facts.py` from `bench/results/sudoku-zen5/`, `bench/results/sudoku-zen5-d53/` and the D53 sweeps. Every measured number is computed from those files; the descriptions are written in the script.
+
+- **Hardware:** two Google Cloud `c4d-standard-8` VMs in us-central1-a, created one after the other, each a 4-core KVM guest with SMT off: {e['cpu']}, {', '.join(cpus)} (Zen 5, AVX-512), one pinned core, one thread. The first machine: {', '.join(first_cpu)}. Setup: `bench/gcp/README.md`.
+- **The two runs:** *before* = commit {c_old}, `apex` with the previous default in every build; *after* = commit {c_new}, `apex` in the AVX2 build (`-C target-cpu=x86-64-v3`) is `apex_cm_cv1_b32_l55` (decision D53). The AVX-512 builds of `apex` are the same engine in both runs. Rows that say `dirty`: {d_old} before, {d_new} after.
+- **Solvers:** as on the second machine (`cpu207_facts.md`): `apex`, the seven builds of tdoku (released and patched to return the solution), tdoku + PR #14 (likewise), hydrosudoku, fastdoku and Sudoku Race, Schoku v1.0.2 in seven rows (three compilations), and our `tdoku_port`. Rows in the files: {', '.join(NEW['A'][3])}.
+- **Protocol:** `bench/README.md`: samples of 20,000 puzzles, one process per (solver, dataset, mode), every answer validated, fastest pass per round, three rounds and a fourth with the solver order reversed (`apex` last), three conditions. Ratio = rival time / `apex` time inside the same file (above 1 = `apex` faster). `*` = that build only counts at limit 2 and returns no solution.
+- **Modes:** limit 1 = first solution, limit 2 = uniqueness proof; never compared with each other.
+- **Rows:** before {len(rows_old)} ({', '.join(f'{k} {v}' for k, v in sorted(st_old.items()))}); after {len(rows_new)} ({', '.join(f'{k} {v}' for k, v in sorted(st_new.items()))}). Rows without a time: {'; '.join(f'{s} {ds} limit {lim}: {st} ({n})' for (s, ds, lim, st), n in sorted(notok.items())) or 'none'}.
+- **Not measured here:** an AVX2-only CPU (the AVX2 build runs on this AVX-512 CPU), gss, and the builds that were timed on the first machine only (`BENCHMARK.md`).
+
+## 1. `apex` against the closest rival of each cell, after D53
+
+Per-round ratio, lowest to highest over three rounds, against the rival with the lowest fastest pass among the {len([s for s in NEW['A'][3] if s not in OWN])} rival rows.
+
+| dataset | limit | A | T | 2 | closest rival (A, T, 2) | verdict (A, T, 2) | before D53 (A, T, 2) | first machine (A, T, 2) |
+|---|--:|---|---|---|---|---|---|---|''')
+tot = {k: collections.Counter() for k in ('new', 'old', 'first', 'new4', 'old4')}
+by_cond = {k: collections.defaultdict(collections.Counter) for k in ('new', 'old', 'first', 'new4', 'old4')}
+allq, differ = [], []
+for ds in ORDER:
+    for lim in (1, 2):
+        cells, olds, firsts = [], [], []
+        for t, _, _ in CONDS:
+            k = (ds, lim)
+            b, q = closest(NEW[t][0][k])
+            ob, oq = closest(OLD[t][0][k])
+            _, fq = closest(FIRST[t][0][k])
+            cells.append((b, q)); olds.append(verdict(oq)); firsts.append(verdict(fq))
+            for key, val in (('new', verdict(q)), ('old', verdict(oq)), ('first', verdict(fq)),
+                             ('new4', four(NEW[t][0], NEWREV[t][0], k)), ('old4', four(OLD[t][0], OLDREV[t][0], k))):
+                tot[key][val] += 1
+                by_cond[key][t][val] += 1
+            allq += q
+            if verdict(q) != verdict(oq):
+                differ.append(f'{ds} limit {lim} ({t}): {verdict(oq)} against {name(ob, lim)} before ({rng(oq)}), {verdict(q)} against {name(b, lim)} after ({rng(q)})')
+        print(f'| {ds} | {lim} | ' + ' | '.join(rng(q) for _, q in cells) + ' | ' + ', '.join(name(b, lim) for b, _ in cells)
+              + ' | ' + ', '.join(verdict(q) for _, q in cells) + ' | ' + ', '.join(olds) + ' | ' + ', '.join(firsts) + ' |')
+
+cnt = lambda c: f"{c['ahead']} ahead, {c['level']} level, {c['behind']} behind"
+print('\n| run | all 54 | AVX-512 flags (18) | transformed (18) | AVX2 flags (18) | over four rounds (54) | four rounds, AVX2 (18) |\n|---|---|---|---|---|---|---|')
+for label, k, k4 in (('after D53', 'new', 'new4'), ('before D53', 'old', 'old4')):
+    print(f"| {label} | {cnt(tot[k])} | {cnt(by_cond[k]['A'])} | {cnt(by_cond[k]['T'])} | {cnt(by_cond[k]['2'])} | {cnt(tot[k4])} | {cnt(by_cond[k4]['2'])} |")
+print(f"| first machine (three rounds) | {cnt(tot['first'])} | {cnt(by_cond['first']['A'])} | {cnt(by_cond['first']['T'])} | {cnt(by_cond['first']['2'])} | | |")
+print(f"\n- After D53, per-round ratios {rng(allq)}.")
+print('- Comparisons whose verdict differs between the two runs: ' + ('; '.join(differ) if differ else 'none') + '.')
+allthree = [f'{ds} limit {lim} ({t}): {name(closest(NEW[t][0][(ds, lim)])[0], lim)} {rng(closest(NEW[t][0][(ds, lim)])[1])}'
+            for ds in ORDER for lim in (1, 2) for t, _, _ in CONDS if max(closest(NEW[t][0][(ds, lim)])[1]) < 1]
+print('- After D53, comparisons in which the closest rival is faster than `apex` in each of the three rounds: ' + ('; '.join(allthree) or 'none') + '.')
+who = collections.Counter(name(closest(NEW[t][0][k])[0], 1).rstrip('*') for t in NEW for k in NEW[t][0])
+print('- Closest rival after D53, number of the 54 comparisons: ' + ', '.join(f'{k} {v}' for k, v in who.most_common()) + '.')
+
+print('''
+## 2. What D53 changed: `apex` after / before, and the same for the rivals
+
+Fastest pass over three rounds in the run after D53 / the same in the run before (below 1 = faster after), per cell. The two runs are two VMs of the same type; the AVX-512 builds, which D53 does not change, show how much two such VMs differ.
+
+| dataset | limit | apex, AVX2 flags | apex, AVX-512 flags | apex, transformed | closest rival before, AVX2 flags |
+|---|--:|--:|--:|--:|--:|''')
+qa = collections.defaultdict(list)
+for ds in ORDER:
+    for lim in (1, 2):
+        k = (ds, lim)
+        out = []
+        for t in ('2', 'A', 'T'):
+            x = min(NEW[t][0][k]['apex'].values()) / min(OLD[t][0][k]['apex'].values())
+            qa[t].append(x); out.append(f'{x:.3f}')
+        ob, _ = closest(OLD['2'][0][k])
+        xr = min(NEW['2'][0][k][ob].values()) / min(OLD['2'][0][k][ob].values())
+        qa['rival'].append(xr)
+        print(f'| {ds} | {lim} | ' + ' | '.join(out) + f' | {xr:.3f} ({name(ob, lim)}) |')
+print(f"\n- `apex`, AVX2 flags: {min(qa['2']):.3f} to {max(qa['2']):.3f}, median {med(qa['2']):.3f}. AVX-512 flags (unchanged engine): {min(qa['A']):.3f} to {max(qa['A']):.3f}, median {med(qa['A']):.3f}; transformed: {min(qa['T']):.3f} to {max(qa['T']):.3f}, median {med(qa['T']):.3f}. Closest rival, AVX2 flags: {min(qa['rival']):.3f} to {max(qa['rival']):.3f}, median {med(qa['rival']):.3f}.")
+
+print('''
+## 3. Schoku after D53
+
+`apex` against the fastest of Schoku's seven rows in each cell (three rounds; ratio = Schoku / `apex`).
+
+| condition | ahead | level | behind | per-round ratio | lowest: where |
+|---|--:|--:|--:|---|---|''')
+SCHOKU = [s for s in NEW['A'][3] if s.startswith('schoku')]
+for t, label, _ in CONDS:
+    tv, qs = collections.Counter(), []
+    for (ds, lim), v in NEW[t][0].items():
+        sv = {s: x for s, x in v.items() if s in SCHOKU and len(x) == 3}
+        b = min(sv, key=lambda s: min(sv[s].values()))
+        q = [sv[b][i] / v['apex'][i] for i in range(3)]
+        tv[verdict(q)] += 1
+        qs += [(x, ds, lim, b) for x in q]
+    lo = min(qs)
+    print(f"| {label} | {tv['ahead']} | {tv['level']} | {tv['behind']} | {rng([x[0] for x in qs])} | {lo[1]} limit {lo[2]}, `{lo[3]}` |")
+
+print('''
+## 4. The D53 sweeps: `apex` settings against the three closest AVX2 rivals
+
+AVX2 build only. Rivals: Sudoku Race, tdoku + PR #14, hydrosudoku; per round the lowest of the three. Four rounds, the fourth in reverse order; verdict over all four. Zen 5: `bench/results/sudoku-zen5-sweep3/` (`c4d-standard-8`); Intel: `bench/results/sudoku-c4-sweep3/` (`c4-standard-8`, Granite Rapids). Both at commit `3d3d043`, where `apex` is still the previous default. Columns: ahead / level / behind of 18, and the lowest per-round ratio.
+
+| setting | ''' + ' | '.join(m for m, _ in SWEEPS) + ' |\n|---|' + '---|' * len(SWEEPS))
+RIVALS = ['sudoku_race', 'tdoku_pr14', 'hydrosudoku']
+
+
+def sweep(d):
+    rounds = []
+    for sfx in ('', '_r2', '_r3', '_r4rev'):
+        t = {}
+        for l in open(f'{d}sweep_portable{sfx}.jsonl'):
+            if l.strip():
+                r = json.loads(l)
+                if r['status'] == 'ok':
+                    t[(r['solver'], short(r['dataset']), r['limit'])] = r['best_us']
+        rounds.append(t)
+    variants = sorted({k[0] for k in rounds[0] if k[0].startswith('apex')}, key=lambda s: (s != 'apex', s))
+    res = {}
+    for v in variants:
+        c, lo = collections.Counter(), (9, '')
+        for ds in ORDER:
+            for lim in (1, 2):
+                q = [min(t[(x, ds, lim)] for x in RIVALS) / t[(v, ds, lim)] for t in rounds]
+                c[verdict(q)] += 1
+                lo = min(lo, (min(q), f'{ds} limit {lim}'))
+        res[v] = (c, lo)
+    return variants, res
+
+
+SW = [sweep(d) for _, d in SWEEPS]
+for v in SW[0][0]:
+    print(f'| `{v}` | ' + ' | '.join(f"{c['ahead']} / {c['level']} / {c['behind']}, {r3(lo[0])} ({lo[1]})" for c, lo in (res[v] for _, res in SW)) + ' |')
+
+print('''
+## 5. How steady the rounds are
+
+Slowest / fastest of the three rounds' fastest passes, minus 1, over the 54 comparisons.
+
+| solver | run | median | largest | comparisons above 10% |
+|---|---|--:|--:|--:|''')
+for label, src in (('after D53', NEW), ('before D53', OLD), ('first machine', FIRST)):
+    for s in ('apex', 'tdoku', 'sudoku_race'):
+        q = sorted(max(v[s].values()) / min(v[s].values()) - 1 for t in src for v in src[t][0].values() if len(v.get(s, {})) == 3)
+        print(f'| {s} | {label} | {med(q) * 100:.0f}% | {q[-1] * 100:.0f}% | {sum(x > 0.10 for x in q)} of {len(q)} |')
+print('\nThe 4% tie threshold was set on the first machine.')

@@ -139,6 +139,20 @@ all four rounds one comparison there is more than 4% against `apex` (magictour a
 with AVX-512 flags, 0.91) (`bench/results/cpu207_facts.md`)
 (`bench/results/gss_schoku_facts.md`).
 
+The same builds and Schoku were timed again on a third machine, a Google Cloud VM with an
+AMD EPYC 9B45 (Zen 5, AVX-512). It is steadier than either Xeon VM: `apex`'s fastest pass
+differs between rounds by at most 2%.
+- The first run, before decision D53, counted 49 ahead, 4 level and 1 behind: Sudoku Race
+  on magictour at limit 1 with AVX2 flags, 0.95 to 0.96 of our time.
+- D53 changed the default of AVX2-only builds to `apex_cm_cv1_b32_l55`. The second run,
+  after D53, counts 50 ahead, 4 level, 0 behind, the same over four rounds. In no round is
+  the closest rival faster.
+- The four level comparisons are all with AVX2 flags, at 1.02 to 1.04.
+- D53 cost 15% on forum_hardest_1905 at limit 1 with AVX2 flags, which went from ahead to
+  level.
+
+The AVX2 numbers of this file predate D53 (`bench/results/zen5_facts.md`).
+
 Lowest to highest ratio of three rounds, AVX-512 flags. `*` = that build only counts at
 limit 2; `apex` also returns the solution.
 
@@ -173,7 +187,8 @@ Weak spots:
 - **17_clue, first solution.** Level with Sudoku Race (1% to 6% ahead per round).
 - **kaggle, uniqueness proof.** 1% to 6% ahead of Sudoku Race, which only counts.
 - **AVX2 flags.** Level in 5 of 18 cells (those three plus serg limit 1 and gen_puzzles
-  limit 2); measured on the AVX-512 CPU, not on an AVX2-only CPU.
+  limit 2); measured on the AVX-512 CPU, not on an AVX2-only CPU, and before D53 changed
+  the AVX2 build (on the Zen 5 machine: 14 ahead, 4 level, 0 behind after it).
 - **Browser.** Against the rival wasm builds (compiled by us; hydrosudoku and fastdoku run
   their scalar engines in wasm), one call per puzzle, twelve rounds over both browsers: 15
   comparisons ahead, 10 level, 0 behind. Level: kaggle limit 2, 17_clue (both modes) and
@@ -188,7 +203,7 @@ Weak spots:
 - **Inputs with several solutions.** The template step costs 4% to 13% and the front-end
   switch 5% to 17% on such inputs (D38, D39). In wasm, tdoku was faster than `apex` on two
   held-out sets of this kind (by 12% and 47%, D44).
-- **Not built or measured:** ARM (no back end), Safari, phones, bare metal, any CPU that is not an Intel Xeon with AVX-512,
+- **Not built or measured:** ARM (no back end), Safari, phones, bare metal, any CPU without AVX-512 (two Intel Xeon models and one AMD Zen 5 were measured, all as VMs),
   more than one thread.
 - **Thresholds chosen in sample.** The six gate constants were chosen on the nine benchmark
   datasets; the checks on other puzzles are D38 and D39.
@@ -212,7 +227,8 @@ It is not, and where one was, the language was not the reason.
 
 1. **Measurement on a machine with cycle counters** (the owner's Zen 5 machine is
    prepared): settles magictour limit 2 and 17_clue limit 1, where the open questions are
-   about cycles, not instructions, and gives a second CPU for every claim.
+   about cycles, not instructions. A Zen 5 VM has given a third CPU for the native claim
+   (section 5 above); a bare-metal run has not been made.
 2. **Browser series on an idle machine**: the series with the module of D49 was measured
    beside other work and its ranges are wide (15 ahead, 10 level, 0 behind); repeat it with
    nothing else running.
@@ -229,8 +245,8 @@ footnotes and caveats):
 
 | statement | verdict |
 |---|---|
-| "Fastest Sudoku solver in the world", unqualified | not supported: two virtual machines of one CPU family, single thread, x86-64 only, 12 of 54 cells level on one and 23 on the other, no independent reproduction |
-| "Ahead of or level with every solver timed in our benchmark harness (27 solvers, 45 builds), on all nine datasets of tdoku's benchmark, both modes, single-threaded, on two Intel Xeon (AVX-512) VMs, with AVX-512 and AVX2 flags; built on tdoku, tdoku PR #14, hydrosudoku and Sudoku Race" | supported with stated limits: over AVX-512 flags, the same on transformed puzzles, and AVX2 flags, 42 cells ahead, 12 level, 0 behind (41, 13, 0 with a fourth, reversed-order round). The count is from the first machine; on the second, where timings vary more between rounds, it is 31, 23, 0 (29, 25, 0 with the fourth round), with the closest rival faster in every one of three rounds in two level comparisons; 29 comparisons are ahead on both; "level" there means not decided (single-round ratios 0.73 to 1.97). Schoku (g++ with and without hardening, clang) and gss were timed on the second machine: ahead of Schoku's fastest build in all 54 comparisons (single-round ratios 1.10 to 5.04, 1.28 to 4.16 by fastest pass of three rounds), gss at least 13.5 times slower |
+| "Fastest Sudoku solver in the world", unqualified | not supported: three virtual machines (two Intel Xeon models, one AMD Zen 5), single thread, x86-64 only, 12 of 54 cells level on the first, 23 on the second and 4 on the third, no independent reproduction |
+| "Ahead of or level with every solver timed in our benchmark harness (27 solvers, 45 builds), on all nine datasets of tdoku's benchmark, both modes, single-threaded, on two Intel Xeon (AVX-512) VMs, with AVX-512 and AVX2 flags; built on tdoku, tdoku PR #14, hydrosudoku and Sudoku Race" | supported with stated limits: over AVX-512 flags, the same on transformed puzzles, and AVX2 flags, 42 cells ahead, 12 level, 0 behind (41, 13, 0 with a fourth, reversed-order round). The count is from the first machine; on the second, where timings vary more between rounds, it is 31, 23, 0 (29, 25, 0 with the fourth round), with the closest rival faster in every one of three rounds in two level comparisons; 29 comparisons are ahead on both; "level" there means not decided (single-round ratios 0.73 to 1.97). Schoku (g++ with and without hardening, clang) and gss were timed on the second machine: ahead of Schoku's fastest build in all 54 comparisons (single-round ratios 1.10 to 5.04, 1.28 to 4.16 by fastest pass of three rounds), gss at least 13.5 times slower. On a third machine (AMD Zen 5 VM), after D53 changed the AVX2 build, the seven builds and Schoku give 50, 4, 0, with the closest rival faster in none of the rounds; the AVX2 counts of the first two machines predate D53 |
 | "Faster than the released tdoku on all nine datasets, both modes" | supported: 1.16x to 7.10x at limit 1; at limit 2, 1.18x to 6.92x against the build patched by us to return the solution and 1.20x to 6.52x against the unpatched, count-only build |
 | "Fastest Sudoku solver on the web" | not supported: 10 of 25 comparisons with rival wasm builds are level; Safari, phones and four datasets unmeasured |
 | "4 to 18 times faster than our previous engine" | supported (browser, by median: 4.4x to 18.8x; 4.2x under the least favourable pairing) |
