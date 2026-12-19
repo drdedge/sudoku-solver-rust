@@ -203,6 +203,8 @@ fn every_hand_over_path_agrees_with_golden() {
         "apex_rw120_cc24",
         "apex_cmh_fr_m6",
         "apex_cmh_nob",
+        "apex_cm_cv1_b32_l55",
+        "apex_rw120_l81",
         #[cfg(target_arch = "x86_64")]
         "apex_rw120_x1",
         #[cfg(target_arch = "x86_64")]
