@@ -277,7 +277,7 @@ fn half<const SF: bool>(e: &[[W; 3]; 3], cfg: W, n: W, lv: &mut [W; 6], upv: &mu
     lmax
 }
 
-/// The round-2 chooser: `apex`'s default (`Config::DEFAULT.chooser` 0) and the reference of
+/// The round-2 chooser: `apex`'s default (`Config::BASE.chooser` 0; not in AVX2-only builds, D53) and the reference of
 /// the equivalence check (`_cvk`). Same decisions as [`choose`] (`_cv1`).
 ///
 /// `SF` ("smaller first", from research/heuristics, idea 4): the two splits of a digit with

@@ -1062,3 +1062,71 @@ change. Both wasm builds compile.
 Decision: kept. The gain is far below the timing resolution of this machine (D17's 1.5% to
 3.5%) and was not timed. The safety checks in the search are now exhausted as a lever: what
 is left of Rust's abstraction cost in the hot path is nil by instruction count.
+
+## D53. AVX2-only builds: `apex` is `apex_cm_cv1_b32_l55` (new token `_l<n>`: stage-2 gate at limit 1)
+
+Question: on Zen 5 (GCP `c4d-standard-8`, AMD EPYC 9B45, SMT off) `apex` led its closest
+rival in every AVX-512 cell but only 13 of the 18 AVX2 cells (`bench/results/sudoku-zen5/`):
+level on unbiased, 17_clue, gen_puzzles (limit 1) and magictour (limit 2), behind Sudoku Race
+on magictour limit 1 (0.95 to 0.96). Can the AVX2 build win them?
+
+Method: `JOB=sweep` of `bench/gcp/vm_job.sh`: setup as for the second machine, then
+`run_native.sh quick portable` over the variants and the three rivals that are closest in
+some AVX2 cell (Sudoku Race, tdoku + PR #14, hydrosudoku), three rounds and a fourth in reverse
+order, every answer validated. Ratio = the lowest rival time in that round / the variant's
+time (fastest pass); ahead / behind = more than 4% in each of the four rounds. Four sweeps:
+
+1. 16 settings of the existing tokens (`bench/results/sudoku-zen5-sweep/`). Only `_cm` (the
+   cell-major front end for every puzzle, D36) won cells (unbiased and gen_puzzles limit 1)
+   at no cost anywhere (0.996 of the default's time at worst). `_cv1` (D43) and `_b32` each
+   won magictour limit 2 for under 1%. `_o60` was the only setting that helped magictour
+   limit 1 (1.02), and cost 19% on forum_hardest_1905, as D22 found.
+2. Combinations on `_cm` (`sudoku-zen5-sweep2/`): `apex_cm_cv1_b32` 16 ahead, 2 level, 0
+   behind, nowhere slower than the default (0.998). A wider stage-2 gate (`_o55`) wins
+   magictour limit 1 and loses magictour limit 2 and up to 13% on forum_hardest_1905: it
+   helps the first-solution search and hurts the uniqueness proof.
+3. Hence `Config::max_open_l1` (token `_l<n>`): the gate at limit 1 only; limit 2 keeps 50
+   (`sudoku-zen5-sweep3/`, commit 3d3d043).
+4. The same list on Intel (GCP `c4-standard-8`, Xeon 6985P-C, family 6 model 173: the model
+   of the first machine) (`sudoku-c4-sweep3/`).
+
+Verdicts, AVX2 build, ahead / level / behind of 18, and the lowest ratio:
+
+| variant | Zen 5 | Intel |
+|---|---|---|
+| `apex` (before) | 13 / 5 / 0, 0.960 (magictour L1) | 15 / 3 / 0, 1.013 (magictour L2) |
+| `apex_cm_cv1_b32` | 16 / 2 / 0, 0.972 | 16 / 2 / 0, 1.023 |
+| `apex_cm_cv1_b32_l52` | 16 / 2 / 0, 1.001 | 15 / 3 / 0, 1.020 |
+| `apex_cm_cv1_b32_l55` | **17 / 1 / 0, 1.029 (17_clue L1)** | **16 / 2 / 0, 1.021 (magictour L2)** |
+| `apex_cm_cv1_b32_l58` | 15 / 1 / 2, 0.903 (1905 L1) | 14 / 2 / 2, 0.890 (1905 L1) |
+| `apex_cm_cv1_b32_l60` | 15 / 1 / 2, 0.899 | 14 / 2 / 2, 0.890 |
+
+Cells that change, ratio ranges over four rounds, `apex` -> `apex_cm_cv1_b32_l55`:
+
+| cell | Zen 5 | Intel |
+|---|---|---|
+| unbiased L1 | 1.03-1.04 -> 1.13-1.15 | 1.10 -> 1.12 |
+| 17_clue L1 | 0.98 -> 1.03-1.04 | **1.07 -> 1.03-1.04** (ahead -> level) |
+| magictour L1 | 0.96 -> 1.05-1.06 | 1.10-1.12 -> 1.11-1.13 |
+| magictour L2 | 1.04 -> 1.06 | 1.01-1.02 -> 1.02-1.03 |
+| forum_hardest_1905 L1 | 1.19-1.20 -> **1.05** | 1.31 -> **1.08-1.10** |
+| gen_puzzles L1 | 0.99 -> 1.12-1.13 | 1.03-1.05 -> 1.17-1.18 |
+| kaggle L2 | 1.08-1.09 -> 1.08-1.09 | 1.04 -> 1.04-1.05 |
+
+Costs against the old default, same runs: forum_hardest_1905 limit 1 is 12% slower on Zen 5
+and 16% slower on Intel (the wider gate; still ahead of every rival); on Intel 17_clue limit 1
+is 3% slower (the cell-major front end, as in D37). Limit 2 is unchanged by `_l55` by
+construction.
+
+Decision: in x86-64 builds with AVX2 and BMI2 and without AVX-512, `Config::DEFAULT` is
+`apex_cm_cv1_b32_l55`; every other build keeps the previous default. Variant names are now
+parsed on `Config::BASE` (the previous default) in every build, so that a name such as
+`apex_rw120_cc0` means the same engine everywhere; in AVX2-only builds `apex` and
+`apex_rw120` are no longer the same engine. `_cc<n>` (D37) has no effect on the new AVX2
+default, which sends every puzzle to the cell-major front end.
+
+Weaknesses, stated: the gate value 55 and the combination were chosen on the benchmark
+datasets (in sample, like D37's threshold) and not checked on held-out puzzles (D38, D39);
+no AVX-512 build was timed with these settings, so those builds keep the old default; quick
+profile only (20,000-puzzle samples, 5 passes), one VM of each kind; the published AVX2
+tables (`BENCHMARK.md`, `RESULTS.md`) predate this change and are not re-run here.

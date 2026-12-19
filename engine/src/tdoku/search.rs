@@ -46,7 +46,7 @@ fn weight_of(state: &State) -> u32 {
 }
 
 /// Not inlined: the chooser's stack frame must not sit in every level of the recursion.
-/// The default kernel (`Config::DEFAULT.chooser` 0): round 2's `volume::choose_v0`.
+/// The default kernel (`Config::BASE.chooser` 0; AVX2-only builds default to kernel 1, D53): round 2's `volume::choose_v0`.
 #[cfg(wide_simd)]
 #[inline(never)]
 fn choose_volume(state: &State) -> Option<(usize, usize, usize)> {

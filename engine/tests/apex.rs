@@ -238,6 +238,32 @@ fn every_hand_over_path_agrees_with_golden() {
     }
 }
 
+/// D53: `apex` is `apex_cm_cv1_b32_l55` in AVX2-only x86-64 builds and `apex_rw120`
+/// (`Config::BASE`) in every other build: same counts, solutions and search statistics.
+#[test]
+fn default_is_the_documented_variant() {
+    #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2", not(target_feature = "avx512f")))]
+    let twin = "apex_cm_cv1_b32_l55";
+    #[cfg(all(not(target_arch = "wasm32"), not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2", not(target_feature = "avx512f")))))]
+    let twin = "apex_rw120";
+    #[cfg(target_arch = "wasm32")]
+    let twin = "apex_cheap";
+    let mut a = by_name("apex").unwrap();
+    let mut b = by_name(twin).unwrap_or_else(|| panic!("no engine {twin}"));
+    for (what, corpus) in &corpora() {
+        for limit in [1u32, 2] {
+            a.reset_stats();
+            b.reset_stats();
+            for (i, (p, _, _)) in corpus.iter().enumerate() {
+                let (mut oa, mut ob) = ([0u8; 81], [0u8; 81]);
+                let (ca, cb) = (a.solve(p, limit, &mut oa), b.solve(p, limit, &mut ob));
+                assert_eq!((ca, oa), (cb, ob), "apex vs {twin}: {what} puzzle {i} limit {limit}");
+            }
+            assert_eq!(a.stats(), b.stats(), "apex vs {twin}: {what} limit {limit}: statistics");
+        }
+    }
+}
+
 /// The scalar and the vector kernel of the template step agree on every digit of every root
 /// state of the corpora (`_tk` runs both and panics on a difference; te1 runs the step on
 /// every root state that reaches stage 3, with stage 2 off so that more do).

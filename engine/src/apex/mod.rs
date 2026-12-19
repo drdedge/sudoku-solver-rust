@@ -9,6 +9,8 @@
 //!    ported from hydrosudoku's subband engine): only the (digit, band) words a guess
 //!    touches are re-evaluated. (Before round 2 these guesses were propagated by the front
 //!    end's whole-board rounds and gated by min_new = 6; `apex_rw120_fr_m6`.)
+//!    AVX2-only x86-64 builds (D53): the cell-major front end for every puzzle, up to 32
+//!    guesses, and a gate of 55 open cells at limit 1 (`Config::DEFAULT`).
 //! 3. **Triad search** (`crate::tdoku::search`): the front end's candidates are injected into
 //!    the tdoku-style box/band state (no second pass over the clues) and searched with the
 //!    tdoku port's propagation and the branch-volume rule.
@@ -120,8 +122,19 @@ impl Config {
     #[cfg(target_arch = "wasm32")]
     const DEFAULT_POLICY: Policy = Policy::Cheap;
 
-    pub const DEFAULT: Config = Config { budget: 16, max_open: 50, max_open_l1: 0, min_new: 0, policy: Self::DEFAULT_POLICY, smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0 };
-    /// `policy_by_name` spelling of `DEFAULT.policy`.
+    /// The configuration every variant name (`apex_<rule>_...`) is parsed on, in every build,
+    /// so that a name means the same engine in every build. It is `DEFAULT` except in
+    /// AVX2-only x86-64 builds.
+    pub const BASE: Config = Config { budget: 16, max_open: 50, max_open_l1: 0, min_new: 0, policy: Self::DEFAULT_POLICY, smaller_first: true, jcz: true, jcz_open: 0, reprop: false, template_w: 150, template_hi: u32::MAX, template_clues: 21, template_kernel: crate::tdoku::TemplateKernel::Auto, front: 0, cm_clues: 30, old_hand: false, wide_cells: false, chooser: 0 };
+    /// `apex` itself. In x86-64 builds with AVX2 and BMI2 but without AVX-512 (the portable
+    /// build, `-C target-cpu=x86-64-v3`) it is `apex_cm_cv1_b32_l55` (D53): the cell-major
+    /// front end for every puzzle, the round-3 volume chooser kernel, a stage-2 budget of 32 and
+    /// a stage-2 gate of 55 open cells at limit 1 (50 at limit 2). Elsewhere it is `BASE`.
+    #[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2", not(target_feature = "avx512f")))]
+    pub const DEFAULT: Config = Config { front: 2, chooser: 1, budget: 32, max_open_l1: 55, ..Self::BASE };
+    #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2", not(target_feature = "avx512f"))))]
+    pub const DEFAULT: Config = Self::BASE;
+    /// `policy_by_name` spelling of `DEFAULT.policy` (the same in `BASE`).
     #[cfg(not(target_arch = "wasm32"))]
     pub const DEFAULT_RULE: &'static str = "rw120";
     #[cfg(target_arch = "wasm32")]
@@ -468,7 +481,7 @@ pub fn variant(name: &str) -> Option<Box<dyn Solver>> {
     let rest = if rest.starts_with("ns") || rest.starts_with("cm") { [Config::DEFAULT_RULE, rest].join("_") } else { rest.to_string() };
     let mut parts = rest.split('_');
     let policy = crate::tdoku::search::policy_by_name(parts.next()?)?;
-    let mut cfg = Config { policy, ..Config::DEFAULT };
+    let mut cfg = Config { policy, ..Config::BASE };
     let mut reg = "";
     for p in parts {
         match p {
