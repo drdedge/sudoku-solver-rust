@@ -2,7 +2,8 @@
 # Startup script of the benchmark VM (bench/gcp/launch_c4d.sh puts it in the VM's metadata).
 # Runs as root at boot, once: a marker stops it on any later boot, so `fetch` can start a
 # stopped VM without re-running the job. Settings come from instance metadata:
-#   job = probe | second | perf     ref = git ref     repo = clone URL     auto-stop = 1 | 0
+#   job = probe | second | perf | sweep     ref = git ref     repo = clone URL     auto-stop = 1 | 0
+#   sweep: apex settings ($SWEEP below) against the closest rivals, AVX2 build only (about 1 h)
 # Output: /var/lib/sudoku-bench/job.log; at the end results.tar.gz and DONE in the same folder.
 set -uo pipefail
 STATE=/var/lib/sudoku-bench; mkdir -p "$STATE"
@@ -82,6 +83,21 @@ step $S/fetch_competitors.sh
 step $S/build_schoku.sh
 step $S/make_golden.sh
 step $S/build_field.sh all
+if [ "$JOB" = sweep ]; then   # no differential test: the harness validates every answer anyway
+  # sweep 1 (2026-12-19, bench/results/sudoku-zen5-sweep/): apex,apex_rw120_cc0,apex_cm,apex_rw120_cc25,
+  # apex_rw120_cc35,apex_rw120_cv1,apex_rw120_y2,apex_rw120_te140,apex_rw120_te999,apex_rw100,apex_rw140,
+  # apex_rw120_b8,apex_rw120_b32,apex_rw120_o40,apex_rw120_o60,apex_rw120_cc0_cv1 + the three rivals
+  # sweep 2 (bench/results/sudoku-zen5-sweep2/): apex,apex_cm,apex_cm_cv1,apex_cm_b32,apex_cm_cv1_b32,
+  # apex_cm_o52,apex_cm_o55,apex_cm_cv1_b32_o52,apex_cm_cv1_b32_o55 + the three rivals
+  # sweep 3: `_l<n>` (max_open at limit 1 only) needs a ref with Config::max_open_l1
+  SWEEP="apex,apex_cm_cv1_b32,apex_cm_cv1_b32_l52,apex_cm_cv1_b32_l55,apex_cm_cv1_b32_l58,apex_cm_cv1_b32_l60,sudoku_race,tdoku_pr14,hydrosudoku"
+  REV=$(echo "$SWEEP" | tr ',' '\n' | tac | paste -sd, -)
+  for r in "" _r2 _r3 _r4rev; do
+    L="$SWEEP"; [ "$r" = _r4rev ] && L="$REV"
+    OUT=bench/results/zen5/sweep_portable$r.jsonl step $S/run_native.sh quick portable "$L"
+  done
+  finish ok
+fi
 OUT=bench/results/zen5/differential_apex.jsonl step $S/differential_apex.sh
 if [ "$JOB" = second ]; then
   R=bench/results/zen5 step $S/run_second_machine.sh   # tables later, on your machine (bench/gcp/README.md)

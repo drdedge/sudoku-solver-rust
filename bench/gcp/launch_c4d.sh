@@ -18,8 +18,10 @@
 #                                cores 0-2 and the timed worker core 3, as on the earlier machines
 #   THREADS_PER_CORE=1           1 = SMT off, so core 3 has no busy sibling
 #   PMU=standard                 --performance-monitoring-unit (architectural|standard|enhanced|none)
+#   MIN_CPU=                     --min-cpu-platform if set, e.g. "Intel Granite Rapids" with MACHINE=c4-standard-8
 #   JOB=second                   second: run_second_machine.sh + perf_stat.sh (about 4-6 h in all)
 #                                perf:   setup + perf_stat.sh only (about 1-2 h)
+#                                sweep:  setup + apex settings vs closest rivals, AVX2 build (about 1 h)
 #   REF=<current branch>         branch, tag or commit of drdedge/sudoku-solver-rust to run (must be pushed)
 #   NAME=sudoku-zen5             VM name; also the results folder
 #   MAX_RUN=10h                  hard limit; the VM is then STOPPED (disk and results kept)
@@ -39,14 +41,15 @@ g() { if [ -n "${DRY_RUN:-}" ]; then printf 'gcloud'; printf ' %q' "$@"; echo; e
 need_zone() { [ -n "${ZONE:-}" ] || { echo "set ZONE (see: $0 zones)" >&2; exit 2; }; }
 
 create() { # name machine job
-  local name=$1 machine=$2 job=$3 pmu=()
+  local name=$1 machine=$2 job=$3 pmu=() cpu=()
   [ "$PMU" != none ] && pmu=(--performance-monitoring-unit="$PMU")
+  [ -n "${MIN_CPU:-}" ] && cpu=(--min-cpu-platform="$MIN_CPU")
   [ -n "${DRY_RUN:-}" ] || g compute machine-types describe "$machine" --zone "$ZONE" --format='value(name)' >/dev/null \
     || { echo "$machine is not offered in $ZONE (see: $0 zones)" >&2; exit 1; }
   log "creating $name ($machine, $ZONE, threads-per-core $THREADS_PER_CORE, PMU $PMU, job $job, ref $REF)"
   g compute instances create "$name" --zone "$ZONE" --machine-type "$machine" \
     --provisioning-model=STANDARD --max-run-duration="$MAX_RUN" --instance-termination-action=STOP \
-    --threads-per-core="$THREADS_PER_CORE" "${pmu[@]}" \
+    --threads-per-core="$THREADS_PER_CORE" "${pmu[@]}" "${cpu[@]}" \
     --image-family="$IMAGE_FAMILY" --image-project="$IMAGE_PROJECT" \
     --boot-disk-size="${DISK_GB}GB" --boot-disk-type="$DISK_TYPE" --boot-disk-auto-delete \
     --labels=purpose=sudoku-bench \
